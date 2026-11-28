@@ -37,7 +37,7 @@ import { createRoot } from "react-dom/client";
 import React, { StrictMode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { installFakeBackend } from "./fakeBackend";
+import { installFakeBackend, type FakeRoute } from "./fakeBackend";
 import { fixtureRoutes } from "./fixtureRoutes";
 import { isConsentPendingScene, isSignedOutScene, providesOwnShell } from "./sceneConfig";
 import "../index.css";
@@ -64,7 +64,18 @@ const name = params.get("scene") ?? "";
  * Hence the dynamic import below. The three static imports above are safe
  * precisely because none of them touches app code.
  */
-installFakeBackend({ routes: fixtureRoutes, signedIn: !isSignedOutScene(name), consented: !isConsentPendingScene(name) });
+/**
+ * honour-share only: the member's Featured photo (a repo image served by Vite), so the honour card is drawn for real.
+ * Every other scene keeps "no Featured photo" — its baseline does not move.
+ */
+const honourRoutes: FakeRoute[] = [
+  (r) => (r.path === "/rest/v1/rpc/get_premium_members" ? { body: [{ user_id: "harness-viewer", photo_url: "/src/assets/agents/sophia.jpg" }] } : undefined),
+];
+installFakeBackend({
+  routes: name === "honour-share" ? [...honourRoutes, ...fixtureRoutes] : fixtureRoutes,
+  signedIn: !isSignedOutScene(name),
+  consented: !isConsentPendingScene(name),
+});
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────

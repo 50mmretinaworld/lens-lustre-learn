@@ -46,6 +46,7 @@ import type { VideoJob } from "@/lib/video/uploadJobs";
 import { serverJob } from "./serverVideoFixtures";
 import landscapeVideoUrl from "./fixtures/video/landscape-1280x720.webm?url";
 import portraitVideoUrl from "./fixtures/video/portrait-360x640.webm?url";
+import ShareHonourSheet from "@/components/premium/ShareHonourSheet";
 
 /**
  * VID-1 upload screen, opened with a real (3 s, synthetic) video already
@@ -1123,6 +1124,16 @@ export const SCENES: Record<string, () => JSX.Element> = {
    * true before/after. See CommentsPanelThreadOnlyHarness.
    */
   "comments-panel-thread-only": () => <CommentsPanelThreadOnlyHarness />,
+
+  /**
+   * The once-only honour popup in the app (Owner 28 Nov: one card, one Share). The photo lookups are answered by the
+   * shot tool's network routes (tools/uishot/honour-share-shots.mjs); the card itself is drawn for real on the canvas.
+   */
+  "honour-share": () => (
+    <div className="min-h-screen bg-background">
+      <ShareHonourSheet userId="harness-viewer" name="Neil Basu" handle="neil.basu" heading="You've been honoured" quiet onClose={() => {}} />
+    </div>
+  ),
 
   /**
    * Proves the harness itself renders the app's real styling — Tailwind

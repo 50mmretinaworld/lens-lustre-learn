@@ -1,6 +1,6 @@
 /**
- * The "Share my honour" sheet: both sizes drawn on the device (honourImage.ts),
- * shown as previews, each with its own Share button. If the photo cannot be
+ * The "Share my honour" sheet: the honour card drawn on the device (honourImage.ts),
+ * shown once, with ONE Share button and "Not now". If the photo cannot be
  * drawn (no photo, CDN refused CORS, decode failed) a clear toast says so and
  * the sheet closes — never a blank image.
  */
@@ -30,6 +30,8 @@ interface Props {
 }
 
 type Made = Record<HonourSize, { blob: Blob; url: string }>;
+/** The one card offered: story size (9:16). */
+const SIZE: HonourSize = "story";
 
 const NO_PHOTO = "Choose a Featured photo first: open one of your public photos, tap ⋯ and pick “Set as Featured photo”.";
 
@@ -69,11 +71,17 @@ const ShareHonourSheet = ({ userId, name, handle, onClose, heading, quiet = fals
     };
   }, [userId, name, handle, onClose, quiet]);
 
-  const share = async (size: HonourSize) => {
+  /*
+   * ONE card, ONE Share button (Owner 28 Nov 2026: "Any person can share two card at a time?? possible??"). The way
+   * Instagram / Spotify Wrapped / Strava do it: the tall story-size card (fits Stories, WhatsApp Status and chats),
+   * one Share that opens the phone's own share list — the member picks where — and "Not now". Closing the share list
+   * is the member's choice: nothing is said (saveBlob / shareHonourImage resolve "cancelled", never an error).
+   */
+  const share = async () => {
     if (!made) return;
-    setBusy(size);
+    setBusy(SIZE);
     try {
-      const how = await shareHonourImage(made[size].blob, honourFileName(handle, size));
+      const how = await shareHonourImage(made[SIZE].blob, honourFileName(handle, SIZE));
       if (how === "saved") toast({ title: "Image saved", description: "Post it on Instagram from your photos." });
     } catch (e) {
       toast({ title: "Not shared", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
@@ -82,38 +90,35 @@ const ShareHonourSheet = ({ userId, name, handle, onClose, heading, quiet = fals
     }
   };
 
-  const tile = (size: HonourSize, label: string, aspect: string) => (
-    <div className="flex min-w-0 flex-1 flex-col gap-2">
-      <div className={`w-full overflow-hidden rounded-md bg-muted ${aspect}`}>
-        {made ? (
-          // A local blob: preview of the image just drawn — not a CDN photo, so no OptimizedImage (P11).
-          <div role="img" aria-label={`${label} preview`} className="h-full w-full bg-cover bg-center" style={{ backgroundImage: `url("${made[size].url}")` }} />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center" aria-busy="true">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-          </div>
-        )}
-      </div>
-      <button
-        type="button"
-        disabled={!made || busy !== null}
-        onClick={() => share(size)}
-        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-semibold text-primary-foreground disabled:opacity-40"
-      >
-        {busy === size ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
-        {label}
-      </button>
-    </div>
-  );
-
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent style={{ maxWidth: "min(480px, calc(100vw - 32px))" }}>
+      {/* No focus jump on open: it drew a ring round "Not now" (the Share button is still disabled while the card draws). */}
+      <DialogContent className="outline-none" style={{ maxWidth: "min(360px, calc(100vw - 32px))" }} onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogTitle>{heading ?? SHARE_HONOUR_TEXT}</DialogTitle>
-        <DialogDescription>Made on your phone from your Featured photo. Post size or story size.</DialogDescription>
-        <div className="flex items-start gap-3">
-          {tile("post", "Post", "aspect-[4/5]")}
-          {tile("story", "Story", "aspect-[9/16]")}
+        <DialogDescription>Made from your Featured photo. Share it to your story, status or a chat.</DialogDescription>
+        <div className="mx-auto aspect-[9/16] w-full max-w-[min(240px,calc((100dvh-260px)*9/16))] overflow-hidden rounded-md bg-muted">
+          {made ? (
+            // A local blob: preview of the image just drawn — not a CDN photo, so no OptimizedImage (P11).
+            <div role="img" aria-label="Your honour card" className="h-full w-full bg-cover bg-center" style={{ backgroundImage: `url("${made[SIZE].url}")` }} />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center" aria-busy="true">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            disabled={!made || busy !== null}
+            onClick={share}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
+            Share
+          </button>
+          <button type="button" onClick={onClose} className="min-h-11 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:text-foreground">
+            Not now
+          </button>
         </div>
       </DialogContent>
     </Dialog>

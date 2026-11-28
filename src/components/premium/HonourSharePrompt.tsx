@@ -2,8 +2,8 @@
  * "SHARE MY HONOUR" — ONCE, IN THE APP (Owner bug list 28 Nov, item 6).
  *
  * The first time a member opens the Android / iPhone app after being honoured (Verified, which every Premium
- * Member holds), the Share my honour sheet opens by itself: the image is drawn on the phone and each size has one
- * Share button (the phone's own share menu). Shown once per honour per phone: the key carries the honour's date,
+ * Member holds), the Share my honour sheet opens by itself: ONE card drawn on the phone, ONE Share button
+ * (the phone's own share menu) and "Not now". Shown once per honour per phone: the key carries the honour's date,
  * so a member honoured again later sees it again. A member with no Featured photo yet gets nothing (no error).
  * Loaded lazily and only inside the app, so the website's first download does not grow.
  */

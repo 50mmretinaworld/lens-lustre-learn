@@ -251,8 +251,7 @@ async function paint(input: HonourImageInput, photo: Decoded, size: HonourSize):
  */
 export async function shareHonourImage(blob: Blob, fileName: string): Promise<"shared" | "saved" | "cancelled"> {
   if (isNativeCapacitorApp()) {
-    await saveBlob(blob, fileName);
-    return "shared";
+    return (await saveBlob(blob, fileName)) ? "shared" : "cancelled";
   }
   const file = typeof File === "function" ? new File([blob], fileName, { type: blob.type || "image/jpeg" }) : null;
   const nav = typeof navigator !== "undefined" ? navigator : null;
