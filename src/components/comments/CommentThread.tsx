@@ -437,15 +437,46 @@ const CommentThread = ({
       return next;
     });
 
-  // S4-b: bring the highlighted comment into view ONCE, when it has drawn.
   const rootRef = useRef<HTMLDivElement | null>(null);
   const scrolledTo = useRef<string | null>(null);
+
+  /*
+   * META'S "YOUR COMMENT IS SHOWN" (Owner 28 Nov 2026: "after comment … if long comment then scroll to the user's
+   * comment"). When the member's OWN new comment or reply appears in the list — the optimistic row the moment Post
+   * is tapped, whichever box posted it (this thread's own box, the comments sheet's box outside it, the story box) —
+   * its replies are opened if it is a reply, and the effect below scrolls the least it needs to show it (`nearest`:
+   * no jump when it is already on screen). Rows that were there when the list first drew, older own comments brought
+   * in by "load more" (older than 2 minutes), and anyone else's comments never move the list.
+   * Declared BEFORE the scroll effect on purpose: both run in the same commit, this one first.
+   * Kept small on purpose: CommentThread is in the entry chunk (P13 budget).
+   */
+  const knownIds = useRef<Set<string> | null>(null);
+  const ownNew = useRef<string | null>(null);
   useEffect(() => {
-    if (!highlightId || loading || scrolledTo.current === highlightId) return;
-    const el = rootRef.current?.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(highlightId)}"]`);
+    if (loading) return;
+    const known = knownIds.current, ids = new Set<string>();
+    const walk = (list: ThreadComment[], top?: string): void =>
+      list.forEach((c) => {
+        ids.add(c.id);
+        if (known && !known.has(c.id) && c.user_id === currentUserId && Date.now() - Date.parse(c.created_at) < 12e4) {
+          ownNew.current = c.id;
+          if (top) setRepliesOpen(top, true);
+        }
+        walk(c.replies, top ?? c.id);
+      });
+    walk(comments);
+    knownIds.current = ids;
+  }, [comments, loading, currentUserId]);
+
+  // S4-b: bring the highlighted comment into view ONCE, when it has drawn — and the member's own new one (above).
+  useEffect(() => {
+    const own = ownNew.current, id = own ?? highlightId;
+    if (!id || loading || (!own && scrolledTo.current === id)) return;
+    const el = rootRef.current?.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(id)}"]`);
     if (!el) return;
-    scrolledTo.current = highlightId;
-    el.scrollIntoView({ block: "center" });
+    if (own) ownNew.current = null;
+    else scrolledTo.current = id;
+    el.scrollIntoView?.({ block: own ? "nearest" : "center" });
   });
 
   const sortedComments = [...comments].sort((a, b) => {
