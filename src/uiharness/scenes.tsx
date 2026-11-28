@@ -363,8 +363,15 @@ const V3_THREAD: ThreadComment[] = [
   fixtureComment({ id: "v3e", content: "Which lens did you use? 50mm?", author_name: "Sourav Pal", author_handle: "sourav", author_avatar: avatarPic(177), like_count: 2 }),
 ];
 
+/** `&long=1`: twenty more comments, so "after Post the list shows MY comment" can be photographed on a long list. */
+const V3_LONG: ThreadComment[] = Array.from({ length: 20 }, (_, i) =>
+  fixtureComment({ id: `v3l${i}`, content: `Lovely frame, number ${i + 1}`, author_name: "Sourav Pal", author_handle: "sourav", author_avatar: avatarPic(177 + i) }),
+);
+
 function CommentsV3SampleHarness() {
-  const [thread, setThread] = useState<ThreadComment[]>(V3_THREAD);
+  const [thread, setThread] = useState<ThreadComment[]>(() =>
+    new URLSearchParams(window.location.search).get("long") === "1" ? [...V3_THREAD, ...V3_LONG] : V3_THREAD,
+  );
   const reply = useReplyTarget();
   const add = (content: string, parentId: string | null) => {
     const c = fixtureComment({
