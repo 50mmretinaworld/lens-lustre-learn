@@ -222,8 +222,7 @@ const AdminTransactions = ({ user }: { user: User | null }) => {
     }
 
     // NOT doc.save() — see saveFile.ts.
-    await saveBlob(doc.output("blob"), `transactions-${format(new Date(), "yyyy-MM-dd")}.pdf`);
-    toast({ title: t("at.pdfDownloaded") });
+    if (await saveBlob(doc.output("blob"), `transactions-${format(new Date(), "yyyy-MM-dd")}.pdf`)) toast({ title: t("at.pdfDownloaded") });
   };
 
   const htmlContent = useMemo(() => {
