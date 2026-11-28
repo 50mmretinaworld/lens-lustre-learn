@@ -997,7 +997,8 @@ jobs:
       # chat photo steady (#1313), category strip icons on scroll (#1313), footer logo zoom, no up arrow, honour popup
       # (#1317), app update check records Play's answer (#1335).
       # 2026-11-28 (night): bumped 1.2.64 -> 1.2.65 (Owner: "yes. after doing it next App build"). After Post the
-      # comment list scrolls to the member's own new comment or reply, Meta's way (#1339).
+      # comment list scrolls to the member's own new comment or reply, Meta's way (#1339). Honour popup: one card,
+      # one Share, "Not now"; closing the share list is never a red error (#1342).
       - name: Set app version (monotonic versionCode from run number)
         run: |
           VC=$(( 1000 + ${{ github.run_number }} ))
