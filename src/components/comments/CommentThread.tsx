@@ -449,6 +449,47 @@ const CommentThread = ({
     el.scrollIntoView({ block: "center" });
   });
 
+  /*
+   * META'S "YOUR COMMENT IS SHOWN" (Owner 28 Nov 2026: "after comment … if long comment then scroll to the user's
+   * comment"). When the member's OWN new comment or reply appears in the list — the optimistic row the moment Post
+   * is tapped, whichever box posted it (this thread's own box, the comments sheet's box outside it, the story box) —
+   * its replies are opened if it is a reply, and the list scrolls the least it needs to show it (`nearest`: no jump
+   * when it is already on screen). Rows that were there when the list first drew, older own comments brought in
+   * by "load more", and anyone else's comments never move the list.
+   */
+  const knownIds = useRef<Set<string> | null>(null);
+  const [ownNewId, setOwnNewId] = useState<string | null>(null);
+  useEffect(() => {
+    if (loading) return;
+    const all: { c: ThreadComment; topId: string }[] = [];
+    const walk = (list: ThreadComment[], topId: string | null) =>
+      list.forEach((c) => {
+        all.push({ c, topId: topId ?? c.id });
+        walk(c.replies, topId ?? c.id);
+      });
+    walk(comments, null);
+    const known = knownIds.current;
+    knownIds.current = new Set(all.map((x) => x.c.id));
+    if (!known || !currentUserId) return;
+    const fresh = all.filter(
+      (x) =>
+        !known.has(x.c.id) &&
+        x.c.user_id === currentUserId &&
+        Math.abs(Date.now() - new Date(x.c.created_at).getTime()) < 120_000,
+    );
+    const mine = fresh[fresh.length - 1];
+    if (!mine) return;
+    if (mine.topId !== mine.c.id) setRepliesOpen(mine.topId, true);
+    setOwnNewId(mine.c.id);
+  }, [comments, loading, currentUserId]);
+  useEffect(() => {
+    if (!ownNewId) return;
+    const el = rootRef.current?.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(ownNewId)}"]`);
+    if (!el) return;
+    setOwnNewId(null);
+    el.scrollIntoView?.({ block: "nearest" });
+  }, [ownNewId]);
+
   const sortedComments = [...comments].sort((a, b) => {
     // Pinned first
     if (a.is_pinned && !b.is_pinned) return -1;
