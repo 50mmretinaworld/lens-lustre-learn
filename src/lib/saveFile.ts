@@ -130,8 +130,9 @@ function safeFileName(name: string): string {
  * APP — written to the app's cache and offered through the system share sheet.
  *
  * Throws a member-facing sentence if it cannot save; callers surface it.
+ * Resolves false when the member closed the app's share list without choosing (not an error: say nothing).
  */
-export async function saveBlob(blob: Blob, fileName: string): Promise<void> {
+export async function saveBlob(blob: Blob, fileName: string): Promise<boolean> {
   const name = safeFileName(fileName);
 
   if (!isNativeCapacitorApp()) {
@@ -143,7 +144,7 @@ export async function saveBlob(blob: Blob, fileName: string): Promise<void> {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    return;
+    return true;
   }
 
   const fs = plugins()?.Filesystem;
@@ -167,12 +168,20 @@ export async function saveBlob(blob: Blob, fileName: string): Promise<void> {
 
   // `files` is the file-sharing field (Capacitor 5+). `url` is kept as a
   // fallback for a share plugin older than that; passing both is harmless.
-  await share.share({
-    title: name,
-    files: [uri],
-    url: uri,
-    dialogTitle: "Save or share",
-  });
+  try {
+    await share.share({
+      title: name,
+      files: [uri],
+      url: uri,
+      dialogTitle: "Save or share",
+    });
+  } catch (e) {
+    // Closing the share list is the member's choice, not a failure: the plugin rejects with "Share canceled", and
+    // callers used to show that as a red error (Owner 28 Nov 2026, honour popup: "Not shared · Share canceled").
+    if (/cancel/i.test(e instanceof Error ? e.message : String(e))) return false;
+    throw e;
+  }
+  return true;
 }
 
 export default saveBlob;

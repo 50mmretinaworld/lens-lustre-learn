@@ -450,8 +450,7 @@ const Wallet = () => {
 
     // NOT doc.save() — see saveFile.ts. jsPDF's save() clicks an <a download>,
     // which an Android WebView drops on the floor with no error at all.
-    await saveBlob(doc.output("blob"), `wallet-ledger-${ledgerYears}yr.pdf`);
-    toast({ title: t("wal.ledgerDownloaded") });
+    if (await saveBlob(doc.output("blob"), `wallet-ledger-${ledgerYears}yr.pdf`)) toast({ title: t("wal.ledgerDownloaded") });
   };
 
   return (
