@@ -46,6 +46,7 @@ import type { VideoJob } from "@/lib/video/uploadJobs";
 import { serverJob } from "./serverVideoFixtures";
 import landscapeVideoUrl from "./fixtures/video/landscape-1280x720.webm?url";
 import portraitVideoUrl from "./fixtures/video/portrait-360x640.webm?url";
+import ShareHonourSheet from "@/components/premium/ShareHonourSheet";
 
 /**
  * VID-1 upload screen, opened with a real (3 s, synthetic) video already
@@ -363,8 +364,15 @@ const V3_THREAD: ThreadComment[] = [
   fixtureComment({ id: "v3e", content: "Which lens did you use? 50mm?", author_name: "Sourav Pal", author_handle: "sourav", author_avatar: avatarPic(177), like_count: 2 }),
 ];
 
+/** `&long=1`: twenty more comments, so "after Post the list shows MY comment" can be photographed on a long list. */
+const V3_LONG: ThreadComment[] = Array.from({ length: 20 }, (_, i) =>
+  fixtureComment({ id: `v3l${i}`, content: `Lovely frame, number ${i + 1}`, author_name: "Sourav Pal", author_handle: "sourav", author_avatar: avatarPic(177 + i) }),
+);
+
 function CommentsV3SampleHarness() {
-  const [thread, setThread] = useState<ThreadComment[]>(V3_THREAD);
+  const [thread, setThread] = useState<ThreadComment[]>(() =>
+    new URLSearchParams(window.location.search).get("long") === "1" ? [...V3_THREAD, ...V3_LONG] : V3_THREAD,
+  );
   const reply = useReplyTarget();
   const add = (content: string, parentId: string | null) => {
     const c = fixtureComment({
@@ -1116,6 +1124,16 @@ export const SCENES: Record<string, () => JSX.Element> = {
    * true before/after. See CommentsPanelThreadOnlyHarness.
    */
   "comments-panel-thread-only": () => <CommentsPanelThreadOnlyHarness />,
+
+  /**
+   * The once-only honour popup in the app (Owner 28 Nov: one card, one Share). The photo lookups are answered by the
+   * shot tool's network routes (tools/uishot/honour-share-shots.mjs); the card itself is drawn for real on the canvas.
+   */
+  "honour-share": () => (
+    <div className="min-h-screen bg-background">
+      <ShareHonourSheet userId="harness-viewer" name="Neil Basu" handle="neil.basu" heading="You've been honoured" quiet onClose={() => {}} />
+    </div>
+  ),
 
   /**
    * Proves the harness itself renders the app's real styling — Tailwind
