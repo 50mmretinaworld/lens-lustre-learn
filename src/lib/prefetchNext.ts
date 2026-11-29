@@ -112,9 +112,20 @@ export function installPrefetchNext(): void {
     const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
     if (ric) ric(fn, { timeout: 8_000 }); else setTimeout(fn, 4_000);
   };
-  setTimeout(() => idle(() => {
-    for (const p of ["/", "/competitions", "/notifications", "/messages"]) prefetchPath(p, false);
-  }), 5_000);
+  /**
+   * Item 26b (measured live 29 Nov at phone speed): this ran at 7.6 s while a profile's main photo, asked for at
+   * 1.5 s, was still arriving (12.5 s) — the tabs' code shared the slow line with the photo the visitor came for.
+   * It now waits for the page's own load (its photos) first, and a signed-out visitor is not sent the code of
+   * screens only a member can open (notifications, messages).
+   */
+  const afterLoad = (fn: () => void) => {
+    if (document.readyState === "complete") fn();
+    else window.addEventListener("load", () => fn(), { once: true });
+  };
+  setTimeout(() => afterLoad(() => idle(() => {
+    const tabs = getLogUser() ? ["/", "/competitions", "/notifications", "/messages"] : ["/", "/competitions"];
+    for (const p of tabs) prefetchPath(p, false);
+  })), 5_000);
 }
 
 /** Tests only. */
