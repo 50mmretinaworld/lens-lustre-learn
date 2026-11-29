@@ -19,7 +19,11 @@ import { decidePersistence } from "@/lib/post/draftPersistence";
 import { canUseNativeGallery, pickGalleryFiles } from "@/lib/native/gallery";
 import { isNativeCapacitorApp } from "@/lib/native/authDeepLink";
 import { FileText } from "lucide-react";
-import { ScheduleDateTimePicker } from "@/components/post/ScheduleDateTimePicker";
+// Item 26b (measured live 29 Nov): every profile and feed visitor downloaded the composer's calendar and photo
+// cropper before the page's photos. Both open only while writing a post, so they load then.
+const ScheduleDateTimePicker = lazy(() =>
+  import("@/components/post/ScheduleDateTimePicker").then((m) => ({ default: m.ScheduleDateTimePicker })));
+const ImageCropModal = lazy(() => import("@/components/admin/ImageCropModal"));
 import { useCreateScheduledPost } from "@/hooks/feed/useScheduledPosts";
 import { compressImageToFiles } from "@/lib/imageCompression";
 import { scanFileWithToast } from "@/lib/fileSecurityScanner";
@@ -45,7 +49,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useAdFullscreen } from "@/components/ads/AdFullscreenProvider";
 import { useT } from "@/i18n/I18nContext";
 import PostCard from "@/components/post/PostCard";
-import ImageCropModal from "@/components/admin/ImageCropModal";
 import PostComposerPreview, { reorder } from "@/components/post/PostComposerPreview";
 import { STORY_RULES, shareNewPostToStory } from "@/lib/stories/storyRules";
 import PostCardSkeleton from "@/components/post/PostCardSkeleton";
@@ -1967,12 +1970,14 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
           )}
 
           {cropIndex !== null && imagePreviews[cropIndex] && (
-            <ImageCropModal
-              key={`crop-${cropIndex}-${imagePreviews[cropIndex].slice(-24)}`}
-              imageSrc={imagePreviews[cropIndex]}
-              onCropComplete={handleCropConfirm}
-              onCancel={handleCropCancel}
-            />
+            <Suspense fallback={null}>
+              <ImageCropModal
+                key={`crop-${cropIndex}-${imagePreviews[cropIndex].slice(-24)}`}
+                imageSrc={imagePreviews[cropIndex]}
+                onCropComplete={handleCropConfirm}
+                onCancel={handleCropCancel}
+              />
+            </Suspense>
           )}
 
           <Dialog open={composerOpen} onOpenChange={(o) => (o ? setComposerOpen(true) : closeComposer())}>
@@ -2445,7 +2450,9 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
                         </button>
                         {showSchedule && (
                           <div className="pb-3">
-                            <ScheduleDateTimePicker value={scheduleAt} onChange={setScheduleAt} disabled={posting} />
+                            <Suspense fallback={null}>
+                              <ScheduleDateTimePicker value={scheduleAt} onChange={setScheduleAt} disabled={posting} />
+                            </Suspense>
                           </div>
                         )}
                       </div>
