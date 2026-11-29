@@ -996,6 +996,9 @@ jobs:
       # main: badge on every name incl. Notifications + admin (#1321 #1325 #1328 + admin), Premium notice target (#1313),
       # chat photo steady (#1313), category strip icons on scroll (#1313), footer logo zoom, no up arrow, honour popup
       # (#1317), app update check records Play's answer (#1335).
+      # 2026-11-28 (night): bumped 1.2.64 -> 1.2.65 (Owner: "yes. after doing it next App build"). After Post the
+      # comment list scrolls to the member's own new comment or reply, Meta's way (#1339). Honour popup: one card,
+      # one Share, "Not now"; closing the share list is never a red error (#1342).
       - name: Set app version (monotonic versionCode from run number)
         run: |
           VC=$(( 1000 + ${{ github.run_number }} ))
@@ -1009,8 +1012,8 @@ jobs:
             exit 1
           fi
           # Version history + the versionCode rules: the comment block ABOVE this step. Kept out of this script on purpose: GitHub refuses a run step over 21,000 characters (1.2.59 run 45679260559, 25 Nov).
-          sed -i 's/versionName "1.0"/versionName "1.2.64"/' android/app/build.gradle
-          echo "versionCode=${VC} versionName=1.2.64 (1.2.63 handed to the Owner 27 Nov)"
+          sed -i 's/versionName "1.0"/versionName "1.2.65"/' android/app/build.gradle
+          echo "versionCode=${VC} versionName=1.2.65 (1.2.64 handed to the Owner 28 Nov)"
           grep -E "versionCode|versionName" android/app/build.gradle
           cat android/variables.gradle
           # S11: prove both edits landed — exactly one versionCode, the derived
