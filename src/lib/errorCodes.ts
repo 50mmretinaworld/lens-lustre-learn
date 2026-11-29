@@ -786,6 +786,14 @@ export const ERROR_CATALOG: readonly ErrorCodeEntry[] = [
       "None — it confirms the list is being used rather than ignored, which is the only way to tell a working typeahead from a decorative one.",
   },
   {
+    code: "UI-8012",
+    severity: "warn",
+    description:
+      "The once-only \"You've been honoured\" popup was due for an honoured member but closed itself before showing a card.",
+    resolution:
+      "Read `reason`: `no-photo` = the member has no Featured photo and no public photo the database could pick (get_premium_members photo_url empty) — ask them to set a Featured photo; `draw-failed` = the photo was found but could not be drawn on the device — read `actual` for the error and check the photo address in `detail.photo` answers with CORS for the page's origin (https://localhost on Android, capacitor://localhost on iPhone, www.50mmretina.com on the website). The popup is marked shown either way, so one row means one member who did not see it.",
+  },
+  {
     code: "EDGE-9101",
     severity: "info",
     description:

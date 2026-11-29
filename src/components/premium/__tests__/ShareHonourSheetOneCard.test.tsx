@@ -10,8 +10,9 @@ import { join } from "node:path";
 const toast = vi.fn();
 vi.mock("@/hooks/core/use-toast", () => ({ toast: (...a: unknown[]) => toast(...a) }));
 const share = vi.fn();
+let photo: string | null = "https://example.test/p.jpg";
 vi.mock("@/lib/premium/honourImage", () => ({
-  resolveHonourPhoto: async () => "https://example.test/p.jpg",
+  resolveHonourPhoto: async () => photo,
   drawHonourImages: async () => ({ post: new Blob(["p"]), story: new Blob(["s"]) }),
   honourFileName: (_h: string | null, size: string) => `honour-${size}.jpg`,
   shareHonourImage: (...a: unknown[]) => share(...a),
@@ -64,6 +65,17 @@ describe("the honour popup", () => {
     const onClose = draw();
     fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("quiet popup with no photo closes silently but tells WHY (item 20 record)", async () => {
+    photo = null;
+    const onClose = vi.fn();
+    const onQuietFail = vi.fn();
+    render(<ShareHonourSheet userId="u1" name="Neil Basu" handle="neil.basu" quiet onClose={onClose} onQuietFail={onQuietFail} />);
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onQuietFail).toHaveBeenCalledWith("no-photo");
+    expect(toast).not.toHaveBeenCalled();
+    photo = "https://example.test/p.jpg";
   });
 });
 
