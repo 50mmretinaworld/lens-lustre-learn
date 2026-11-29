@@ -1132,10 +1132,18 @@ if (BASELINE_WRITE) {
     const base = baseline[key];
     if (!base) continue; // new scene/viewport — nothing to regress against yet
     const seenB = new Map(), seenC = new Map();
+    /**
+     * An id React or Radix made up at render time (useId: `_r_o_`, `:r0:`, `«r0»`, Radix's `radix-…` prefix) is
+     * a counter, not a name: it changes whenever anything mounts in a different order. Item 26 (29 Nov 2026)
+     * moved five overlays to load on demand and every Radix button on the feed got a new number — 69 "gone"
+     * controls that were all still there. Matching ignores such ids; a real, written id still counts.
+     */
+    const stable = (p) => p.replace(/#(?:radix-)?(?:_r_[a-z0-9]+_|:r[a-z0-9]+:|«r[a-z0-9]+»)(?=\.|$)/gi, "");
     const occurrenceKey = (c, seen) => {
-      const n = seen.get(c.path) || 0;
-      seen.set(c.path, n + 1);
-      return `${c.path}#${n}`;
+      const k = stable(c.path);
+      const n = seen.get(k) || 0;
+      seen.set(k, n + 1);
+      return `${k}#${n}`;
     };
     const bmap = new Map(base.map((c) => [occurrenceKey(c, seenB), c]));
     const cmap = new Map(current.map((c) => [occurrenceKey(c, seenC), c]));

@@ -1,17 +1,37 @@
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { isBottomBarHidden, usePublishFrameTop } from "@/lib/appFrame";
-import GlobalComposer from "@/components/GlobalComposer";
 import { isNativeCapacitorApp } from "@/lib/native/authDeepLink";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import GiftCelebrationModal from "@/components/GiftCelebrationModal";
 import AnnouncementBar from "@/components/AnnouncementBar";
-import AskAnything from "@/components/AskAnything";
 import PageSEO from "@/components/PageSEO";
 import FeedRightSidebar from "@/components/FeedRightSidebar";
 import FeedLeftSidebar from "@/components/FeedLeftSidebar";
 import ProfileLeftSidebar from "@/components/profile/ProfileLeftSidebar";
-import OnboardingModal from "@/components/OnboardingModal";
+import type { ComponentProps, ComponentType } from "react";
+
+/**
+ * Item 26 (speed step 1, Owner "go" 29 Nov 2026). Measured on the built site: the first download was 1.7 MB of
+ * code (547 KB compressed), and this shell pulled most of the extra into it — the post composer (with the photo
+ * cropper and the whole post list), the comments panel (with the @mention box and the drawer), the sign-up form
+ * (with a calendar) and the help chat (with react-markdown). None of them is on the first screen: each one opens
+ * only when the member taps something, or only in the app, or only on the home page. They now load as their own
+ * files right after the first screen, so it draws first. `quiet` keeps each one's own "nothing to show" while
+ * its file is on the way (Suspense fallback null), so no page ever flashes a loading screen because of them.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function quiet<C extends ComponentType<any>>(load: () => Promise<{ default: C }>) {
+  const L = lazy(load);
+  return function QuietMount(props: ComponentProps<C>) {
+    return <Suspense fallback={null}><L {...props} /></Suspense>;
+  };
+}
+const GlobalComposer = quiet(() => import("@/components/GlobalComposer"));
+const AskAnything = quiet(() => import("@/components/AskAnything"));
+const OnboardingModal = quiet(() => import("@/components/OnboardingModal"));
+const FirstPostPrompt = quiet(() => import("@/components/FirstPostPrompt"));
+const CommentsOverlay = quiet(() => import("@/components/comments/CommentsOverlay"));
 
 /**
  * Suppresses the "add a profile photo" prompt for the CURRENT session only.
@@ -26,13 +46,11 @@ import PageTransition from "@/components/PageTransition";
 import { isOwnProfilePhoto } from "@/lib/profilePhoto";
 import { useAuth } from "@/hooks/core/useAuth";
 import { useSessionEnd } from "@/hooks/core/useSessionEnd";
-import FirstPostPrompt from "@/components/FirstPostPrompt";
 import { shouldOfferFirstPostStep } from "@/lib/firstPost/firstPostNudge";
 import { usePresenceOnline } from "@/lib/presence/online";
 import { useEngagementHeartbeat } from "@/hooks/core/useEngagementHeartbeat";
 import { DashboardProvider, useDashboardContext } from "@/hooks/core/DashboardContext";
 import { CommentsOverlayProvider } from "@/contexts/CommentsOverlayContext";
-import CommentsOverlay from "@/components/comments/CommentsOverlay";
 
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
 import { lazy, Suspense, useEffect, useState } from "react";
