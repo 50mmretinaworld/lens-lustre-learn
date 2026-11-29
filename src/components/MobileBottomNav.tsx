@@ -1,7 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { memberPath, CLAIM_URL_PATH } from "@/lib/urlHelpers";
 import { Home, Trophy, Rss, LogIn, User, Newspaper, BookOpen, FileText } from "lucide-react";
-import { useSiteLogo } from "@/hooks/core/useSiteLogo";
+import { siteLogoIcon, useSiteLogo } from "@/hooks/core/useSiteLogo";
+import { originalOnError } from "@/lib/cdnImage";
 import { useAuth } from "@/hooks/core/useAuth";
 import { motion } from "framer-motion";
 import { footerClasses, homePulse, useFooterStyle } from "@/lib/ui/footerStyle";
@@ -147,7 +148,8 @@ const MobileBottomNav = () => {
                     >
                       {siteLogo ? (
                         <img
-                          src={siteLogo}
+                          src={siteLogoIcon(siteLogo)}
+                          onError={originalOnError(siteLogo)}
                           alt="50mm Retina World"
                           width={44}
                           height={44}
