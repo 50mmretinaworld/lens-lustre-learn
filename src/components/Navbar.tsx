@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { useSiteLogo } from "@/hooks/core/useSiteLogo";
+import { siteLogoIcon, useSiteLogo } from "@/hooks/core/useSiteLogo";
+import { originalOnError } from "@/lib/cdnImage";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { isNativeCapacitorApp } from "@/lib/native/authDeepLink";
 import { useAppBarSpec } from "@/lib/appBar";
@@ -278,7 +279,8 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
                 (2026-08-12), so the image is hidden below lg here. The homepage
                 hero (transparent) still shows the big logo on every width. */}
             <img
-              src={siteLogo}
+              src={siteLogoIcon(siteLogo)}
+              onError={originalOnError(siteLogo)}
               alt="50mm Retina World"
               className={`${transparent ? "h-14 w-14 md:h-20 md:w-20" : "hidden lg:block h-8 w-8 md:h-12 md:w-12"} object-contain`}
             />
