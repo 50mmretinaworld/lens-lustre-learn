@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSiteSetting } from "@/lib/siteSettingsCache";
 import { queryKeys } from "@/lib/queryKeys";
 import { awaitDashboardBootstrap } from "@/lib/dashboardInitGate";
+import { cdnResized } from "@/lib/cdnImage";
 
 const FALLBACK = "/images/logo-fallback.webp";
 
@@ -24,6 +25,15 @@ async function fetchSiteLogo(fresh = false): Promise<string> {
     /* use fallback */
   }
   return FALLBACK;
+}
+
+/**
+ * Speed (Owner "go" 29 Nov 2026), measured live: the site logo is an 80 KB file, and the top bar and the
+ * bottom bar show it at most 80 CSS px. Those two icons load a 240-px copy (sharp on a 3x screen) from the
+ * CDN's resizer; the original stays the fallback if the resizer fails (originalOnError).
+ */
+export function siteLogoIcon(url: string): string {
+  return cdnResized(url, 240);
 }
 
 export function useSiteLogo() {
