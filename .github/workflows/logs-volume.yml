@@ -157,4 +157,14 @@ jobs:
           echo "== I · response codes per 10 minutes (edge_logs)"
           q "SELECT formatDateTime(toStartOfTenMinutes(timestamp), '%m-%d %H:%i') AS at, toString(log_attributes['response.status_code']) AS code, count() AS n FROM logs WHERE $SRC = 'edge_logs' GROUP BY at, code ORDER BY at, n DESC LIMIT 300" \
             && jq -r '.result[]? | "  \(.at) UTC\tcode=\(.code)\t\(.n)"' /tmp/out.json
+          # v8 (Owner 29 Nov: "whatever not proven you have to check first"): WHICH statements timed out, and who ran them.
+          echo "== J · statement-timeout lines: attribute names (to find where the statement text is kept)"
+          q "SELECT arrayStringConcat(arraySort(mapKeys(log_attributes)), ' ') AS k, count() AS n FROM logs WHERE $SRC = 'postgres_logs' AND event_message ILIKE '%statement timeout%' GROUP BY k ORDER BY n DESC LIMIT 5" \
+            && jq -r '.result[]? | "  \(.n)\t\(.k)"' /tmp/out.json
+          echo "== K · statements that timed out (text cut to 160, numbers and quoted values masked), by database user"
+          q "SELECT replaceRegexpAll(replaceRegexpAll(substring(concat(log_attributes['parsed.query'], log_attributes['query'], log_attributes['statement'], log_attributes['parsed.statement'], log_attributes['parsed.internal_query']), 1, 160), '''[^'']*''', '?'), '[0-9]+', '#') AS q, concat(log_attributes['parsed.user_name'], log_attributes['user_name']) AS u, count() AS n FROM logs WHERE $SRC = 'postgres_logs' AND event_message ILIKE '%statement timeout%' AND NOT match(lower(q), '$SECRET') GROUP BY q, u ORDER BY n DESC LIMIT 25" \
+            && jq -r '.result[]? | "  x\(.n)\tuser=\(.u)\t\(.q)"' /tmp/out.json
+          echo "== L · cron jobs that could not start (job startup timeout), by job number"
+          q "SELECT replaceRegexpAll(substring(event_message, 1, 40), '[^0-9 a-z#]', '') AS k, count() AS n FROM logs WHERE $SRC = 'postgres_logs' AND event_message ILIKE '%job startup timeout%' GROUP BY k ORDER BY n DESC LIMIT 15" \
+            && jq -r '.result[]? | "  x\(.n)\t\(.k)"' /tmp/out.json
           echo "Read only: nothing was changed."
