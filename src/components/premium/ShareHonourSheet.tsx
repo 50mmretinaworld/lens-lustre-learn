@@ -27,6 +27,8 @@ interface Props {
   heading?: string;
   /** Opened by the app itself, not by a tap: no error toast — when there is nothing to share, it just closes. */
   quiet?: boolean;
+  /** Quiet mode only: told WHY it closed itself, so the popup can leave a record (UI-8012) instead of vanishing. */
+  onQuietFail?: (reason: "no-photo" | "draw-failed", err?: unknown, photo?: string | null) => void;
 }
 
 type Made = Record<HonourSize, { blob: Blob; url: string }>;
@@ -35,7 +37,7 @@ const SIZE: HonourSize = "story";
 
 const NO_PHOTO = "Choose a Featured photo first: open one of your public photos, tap ⋯ and pick “Set as Featured photo”.";
 
-const ShareHonourSheet = ({ userId, name, handle, onClose, heading, quiet = false }: Props) => {
+const ShareHonourSheet = ({ userId, name, handle, onClose, heading, quiet = false, onQuietFail }: Props) => {
   const [made, setMade] = useState<Made | null>(null);
   const [busy, setBusy] = useState<HonourSize | null>(null);
 
@@ -43,10 +45,14 @@ const ShareHonourSheet = ({ userId, name, handle, onClose, heading, quiet = fals
     let live = true;
     let urls: string[] = [];
     void (async () => {
-      const photo = await resolveHonourPhoto(userId);
+      let photo: string | null = null;
+      try {
+        photo = await resolveHonourPhoto(userId);
+      } catch { /* same as no photo */ }
       if (!live) return;
       if (!photo) {
         if (!quiet) toast({ title: "No photo to share yet", description: NO_PHOTO, variant: "destructive" });
+        else onQuietFail?.("no-photo");
         onClose();
         return;
       }
@@ -59,9 +65,10 @@ const ShareHonourSheet = ({ userId, name, handle, onClose, heading, quiet = fals
         };
         urls = [next.post.url, next.story.url];
         setMade(next);
-      } catch {
+      } catch (e) {
         if (!live) return;
         if (!quiet) toast({ title: "Couldn't make your image", description: HONOUR_IMAGE_FAILED, variant: "destructive" });
+        else onQuietFail?.("draw-failed", e, photo);
         onClose();
       }
     })();
@@ -69,6 +76,8 @@ const ShareHonourSheet = ({ userId, name, handle, onClose, heading, quiet = fals
       live = false;
       urls.forEach((u) => URL.revokeObjectURL(u));
     };
+    // onQuietFail is read once per draw, like onClose's toast text; a new callback identity must not redraw.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, name, handle, onClose, quiet]);
 
   /*

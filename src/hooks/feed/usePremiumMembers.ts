@@ -62,7 +62,11 @@ export function usePremiumMembers(enabled = true) {
   return useQuery({
     queryKey: PREMIUM_MEMBERS_KEY,
     enabled,
-    staleTime: 5 * 60_000,
+    // FRESH on every open (item 21, 29 Nov): with a 5-minute memory one phone showed Sophia's new tick and the
+    // other did not — the database was right, the old list was being re-shown. The last list still paints at
+    // once while the new one loads (react-query keeps it), so the page never goes blank. staleTime 0 = refetch on
+    // every mount (refetchOnMount is on by default for stale data).
+    staleTime: 0,
     retry: false,
     queryFn: async (): Promise<PremiumMember[]> => {
       try {

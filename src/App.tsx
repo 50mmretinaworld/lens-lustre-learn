@@ -405,7 +405,8 @@ const App = () => {
           <Suspense fallback={null}><PhotoUploadBridge /></Suspense>
           <PushNotificationsGate />
           {isNativeCapacitorApp() && <Suspense fallback={null}><AppLinkGate /></Suspense>}
-          {isNativeCapacitorApp() && <Suspense fallback={null}><HonourSharePrompt /></Suspense>}
+          {/* Website AND apps (item 20, 29 Nov): it was apps-only, so the website could never show it. */}
+          <Suspense fallback={null}><HonourSharePrompt /></Suspense>
           <AdFullscreenProvider>
           <AppErrorBoundary>
           <Suspense fallback={allowSuspenseFallback ? <PageLoader /> : null}>
