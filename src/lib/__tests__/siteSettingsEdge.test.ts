@@ -117,6 +117,42 @@ describe("P4 · site_settings from the edge", () => {
   });
 });
 
+describe("Item 23 · one edge read per page, not 2–3", () => {
+  it("a LATER read of a key the edge did not carry does not fetch the whole configuration again", async () => {
+    edgeAnswers(() => json({ version: "v", settings: { a: 1 } }));
+    expect(await cache.getSiteSetting("a")).toBe(1);
+    expect(await cache.getSiteSetting("not_set_1")).toBeNull();
+    expect(await cache.readSiteSettingState("not_set_2")).toEqual({ known: true, value: null });
+    expect(
+      calls.filter((u) => u.includes(EDGE)),
+      "measured live 29 Nov: each page asked /config/site-settings 2–3 times because an unset key re-fetched everything",
+    ).toHaveLength(1);
+    expect(db.queries).toBe(0);
+  });
+
+  it("two batches that start while the first edge read is on its way share that one read", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    edgeAnswers(async () => { await gate; return json({ version: "v", settings: { a: 1, b: 2 } }); });
+    const first = cache.getSiteSetting("a");
+    await new Promise((r) => setTimeout(r, 30)); // the first batch has flushed and is waiting
+    const second = cache.getSiteSetting("b");
+    await new Promise((r) => setTimeout(r, 30));
+    release();
+    expect(await first).toBe(1);
+    expect(await second).toBe(2);
+    expect(calls.filter((u) => u.includes(EDGE))).toHaveLength(1);
+  });
+
+  it("after an admin save (invalidate) a key is read again, never answered from the old copy", async () => {
+    edgeAnswers(() => json({ version: "v", settings: { a: 1 } }));
+    await cache.getSiteSetting("a");
+    cache.invalidateSiteSetting("new_key");
+    edgeAnswers(() => json({ version: "v2", settings: { a: 1, new_key: "saved" } }));
+    expect(await cache.getSiteSetting("new_key")).toBe("saved");
+  });
+});
+
 describe("P4 · every failure falls through to the database", () => {
   const cases: { name: string; reply: () => Response }[] = [
     { name: "503 (the edge's own upstream failure)", reply: () => json({ error: "x" }, 503) },
