@@ -32,7 +32,23 @@ const GlobalComposer = quiet(() => import("@/components/GlobalComposer"));
 const AskAnything = quiet(() => import("@/components/AskAnything"));
 const OnboardingModal = quiet(() => import("@/components/OnboardingModal"));
 const FirstPostPrompt = quiet(() => import("@/components/FirstPostPrompt"));
-const CommentsOverlay = quiet(() => import("@/components/comments/CommentsOverlay"));
+const CommentsOverlayLazy = quiet(() => import("@/components/comments/CommentsOverlay"));
+
+/**
+ * Item 26b (measured live 29 Nov at phone speed): a profile's main photo was asked for at 1.5 s but arrived at
+ * 12.5 s, sharing a slow line with code. The comments panel was mounted on every page, so its file (with the
+ * @mention box and the drawer) downloaded on every page even when nobody opened comments. It now mounts the
+ * first time comments are asked for (a tap, or a comment link in the address) and stays mounted after that,
+ * so closing still animates and the second opening is instant.
+ */
+function CommentsOverlay() {
+  const { subject, isOpen, pendingDeepLink } = useCommentsOverlay();
+  const [wanted, setWanted] = useState(false);
+  useEffect(() => {
+    if (!wanted && (subject !== null || isOpen || pendingDeepLink)) setWanted(true);
+  }, [wanted, subject, isOpen, pendingDeepLink]);
+  return wanted || subject !== null || isOpen || pendingDeepLink ? <CommentsOverlayLazy /> : null;
+}
 
 /**
  * Suppresses the "add a profile photo" prompt for the CURRENT session only.
@@ -51,7 +67,7 @@ import { shouldOfferFirstPostStep } from "@/lib/firstPost/firstPostNudge";
 import { usePresenceOnline } from "@/lib/presence/online";
 import { useEngagementHeartbeat } from "@/hooks/core/useEngagementHeartbeat";
 import { DashboardProvider, useDashboardContext } from "@/hooks/core/DashboardContext";
-import { CommentsOverlayProvider } from "@/contexts/CommentsOverlayContext";
+import { CommentsOverlayProvider, useCommentsOverlay } from "@/contexts/CommentsOverlayContext";
 
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
 import { useEffect, useState } from "react";

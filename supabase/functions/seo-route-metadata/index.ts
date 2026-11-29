@@ -36,6 +36,17 @@ function orThrow<T extends { error: unknown }>(r: T): T {
   if (r.error) throw r.error;
   return r;
 }
+/**
+ * Item 26c (measured live 29 Nov at phone speed): the readable page sits inside #root under the loader, and a
+ * visitor's browser still fetched every list image in it — on /neil.basu eleven 2048-px originals (178–300 KB
+ * each) before the app started, so the profile's own photo arrived at 12.5 s. A list item now names the stored
+ * 600-px copy (thumbnail_urls, the authoritative column — never derived from the file name); a post without one
+ * keeps its original. The single-post page and the share image (ogImage) keep the full photo.
+ */
+function listImage(r: { image_url?: string | null; image_urls?: string[] | null; thumbnail_urls?: string[] | null }): string | undefined {
+  const thumb = Array.isArray(r.thumbnail_urls) ? r.thumbnail_urls[0] : null;
+  return (typeof thumb === "string" && thumb) || r.image_url || r.image_urls?.[0] || undefined;
+}
 /** PostgREST's embedded `table(count)` answers `[{ count: n }]`. Anything else counts as 0. */
 function embeddedCount(v: unknown): number {
   const n = Array.isArray(v) ? (v[0] as { count?: unknown } | undefined)?.count : undefined;
@@ -514,7 +525,7 @@ async function publicPostItems(
   /** Item 23: the one author is already read and checked (resolveProfile), so neither read is repeated. */
   knownAuthor?: { id: string; h: string | null; n: string },
 ) {
-  let q = supabase.from("posts").select("id, content, image_url, user_id, created_at")
+  let q = supabase.from("posts").select("id, content, image_url, thumbnail_urls, user_id, created_at")
     .eq("privacy", "public").eq("indexing_disabled", false)
     .order("created_at", { ascending: false }).limit(limit);
   if (filter.userId) q = q.eq("user_id", filter.userId);
@@ -538,7 +549,7 @@ async function publicPostItems(
     return {
       url: `${SITE_URL()}${postPath(r.id, handle ?? a?.h ?? null)}`,
       title: cap ? `${cap} — photo by ${by}` : `Photo by ${by}`,
-      image: r.image_url || undefined,
+      image: listImage(r),
     };
   });
 }
@@ -609,7 +620,7 @@ async function premiumItems(site: string): Promise<Array<{ url: string; name: st
   });
   return await Promise.all(shown.map(async (b) => {
     const p = byId.get(b.user_id);
-    const photos = () => supabase.from("posts").select("image_url, image_urls")
+    const photos = () => supabase.from("posts").select("image_url, image_urls, thumbnail_urls")
       .eq("user_id", b.user_id).eq("privacy", "public").eq("post_kind", "member");
     const mark = marked.get(b.user_id);
     let post: any = mark ? (await photos().eq("id", mark).maybeSingle()).data : null;
@@ -622,7 +633,7 @@ async function premiumItems(site: string): Promise<Array<{ url: string; name: st
       url: p.custom_url ? `${site}/${p.custom_url}` : `${site}/profile/${b.user_id}`,
       name: String(p.full_name || p.custom_url || "Photographer"),
       line: String(b.citation ?? "").trim() || bioLine,
-      image: post?.image_url || post?.image_urls?.[0] || undefined,
+      image: post ? listImage(post) : undefined,
     };
   }));
 }

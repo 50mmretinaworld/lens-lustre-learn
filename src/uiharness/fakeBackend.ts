@@ -273,6 +273,12 @@ export function installFakeBackend(opts: InstallOptions = {}): void {
       return realFetch(input as RequestInfo, init);
     }
     const path = u.pathname;
+    // Item 29 (speed step 7): every server request a scene makes is counted, so the UI gate can stop a change
+    // that makes a screen ask the server more (tools/uishot/capture.mjs, requests.baseline.json).
+    {
+      const w = window as unknown as { __harnessRequests?: string[] };
+      (w.__harnessRequests ??= []).push(`${method} ${path}`);
+    }
 
     let body: unknown = undefined;
     const raw = init?.body;
