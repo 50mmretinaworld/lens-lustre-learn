@@ -786,6 +786,13 @@ export const ERROR_CATALOG: readonly ErrorCodeEntry[] = [
       "None — it confirms the list is being used rather than ignored, which is the only way to tell a working typeahead from a decorative one.",
   },
   {
+    code: "UI-8012",
+    severity: "warn",
+    description: "The once-only honour popup closed itself before showing a card.",
+    resolution:
+      "`reason` no-photo: member has no Featured or public photo. draw-failed: read `actual`; check `detail.photo` sends CORS for this origin. One row = one member who missed it.",
+  },
+  {
     code: "EDGE-9101",
     severity: "info",
     description:
