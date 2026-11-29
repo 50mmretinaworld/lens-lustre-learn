@@ -9,7 +9,8 @@ import PageSEO from "@/components/PageSEO";
 import FeedRightSidebar from "@/components/FeedRightSidebar";
 import FeedLeftSidebar from "@/components/FeedLeftSidebar";
 import ProfileLeftSidebar from "@/components/profile/ProfileLeftSidebar";
-import type { ComponentProps, ComponentType } from "react";
+// Imported up here, before `quiet` runs: the dev server turns these into plain variables at this line.
+import { lazy, Suspense, type ComponentProps, type ComponentType } from "react";
 
 /**
  * Item 26 (speed step 1, Owner "go" 29 Nov 2026). Measured on the built site: the first download was 1.7 MB of
@@ -53,7 +54,7 @@ import { DashboardProvider, useDashboardContext } from "@/hooks/core/DashboardCo
 import { CommentsOverlayProvider } from "@/contexts/CommentsOverlayContext";
 
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { useGlobalConversionTracker } from "@/hooks/core/useGlobalConversionTracker";
