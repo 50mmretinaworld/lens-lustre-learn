@@ -94,6 +94,26 @@ export function answersBody(heading: string, intro: string, items: ReadableAnswe
   return h;
 }
 
+/** The site's main sections, linked from every page a robot reads (S3: no page is a dead end). */
+export const SITE_SECTIONS: Array<[string, string]> = [
+  ["Photo feed", "/feed"], ["Competitions", "/competitions"], ["Winners", "/winners"], ["Journal", "/journal"],
+  ["Courses", "/courses"], ["Premium Members", "/premium-members"], ["Discover photographers", "/discover"], ["Help and answers", "/help"],
+];
+
+/**
+ * S3 (item 22): a plain page — heading, its paragraphs (empty ones dropped), its own links, then the site's main
+ * sections. Used for detail pages (competition, article, course, featured artist, managed page) and as the floor
+ * for every indexable page that had nothing for a robot to read.
+ */
+export function pageBody(kind: string, heading: string, paras: string[], links: Array<[string, string]>, site: string): string {
+  let h = `<main data-seo-readable="${esc(kind)}"><article><h1>${esc(heading)}</h1>`;
+  for (const p of paras) if (p && p.trim()) h += `<p>${esc(p.trim())}</p>`;
+  if (links.length) h += `<p>${links.map(([label, to]) => `<a href="${esc(site + to)}">${esc(label)}</a>`).join(" · ")}</p>`;
+  h += `</article><nav><ul>${SITE_SECTIONS.map(([label, to]) => `<li><a href="${esc(site + to)}">${esc(label)}</a></li>`).join("")}</ul>`;
+  h += `<a href="${esc(site)}/">50mm Retina World — photography community, competitions and courses</a></nav></main>`;
+  return h;
+}
+
 export interface ReadableItem { url: string; title: string; image?: string }
 
 /** A list page (profile, hashtag): heading, intro and links to its posts. */
