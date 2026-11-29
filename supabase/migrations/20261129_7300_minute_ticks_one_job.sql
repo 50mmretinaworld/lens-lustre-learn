@@ -40,6 +40,7 @@ DECLARE
   t record;
   _calls text := '';
   _ticks text[] := ARRAY[]::text[];
+  _dead text[] := ARRAY[]::text[];
   _fn_ok boolean;
   _job_ok boolean;
 BEGIN
@@ -63,8 +64,14 @@ BEGIN
       _ticks := _ticks || t.job;
       _calls := _calls || format(E'  BEGIN\n    %s\n  EXCEPTION WHEN OTHERS THEN\n    _failed := _failed || jsonb_build_object(%L, SQLSTATE || '' '' || left(SQLERRM, 200));\n  END;\n',
                                  t.call, t.job);
+    ELSIF NOT _fn_ok AND t.job <> 'process-post-jobs'
+          AND EXISTS (SELECT 1 FROM cron.job WHERE jobname = t.job AND command ~* t.pattern) THEN
+      -- The job calls a function this lane does not have, so every run can only fail (staging, 29 Nov:
+      -- mention-groups-tick scheduled, mention_groups_tick() never created there). It did no work; it is
+      -- removed below with the others and not merged.
+      _dead := _dead || t.job;
     ELSIF EXISTS (SELECT 1 FROM cron.job WHERE jobname = t.job) THEN
-      -- The job is scheduled but not as git says (or its function is gone): do not guess, change nothing.
+      -- The job is scheduled but not as git says: do not guess, change nothing.
       -- (No job at all = this lane never ran the tick — staging has email_queue_tick() but no
       -- process-email-queue job — so it is simply not merged here.)
       RAISE EXCEPTION 'MT-7300-PRE-002: % is scheduled but not as expected on this lane (function %, job: %) — nothing changed',
@@ -102,6 +109,10 @@ END
 $fn$;$f$, array_to_string(_ticks, ', '), _calls);
 
   RAISE NOTICE 'MT-7300: minute_ticks() on lane % runs: %', current_setting('p32.lane'), array_to_string(_ticks, ', ');
+  IF array_length(_dead, 1) > 0 THEN
+    RAISE NOTICE 'MT-7300: removed as dead on lane % (job scheduled, function missing — every run failed): %',
+      current_setting('p32.lane'), array_to_string(_dead, ', ');
+  END IF;
 END
 $build$;
 
