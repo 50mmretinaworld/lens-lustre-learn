@@ -17,11 +17,12 @@
 -- The other jobs are removed. The job engine (job-engine-tick) is not touched.
 -- On production 5 process starts a minute become 2.
 --
--- EACH LANE KEEPS EXACTLY WHAT IT RAN. A lane runs a tick today only when both
--- its function and its every-minute job exist (staging, 29 Nov: no @mention
--- groups at all). minute_ticks() is written per lane to call exactly those
--- ticks — nothing starts running that did not run before. A tick whose function
--- exists without its job (or the reverse) refuses the whole apply.
+-- EACH LANE KEEPS EXACTLY WHAT IT RAN. A lane runs a tick today only when its
+-- every-minute job is scheduled as git says and its function exists (staging,
+-- 29 Nov: no @mention groups at all, and email_queue_tick() without the
+-- production-only process-email-queue job). minute_ticks() is written per lane
+-- to call exactly those ticks — nothing starts running that did not run before.
+-- A job that is scheduled but not as git says refuses the whole apply.
 -- The post drain (≤ 20 s budget) runs last, so mail, scheduled posts and
 -- @mention groups go out first, exactly as often as before.
 -- A tick that fails raises the ops alarm 'cron:minute-ticks' (admin alarms),
@@ -62,8 +63,11 @@ BEGIN
       _ticks := _ticks || t.job;
       _calls := _calls || format(E'  BEGIN\n    %s\n  EXCEPTION WHEN OTHERS THEN\n    _failed := _failed || jsonb_build_object(%L, SQLSTATE || '' '' || left(SQLERRM, 200));\n  END;\n',
                                  t.call, t.job);
-    ELSIF _fn_ok OR EXISTS (SELECT 1 FROM cron.job WHERE jobname = t.job) THEN
-      RAISE EXCEPTION 'MT-7300-PRE-002: % is half there on this lane (function %, job: %) — not merged, nothing changed',
+    ELSIF EXISTS (SELECT 1 FROM cron.job WHERE jobname = t.job) THEN
+      -- The job is scheduled but not as git says (or its function is gone): do not guess, change nothing.
+      -- (No job at all = this lane never ran the tick — staging has email_queue_tick() but no
+      -- process-email-queue job — so it is simply not merged here.)
+      RAISE EXCEPTION 'MT-7300-PRE-002: % is scheduled but not as expected on this lane (function %, job: %) — nothing changed',
         t.job, CASE WHEN _fn_ok THEN 'exists' ELSE 'missing' END,
         coalesce((SELECT schedule || ', active=' || active || ', ' || left(regexp_replace(command, '\s+', ' ', 'g'), 80)
                     FROM cron.job WHERE jobname = t.job LIMIT 1), 'missing');
