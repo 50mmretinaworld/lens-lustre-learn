@@ -5,8 +5,9 @@ import { useSiteLogo } from "@/hooks/core/useSiteLogo";
 import { useAuth } from "@/hooks/core/useAuth";
 import { motion } from "framer-motion";
 import { footerClasses, homePulse, useFooterStyle } from "@/lib/ui/footerStyle";
-import { useState, useEffect } from "react";
-import MobileProfileSheet from "@/components/MobileProfileSheet";
+import { Suspense, lazy, useState, useEffect } from "react";
+// Item 26: the sheet (and its drawer library) loads the first time it is opened, not with the first screen.
+const MobileProfileSheet = lazy(() => import("@/components/MobileProfileSheet"));
 import { profilesPublic } from "@/lib/profilesPublic";
 import { isBottomBarHidden } from "@/lib/appFrame";
 import { startPart } from "@/lib/appStart";
@@ -29,6 +30,9 @@ const MobileBottomNav = () => {
   const { pathname } = useLocation();
   const siteLogo = useSiteLogo();
   const [sheetOpen, setSheetOpen] = useState(false);
+  // once opened it stays mounted, so its closing slide still plays
+  const [sheetUsed, setSheetUsed] = useState(false);
+  useEffect(() => { if (sheetOpen) setSheetUsed(true); }, [sheetOpen]);
   const [profileData, setProfileData] = useState<{ avatar_url: string | null; full_name: string | null; custom_url: string | null } | null>(null);
 
   // Classic bar, or the floating one (Admin → Features, apps only): src/lib/ui/footerStyle.ts
@@ -248,7 +252,11 @@ const MobileBottomNav = () => {
         </div>
       </nav>
 
-      <MobileProfileSheet open={sheetOpen} onOpenChange={setSheetOpen} />
+      {(sheetOpen || sheetUsed) && (
+        <Suspense fallback={null}>
+          <MobileProfileSheet open={sheetOpen} onOpenChange={setSheetOpen} />
+        </Suspense>
+      )}
     </>
   );
 };

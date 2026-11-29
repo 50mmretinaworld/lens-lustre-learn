@@ -1,10 +1,11 @@
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, lazy, Suspense } from "react";
 import ProfileLink from "@/components/ProfileLink";
 import { Link } from "react-router-dom";
 import { Cake, Newspaper, Vote, Coins, PartyPopper } from "lucide-react";
 import { useAuth } from "@/hooks/core/useAuth";
 import { useT } from "@/i18n/I18nContext";
-import CompetitionLightbox from "@/components/CompetitionLightbox";
+// Item 26: the voting viewer (with comments and the @mention box) loads when a photo is first opened.
+const CompetitionLightbox = lazy(() => import("@/components/CompetitionLightbox"));
 import UserIdentityBlock from "@/components/UserIdentityBlock";
 import { useRowHandles } from "@/hooks/profile/useMemberHandles";
 import AnonymousSidebarFallback from "@/components/AnonymousSidebarFallback";
@@ -50,6 +51,9 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
   const t = useT();
   const hadUserRef = useRef(false);
   const [lightboxSelection, setLightboxSelection] = useState<{ entryId: string; photoIndex: number } | null>(null);
+  // Item 26: mounted from the first opening on (its file loads then), so closing still animates.
+  const lightboxUsed = useRef(false);
+  if (lightboxSelection !== null) lightboxUsed.current = true;
   const { toggleVote, isVoting } = useCompetitionVoting({ competitionId: "", userId: user?.id });
 
   useCompetitionVoteRealtime({ includeDashboard: true });
@@ -298,7 +302,8 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
       )}
 
       {/* Unified Voting Lightbox */}
-      {votingPhotos.length > 0 && (
+      {votingPhotos.length > 0 && (lightboxSelection !== null || lightboxUsed.current) && (
+        <Suspense fallback={null}>
         <CompetitionLightbox
           images={votingPhotos}
           currentIndex={currentLightboxIndex}
@@ -319,6 +324,7 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
           }}
           competitionPhase="voting"
         />
+        </Suspense>
       )}
     </div>
   );
