@@ -289,6 +289,13 @@ export const onRequest = async (context: Ctx): Promise<Response> => {
     return Response.redirect(url.toString(), 301);
   }
 
+  // S1 one address (docs/SEO_RULES.md, item 22): /neil.basu/ and /neil.basu were two pages to Google, each naming
+  // itself canonical. A page address never ends in "/" — forward it (query kept) to the one without.
+  if ((request.method === "GET" || request.method === "HEAD") && url.pathname.length > 1 && url.pathname.endsWith("/") && !shouldSkip(url.pathname)) {
+    url.pathname = url.pathname.replace(/\/+$/, "") || "/";
+    return Response.redirect(url.toString(), 301);
+  }
+
   const res = await context.next();
 
   // The content-route functions fetch /index.html with x-seo-shell: 1; that

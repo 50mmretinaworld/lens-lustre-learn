@@ -14,11 +14,33 @@ const corsHeaders = {
 
 import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
 import { isPostHandle, postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
-import { answersBody, captionTags, listBody, postBody, snippet } from "./readable.ts"; // B: readable pages
+import { answersBody, captionTags, listBody, pageBody, postBody, snippet } from "./readable.ts"; // B: readable pages
 import { hashtagKey, hashtagPattern } from "../_shared/hashtagRule.ts"; // H1: one hashtag rule
 import { moderatedIds as sharedModeratedIds } from "../_shared/moderated.ts"; // B: one "not offered to search" rule
 import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, faqJsonLd, withOfficialProfiles } from "../_shared/answers.ts"; // AEO: one answer list + official pages
+import { isAppPage, isAppRoute } from "../_shared/appRoutes.ts"; // S2: the one list of real addresses
 const SITE_URL = () => canonicalOrigin();
+
+/**
+ * S2 (docs/SEO_RULES.md, item 22): an address that names nothing answers 404 + noindex, never an empty "OK"
+ * page (Google's "Soft 404"). Called ONLY when the database answered "no such row" — a failed read throws
+ * instead (orThrow), so a database hiccup can never turn a real page into "not found".
+ */
+function missing(meta: Metadata, what: string): false {
+  meta.status = 404;
+  meta.noindex = true;
+  meta.source = `${what}-missing`;
+  return false;
+}
+function orThrow<T extends { error: unknown }>(r: T): T {
+  if (r.error) throw r.error;
+  return r;
+}
+/** S3: plain words from stored HTML / markdown, for the readable page. */
+function plainText(s: unknown, max = 1500): string {
+  const t = String(s ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/[#*_>`]+/g, " ").replace(/\s+/g, " ").trim();
+  return t.length <= max ? t : t.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+}
 const SITE_NAME_FALLBACK = "50mm Retina World";
 const DEFAULT_TITLE = "50mm Retina World — Competitions, Education & Journal for Photographers";
 const DEFAULT_DESC = "Join 50mm Retina World — the ultimate platform for photographers.";
@@ -139,22 +161,28 @@ async function resolveCompetition(slugOrId: string, meta: Metadata, global: any)
   // slug. The journal-article path below always filtered correctly; this one did
   // not, which is exactly the kind of gap that survives because the endpoint
   // "obviously" only serves public pages.
-  let { data } = await supabase
+  const COLS = "id, slug, title, description, cover_image_url, category, starts_at, ends_at, status, prize_info";
+  let { data } = orThrow(await supabase
     .from("competitions")
-    .select("id, slug, title, description, cover_image_url, category, starts_at, ends_at, status")
+    .select(COLS)
     .eq("slug", slugOrId)
     .in("status", PUBLIC_COMPETITION_STATUSES)
-    .maybeSingle();
-  if (!data) {
-    const r = await supabase
+    .maybeSingle());
+  if (!data && /^[0-9a-f-]{36}$/i.test(slugOrId)) {
+    const r = orThrow(await supabase
       .from("competitions")
-      .select("id, slug, title, description, cover_image_url, category, starts_at, ends_at, status")
+      .select(COLS)
       .eq("id", slugOrId)
       .in("status", PUBLIC_COMPETITION_STATUSES)
-      .maybeSingle();
+      .maybeSingle());
     data = r.data;
   }
-  if (!data) return false;
+  if (!data) return missing(meta, "competition");
+  const when = [data.starts_at && `Opens ${String(data.starts_at).slice(0, 10)}`, data.ends_at && `closes ${String(data.ends_at).slice(0, 10)}`].filter(Boolean).join(", ");
+  meta.body = pageBody("competition", data.title, [
+    plainText(data.description), when ? `${when}.` : "", data.category ? `Category: ${data.category}.` : "",
+    plainText(typeof data.prize_info === "string" ? data.prize_info : "", 600),
+  ], [["All competitions", "/competitions"]], SITE_URL());
   meta.title = applyTitleTemplate(data.title, global);
   meta.description = clampDesc(data.description || `${data.title} — photo competition on ${SITE_NAME_FALLBACK}.`);
   if (data.cover_image_url) meta.ogImage = data.cover_image_url;
@@ -177,13 +205,15 @@ async function resolveCompetition(slugOrId: string, meta: Metadata, global: any)
 }
 
 async function resolveJournal(slug: string, meta: Metadata, global: any) {
-  const { data } = await supabase
+  const { data } = orThrow(await supabase
     .from("journal_articles")
-    .select("id, slug, title, excerpt, cover_image_url, published_at, updated_at, author_id, tags, status")
+    .select("id, slug, title, excerpt, cover_image_url, published_at, updated_at, author_id, tags, status, body")
     .eq("slug", slug)
     .eq("status", "published")
-    .maybeSingle();
-  if (!data) return false;
+    .maybeSingle());
+  if (!data) return missing(meta, "journal");
+  meta.body = pageBody("journal", data.title, [plainText(data.excerpt, 400), plainText(data.body, 3000)],
+    [["More from the journal", "/journal"]], SITE_URL());
 
   let authorName = "";
   if (data.author_id) {
@@ -217,13 +247,15 @@ async function resolveJournal(slug: string, meta: Metadata, global: any) {
 }
 
 async function resolveCourse(slug: string, meta: Metadata, global: any) {
-  const { data } = await supabase
+  const { data } = orThrow(await supabase
     .from("courses")
     .select("id, slug, title, description, cover_image_url, difficulty, status")
     .eq("slug", slug)
     .eq("status", "published")
-    .maybeSingle();
-  if (!data) return false;
+    .maybeSingle());
+  if (!data) return missing(meta, "course");
+  meta.body = pageBody("course", data.title, [plainText(data.description, 3000), data.difficulty ? `Level: ${data.difficulty}.` : ""],
+    [["All courses", "/courses"]], SITE_URL());
   meta.title = applyTitleTemplate(data.title, global);
   meta.description = clampDesc(data.description || `${data.title} — photography course on ${SITE_NAME_FALLBACK}.`);
   if (data.cover_image_url) meta.ogImage = data.cover_image_url;
@@ -242,13 +274,15 @@ async function resolveCourse(slug: string, meta: Metadata, global: any) {
 }
 
 async function resolveFeaturedArtist(slug: string, meta: Metadata, global: any) {
-  const { data } = await supabase
+  const { data } = orThrow(await supabase
     .from("featured_artists")
     .select("id, slug, title, artist_name, excerpt, cover_image_url, published_at, is_active")
     .eq("slug", slug)
     .eq("is_active", true)
-    .maybeSingle();
-  if (!data) return false;
+    .maybeSingle());
+  if (!data) return missing(meta, "featured-artist");
+  meta.body = pageBody("featured-artist", data.title,
+    [data.artist_name ? `Featured artist: ${data.artist_name}.` : "", plainText(data.excerpt, 2000)], [], SITE_URL());
   meta.title = applyTitleTemplate(data.title, global);
   meta.description = clampDesc(
     data.excerpt || `${data.artist_name || data.title} — featured artist on ${SITE_NAME_FALLBACK}.`
@@ -271,14 +305,15 @@ async function resolveFeaturedArtist(slug: string, meta: Metadata, global: any) 
 }
 
 async function resolveManagedPage(slug: string, meta: Metadata, global: any) {
-  const { data } = await supabase
+  const { data } = orThrow(await supabase
     .from("site_settings")
     .select("value")
     .eq("key", "managed_pages")
-    .maybeSingle();
-  if (!data?.value || !Array.isArray(data.value)) return false;
+    .maybeSingle());
+  if (!data?.value || !Array.isArray(data.value)) return missing(meta, "managed-page");
   const page = (data.value as any[]).find((p) => p.slug === slug && p.is_published);
-  if (!page) return false;
+  if (!page) return missing(meta, "managed-page");
+  if (!page.noindex) meta.body = pageBody("page", page.title || slug, [plainText(page.content, 4000)], [], SITE_URL());
   meta.title = applyTitleTemplate(page.meta_title || page.title, global);
   meta.description = clampDesc(page.meta_description || "");
   if (page.og_image) meta.ogImage = page.og_image;
@@ -291,12 +326,13 @@ async function resolveManagedPage(slug: string, meta: Metadata, global: any) {
 }
 
 async function resolveProfile(customUrl: string, meta: Metadata, global: any) {
-  const { data } = await supabase
+  const { data } = orThrow(await supabase
     .from("profiles")
     .select("id, full_name, custom_url, bio, avatar_url, indexing_disabled")
     .eq("custom_url", customUrl)
-    .maybeSingle();
-  if (!data) return false; // never 404 here: a one-segment path may be an app route (/feed, /explore …), not a member
+    .maybeSingle());
+  // App pages (/feed, /admin …) never reach here (isAppPage in the router), so no member = no page (S2).
+  if (!data) return missing(meta, "profile");
   // SOW §5.3 — honor per-profile search engine opt-out
   if ((data as any).indexing_disabled === true) {
     meta.noindex = true;
@@ -628,6 +664,33 @@ function resolveHelp(slug: string | undefined, meta: Metadata) {
   meta.source = one ? "help-answer" : "help";
 }
 
+/**
+ * S3 (item 22): the three list pages were empty for robots (Competitions had 80 letters: its title). Each now
+ * lists its public items, the same ones the app lists. Title/description stay the Admin's seo_pages override.
+ */
+async function listCompetitions(meta: Metadata) {
+  const site = SITE_URL();
+  const { data } = orThrow(await supabase.from("competitions").select("id, slug, title, category, ends_at")
+    .in("status", PUBLIC_COMPETITION_STATUSES).order("starts_at", { ascending: false }).limit(40));
+  meta.body = listBody("competitions", "Photography competitions",
+    `Photo competitions on ${SITE_NAME_FALLBACK}: enter, get judged by curators and win.`,
+    (data ?? []).map((c: any) => ({ url: `${site}/competitions/${encodeURIComponent(c.slug || c.id)}`, title: c.category ? `${c.title} — ${c.category}` : c.title })), site);
+}
+async function listJournal(meta: Metadata) {
+  const site = SITE_URL();
+  const { data } = orThrow(await supabase.from("journal_articles").select("slug, title, excerpt")
+    .eq("status", "published").order("published_at", { ascending: false }).limit(40));
+  meta.body = listBody("journal", "The 50mm Retina World Journal", "Articles on photography: craft, stories and ethics.",
+    (data ?? []).map((a: any) => ({ url: `${site}/journal/${encodeURIComponent(a.slug)}`, title: a.excerpt ? `${a.title} — ${snippet(a.excerpt, 140)}` : a.title })), site);
+}
+async function listCourses(meta: Metadata) {
+  const site = SITE_URL();
+  const { data } = orThrow(await supabase.from("courses").select("slug, title, description")
+    .eq("status", "published").order("created_at", { ascending: false }).limit(40));
+  meta.body = listBody("courses", "Photography courses", `Learn photography with courses on ${SITE_NAME_FALLBACK}.`,
+    (data ?? []).map((c: any) => ({ url: `${site}/courses/${encodeURIComponent(c.slug)}`, title: c.description ? `${c.title} — ${snippet(plainText(c.description), 140)}` : c.title })), site);
+}
+
 // --------- Main router ---------
 
 async function resolve(path: string): Promise<Metadata> {
@@ -647,7 +710,8 @@ async function resolve(path: string): Promise<Metadata> {
 
   // Strip query/hash, normalize trailing slash (except root)
   const clean = path.split("?")[0].split("#")[0].replace(/\/+$/, "") || "/";
-  const segments = clean.split("/").filter(Boolean);
+  // Decoded (item 22): the sitemap's /featured-artist/Mukti%20Bhavan… must find the row whose slug has spaces.
+  const segments = clean.split("/").filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
 
   // 2) Dynamic route resolvers
   try {
@@ -672,23 +736,34 @@ async function resolve(path: string): Promise<Metadata> {
     } else if (segments.length === 3 && segments[1] === "post" && segments[2]) {
       // A3 (Owner 7 Nov): /<handle>/post/<id>, the long form of every post address.
       await resolvePost(segments[2], meta, global);
-    } else if (segments[0] === "profile" && segments[1]) {
-      // /profile/:id — just use defaults; ID-based, hard to resolve cleanly
+    } else if (segments[0] === "profile" && segments[1] && segments.length === 2) {
+      // /profile/:id — a real member is forwarded to their name by functions/profile/[id].ts before this runs;
+      // what reaches here is a member without a name (kept, noindex: the name address is the page) or no member.
       meta.source = "profile-id-fallback";
-    } else if (segments.length === 1) {
-      // Single-segment path: could be /:customUrl OR a static page
-      const STATIC_PATHS = new Set([
-        "competitions", "journal", "courses", "featured-artist", "discover",
-        "winners", "certificates", "auth", "login", "signup", "about",
-        "privacy", "terms", "contact", "page", "404",
-      ]);
-      if (!STATIC_PATHS.has(segments[0])) {
-        await resolveProfile(segments[0], meta, global);
-      }
+      meta.noindex = true;
+      if (!/^[0-9a-f-]{36}$/i.test(segments[1])) missing(meta, "profile-id");
+      else if (!orThrow(await supabase.from("profiles").select("id").eq("id", segments[1]).maybeSingle()).data) missing(meta, "profile-id");
+    } else if (segments[0] === "competitions" && segments.length === 1) {
+      await listCompetitions(meta);
+    } else if (segments[0] === "journal" && segments.length === 1) {
+      await listJournal(meta);
+    } else if (segments[0] === "courses" && segments.length === 1) {
+      await listCourses(meta);
+    } else if (segments.length === 1 && !isAppPage(segments[0])) {
+      // Single-segment path that is not an app page: a member's name (S2: no member → 404)
+      await resolveProfile(segments[0], meta, global);
     }
+    // S2: an address no app page can show at all (/a/b/c that matches no route) is "not found".
+    if (!meta.status && !isAppRoute(segments)) missing(meta, "route");
   } catch (e) {
     console.error("[seo-route-metadata] resolver error:", (e as Error).message);
-    // keep meta as-is (defaults or override)
+    // keep meta as-is (defaults or override) — a failed read is never a 404
+  }
+
+  // S3 (item 22): no indexable page is empty for a robot — at least its own title, description and the site's
+  // main sections, in plain words.
+  if (!meta.body && !meta.status && !meta.noindex) {
+    meta.body = pageBody("page", meta.title, [meta.description], [], SITE_URL());
   }
 
   // 3) Global JSON-LD schemas (only on default/home routes — like the SPA does)
