@@ -1069,9 +1069,11 @@ for (const scene of scenes) {
         s.width = "100%";
       }
     });
+    // Item 29: the server requests this scene made (counted by the fake backend), for the request ratchet below.
+    const requests = await page.evaluate(() => /** @type {any} */ (window).__harnessRequests?.slice() ?? []).catch(() => []);
     await page.screenshot({ path: file, fullPage: true });
     if (errors.length) problems += errors.length;
-    rows.push({ scene, viewport: vp.name, file, errors, controls });
+    rows.push({ scene, viewport: vp.name, file, errors, controls, requests });
     await ctx.close();
   }
 }
@@ -1173,6 +1175,44 @@ if (BASELINE_WRITE) {
   }
 } else {
   console.log(`\nno baseline recorded yet at tools/uishot/baseline.json — run with --baseline-write once this run is confirmed correct.`);
+}
+
+/**
+ * ── THE REQUEST RATCHET (item 29, speed step 7; Owner "go" 29 Nov 2026) ──
+ * Meta draws a screen from about one server request; ours took 12–22 (measured live 29 Nov). Every request is
+ * a log line (log data is over the free 1 GB) and ~200 ms of distance on a phone. This records how many
+ * requests each scene makes and, once a recorded count exists for that scene (tools/uishot/requests.baseline.json,
+ * written with --baseline-write like the control baseline), fails when a scene asks MORE than recorded.
+ * Fewer is never a failure — lower the recording in the same PR to lock the gain in.
+ * REPORT-ONLY until the first recording is committed: the counts are printed so their run-to-run steadiness
+ * can be seen before the ratchet is armed.
+ */
+{
+  const REQ_PATH = join(process.cwd(), "tools/uishot/requests.baseline.json");
+  const counts = {};
+  for (const r of rows) counts[`${r.scene}--${r.viewport}`] = (r.requests ?? []).length;
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  console.log(`\nREQUESTS per scene (server calls the screen made; top ${top.length} of ${Object.keys(counts).length}):`);
+  for (const [k, n] of top) console.log(`    ${String(n).padStart(4)}  ${k}`);
+  writeFileSync(join(OUT, "requests-current.json"), JSON.stringify(
+    Object.fromEntries(rows.map((r) => [`${r.scene}--${r.viewport}`, r.requests ?? []])), null, 1) + "\n");
+  if (BASELINE_WRITE) {
+    const merged = existsSync(REQ_PATH) ? { ...JSON.parse(readFileSync(REQ_PATH, "utf8")), ...counts } : counts;
+    writeFileSync(REQ_PATH, JSON.stringify(merged, null, 2) + "\n");
+    console.log(`request baseline written: tools/uishot/requests.baseline.json (${Object.keys(counts).length} keys)`);
+  } else if (existsSync(REQ_PATH)) {
+    const base = JSON.parse(readFileSync(REQ_PATH, "utf8"));
+    const more = Object.entries(counts).filter(([k, n]) => typeof base[k] === "number" && n > base[k]);
+    if (more.length) {
+      problems += more.length;
+      console.log(`\nREQUEST RATCHET (${more.length}) — a screen now asks the server more than its recorded count:`);
+      for (const [k, n] of more) console.log(`    ✗ ${k}: ${n} requests, recorded ${base[k]}`);
+    } else {
+      console.log(`request ratchet: no scene asks more than recorded (${Object.keys(base).length} recorded keys).`);
+    }
+  } else {
+    console.log(`request ratchet: report-only (no tools/uishot/requests.baseline.json yet).`);
+  }
 }
 
 /**
