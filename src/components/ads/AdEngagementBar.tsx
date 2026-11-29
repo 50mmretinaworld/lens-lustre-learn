@@ -52,7 +52,7 @@
  * returned (zero, since an anonymous caller cannot execute it). A tap prompts
  * to sign in rather than failing silently against RLS.
  */
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Copy } from "lucide-react";
 import { toast } from "@/hooks/core/use-toast";
 import { useAuth } from "@/hooks/core/useAuth";
@@ -70,7 +70,9 @@ import {
   shareAd,
   unreactToAd,
 } from "@/lib/ads/adEngagement";
-import AdComments from "@/components/ads/AdComments";
+// Item 26: only the /ad/<id> page draws this thread inline; every feed ad used to carry its code (and the
+// @mention box) in the first download.
+const AdComments = lazy(() => import("@/components/ads/AdComments"));
 import { NO_MEDIA, type SubjectMedia } from "@/lib/posts/subjectMedia";
 
 interface Props {
@@ -205,10 +207,12 @@ const AdEngagementBar = ({ creativeId, media = NO_MEDIA, commentsAlwaysOpen = fa
       {/* Only the /ad/<id> page reaches this — the feed card's thread now
           lives in the shared overlay, opened by onCommentClick above. */}
       {commentsAlwaysOpen && inlineOpen && (
-        <AdComments
-          creativeId={creativeId}
-          onCountChange={reload}
-        />
+        <Suspense fallback={null}>
+          <AdComments
+            creativeId={creativeId}
+            onCountChange={reload}
+          />
+        </Suspense>
       )}
     </>
   );
