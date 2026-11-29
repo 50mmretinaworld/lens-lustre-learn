@@ -114,6 +114,22 @@ let edgeVersion: string | null = null;
  */
 let edgeUnavailable = false;
 
+/**
+ * Item 23 (Owner "go", 29 Nov 2026): measured on the live website, every page
+ * asked `/config/site-settings` 2–3 times. Two causes, both fixed here:
+ *  1. a key the edge does not carry was requested in a LATER batch, found no
+ *     cache entry, and fetched the whole configuration again — although the
+ *     edge's answer had already proved it unset;
+ *  2. a second batch that started while the first edge read was still on its
+ *     way sent its own edge read instead of waiting for the first.
+ * `edgeLoadedAt` remembers when the whole configuration last arrived (so an
+ * absent key is known unset until that copy is stale), and `edgeInFlight`
+ * makes every batch share one edge read. Any invalidate forgets both, so an
+ * admin's save is never answered from the old copy.
+ */
+let edgeLoadedAt = 0;
+let edgeInFlight: Promise<boolean> | null = null;
+
 /** The version string of the last successful edge read, or null. */
 export function siteSettingsVersion(): string | null {
   return edgeVersion;
@@ -126,7 +142,14 @@ export function siteSettingsVersion(): string | null {
  * genuinely unset — which makes `missing` accurate here in a way the keyed
  * query below cannot be.
  */
-async function loadFromEdge(): Promise<boolean> {
+function loadFromEdge(): Promise<boolean> {
+  if (!edgeInFlight) {
+    edgeInFlight = readEdge().finally(() => { edgeInFlight = null; });
+  }
+  return edgeInFlight;
+}
+
+async function readEdge(): Promise<boolean> {
   // The Vite dev server (and the UI-gate harness that runs on it) does not run
   // Pages Functions, so `/config/site-settings` cannot exist there. Asking
   // anyway costs a guaranteed 404 on every page, and the UI gate correctly
@@ -157,6 +180,7 @@ async function loadFromEdge(): Promise<boolean> {
     cache.clear();
     for (const [k, v] of entries) cache.set(k, { value: v ?? null, at: now, missing: false });
     edgeVersion = typeof body.version === "string" ? body.version : null;
+    edgeLoadedAt = now;
     return true;
   } catch {
     // Offline, blocked, or no such origin. The database path handles it.
@@ -230,6 +254,12 @@ async function load(keys: string[], maxAgeMs?: number): Promise<void> {
   const waits: Promise<void>[] = [];
   for (const k of keys) {
     if (isFresh(cache.get(k), now, maxAgeMs)) continue;
+    // The whole configuration arrived from the edge recently and this key was
+    // not in it: it is unset. Asking the edge again would return the same copy.
+    if (!cache.has(k) && edgeLoadedAt > 0 && now - edgeLoadedAt < Math.min(TTL_MS, maxAgeMs ?? TTL_MS)) {
+      cache.set(k, { value: null, at: edgeLoadedAt, missing: false });
+      continue;
+    }
     const pending = inFlight.get(k);
     if (pending) { waits.push(pending); continue; }
     missing.push(k);
@@ -295,10 +325,15 @@ export function invalidateSiteSetting(key?: string) {
   // any key is dropped. Leaving it set would report a configuration the cache
   // no longer holds.
   edgeVersion = null;
+  // Likewise "absent from the last edge copy means unset" stops being true:
+  // a key just dropped after an admin write must be read again.
+  edgeLoadedAt = 0;
 }
 
 /** Test seam: forget that the edge was unavailable. Not used by the app. */
 export function resetSiteSettingsEdgeState() {
   edgeUnavailable = false;
   edgeVersion = null;
+  edgeLoadedAt = 0;
+  edgeInFlight = null;
 }
