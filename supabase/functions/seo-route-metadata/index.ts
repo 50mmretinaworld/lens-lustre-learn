@@ -16,7 +16,7 @@ import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
 import { isPostHandle, postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
 import { answersBody, captionTags, listBody, pageBody, postBody, snippet } from "./readable.ts"; // B: readable pages
 import { hashtagKey, hashtagPattern } from "../_shared/hashtagRule.ts"; // H1: one hashtag rule
-import { moderatedIds as sharedModeratedIds } from "../_shared/moderated.ts"; // B: one "not offered to search" rule
+import { authorCard, moderatedIds as sharedModeratedIds } from "../_shared/moderated.ts"; // B: one "not offered to search" rule
 import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, faqJsonLd, withOfficialProfiles } from "../_shared/answers.ts"; // AEO: one answer list + official pages
 import { isAppPage, isAppRoute } from "../_shared/appRoutes.ts"; // S2: the one list of real addresses
 const SITE_URL = () => canonicalOrigin();
@@ -35,6 +35,11 @@ function missing(meta: Metadata, what: string): false {
 function orThrow<T extends { error: unknown }>(r: T): T {
   if (r.error) throw r.error;
   return r;
+}
+/** PostgREST's embedded `table(count)` answers `[{ count: n }]`. Anything else counts as 0. */
+function embeddedCount(v: unknown): number {
+  const n = Array.isArray(v) ? (v[0] as { count?: unknown } | undefined)?.count : undefined;
+  return typeof n === "number" ? n : 0;
 }
 /** S3: plain words from stored HTML / markdown, for the readable page. */
 function plainText(s: unknown, max = 1500): string {
@@ -86,12 +91,22 @@ function buildCanonical(path: string): string {
   return `${SITE_URL()}${clean}`;
 }
 
+/**
+ * Item 23 (29 Nov 2026): the three SEO settings were read on EVERY call (about 4,000 reads a day, measured on the
+ * live logs). They change only when an admin saves the SEO screen, so a warm function keeps them for 60 s; the
+ * page cache in front of it already holds pages for 5 minutes, so an admin save shows just as soon as before.
+ * Only a good read is kept, so a failed read is retried on the next call.
+ */
+const GLOBALS_TTL_MS = 60_000;
+let globalsCache: { at: number; value: { global: any; pages: any[]; schemas: any[] } } | null = null;
+
 async function loadGlobals(): Promise<{
   global: any;
   pages: any[];
   schemas: any[];
 }> {
-  const { data } = await supabase
+  if (globalsCache && Date.now() - globalsCache.at < GLOBALS_TTL_MS) return globalsCache.value;
+  const { data, error } = await supabase
     .from("site_settings")
     .select("key, value")
     .in("key", ["seo_global", "seo_pages", "seo_schemas"]);
@@ -101,6 +116,7 @@ async function loadGlobals(): Promise<{
     else if (row.key === "seo_pages") out.pages = Array.isArray(row.value) ? row.value : [];
     else if (row.key === "seo_schemas") out.schemas = Array.isArray(row.value) ? row.value : [];
   }
+  if (!error && data) globalsCache = { at: Date.now(), value: out };
   return out;
 }
 
@@ -348,7 +364,9 @@ async function resolveProfile(customUrl: string, meta: Metadata, global: any) {
     meta.source = "profile-moderated";
     return true;
   }
-  const items = (data as any).indexing_disabled === true ? [] : await publicPostItems({ userId: (data as any).id }, customUrl, 24);
+  const me = data as unknown as { id: string; custom_url: string | null; full_name: string | null; indexing_disabled?: boolean };
+  const items = me.indexing_disabled === true ? [] : await publicPostItems({ userId: me.id }, customUrl, 24,
+    { id: me.id, h: me.custom_url ?? null, n: me.full_name || "" });
   // Premium Members (Owner 26 Nov 2026): tell search a Verified member was honoured by the curators.
   const { data: vb } = await supabase.from("user_badges").select("id")
     .eq("user_id", (data as any).id).eq("badge_type", "verified").maybeSingle();
@@ -381,21 +399,19 @@ async function resolveProfile(customUrl: string, meta: Metadata, global: any) {
 }
 
 async function resolvePost(postId: string, meta: Metadata, global: any) {
+  // Item 23 (29 Nov 2026): was 7 reads per post page (post, handle, moderation, name, likes, comments, settings);
+  // now the post carries its two counts, and the author's handle + name + moderation is one read (authorCard).
   const { data } = await supabase
     .from("posts")
-    .select("id, content, image_url, privacy, created_at, indexing_disabled, user_id")
+    .select("id, content, image_url, privacy, created_at, indexing_disabled, user_id, post_reactions(count), post_comments(count)")
     .eq("id", postId)
     .maybeSingle();
   if (!data) { meta.status = 404; meta.noindex = true; meta.source = "post-missing"; return false; }
   // A3: the canonical is the long form /<handle>/post/<id> whenever the author
   // has a valid handle (same rule as src/lib/posts/postPath.ts), so /post/<id>
   // and an old handle both consolidate onto one address.
-  const { data: author } = await supabase
-    .from("profiles")
-    .select("custom_url")
-    .eq("id", (data as any).user_id)
-    .maybeSingle();
-  const handle = (author as any)?.custom_url ?? null;
+  const author = await authorCard(supabase, (data as any).user_id);
+  const handle = author?.custom_url ?? null;
   meta.canonical = `${SITE_URL()}${postPath(data.id, handle)}`;
   meta.ogType = "article";
   meta.source = "post";
@@ -408,19 +424,15 @@ async function resolvePost(postId: string, meta: Metadata, global: any) {
     return true;
   }
   if ((data as any).indexing_disabled === true) meta.noindex = true;
-  const moderated = await moderatedIds([data.user_id]);
-  if (moderated.length) {
+  if (author?.moderated) {
     meta.noindex = true;
     meta.source = "post-author-moderated";
     return true;
   }
 
-  const [{ data: who }, { count: likes }, { count: comments }] = await Promise.all([
-    supabase.from("profiles").select("full_name").eq("id", data.user_id).maybeSingle(),
-    supabase.from("post_reactions").select("post_id", { count: "exact", head: true }).eq("post_id", data.id),
-    supabase.from("post_comments").select("post_id", { count: "exact", head: true }).eq("post_id", data.id),
-  ]);
-  const name = (who as any)?.full_name || (handle ? `@${handle}` : "a photographer");
+  const likes = embeddedCount((data as any).post_reactions);
+  const comments = embeddedCount((data as any).post_comments);
+  const name = author?.full_name || (handle ? `@${handle}` : "a photographer");
   const caption = (data.content || "").trim();
   const tags = captionTags(caption);
   const authorUrl = isPostHandle(handle) ? `${SITE_URL()}/${handle}` : undefined;
@@ -495,7 +507,13 @@ function breadcrumbs(items: Array<[string, string]>): object {
 }
 
 /** Recent public posts of one author (or of a list of ids), newest first, as list items. */
-async function publicPostItems(filter: { userId?: string; ids?: string[] }, handle: string | null, limit: number) {
+async function publicPostItems(
+  filter: { userId?: string; ids?: string[] },
+  handle: string | null,
+  limit: number,
+  /** Item 23: the one author is already read and checked (resolveProfile), so neither read is repeated. */
+  knownAuthor?: { id: string; h: string | null; n: string },
+) {
   let q = supabase.from("posts").select("id, content, image_url, user_id, created_at")
     .eq("privacy", "public").eq("indexing_disabled", false)
     .order("created_at", { ascending: false }).limit(limit);
@@ -505,11 +523,14 @@ async function publicPostItems(filter: { userId?: string; ids?: string[] }, hand
   const list = (rows ?? []) as any[];
   const handles = new Map<string, { h: string | null; n: string }>();
   const ids = [...new Set(list.map((r) => r.user_id))];
-  if (ids.length) {
+  const known = knownAuthor && filter.userId === knownAuthor.id;
+  if (known) {
+    handles.set(knownAuthor.id, { h: knownAuthor.h, n: knownAuthor.n });
+  } else if (ids.length) {
     const { data: ps } = await supabase.from("profiles").select("id, custom_url, full_name").in("id", ids);
     for (const p of (ps ?? []) as any[]) handles.set(p.id, { h: p.custom_url ?? null, n: p.full_name || "" });
   }
-  const hidden = new Set(await moderatedIds(ids));
+  const hidden = new Set(known ? [] : await moderatedIds(ids));
   return list.filter((r) => !hidden.has(r.user_id)).map((r) => {
     const a = handles.get(r.user_id);
     const by = a?.n || (a?.h ? `@${a.h}` : "a photographer");
