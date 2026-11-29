@@ -1202,10 +1202,17 @@ if (BASELINE_WRITE) {
     console.log(`request baseline written: tools/uishot/requests.baseline.json (${Object.keys(counts).length} keys)`);
   } else if (existsSync(REQ_PATH)) {
     const base = JSON.parse(readFileSync(REQ_PATH, "utf8"));
-    const more = Object.entries(counts).filter(([k, n]) => typeof base[k] === "number" && n > base[k]);
+    /**
+     * SLACK, MEASURED (29 Nov 2026): two runs of the same screens (UI-gate runs 46275849838 and 46288466167) gave
+     * identical counts on 266 of 272 scene keys; the other 6 moved by 2–3 (a timer or refetch landing inside or
+     * outside the capture window). The recording is the higher of the two runs, and a scene fails only when it
+     * asks more than that + 3 — one more request than the measured wobble. Lower SLACK only with new measurements.
+     */
+    const SLACK = 3;
+    const more = Object.entries(counts).filter(([k, n]) => typeof base[k] === "number" && n > base[k] + SLACK);
     if (more.length) {
       problems += more.length;
-      console.log(`\nREQUEST RATCHET (${more.length}) — a screen now asks the server more than its recorded count:`);
+      console.log(`\nREQUEST RATCHET (${more.length}) — a screen now asks the server more than its recorded count (+${SLACK}):`);
       for (const [k, n] of more) console.log(`    ✗ ${k}: ${n} requests, recorded ${base[k]}`);
     } else {
       console.log(`request ratchet: no scene asks more than recorded (${Object.keys(base).length} recorded keys).`);
