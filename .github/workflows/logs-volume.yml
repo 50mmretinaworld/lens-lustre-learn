@@ -167,4 +167,19 @@ jobs:
           echo "== L · cron jobs that could not start (job startup timeout), by job number"
           q "SELECT replaceRegexpAll(substring(event_message, 1, 40), '[^0-9 a-z#]', '') AS k, count() AS n FROM logs WHERE $SRC = 'postgres_logs' AND event_message ILIKE '%job startup timeout%' GROUP BY k ORDER BY n DESC LIMIT 15" \
             && jq -r '.result[]? | "  x\(.n)\t\(.k)"' /tmp/out.json
+          # v9 (Owner 29 Nov "go", item 23: fewer requests per screen): WHICH query on the busiest paths repeats, and from
+          # which kind of client. Filter VALUES are masked (only column names and the select list remain), so no member
+          # id, handle or text is printed.
+          echo "== M0 · edge_logs attribute names (to find where query string and user agent are kept)"
+          q "SELECT arrayStringConcat(arraySort(mapKeys(log_attributes)), ' ') AS k, count() AS n FROM logs WHERE $SRC = 'edge_logs' AND log_attributes['request.path'] LIKE '%/rest/%' GROUP BY k ORDER BY n DESC LIMIT 3" \
+            && jq -r '.result[]? | "  \(.n)\t\(.k | .[0:1500])"' /tmp/out.json
+          CLIENT="multiIf(ua ILIKE '%deno%', 'server-function', ua ILIKE '%; wv)%' OR ua ILIKE '%50mmRetina%Android%', 'android-app', ua ILIKE '%iphone%' AND ua NOT ILIKE '%safari%', 'iphone-app', ua ILIKE '%iphone%' OR ua ILIKE '%ipad%', 'iphone-web', ua ILIKE '%android%', 'android-web', ua ILIKE '%bot%' OR ua ILIKE '%crawl%' OR ua ILIKE '%spider%', 'bot', ua ILIKE '%mozilla%', 'desktop-web', ua = '', 'no-agent', concat('other:', substring(ua, 1, 24)))"
+          for P in site_settings profiles profiles_public_data posts post_comments post_reactions user_badges; do
+            echo "== M · /rest/v1/$P: top queries (values masked) by client kind"
+            q "SELECT $CLIENT AS c, log_attributes['request.method'] AS m, replaceRegexpAll(replaceRegexpAll(concat(log_attributes['request.search'], log_attributes['request.query'], log_attributes['request.url']), '^[^?]*\\\\?', ''), '=(eq|neq|in|ilike|like|gt|gte|lt|lte|is|cs|cd|ov|not\\\\.[a-z]+)\\\\.[^&]*', '=\\\\1.?') AS qs, count() AS n FROM (SELECT log_attributes, lower(concat(log_attributes['request.headers.user_agent'], log_attributes['request.headers.user-agent'], log_attributes['request.user_agent'])) AS ua FROM logs WHERE $SRC = 'edge_logs' AND log_attributes['request.path'] = '/rest/v1/$P') GROUP BY c, m, qs ORDER BY n DESC LIMIT 12" \
+              && jq -r '.result[]? | "  \(.n)\t\(.c)\t\(.m) \(.qs | .[0:260])"' /tmp/out.json
+          done
+          echo "== N · all REST + RPC requests by client kind"
+          q "SELECT $CLIENT AS c, count() AS n FROM (SELECT lower(concat(log_attributes['request.headers.user_agent'], log_attributes['request.headers.user-agent'], log_attributes['request.user_agent'])) AS ua FROM logs WHERE $SRC = 'edge_logs') GROUP BY c ORDER BY n DESC LIMIT 15" \
+            && jq -r '.result[]? | "  \(.n)\t\(.c)"' /tmp/out.json
           echo "Read only: nothing was changed."
