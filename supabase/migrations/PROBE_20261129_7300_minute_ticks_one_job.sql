@@ -51,7 +51,7 @@ BEGIN
             WHERE j.active AND j.schedule = '* * * * *' GROUP BY j.jobname ORDER BY j.jobname LOOP
     line := line || format(E'\n  %-22s starts in the last hour: %s', r.jobname, r.starts);
   END LOOP;
-  RAISE NOTICE '5 · every-minute jobs active: %%', (SELECT count(*) FROM cron.job WHERE active AND schedule = '* * * * *'), line;
+  RAISE NOTICE '5 · every-minute jobs active: % %', (SELECT count(*) FROM cron.job WHERE active AND schedule = '* * * * *'), line;
 
   RAISE NOTICE 'RESULT: % · lane %', CASE WHEN _bad = 0 THEN 'PASS' ELSE _bad || ' FAIL' END, current_setting('p32.lane');
 END
