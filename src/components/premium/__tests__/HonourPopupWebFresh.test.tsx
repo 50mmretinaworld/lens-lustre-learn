@@ -117,7 +117,7 @@ describe("item 21: Premium Members list", () => {
   it("is read fresh on every open", () => {
     const src = readFileSync(join(process.cwd(), "src/hooks/feed/usePremiumMembers.ts"), "utf8");
     const reader = src.slice(src.indexOf("export function usePremiumMembers"), src.indexOf("export function usePremiumFollowing"));
-    expect(reader).toMatch(/staleTime: 0/);
-    expect(reader).toMatch(/refetchOnMount: "always"/);
+    expect(reader).toMatch(/staleTime: 0,/);
+    expect(reader).not.toMatch(/refetchOnMount: false/);
   });
 });

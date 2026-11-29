@@ -788,10 +788,9 @@ export const ERROR_CATALOG: readonly ErrorCodeEntry[] = [
   {
     code: "UI-8012",
     severity: "warn",
-    description:
-      "The once-only \"You've been honoured\" popup was due for an honoured member but closed itself before showing a card.",
+    description: "The once-only honour popup closed itself before showing a card.",
     resolution:
-      "Read `reason`: `no-photo` = the member has no Featured photo and no public photo the database could pick (get_premium_members photo_url empty) — ask them to set a Featured photo; `draw-failed` = the photo was found but could not be drawn on the device — read `actual` for the error and check the photo address in `detail.photo` answers with CORS for the page's origin (https://localhost on Android, capacitor://localhost on iPhone, www.50mmretina.com on the website). The popup is marked shown either way, so one row means one member who did not see it.",
+      "`reason` no-photo: member has no Featured or public photo. draw-failed: read `actual`; check `detail.photo` sends CORS for this origin. One row = one member who missed it.",
   },
   {
     code: "EDGE-9101",
