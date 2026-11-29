@@ -23,11 +23,13 @@ export function useFeaturedPostId(userId: string | null | undefined, enabled = t
   });
 }
 
-export function useVerifiedHonour(userId: string | null | undefined, enabled = true) {
+/** `fresh`: no 5-minute memory — read on open and again whenever the page / app comes back (item 20, 29 Nov). */
+export function useVerifiedHonour(userId: string | null | undefined, enabled = true, fresh = false) {
   return useQuery({
     queryKey: queryKeys.premiumHonour(userId ?? ""),
     enabled: enabled && !!userId,
     retry: false,
+    ...(fresh ? { staleTime: 0 } : {}),
     queryFn: () => readVerifiedHonour(userId as string),
   });
 }
