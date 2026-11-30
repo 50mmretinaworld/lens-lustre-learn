@@ -13,6 +13,7 @@ import { useCentreUi } from "@/lib/notifications/centreUi";
 import { useT } from "@/i18n/I18nContext";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import PushPermissionCard from "@/components/notifications/PushPermissionCard";
+import { PageHeader } from "@/components/ui/page-kit";
 
 interface ToggleRowProps {
   icon: React.ReactNode;
@@ -72,7 +73,7 @@ const ToggleRow = ({ icon, label, description, checked, onCheckedChange, disable
         {locked ? (
           <div className="flex items-center gap-1.5">
             <Shield className="w-3.5 h-3.5 text-primary" />
-            <span className="text-[10px] uppercase tracking-wider text-primary font-semibold">{t("notif.alwaysOn")}</span>
+            <span className="text-xs text-primary font-medium">{t("notif.alwaysOn")}</span>
           </div>
         ) : (
           <Switch checked={checked} onCheckedChange={onCheckedChange} disabled={disabled} />
@@ -100,7 +101,7 @@ const ToggleRow = ({ icon, label, description, checked, onCheckedChange, disable
 
 const SectionHeader = ({ title, subtitle }: { title: string; subtitle?: string }) => (
   <div className="pt-6 pb-2 first:pt-0">
-    <h3 className="text-[10px] tracking-[0.25em] uppercase font-semibold text-primary">{title}</h3>
+    <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
     {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
   </div>
 );
@@ -128,17 +129,13 @@ const NotificationSettings = () => {
     <>
       <PageSEO title={t("notif.title")} description={t("notif.subtitle")} />
       <div className="min-h-screen bg-background">
-        <div className="max-w-2xl mx-auto px-4 py-8 sm:py-12">
-          {/* Header */}
-          <div className="flex items-center gap-3 mb-8">
-            <div className="p-2 rounded-xl bg-primary/10">
-              <Bell className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-foreground">{t("notif.title")}</h1>
-              <p className="text-sm text-muted-foreground">{t("notif.subtitle")}</p>
-            </div>
-          </div>
+        <div className="container mx-auto max-w-3xl px-3 py-4 md:px-4 md:py-8">
+          <PageHeader
+            className="mb-4"
+            back={{ to: "/dashboard", label: "Your account" }}
+            title={t("notif.title")}
+            subtitle={t("notif.subtitle")}
+          />
 
           {/* PN4 item 9: only in the app, only when the phone has this app's notifications off */}
           <PushPermissionCard className="mb-6" />

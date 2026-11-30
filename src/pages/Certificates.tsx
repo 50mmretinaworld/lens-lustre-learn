@@ -14,6 +14,8 @@ import type { CertificateType } from "@/lib/generateCertificatePdf";
 import { useT } from "@/i18n/I18nContext";
 import { saveBlob } from "@/lib/saveFile";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
+import { Button } from "@/components/ui/button";
+import { PageHeader, panelCls } from "@/components/ui/page-kit";
 
 
 
@@ -296,80 +298,76 @@ const Certificates = () => {
   return (
     <main className="min-h-screen bg-background text-foreground">
 
-      <div className="container mx-auto py-4 md:py-20 max-w-4xl">
-        <motion.div initial="hidden" animate="visible">
-          <motion.div variants={fadeUp} custom={0} className="mb-4 md:mb-12">
-            <div className="flex items-center gap-3 mb-1 md:mb-2">
-              <div className="w-8 md:w-12 h-px bg-primary" />
-              <span className="text-[9px] md:text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
-                {t("dash.qa.achievements")}
-              </span>
-            </div>
-            <div className="flex items-end justify-between gap-3 flex-wrap">
-              <h1 className="text-xl md:text-5xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
-                {t("wal.my")} <em className="italic text-primary">{t("msheet.certificates")}</em>
-              </h1>
-              {/* OWNER-RULING-2026-09-03-02: the all-types sample-gallery button is
-                  withdrawn for every member. Members preview only their own
-                  eligible/issued certificates via the per-card controls below. */}
-            </div>
+      <div className="container mx-auto max-w-3xl px-3 py-4 md:px-4 md:py-8">
+        <motion.div initial="hidden" animate="visible" className="space-y-4">
+          <motion.div variants={fadeUp} custom={0}>
+            <PageHeader
+              back={{ to: "/dashboard", label: "Your account" }}
+              title={t("msheet.certificates")}
+              subtitle={t("dash.qa.achievements")}
+            />
+            {/* OWNER-RULING-2026-09-03-02: the all-types sample-gallery button is
+                withdrawn for every member. Members preview only their own
+                eligible/issued certificates via the per-card controls below. */}
           </motion.div>
 
           {/* ── Eligible (request-to-generate) ── SOW C-5 */}
           {eligible.length > 0 && (
-            <motion.div variants={fadeUp} custom={1} className="mb-6 md:mb-10">
-              <div className="flex items-center gap-2 mb-3">
-                <FileCheck2 className="h-3.5 w-3.5 text-emerald-500" />
-                <h2 className="text-[10px] md:text-xs tracking-[0.2em] uppercase text-emerald-600 dark:text-emerald-400" style={{ fontFamily: "var(--font-heading)" }}>
-                  {t("cert.availableToRequest")} ({eligible.length})
-                </h2>
-              </div>
-              <div className="space-y-3">
+            <motion.div variants={fadeUp} custom={1}>
+              <h2 className="mb-2 flex items-center gap-2 text-[15px] font-semibold text-emerald-700 dark:text-emerald-400">
+                <FileCheck2 className="h-4 w-4" />
+                {t("cert.availableToRequest")} ({eligible.length})
+              </h2>
+              <div className="space-y-2">
                 {eligible.map((e, i) => (
                   <motion.div
                     key={e.entry_id}
                     variants={fadeUp}
                     custom={i + 2}
-                    className="border border-emerald-500/20 bg-emerald-500/5 rounded-xl md:rounded-none p-3 md:p-5 flex items-center gap-3 md:gap-4"
+                    className="flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-3"
                   >
-                    <div className="shrink-0 w-9 h-9 md:w-11 md:h-11 flex items-center justify-center bg-emerald-500/10 rounded-full ring-1 ring-emerald-500/30">
-                      <Award className="h-4 w-4 md:h-5 md:w-5 text-emerald-600 dark:text-emerald-400" />
+                    <div className="shrink-0 w-10 h-10 flex items-center justify-center bg-emerald-500/10 rounded-full">
+                      <Award className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-sm md:text-base font-light tracking-tight truncate" style={{ fontFamily: "var(--font-display)" }}>
+                      <h3 className="text-sm font-medium truncate">
                         {e.cert_title}
                       </h3>
-                      <p className="text-[10px] md:text-xs text-muted-foreground truncate" style={{ fontFamily: "var(--font-body)" }}>
+                      <p className="text-xs text-muted-foreground truncate">
                         {e.cert_description}
                       </p>
                     </div>
-                    <button
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => openPreview(e.cert_type, e.competition_title, true)}
-                      className="shrink-0 inline-flex items-center gap-1 text-[10px] tracking-[0.15em] uppercase px-2.5 py-2 md:py-2.5 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 transition-all rounded-md md:rounded-none"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="shrink-0"
                       title="Preview before requesting"
+                      aria-label={t("cert.preview")}
                     >
-                      <Eye className="h-3 w-3" />
+                      <Eye />
                       <span className="hidden md:inline">{t("cert.preview")}</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
                       onClick={() => handleRequest(e)}
                       disabled={requesting === e.entry_id}
-                      className="shrink-0 inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-3 py-2 md:px-4 md:py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-wait transition-all duration-300 rounded-md md:rounded-none"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="shrink-0"
                     >
                       {requesting === e.entry_id ? (
                         <>
-                          <Loader2 className="h-3 w-3 animate-spin" />
+                          <Loader2 className="animate-spin" />
                           {t("cert.generating")}
                         </>
                       ) : (
                         <>
-                          <FileCheck2 className="h-3 w-3" />
+                          <FileCheck2 />
                           {t("cert.requestCertificate")}
                         </>
                       )}
-                    </button>
+                    </Button>
                   </motion.div>
                 ))}
               </div>
@@ -377,24 +375,20 @@ const Certificates = () => {
           )}
 
           {certificates.length === 0 && eligible.length === 0 ? (
-            <motion.div variants={fadeUp} custom={1} className="border border-border rounded-xl md:rounded-none p-6 md:p-12 text-center">
-              <Award className="h-8 w-8 md:h-10 md:w-10 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground mb-2" style={{ fontFamily: "var(--font-body)" }}>
+            <motion.div variants={fadeUp} custom={1} className={`${panelCls} px-4 py-8 text-center`}>
+              <Award className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
+              <p className="text-sm font-medium mb-1">
                 {t("cert.noCerts")}
               </p>
-              <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-sm text-muted-foreground">
                 {isNativeIOSApp() ? t("cert.getFirstIos", "Win competitions or complete courses to get your first certificate!") : t("cert.earnFirst")}
               </p>
-              <Link
-                to="/courses"
-                className="inline-block mt-4 text-xs tracking-[0.15em] uppercase px-5 py-3 border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-500 rounded-lg md:rounded-none"
-                style={{ fontFamily: "var(--font-heading)" }}
-              >
-                Browse Courses
-              </Link>
+              <Button asChild variant="outline" size="sm" className="mt-4">
+                <Link to="/courses">Browse Courses</Link>
+              </Button>
             </motion.div>
           ) : certificates.length > 0 ? (
-            <div className="space-y-4">
+            <div className="space-y-2">
               {certificates.map((cert, i) => {
                 const certName = cert.title
                   .replace(" — Completion Certificate", "")
@@ -408,48 +402,51 @@ const Certificates = () => {
                     key={cert.id}
                     variants={fadeUp}
                     custom={i + 1}
-                    className={`group border rounded-xl md:rounded-none backdrop-blur-sm transition-all duration-500 ${
+                    className={`rounded-xl border transition-colors ${
                       cert.is_revoked
                         ? "border-destructive/40 bg-destructive/5"
-                        : "border-border/60 bg-card/40 hover:border-primary/40"
+                        : "border-border bg-card hover:border-primary/40"
                     }`}
                   >
                     {cert.is_revoked && (
-                      <div className="px-3 md:px-6 pt-3 md:pt-4 pb-2 flex items-start gap-2 border-b border-destructive/20">
-                        <Ban className="h-3.5 w-3.5 text-destructive shrink-0 mt-0.5" />
+                      <div className="px-4 pt-3 pb-2 flex items-start gap-2 border-b border-destructive/20">
+                        <Ban className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[9px] md:text-[10px] tracking-[0.2em] uppercase text-destructive font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                            <span className="text-xs text-destructive font-medium">
                               {t("cert.revoked")}
                             </span>
                             {cert.revoked_at && (
-                              <span className="text-[9px] md:text-[10px] text-destructive/70" style={{ fontFamily: "var(--font-body)" }}>
+                              <span className="text-xs text-destructive/70">
                                 · {new Date(cert.revoked_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
                               </span>
                             )}
                           </div>
                           {cert.revoked_reason && (
-                            <p className="text-[10px] md:text-xs text-destructive/80 mt-1 leading-snug" style={{ fontFamily: "var(--font-body)" }}>
+                            <p className="text-xs text-destructive/80 mt-1 leading-snug">
                               {cert.revoked_reason}
                             </p>
                           )}
                         </div>
                       </div>
                     )}
-                    <div className={`p-3 md:p-6 ${cert.is_revoked ? "opacity-70" : ""}`}>
+                    <div className={`px-4 py-3 ${cert.is_revoked ? "opacity-70" : ""}`}>
                       {/* Top row: icon + title + PDF */}
-                      <div className="flex items-center gap-3 md:gap-4 mb-2 md:mb-3">
-                        <div className={`shrink-0 w-9 h-9 md:w-11 md:h-11 flex items-center justify-center rounded-full ring-1 ${
-                          cert.is_revoked
-                            ? "bg-destructive/10 ring-destructive/20"
-                            : "bg-primary/10 ring-primary/20"
+                      <div className="flex items-center gap-3 mb-1.5">
+                        <div className={`shrink-0 w-10 h-10 flex items-center justify-center rounded-full ${
+                          cert.is_revoked ? "bg-destructive/10" : "bg-primary/10"
                         }`}>
-                          <Award className={`h-4 w-4 md:h-5 md:w-5 ${cert.is_revoked ? "text-destructive" : "text-primary"}`} />
+                          <Award className={`h-5 w-5 ${cert.is_revoked ? "text-destructive" : "text-primary"}`} />
                         </div>
-                        <h3 className={`flex-1 min-w-0 text-sm md:text-lg font-light tracking-tight ${cert.is_revoked ? "line-through decoration-destructive/40" : ""}`} style={{ fontFamily: "var(--font-display)" }}>
+                        <h3 className={`flex-1 min-w-0 text-sm font-medium md:text-base ${cert.is_revoked ? "line-through decoration-destructive/40" : ""}`}>
                           {certName}
                         </h3>
-                        <button
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="shrink-0"
+                          aria-label={t("cert.preview")}
                           onClick={() => openIssued({
                             id: cert.id,
                             title: certName,
@@ -461,14 +458,15 @@ const Certificates = () => {
                             verification_token: cert.verification_token,
                           })}
                           disabled={cert.is_revoked}
-                          className="shrink-0 inline-flex items-center gap-1 text-[10px] tracking-[0.15em] uppercase px-2.5 py-1.5 md:px-3 md:py-2 border border-border text-muted-foreground hover:text-primary hover:border-primary/40 transition-all rounded-md md:rounded-none disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-muted-foreground disabled:hover:border-border"
-                          style={{ fontFamily: "var(--font-heading)" }}
                           title={cert.is_revoked ? "This certificate has been revoked" : "Preview certificate"}
                         >
-                          <Eye className="h-3 w-3" />
+                          <Eye />
                           <span className="hidden md:inline">{t("cert.preview")}</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="shrink-0"
                           onClick={async () => {
                             if (cert.is_revoked) return;
                             try {
@@ -496,25 +494,23 @@ const Certificates = () => {
                             }
                           }}
                           disabled={cert.is_revoked}
-                          className="shrink-0 inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-2.5 py-1.5 md:px-3 md:py-2 border border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300 rounded-md md:rounded-none disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-primary"
-                          style={{ fontFamily: "var(--font-heading)" }}
                           title={cert.is_revoked ? "Revoked certificates cannot be downloaded" : "Download PDF"}
                         >
-                          <Download className="h-3 w-3" />
+                          <Download />
                           PDF
-                        </button>
+                        </Button>
                       </div>
 
                       {/* Description */}
                       {cert.description && (
-                        <p className="text-[11px] md:text-xs text-muted-foreground mb-2 md:mb-3 ml-12 md:ml-[60px]" style={{ fontFamily: "var(--font-body)" }}>
+                        <p className="text-xs text-muted-foreground mb-2 ml-[52px]">
                           {cert.description}
                         </p>
                       )}
 
                       {/* Bottom meta row: Date | Cert ID (center) | Share */}
-                      <div className="ml-12 md:ml-[60px] flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                      <div className="ml-[52px] flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
                           <Calendar className="h-3 w-3" />
                           {new Date(cert.issued_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
                         </span>
@@ -525,7 +521,7 @@ const Certificates = () => {
                                 toast({ title: t("common.copied"), description: t("cert.idCopied") });
                               });
                             }}
-                            className={`inline-flex items-center gap-1 font-mono hover:bg-primary/10 transition-colors cursor-pointer text-[9px] md:text-[10px] px-1.5 py-0.5 rounded border ${
+                            className={`inline-flex items-center gap-1 font-mono hover:bg-primary/10 transition-colors cursor-pointer text-[11px] px-1.5 py-0.5 rounded-md border ${
                               cert.is_revoked
                                 ? "text-destructive border-destructive/30"
                                 : "text-primary border-primary/30"
@@ -549,10 +545,10 @@ const Certificates = () => {
                             });
                           }}
                           disabled={cert.is_revoked}
-                          className="inline-flex items-center gap-1 text-[10px] tracking-[0.1em] uppercase text-muted-foreground hover:text-primary transition-colors cursor-pointer p-1.5 md:p-0 rounded-full md:rounded-none hover:bg-primary/10 md:hover:bg-transparent disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-muted-foreground"
-                          style={{ fontFamily: "var(--font-heading)" }}
+                          className="inline-flex items-center gap-1 rounded-md p-1.5 text-xs text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                          aria-label={t("jart.share")}
                         >
-                          <Share2 className="h-3.5 w-3.5 md:h-3 md:w-3" />
+                          <Share2 className="h-3.5 w-3.5" />
                           <span className="hidden md:inline">{t("jart.share")}</span>
                         </button>
                       </div>

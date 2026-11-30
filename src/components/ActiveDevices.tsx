@@ -61,7 +61,7 @@ function DeviceCard({
             <Clock className="h-2.5 w-2.5" /> Last active {lastActive}
           </span>
         </div>
-        <span className="text-[9px] text-muted-foreground/50" style={bodyFont}>
+        <span className="text-[11px] text-muted-foreground/50" style={bodyFont}>
           First seen {firstSeen}
         </span>
       </div>

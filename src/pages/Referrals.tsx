@@ -19,6 +19,7 @@ import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useT } from "@/i18n/I18nContext";
 import { displayName } from "@/lib/displayName";
+import { PageHeader } from "@/components/ui/page-kit";
 
 
 interface Referral {
@@ -162,21 +163,20 @@ const Referrals = () => {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="max-w-4xl mx-auto py-3 md:py-10">
-<motion.div initial="hidden" animate="visible" custom={0} variants={fadeUp}>
-          <h1 className="text-xl md:text-4xl font-light mt-3 md:mt-6 mb-1 md:mb-2" style={{ fontFamily: "var(--font-display)" }}>
-            {t("ref.invite")} <em className="italic text-primary">{t("menu.friends")}</em>
-          </h1>
-          <p className="text-xs md:text-sm text-muted-foreground mb-4 md:mb-8">
-            {t("ref.subtitle")}
-          </p>
+      <div className="container mx-auto max-w-3xl px-3 py-4 md:px-4 md:py-8">
+        <motion.div initial="hidden" animate="visible" custom={0} variants={fadeUp} className="mb-4">
+          <PageHeader
+            back={{ to: "/dashboard", label: "Your account" }}
+            title={`${t("ref.invite")} ${t("menu.friends")}`}
+            subtitle={t("ref.subtitle")}
+          />
         </motion.div>
 
         {/* Referral Link Card */}
         <motion.div initial="hidden" animate="visible" custom={1} variants={fadeUp}>
-          <Card className="mb-4 md:mb-8 border-primary/20 rounded-xl md:rounded-lg">
+          <Card className="mb-4 rounded-xl shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm tracking-[0.15em] uppercase flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+              <CardTitle className="text-sm flex items-center gap-2">
                 <LinkIcon className="h-4 w-4 text-primary" />
                 {t("ref.yourLink")}
               </CardTitle>
@@ -189,15 +189,15 @@ const Referrals = () => {
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={handleCopy} disabled={!referralCode}>
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                    <span className="ml-1.5 text-xs uppercase tracking-wider">{copied ? t("common.copied") : t("common.copy")}</span>
+                    <span className="ml-1.5 text-xs">{copied ? t("common.copied") : t("common.copy")}</span>
                   </Button>
                   <Button size="sm" onClick={handleShare} disabled={!referralCode}>
                     <Share2 className="h-4 w-4" />
-                    <span className="ml-1.5 text-xs uppercase tracking-wider">{t("jart.share")}</span>
+                    <span className="ml-1.5 text-xs">{t("jart.share")}</span>
                   </Button>
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-3">
+              <p className="text-xs text-muted-foreground mt-3">
                 Your code: <span className="font-mono font-bold text-primary">{referralCode || "..."}</span>
               </p>
 
@@ -205,7 +205,7 @@ const Referrals = () => {
 
               {/* Invite by Email */}
               <div>
-                <Label className="text-xs uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+                <Label className="text-xs text-muted-foreground mb-2 flex items-center gap-1.5">
                   <Mail className="h-3.5 w-3.5" />
                   {t("ref.inviteViaEmail")}
                 </Label>
@@ -220,10 +220,10 @@ const Referrals = () => {
                   />
                   <Button size="sm" onClick={handleEmailInvite} disabled={!inviteEmail.trim() || !referralCode || sendingInvite} className="gap-1.5">
                     <Send className="h-4 w-4" />
-                    <span className="text-xs uppercase tracking-wider">{t("ref.sendInvite")}</span>
+                    <span className="text-xs">{t("ref.sendInvite")}</span>
                   </Button>
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-1.5">
+                <p className="text-xs text-muted-foreground mt-1.5">
                   Enter one or more email addresses separated by commas. Opens your email client with a pre-filled invitation.
                 </p>
               </div>
@@ -232,30 +232,30 @@ const Referrals = () => {
         </motion.div>
 
         {/* Stats */}
-        <motion.div initial="hidden" animate="visible" custom={2} variants={fadeUp} className="grid grid-cols-3 gap-2 md:gap-4 mb-4 md:mb-8">
-          <Card className="rounded-xl md:rounded-lg">
+        <motion.div initial="hidden" animate="visible" custom={2} variants={fadeUp} className="grid grid-cols-3 gap-2 mb-4">
+          <Card className="rounded-xl shadow-none">
             <CardContent className="pt-4 md:pt-6 text-center px-2 md:px-6">
               <UserPlus className="h-5 w-5 md:h-8 md:w-8 mx-auto mb-1 md:mb-2 text-primary/60" />
-              <div className="text-lg md:text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{referrals.length}</div>
-              <p className="text-[9px] md:text-xs text-muted-foreground uppercase tracking-wider mt-0.5 md:mt-1" style={{ fontFamily: "var(--font-heading)" }}>
+              <div className="text-lg md:text-2xl font-semibold tabular-nums">{referrals.length}</div>
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {t("ref.invites")}
               </p>
             </CardContent>
           </Card>
-          <Card className="rounded-xl md:rounded-lg">
+          <Card className="rounded-xl shadow-none">
             <CardContent className="pt-4 md:pt-6 text-center px-2 md:px-6">
               <Gift className="h-5 w-5 md:h-8 md:w-8 mx-auto mb-1 md:mb-2 text-primary/60" />
-              <div className="text-lg md:text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{rewardedCount}</div>
-              <p className="text-[9px] md:text-xs text-muted-foreground uppercase tracking-wider mt-0.5 md:mt-1" style={{ fontFamily: "var(--font-heading)" }}>
+              <div className="text-lg md:text-2xl font-semibold tabular-nums">{rewardedCount}</div>
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {t("ref.rewards")}
               </p>
             </CardContent>
           </Card>
-          <Card className="rounded-xl md:rounded-lg">
+          <Card className="rounded-xl shadow-none">
             <CardContent className="pt-4 md:pt-6 text-center px-2 md:px-6">
               <DollarSign className="h-5 w-5 md:h-8 md:w-8 mx-auto mb-1 md:mb-2 text-primary/60" />
-              <div className="text-lg md:text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{formatUSDFixed(totalRewards)}</div>
-              <p className="text-[9px] md:text-xs text-muted-foreground uppercase tracking-wider mt-0.5 md:mt-1" style={{ fontFamily: "var(--font-heading)" }}>
+              <div className="text-lg md:text-2xl font-semibold tabular-nums">{formatUSDFixed(totalRewards)}</div>
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {t("ref.earned")}
               </p>
             </CardContent>
@@ -264,9 +264,9 @@ const Referrals = () => {
 
         {/* Referrals Table */}
         <motion.div initial="hidden" animate="visible" custom={3} variants={fadeUp}>
-          <Card className="rounded-xl md:rounded-lg">
+          <Card className="rounded-xl shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm tracking-[0.15em] uppercase flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+              <CardTitle className="text-sm flex items-center gap-2">
                 <Users className="h-4 w-4 text-primary" />
                 {t("ref.invitedFriends")}
               </CardTitle>
@@ -281,10 +281,10 @@ const Referrals = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-[10px] uppercase tracking-wider">{t("ref.friend")}</TableHead>
-                      <TableHead className="text-[10px] uppercase tracking-wider">{t("ref.status")}</TableHead>
-                      <TableHead className="text-[10px] uppercase tracking-wider">{t("ref.reward")}</TableHead>
-                      <TableHead className="text-[10px] uppercase tracking-wider">{t("ref.joined")}</TableHead>
+                      <TableHead className="text-xs">{t("ref.friend")}</TableHead>
+                      <TableHead className="text-xs">{t("ref.status")}</TableHead>
+                      <TableHead className="text-xs">{t("ref.reward")}</TableHead>
+                      <TableHead className="text-xs">{t("ref.joined")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -292,7 +292,7 @@ const Referrals = () => {
                       <TableRow key={r.id}>
                         <TableCell className="text-sm"><span className="inline-flex items-center gap-1">{r.referred_name}<AutoBadge userId={r.referred_id} only="verified" /></span></TableCell>
                         <TableCell>
-                          <Badge variant={r.status === "rewarded" ? "default" : "secondary"} className="text-[9px] uppercase tracking-wider">
+                          <Badge variant={r.status === "rewarded" ? "default" : "secondary"} className="text-[11px]">
                             {r.status === "rewarded" ? "Rewarded" : "Pending"}
                           </Badge>
                         </TableCell>
@@ -313,22 +313,22 @@ const Referrals = () => {
 
         {/* How it works */}
         <motion.div initial="hidden" animate="visible" custom={4} variants={fadeUp} className="mt-4 md:mt-8">
-          <Card className="bg-muted/30 rounded-xl md:rounded-lg">
+          <Card className="bg-muted/30 rounded-xl shadow-none">
             <CardContent className="pt-6">
-              <h3 className="text-xs tracking-[0.2em] uppercase font-semibold mb-4" style={{ fontFamily: "var(--font-heading)" }}>
+              <h3 className="text-xs font-semibold mb-4">
                 {t("ref.howItWorks")}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm text-muted-foreground">
                 <div className="flex gap-3">
-                  <span className="text-2xl font-bold text-primary/30" style={{ fontFamily: "var(--font-display)" }}>1</span>
+                  <span className="text-2xl font-bold text-primary/30">1</span>
                   <p>{t("ref.step1")}</p>
                 </div>
                 <div className="flex gap-3">
-                  <span className="text-2xl font-bold text-primary/30" style={{ fontFamily: "var(--font-display)" }}>2</span>
+                  <span className="text-2xl font-bold text-primary/30">2</span>
                   <p>{t("ref.step2")}</p>
                 </div>
                 <div className="flex gap-3">
-                  <span className="text-2xl font-bold text-primary/30" style={{ fontFamily: "var(--font-display)" }}>3</span>
+                  <span className="text-2xl font-bold text-primary/30">3</span>
                   <p>{t("ref.step3")}</p>
                 </div>
               </div>
