@@ -1,12 +1,6 @@
 {
   "$comment": "One modern style ratchet (Owner 30 Nov 2026). Per-file counts of old-style marks; a count may only go DOWN. Lower entries with `node scripts/style-ratchet.mjs --write`. Rule and kinds: scripts/style-ratchet.mjs. Test: src/__tests__/oneStyleSiteWide.test.ts.",
   "files": {
-    "src/components/ActiveDevices.tsx": {
-      "caps": 0,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 1
-    },
     "src/components/AdminGiftCredit.tsx": {
       "caps": 16,
       "sharp": 17,
@@ -1418,10 +1412,10 @@
       "tiny": 0
     },
     "src/pages/Certificates.tsx": {
-      "caps": 18,
-      "sharp": 9,
-      "handBtn": 3,
-      "tiny": 4
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
     },
     "src/pages/CompetitionDetail.tsx": {
       "caps": 22,
@@ -1463,12 +1457,6 @@
       "caps": 2,
       "sharp": 0,
       "handBtn": 0,
-      "tiny": 0
-    },
-    "src/pages/Dashboard.tsx": {
-      "caps": 0,
-      "sharp": 0,
-      "handBtn": 2,
       "tiny": 0
     },
     "src/pages/Discover.tsx": {
@@ -1585,22 +1573,10 @@
       "handBtn": 0,
       "tiny": 0
     },
-    "src/pages/NotificationSettings.tsx": {
-      "caps": 4,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 0
-    },
     "src/pages/Notifications.tsx": {
       "caps": 6,
       "sharp": 1,
       "handBtn": 0,
-      "tiny": 0
-    },
-    "src/pages/OfflineSettings.tsx": {
-      "caps": 0,
-      "sharp": 0,
-      "handBtn": 1,
       "tiny": 0
     },
     "src/pages/PostDetail.tsx": {
@@ -1620,12 +1596,6 @@
       "sharp": 8,
       "handBtn": 1,
       "tiny": 23
-    },
-    "src/pages/Referrals.tsx": {
-      "caps": 30,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 4
     },
     "src/pages/ResetPassword.tsx": {
       "caps": 12,
@@ -1650,12 +1620,6 @@
       "sharp": 1,
       "handBtn": 0,
       "tiny": 0
-    },
-    "src/pages/Wallet.tsx": {
-      "caps": 87,
-      "sharp": 10,
-      "handBtn": 12,
-      "tiny": 22
     },
     "src/pages/Winners.tsx": {
       "caps": 12,

@@ -5,7 +5,8 @@
  */
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
-import { CloudOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageHeader, Panel } from "@/components/ui/page-kit";
 import PageSEO from "@/components/PageSEO";
 import { useAuth } from "@/hooks/core/useAuth";
 import {
@@ -45,20 +46,15 @@ export default function OfflineSettings() {
     <>
       <PageSEO title="Saved for no internet" description="Videos kept on this phone for when there is no internet." />
       <div className="min-h-screen bg-background">
-        <div className="max-w-2xl mx-auto px-4 py-8 sm:py-12">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="p-2 rounded-xl bg-primary/10">
-              <CloudOff className="w-5 h-5 text-primary" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-foreground">Saved for no internet</h1>
-              <p className="text-sm text-muted-foreground">
-                Feed videos that play while you scroll are saved on this phone (the first part of each, in small size), so they play again with no internet.
-              </p>
-            </div>
-          </div>
+        <div className="container mx-auto max-w-3xl px-3 py-4 md:px-4 md:py-8">
+          <PageHeader
+            className="mb-4"
+            back={{ to: "/dashboard", label: "Your account" }}
+            title="Saved for no internet"
+            subtitle="Feed videos that play while you scroll are saved on this phone (the first part of each, in small size), so they play again with no internet."
+          />
 
-          <div className="space-y-6 rounded-xl border border-border p-4">
+          <Panel className="space-y-6 p-4">
             <div>
               <label htmlFor="video-budget" className="block text-sm font-medium text-foreground">Space for saved videos</label>
               <select
@@ -89,19 +85,19 @@ export default function OfflineSettings() {
               </span>
             </label>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => void remove()}
               disabled={removing || usage.videos === 0}
-              className="rounded-md border border-border px-3 py-2 text-sm text-foreground disabled:opacity-50"
             >
               Remove saved videos
-            </button>
+            </Button>
 
             <p className="text-xs text-muted-foreground">
               Course lesson videos play from YouTube, so they need a connection.
             </p>
-          </div>
+          </Panel>
         </div>
       </div>
     </>
