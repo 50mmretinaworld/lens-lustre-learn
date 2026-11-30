@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Monitor, Smartphone, Tablet, LogOut, Loader2, Clock, Shield } from "lucide-react";
 import { useUserDevices, useRemoveDevice, type UserDevice } from "@/hooks/profile/useUserDevices";
@@ -7,7 +8,6 @@ import { toast } from "@/hooks/core/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import { declareSignOut } from "@/lib/sessionLossRecorder";
 
-const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
 
 function DeviceIcon({ type }: { type: string | null }) {
@@ -30,7 +30,7 @@ function DeviceCard({
 
   return (
     <div
-      className={`border rounded-sm p-4 flex items-start gap-4 transition-colors ${
+      className={`border rounded-md p-4 flex items-start gap-4 transition-colors ${
         device.is_current
           ? "border-primary/50 bg-primary/5"
           : "border-border bg-muted/10 hover:border-border/80"
@@ -46,8 +46,8 @@ function DeviceCard({
           </span>
           {device.is_current && (
             <span
-              className="text-[8px] tracking-[0.15em] uppercase px-1.5 py-0.5 bg-primary/15 text-primary border border-primary/30 rounded-sm"
-              style={headingFont}
+              className="text-[10px] font-medium px-1.5 py-0.5 bg-primary/15 text-primary border border-primary/30 rounded-md"
+             
             >
               This Device
             </span>
@@ -66,15 +66,17 @@ function DeviceCard({
         </span>
       </div>
       {!device.is_current && (
-        <button
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
           onClick={onRemove}
           disabled={removing}
-          className="flex-shrink-0 inline-flex items-center gap-1 text-[9px] tracking-[0.15em] uppercase px-2.5 py-1.5 border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
-          style={headingFont}
+          className="h-8 shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
         >
-          {removing ? <Loader2 className="h-3 w-3 animate-spin" /> : <LogOut className="h-3 w-3" />}
+          {removing ? <Loader2 className="animate-spin" /> : <LogOut />}
           Remove
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -112,8 +114,8 @@ export default function ActiveDevices({ userId }: { userId: string }) {
 
   if (isLoading) {
     return (
-      <div className="border border-border p-4 md:p-5">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-3" style={headingFont}>
+      <div className="rounded-xl border border-border bg-card p-4">
+        <span className="text-[15px] font-semibold text-foreground block mb-3">
           <Shield className="h-3 w-3 inline mr-1.5" />Active Devices
         </span>
         <div className="flex items-center justify-center py-6">
@@ -124,21 +126,23 @@ export default function ActiveDevices({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="border border-border p-4 md:p-5">
+    <div className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground flex items-center gap-1.5" style={headingFont}>
+        <span className="text-[15px] font-semibold text-foreground flex items-center gap-1.5">
           <Shield className="h-3 w-3" />Active Devices
         </span>
         {devices && devices.length > 1 && (
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={handleSignOutAll}
             disabled={signingOutAll}
-            className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-2.5 py-1.5 border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
-            style={headingFont}
+            className="h-8 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
-            {signingOutAll ? <Loader2 className="h-3 w-3 animate-spin" /> : <LogOut className="h-3 w-3" />}
-            Sign Out All Other Devices
-          </button>
+            {signingOutAll ? <Loader2 className="animate-spin" /> : <LogOut />}
+            Sign out other devices
+          </Button>
         )}
       </div>
 

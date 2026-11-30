@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Eye, UserPlus, Heart, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
 
 const formatNum = (n: number) => {
@@ -48,17 +47,17 @@ const ProfileAnalytics = ({ userId, createdAt }: Props) => {
   ];
 
   return (
-    <div className="border border-border p-6 space-y-4">
-      <h3 className="text-[11px] tracking-[0.2em] uppercase text-foreground flex items-center gap-2" style={headingFont}>
+    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+      <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
         <BarChart3 className="h-3.5 w-3.5 text-primary" />
         Profile Insights
       </h3>
       <div className="grid grid-cols-2 gap-3">
         {stats.map((stat) => (
-          <div key={stat.label} className="p-3 bg-muted/30 border border-border rounded-sm">
+          <div key={stat.label} className="p-3 bg-muted/30 border border-border rounded-md">
             <div className="flex items-center gap-2 mb-1">
               <stat.icon className={`h-3.5 w-3.5 ${stat.color}`} />
-              <span className="text-[9px] tracking-[0.12em] uppercase text-muted-foreground" style={headingFont}>{stat.label}</span>
+              <span className="text-xs text-muted-foreground">{stat.label}</span>
             </div>
             <p className="text-lg font-light tracking-tight" style={bodyFont}>
               {loading ? "—" : stat.value}

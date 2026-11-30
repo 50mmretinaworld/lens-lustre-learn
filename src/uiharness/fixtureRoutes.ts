@@ -96,6 +96,10 @@ const EMPTY_BY_DESIGN: Record<string, string> = {
   // Nobody has blocked anyone — the ordinary state; the feed filter is a no-op.
   user_blocks: "a member who has blocked nobody; the ordinary case",
   friendships: "no pending request and no accepted edge in this fixture set",
+  // "Your account" home (Owner 30 Nov 2026) shows Profile insights, which COUNT these two tables (HEAD requests).
+  // Zero is the honest state for the harness member: nobody has opened the profile and they have reacted to nothing.
+  profile_views: "nobody has viewed the harness member's profile yet; insights show 0",
+  image_reactions: "the harness member has reacted to no photos; insights show 0",
   /*
    * ── post_videos, added 2026-10-10 with VID-1 part 2 (#385). ───────────────
    *
