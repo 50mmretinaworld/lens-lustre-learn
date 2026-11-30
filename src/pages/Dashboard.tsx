@@ -39,9 +39,15 @@ import { useUserEntriesInfinite } from "@/hooks/competition/useUserEntries";
 import InfiniteScrollSentinel from "@/components/InfiniteScrollSentinel";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
-import { useT } from "@/i18n/I18nContext";
+import { useI18n, useT } from "@/i18n/I18nContext";
+import { LANGS } from "@/i18n/translations";
+import { Chip, PageHeader, Panel } from "@/components/ui/page-kit";
+import { ACCOUNT_ICONS, AccountCards, AccountSearch, type AccountCard, type SearchItem } from "@/components/account/AccountHome";
 import { memberPhotoSrc } from "@/lib/photoProtection";
 import MemberText from "@/components/MemberText";
+import { PanelSection, SettingsCard, SettingsLinkRow, SettingsSection } from "@/components/settings/SettingsSection";
+import { Button } from "@/components/ui/button";
+import { PreferencesSettings, PrivacySettings } from "@/components/settings/AppPreferencesSettings";
 /* ───── animation helpers ───── */
 /*
  * F-99 — STARTS VISIBLE, AND KEEPS ITS EXIT. A tab panel is page body: it is
@@ -62,14 +68,8 @@ interface UserRole { role: string; created_at: string; }
 interface ImageReport { photo_index: number; scores: { score: number; feedback: string | null }[]; comments: string[]; avg: number | null; }
 interface CompGroup { competition_id: string; competition_slug: string | null; competition_title: string; competition_status: string; competition_current_round: string | null; competition_cover: string | null; entries: MyCompEntry[]; all_tags: { label: string; color: string; icon?: string; image_url?: string | null }[]; has_certificate: boolean; certificate_id: string | null; }
 
-type TabKey = "overview" | "submissions" | "social" | "settings";
-
-const TABS: { key: TabKey; labelKey: string; icon: React.ElementType; }[] = [
-  { key: "overview", labelKey: "dash.overview", icon: TrendingUp },
-  { key: "submissions", labelKey: "menu.mySubmissions", icon: ImageIcon },
-  { key: "social", labelKey: "dash.social", icon: Users },
-  { key: "settings", labelKey: "profile.settings", icon: Settings },
-];
+// Pages of "Your account" (Owner 30 Nov 2026: Google hub — no tab menu; ?tab= keeps old links working).
+type TabKey = "overview" | "submissions" | "social" | "settings" | "preferences";
 
 /* ================================================================ */
 // Premium Members 4b: a follow asked for before joining is done once here (Sign-up lands on /dashboard). On demand (P13).
@@ -77,6 +77,7 @@ const PendingFollowRunner = lazy(() => import("@/pages/PremiumMembers").then((m)
 
 const Dashboard = () => {
   const t = useT();
+  const { lang } = useI18n();
   const { user, loading: authLoading } = useAuth();
   const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
@@ -186,7 +187,7 @@ const Dashboard = () => {
   if (authLoading || loading || !user) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={{ fontFamily: "var(--font-heading)" }}>{t("common.loading")}</div>
+        <div className="text-xs text-muted-foreground animate-pulse">{t("common.loading")}</div>
       </main>
     );
   }
@@ -198,451 +199,157 @@ const Dashboard = () => {
   const getRoleDate = (role: string) => { const r = roles.find((r) => r.role === role); return r ? new Date(r.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : ""; };
 
 
+  /* ───── "Your account" (Owner 30 Nov 2026: Google hub) ─────
+   * No tab menu. ?tab= still names the page so every old link keeps working:
+   *   (none) | overview → home · submissions → My entries · social → People
+   *   settings → Privacy & security · preferences → Preferences
+   */
+  const view = activeTab === ("overview" as TabKey) ? "home" : activeTab;
+  const goHome = () => setSearchParams({}, { replace: false });
+  const firstName = displayName.split(" ")[0];
+  const iosApp = isNativeIOSApp();
+  const inJudging = statusCounts["judging_in_progress"] || 0;
+  const langLabel = LANGS.find((l) => l.code === lang)?.label ?? "English";
+  const personalStatus = !profile?.avatar_url
+    ? "Add a profile photo"
+    : !profile?.bio
+    ? "Add a short bio so people know you"
+    : !(profile?.photography_interests?.length)
+    ? "Pick your photography interests"
+    : "Photo, bio, contact, links and interests";
+  const cards: AccountCard[] = [
+    { key: "personal", icon: ACCOUNT_ICONS.Personal, title: "Personal info", status: personalStatus, attention: !profile?.avatar_url || !profile?.bio, to: "/edit-profile", action: "Manage your info" },
+    { key: "entries", icon: ACCOUNT_ICONS.Entries, title: "My entries",
+      status: myEntries.length === 0 ? "No competition entries yet" : `${myEntries.length} ${myEntries.length === 1 ? "entry" : "entries"}${inJudging ? ` · ${inJudging} in judging` : ""}`,
+      to: "/dashboard?tab=submissions", action: myEntries.length ? "See entries and results" : "See entries" },
+    { key: "people", icon: ACCOUNT_ICONS.People, title: "People",
+      status: friendRequests.length ? `${friendRequests.length} friend ${friendRequests.length === 1 ? "request" : "requests"} waiting` : "Friends, requests and your wall",
+      attention: friendRequests.length > 0, to: "/dashboard?tab=social", action: friendRequests.length ? "Review requests" : "Open" },
+    { key: "privacy", icon: ACCOUNT_ICONS.Privacy, title: "Privacy & security", status: "Password, who sees you, signed-in devices", to: "/dashboard?tab=settings", action: "Review" },
+    { key: "prefs", icon: ACCOUNT_ICONS.Preferences, title: "Preferences", status: `${langLabel} · notifications · mobile data`, to: "/dashboard?tab=preferences", action: "Change" },
+    iosApp
+      ? { key: "certs", icon: ACCOUNT_ICONS.Certificates, title: "Certificates", status: certificates.length ? `${certificates.length} earned` : "None yet", to: "/certificates", action: "Open" }
+      : { key: "wallet", icon: ACCOUNT_ICONS.Wallet, title: "Wallet & certificates", status: certificates.length ? `${certificates.length} ${certificates.length === 1 ? "certificate" : "certificates"} earned` : "Balance, history and certificates", to: "/wallet", action: "Wallet",
+          links: [{ label: "Wallet", to: "/wallet" }, { label: "Certificates", to: "/certificates" }] },
+  ];
+  const searchItems: SearchItem[] = [
+    { label: "Name", hint: "Personal info", to: "/edit-profile", words: "full name" },
+    { label: "Profile photo", hint: "Personal info", to: "/edit-profile", words: "picture avatar" },
+    { label: "Bio", hint: "Personal info", to: "/edit-profile", words: "about me description" },
+    { label: "Birthday", hint: "Personal info", to: "/edit-profile", words: "date of birth dob age" },
+    { label: "Phone and WhatsApp", hint: "Personal info · contact", to: "/edit-profile", words: "mobile number" },
+    { label: "Address", hint: "Personal info · contact", to: "/edit-profile", words: "city country postal" },
+    { label: "Links", hint: "Personal info", to: "/edit-profile", words: "facebook instagram x twitter youtube website portfolio" },
+    { label: "Photography interests", hint: "Personal info", to: "/edit-profile", words: "categories genres" },
+    { label: "Password", hint: "Privacy & security", to: "/dashboard?tab=settings", words: "reset change login" },
+    { label: "Hide from search engines", hint: "Privacy & security", to: "/dashboard?tab=settings", words: "google bing seo" },
+    { label: "Active status", hint: "Privacy & security", to: "/dashboard?tab=settings", words: "online green dot" },
+    { label: "Read receipts", hint: "Privacy & security", to: "/dashboard?tab=settings", words: "seen tick messages" },
+    { label: "Signed-in devices", hint: "Privacy & security", to: "/dashboard?tab=settings", words: "sessions logout sign out" },
+    { label: "Blocked members", hint: "Privacy & security", to: "/dashboard?tab=settings", words: "block" },
+    { label: "Delete account", hint: "Privacy & security", to: "/dashboard?tab=settings", words: "remove close" },
+    { label: "Language", hint: "Preferences", to: "/dashboard?tab=preferences", words: "english hindi bangla" },
+    { label: "Notifications", hint: "Preferences", to: "/settings/notifications", words: "alerts push email" },
+    { label: "Saved for no internet", hint: "Preferences", to: "/settings/offline", words: "offline videos download" },
+    { label: "Save mobile data", hint: "Preferences", to: "/dashboard?tab=preferences", words: "data saver" },
+    { label: "My entries", hint: "Competition entries and results", to: "/dashboard?tab=submissions", words: "submissions competition results score" },
+    { label: "Friend requests", hint: "People", to: "/dashboard?tab=social", words: "friends network" },
+    ...(iosApp ? [] : [{ label: "Wallet", hint: "Balance and history", to: "/wallet", words: "money credits" }]),
+    { label: "Certificates", hint: "Earned in competitions", to: "/certificates", words: "awards" },
+  ];
+  const pageTitle: Record<string, string> = {
+    submissions: "My entries",
+    social: "People",
+    settings: "Privacy & security",
+    preferences: "Preferences",
+  };
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <Suspense fallback={null}><PendingFollowRunner /></Suspense>
-      <div className="container mx-auto py-3 md:py-10 max-w-6xl">
-{/* ═══════ Profile Header Bar ═══════ */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0}
-          className="relative overflow-hidden flex flex-col sm:flex-row items-center gap-4 md:gap-5 p-4 md:p-6 mb-3 md:mb-5 rounded-2xl border border-border/50 bg-gradient-to-br from-card/80 via-card/40 to-primary/[0.05] shadow-sm"
-        >
-          {/* Avatar — Instagram-style gradient ring */}
-          <Link to="/profile" className="shrink-0 group">
-            <div className="p-[2.5px] rounded-full bg-gradient-to-tr from-primary via-sky-400 to-primary/30 group-hover:rotate-[15deg] transition-transform duration-500">
-              <div className="p-[2.5px] rounded-full bg-background">
+      <div className="container mx-auto max-w-4xl px-3 py-4 md:px-4 md:py-8">
+        {view === "home" ? (
+          <div className="space-y-6">
+            {/* Hero: photo, name, one line */}
+            <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0} className="flex flex-col items-center text-center">
+              <Link to="/profile" className="shrink-0" aria-label="Open my profile">
                 {profile?.avatar_url ? (
-                  <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={profile.avatar_url} alt={displayName} className="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover" />
+                  <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={profile.avatar_url} alt={displayName} className="h-20 w-20 rounded-full object-cover border border-border" />
                 ) : (
-                  <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-primary/10 flex items-center justify-center">
-                    <span className="text-xl md:text-2xl font-light text-primary" style={{ fontFamily: "var(--font-display)" }}>{initials}</span>
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+                    <span className="text-2xl font-medium text-primary">{initials}</span>
                   </div>
                 )}
+              </Link>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+                {/*
+                  * F-98c — THE MEMBER'S OWN NAME, ON THEIR OWN DASHBOARD. Deliberately NOT a link (the photo above
+                  * is); "deliberate" is a stated answer, "missing" is nobody having decided.
+                  */}
+                <h1 className="text-xl font-semibold md:text-2xl" data-unlinked="deliberate">{displayName}</h1>
+                {userBadges.length > 0 && <UserBadgeInline badges={userBadges} size="full" userId={user?.id} name={profile?.full_name ?? null} />}
               </div>
-            </div>
-          </Link>
+              <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
+                {hasRole("admin") && <span title={`Since ${getRoleDate("admin")}`} className="rounded-md bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">{t("msheet.admin")}</span>}
+                {hasRole("judge") && <span title={`Since ${getRoleDate("judge")}`} className="rounded-md bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground">{t("msheet.judge")}</span>}
+                {hasRole("registered_photographer") && <span title={`Verified ${getRoleDate("registered_photographer")}`} className="rounded-md bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">{t("menu.badge.photographer")}</span>}
+                {hasRole("content_editor") && <span title={`Since ${getRoleDate("content_editor")}`} className="rounded-md bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">{t("dash.badge.contributor")}</span>}
+                {hasRole("student") && <span title={`Since ${getRoleDate("student")}`} className="rounded-md bg-accent/20 px-2 py-0.5 text-[11px] font-medium text-accent-foreground">{t("menu.badge.student")}</span>}
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Welcome, {firstName}. Manage your info, entries, people and privacy.
+              </p>
+            </motion.div>
 
-          {/* Info */}
-          <div className="flex-1 min-w-0 text-center sm:text-left">
-            <div className="flex items-center gap-2 justify-center sm:justify-start flex-wrap">
-              {/*
-                * F-98c — THE MEMBER'S OWN NAME, ON THEIR OWN DASHBOARD.
-                *
-                * Found by the rendered probe, not by reading: screen-dashboard
-                * reported "1 dead — Avijit Sheel, H1, no anchor", and it is the
-                * sixth of the auditor's six dead names on /dashboard (the other
-                * five are the sidebar). It is deliberately NOT a link — sending
-                * someone to their own profile from their own dashboard header
-                * is not a destination — but until now that decision existed
-                * only in the absence of an anchor, which is indistinguishable
-                * from having forgotten. Same convention as UserIdentityBlock
-                * and PublicProfile:650/795: "deliberate" is a stated answer,
-                * "missing" is nobody having decided.
-                */}
-              <h1 className="text-lg md:text-xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }} data-unlinked="deliberate">{displayName}</h1>
-              {userBadges.length > 0 && <UserBadgeInline badges={userBadges} size="full" userId={user?.id} name={profile?.full_name ?? null} />}
-              <TooltipProvider>
-                {hasRole("admin") && (
-                  <Tooltip><TooltipTrigger><span className="text-[8px] tracking-[0.2em] uppercase px-2 py-0.5 bg-primary text-primary-foreground rounded-full" style={{ fontFamily: "var(--font-heading)" }}>{t("msheet.admin")}</span></TooltipTrigger><TooltipContent>Since {getRoleDate("admin")}</TooltipContent></Tooltip>
-                )}
-                {hasRole("judge") && (
-                  <Tooltip><TooltipTrigger><span className="text-[8px] tracking-[0.2em] uppercase px-2 py-0.5 bg-accent text-accent-foreground rounded-full" style={{ fontFamily: "var(--font-heading)" }}>{t("msheet.judge")}</span></TooltipTrigger><TooltipContent>Since {getRoleDate("judge")}</TooltipContent></Tooltip>
-                )}
-                {hasRole("registered_photographer") && (
-                  <Tooltip><TooltipTrigger><span className="text-[8px] tracking-[0.2em] uppercase px-2 py-0.5 bg-primary/20 text-primary rounded-full" style={{ fontFamily: "var(--font-heading)" }}>{t("menu.badge.photographer")}</span></TooltipTrigger><TooltipContent>Verified {getRoleDate("registered_photographer")}</TooltipContent></Tooltip>
-                )}
-                {hasRole("content_editor") && (
-                  <Tooltip><TooltipTrigger><span className="text-[8px] tracking-[0.2em] uppercase px-2 py-0.5 bg-secondary text-secondary-foreground rounded-full" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.badge.contributor")}</span></TooltipTrigger><TooltipContent>Since {getRoleDate("content_editor")}</TooltipContent></Tooltip>
-                )}
-                {hasRole("student") && (
-                  <Tooltip><TooltipTrigger><span className="text-[8px] tracking-[0.2em] uppercase px-2 py-0.5 bg-accent/20 text-accent-foreground rounded-full" style={{ fontFamily: "var(--font-heading)" }}>{t("menu.badge.student")}</span></TooltipTrigger><TooltipContent>Since {getRoleDate("student")}</TooltipContent></Tooltip>
-                )}
-              </TooltipProvider>
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-0.5" style={{ fontFamily: "var(--font-body)" }}>
-              {user.email} · {t("dash.memberSince")} {memberSince}
-            </p>
+            <AccountSearch items={searchItems} />
+
+            <AccountCards cards={cards} />
+
+            {/* Profile insights — only the member sees these */}
+            {profile && <ProfileAnalytics userId={user.id} createdAt={profile.created_at} />}
           </div>
-
-          {/* Quick stats — Instagram-style clean counters */}
-          <div className="flex items-center gap-7 md:gap-9 shrink-0 sm:pr-2">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger className="tap-44">
-                  <div className="flex flex-col items-center cursor-default">
-                    <span className="text-xl md:text-2xl font-light text-foreground leading-tight" style={{ fontFamily: "var(--font-display)" }}>{myEntries.length}</span>
-                    <span className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("msheet.entries")}</span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>Total competition entries submitted</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger className="tap-44">
-                  <div className="flex flex-col items-center cursor-default">
-                    <span className="text-xl md:text-2xl font-light text-foreground leading-tight" style={{ fontFamily: "var(--font-display)" }}>{totalVotes}</span>
-                    <span className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.votes")}</span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>Total votes received on entries</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger className="tap-44">
-                  <div className="flex flex-col items-center cursor-default">
-                    <span className="text-xl md:text-2xl font-light text-foreground leading-tight" style={{ fontFamily: "var(--font-display)" }}>{friendRequests.length}</span>
-                    <span className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.requests")}</span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>Pending friend requests</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+        ) : (
+          <div className="space-y-4">
+            <PageHeader back={{ onClick: goHome, label: "Your account" }} title={pageTitle[view] ?? "Your account"} />
+            <AnimatePresence mode="wait">
+              {view === "submissions" && (
+                <motion.div key="submissions" {...tabContent}>
+                  <SubmissionsTab
+                    myEntries={filteredEntries} statusFilter={statusFilter}
+                    setStatusFilter={setStatusFilter} statusCounts={statusCounts}
+                    certificates={certificates}
+                    userId={user?.id}
+                    loadedCount={myEntries.length}
+                  />
+                </motion.div>
+              )}
+              {view === "social" && (
+                <motion.div key="social" {...tabContent}>
+                  <SocialTab
+                    friendRequests={friendRequests} recentPosts={recentPosts}
+                    user={user} profile={profile} handleFriendAction={handleFriendAction}
+                    friendActionLoading={friendActionLoading}
+                  />
+                </motion.div>
+              )}
+              {view === "settings" && (
+                <motion.div key="settings" {...tabContent}>
+                  <SettingsTab
+                    user={user} profile={profile}
+                    sendingReset={sendingReset} handlePasswordReset={handlePasswordReset}
+                  />
+                </motion.div>
+              )}
+              {view === "preferences" && (
+                <motion.div key="preferences" {...tabContent}>
+                  <PreferencesSettings />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </motion.div>
-
-        {/* ═══════ Tab Navigation ═══════ */}
-        <div className="flex items-center gap-0 border-b border-border mb-3 md:mb-4 overflow-x-auto scrollbar-hide sticky top-[var(--safe-top)] z-20 bg-background/95 backdrop-blur-md -mx-2 px-2 md:mx-0 md:px-0">
-          {TABS.map((tab) => {
-            const isActive = activeTab === tab.key;
-            const badge = tab.key === "social" && friendRequests.length > 0 ? friendRequests.length : tab.key === "submissions" && myEntries.length > 0 ? myEntries.length : null;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => setTab(tab.key)}
-                className={`relative flex items-center gap-1 px-3 md:px-4 py-2.5 md:py-3 text-[9px] md:text-[10px] tracking-[0.15em] md:tracking-[0.2em] uppercase transition-colors whitespace-nowrap ${
-                  isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                }`}
-                style={{ fontFamily: "var(--font-heading)" }}
-              >
-                <tab.icon className="h-3.5 w-3.5" />
-                {t(tab.labelKey)}
-                {badge && (
-                  <span className="ml-1 inline-flex items-center justify-center h-4 min-w-[1rem] px-1 text-[8px] bg-primary text-primary-foreground rounded-full">
-                    {badge}
-                  </span>
-                )}
-                {isActive && (
-                  <motion.div layoutId="tab-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" transition={{ type: "spring", stiffness: 400, damping: 30 }} />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ═══════ Tab Content ═══════ */}
-        <AnimatePresence mode="wait">
-          {activeTab === "overview" && (
-            <motion.div key="overview" {...tabContent}>
-              <OverviewTab
-                displayName={displayName} user={user} profile={profile}
-                myEntries={myEntries} recentPosts={recentPosts} roles={roles}
-                memberSince={memberSince} friendRequests={friendRequests}
-                hasRole={hasRole} upcomingComps={upcomingComps}
-                certificates={certificates} enrollments={enrollments}
-                suggestedPeople={suggestedPeople}
-                gatedStatusOf={gatedStatusOf}
-              />
-            </motion.div>
-          )}
-          {activeTab === "submissions" && (
-            <motion.div key="submissions" {...tabContent}>
-              <SubmissionsTab
-                myEntries={filteredEntries} statusFilter={statusFilter}
-                setStatusFilter={setStatusFilter} statusCounts={statusCounts}
-                certificates={certificates}
-                userId={user?.id}
-                loadedCount={myEntries.length}
-              />
-            </motion.div>
-          )}
-          {activeTab === "social" && (
-            <motion.div key="social" {...tabContent}>
-              <SocialTab
-                friendRequests={friendRequests} recentPosts={recentPosts}
-                user={user} profile={profile} handleFriendAction={handleFriendAction}
-                friendActionLoading={friendActionLoading}
-              />
-            </motion.div>
-          )}
-          {activeTab === "settings" && (
-            <motion.div key="settings" {...tabContent}>
-              <SettingsTab
-                user={user} profile={profile}
-                sendingReset={sendingReset} handlePasswordReset={handlePasswordReset}
-
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        )}
       </div>
     </main>
-  );
-};
-
-/* ================================================================
-   OVERVIEW TAB
-   ================================================================ */
-const OverviewTab = ({ displayName, user, profile, myEntries, recentPosts, roles, memberSince, friendRequests, hasRole, upcomingComps, certificates, enrollments, suggestedPeople, gatedStatusOf }: any) => {
-  const t = useT();
-  return (
-  <div className="space-y-4">
-    {/* Welcome + Quick Actions */}
-    <motion.div variants={fadeUp} custom={0} initial="hidden" animate="visible">
-      <h2 className="text-xl md:text-2xl font-light tracking-tight mb-3" style={{ fontFamily: "var(--font-display)" }}>
-        {t("dash.welcome")} <em className="italic text-primary">{displayName.split(" ")[0]}</em>
-      </h2>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {[
-          { icon: User, labelKey: "nav.profile", descKey: "dash.qa.viewProfile", to: "/profile" },
-          { icon: Trophy, labelKey: "nav.competitions", descKey: "dash.qa.enterContests", to: "/competitions" },
-          { icon: Edit2, labelKey: "menu.editProfile", descKey: "dash.qa.updateInfo", to: "/edit-profile" },
-          ...(isNativeIOSApp() ? [] : [{ icon: Wallet, labelKey: "menu.wallet", descKey: "dash.qa.balanceHistory", to: "/wallet" }]),
-          { icon: Award, labelKey: "msheet.certificates", descKey: "dash.qa.achievements", to: "/certificates" },
-          { icon: Rss, labelKey: "nav.feed", descKey: "dash.qa.latestUpdates", to: "/feed" },
-          { icon: GraduationCap, labelKey: "nav.courses", descKey: "dash.qa.learnPhotography", to: "/courses" },
-          ...(hasRole("admin") ? [{ icon: Shield, labelKey: "msheet.admin", descKey: "dash.qa.manageSite", to: "/admin" }] : []),
-        ].map((a) => (
-          <Link key={a.to} to={a.to} className="group flex flex-col sm:flex-row items-center gap-2 sm:gap-3 p-3 sm:p-3.5 rounded-xl border border-border/50 bg-card/40 hover:bg-card hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5 transition-all duration-300 text-center sm:text-left">
-            <span className="flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 group-hover:bg-primary/20 shrink-0 transition-colors">
-              <a.icon className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" strokeWidth={1.5} />
-            </span>
-            <div className="min-w-0">
-              <h3 className="text-[10px] sm:text-[11px] tracking-[0.1em] uppercase truncate" style={{ fontFamily: "var(--font-heading)" }}>{t(a.labelKey)}</h3>
-              <p className="hidden sm:block text-[9px] text-muted-foreground truncate" style={{ fontFamily: "var(--font-body)" }}>{t(a.descKey)}</p>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </motion.div>
-
-    {/* Two-column: Recent Entries + Recent Posts */}
-    <div className="grid md:grid-cols-2 gap-4">
-      {/* Recent Entries with Scores */}
-      <motion.div variants={fadeUp} custom={1} initial="hidden" animate="visible">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
-            {t("dash.recentEntries")}
-          </span>
-          <Link to="/dashboard?tab=submissions" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.viewAllArrow")}</Link>
-        </div>
-        <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
-          {myEntries.slice(0, 4).map((entry: MyCompEntry) => (
-            <Link key={entry.id} to={`/competitions/${entry.competition_slug || entry.competition_id}`} className="flex items-center gap-3 p-3 hover:bg-muted/30 transition-colors group">
-              {entry.photos.length > 0 && (
-                <img src={memberPhotoSrc(entry.photos[0], 320) ?? undefined} alt={entry.title} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-border/50" loading="lazy" onContextMenu={(e) => e.preventDefault()} draggable={false} data-watermark="skip" />
-              )}
-              <div className="flex-1 min-w-0">
-                <h4 className="text-xs font-light truncate" style={{ fontFamily: "var(--font-display)" }}>{entry.title}</h4>
-                <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                  {/* Audit v6 P-01: render publish-gated status, never raw entry.status. */}
-                  <StatusBadge status={gatedStatusOf(entry)} />
-                  {entry.vote_count > 0 && <span className="text-[9px] text-muted-foreground inline-flex items-center gap-0.5"><Heart className="h-2.5 w-2.5" />{entry.vote_count}</span>}
-                  {entry.score_avg !== null && (
-                    <span className="text-[9px] text-primary inline-flex items-center gap-0.5 font-medium">
-                      <Star className="h-2.5 w-2.5 fill-primary" />{entry.score_avg}/10
-                    </span>
-                  )}
-                </div>
-              </div>
-              <ChevronRight className="h-3 w-3 text-muted-foreground/30 group-hover:text-primary transition-colors" />
-            </Link>
-          ))}
-          {myEntries.length === 0 && (
-            <div className="p-6 text-center">
-              <ImageIcon className="h-5 w-5 text-muted-foreground/20 mx-auto mb-1.5" />
-              <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{t("dash.noEntriesYet")}</p>
-              <Link to="/competitions" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline mt-1 inline-block" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.browseCompsArrow")}</Link>
-            </div>
-          )}
-        </div>
-      </motion.div>
-
-      {/* Recent Posts */}
-      <motion.div variants={fadeUp} custom={1.2} initial="hidden" animate="visible">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.recentPosts")}</span>
-          <Link to={`${memberPath(profile?.custom_url) ?? ""}?section=wall`} className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.myWallArrow")}</Link>
-        </div>
-        <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
-          {recentPosts.slice(0, 4).map((post: RecentPost) => (
-            <div key={post.id} className="p-3">
-              <p className="text-xs text-foreground line-clamp-2 mb-1" style={{ fontFamily: "var(--font-body)" }}><MemberText text={post.content} /></p>
-              <div className="flex items-center gap-3 text-[9px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
-                {post.privacy === "public" ? <Globe className="h-2.5 w-2.5" /> : post.privacy === "friends" ? <Users className="h-2.5 w-2.5" /> : <Lock className="h-2.5 w-2.5" />}
-                <TimeAgo date={post.created_at} />
-                {post.like_count > 0 && <span className="inline-flex items-center gap-0.5"><Heart className="h-2.5 w-2.5" />{post.like_count}</span>}
-                {post.comment_count > 0 && <span className="inline-flex items-center gap-0.5"><MessageSquare className="h-2.5 w-2.5" />{post.comment_count}</span>}
-              </div>
-            </div>
-          ))}
-          {recentPosts.length === 0 && (
-            <div className="p-6 text-center">
-              <MessageSquare className="h-5 w-5 text-muted-foreground/20 mx-auto mb-1.5" />
-              <p className="text-[10px] text-muted-foreground mb-2" style={{ fontFamily: "var(--font-body)" }}>{t("dash.noPostsYet")}</p>
-              <Link to={memberPath(profile?.custom_url) ?? "/dashboard"} className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.writeFirstPostArrow")}</Link>
-            </div>
-          )}
-        </div>
-      </motion.div>
-    </div>
-
-    {/* Three-column: Upcoming Competitions + Certificates + Courses */}
-    <div className="grid md:grid-cols-3 gap-4">
-      {/* Upcoming Competitions */}
-      <motion.div variants={fadeUp} custom={1.5} initial="hidden" animate="visible">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.upcomingComps")}</span>
-          <Link to="/competitions" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>All →</Link>
-        </div>
-        <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
-          {upcomingComps.length > 0 ? upcomingComps.map((comp: any) => (
-            <Link key={comp.id} to={`/competitions/${(comp as any).slug || comp.id}`} className="flex items-center gap-3 p-3 hover:bg-muted/30 transition-colors group">
-              {comp.cover_image_url && <img src={comp.cover_image_url} alt={comp.title} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-border/50" loading="lazy" />}
-              <div className="flex-1 min-w-0">
-                <h4 className="text-xs font-light truncate" style={{ fontFamily: "var(--font-display)" }}>{comp.title}</h4>
-                <p className="text-[9px] text-muted-foreground flex items-center gap-1">
-                  <Calendar className="h-2.5 w-2.5" />
-                  {new Date(comp.starts_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                </p>
-              </div>
-              <ChevronRight className="h-3 w-3 text-muted-foreground/30 group-hover:text-primary transition-colors" />
-            </Link>
-          )) : (
-            <div className="p-6 text-center">
-              <Trophy className="h-5 w-5 text-muted-foreground/20 mx-auto mb-1.5" />
-              <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{t("dash.noUpcoming")}</p>
-            </div>
-          )}
-        </div>
-      </motion.div>
-
-      {/* My Certificates */}
-      <motion.div variants={fadeUp} custom={1.7} initial="hidden" animate="visible">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("msheet.certificates")}</span>
-          <Link to="/certificates" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>All →</Link>
-        </div>
-        <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
-          {certificates.length > 0 ? certificates.slice(0, 3).map((cert: any) => (
-            <div key={cert.id} className="p-3">
-              <div className="flex items-center gap-2">
-                <Award className="h-3.5 w-3.5 text-primary shrink-0" />
-                <h4 className="text-xs font-light truncate" style={{ fontFamily: "var(--font-display)" }}>{cert.title}</h4>
-              </div>
-              <p className="text-[9px] text-muted-foreground mt-0.5 pl-5.5">
-                {cert.type} · {new Date(cert.issued_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
-              </p>
-            </div>
-          )) : (
-            <div className="p-6 text-center">
-              <Award className="h-5 w-5 text-muted-foreground/20 mx-auto mb-1.5" />
-              <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{t("dash.noCertificates")}</p>
-            </div>
-          )}
-        </div>
-      </motion.div>
-
-      {/* My Courses */}
-      <motion.div variants={fadeUp} custom={1.9} initial="hidden" animate="visible">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.myCourses")}</span>
-          <Link to="/courses" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.browseArrow")}</Link>
-        </div>
-        <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
-          {enrollments.length > 0 ? enrollments.map((enr: any) => {
-            const course = enr.courses;
-            return (
-              <Link key={enr.id} to={course ? `/courses/${course.slug}` : "/courses"} className="flex items-center gap-3 p-3 hover:bg-muted/30 transition-colors group">
-                {course?.cover_image_url && <img src={course.cover_image_url} alt={course.title} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-border/50" loading="lazy" />}
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-xs font-light truncate" style={{ fontFamily: "var(--font-display)" }}>{course?.title || "Course"}</h4>
-                  <p className="text-[9px] text-muted-foreground flex items-center gap-1">
-                    <GraduationCap className="h-2.5 w-2.5" />
-                    {t("dash.enrolled")} {new Date(enr.enrolled_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                  </p>
-                </div>
-                <ChevronRight className="h-3 w-3 text-muted-foreground/30 group-hover:text-primary transition-colors" />
-              </Link>
-            );
-          }) : (
-            <div className="p-6 text-center">
-              <GraduationCap className="h-5 w-5 text-muted-foreground/20 mx-auto mb-1.5" />
-              <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{t("dash.notEnrolled")}</p>
-            </div>
-          )}
-        </div>
-      </motion.div>
-    </div>
-
-    {/* People You May Know (Facebook-style) */}
-    {suggestedPeople.length > 0 && (
-      <motion.div variants={fadeUp} custom={2} initial="hidden" animate="visible">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.peopleYouMayKnow")}</span>
-          <Link to="/discover" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.discoverArrow")}</Link>
-        </div>
-        {/* Instagram-story-style strip: gradient-ring circular avatars */}
-        <div className="flex gap-4 md:gap-5 overflow-x-auto pb-2 pt-1 px-1 scrollbar-hide">
-          {suggestedPeople.map((person: any) => (
-            <ProfileLink key={person.id} userId={person.id} handle={person.custom_url} className="shrink-0 w-[4.5rem] md:w-20 text-center group">
-              <div className="mx-auto w-fit p-[2px] rounded-full bg-gradient-to-tr from-primary via-sky-400 to-primary/30 group-hover:scale-105 transition-transform duration-300">
-                <div className="p-[2px] rounded-full bg-background">
-                  {person.avatar_url ? (
-                    <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={person.avatar_url} alt={person.full_name || ""} className="w-14 h-14 md:w-16 md:h-16 rounded-full object-cover" />
-                  ) : (
-                    <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                      <User className="h-5 w-5 text-primary/40" />
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="mt-1.5">
-                <UserIdentityBlock
-                  userId={person.id}
-                  name={person.full_name}
-                  /*
-                   * ⚠ null, DELIBERATELY: THIS WHOLE TILE IS ALREADY A LINK.
-                   *
-                   * The <ProfileLink> above wraps this entire card, so passing
-                   * a handle here put an <a> inside an <a> — invalid HTML, and
-                   * React said so: "<a> cannot contain a nested <a>. This will
-                   * cause a hydration error." Caught by the UI gate on four
-                   * viewports of screen-dashboard.
-                   *
-                   * It was LATENT until tonight: UserIdentityBlock only renders
-                   * an anchor when it HAS a handle, and F-98 is what started
-                   * supplying one. The nesting has been written here for a
-                   * while; making handles arrive is what turned it into a real
-                   * defect.
-                   *
-                   * The Auditor's invariant decides the fix: a member's name
-                   * used as a CONTROL'S LABEL is not a link, and the control's
-                   * own destination governs. The control here is the tile, and
-                   * the tile already goes to this member — so the name is
-                   * reachable, and adding a second anchor gains nothing and
-                   * breaks the markup. This is the same call I made on the
-                   * winners row: restructure or defer to the outer control,
-                   * never nest.
-                   */
-                  handle={null}
-                  nameClassName="text-[10px] font-light truncate [font-family:var(--font-heading)]"
-                />
-                <p className="text-[8px] text-muted-foreground truncate mt-0.5" style={{ fontFamily: "var(--font-body)" }}>{person.bio?.slice(0, 30) || ""}</p>
-              </div>
-            </ProfileLink>
-          ))}
-        </div>
-      </motion.div>
-    )}
-
-    {/* Activity Timeline */}
-    <motion.div variants={fadeUp} custom={2.5} initial="hidden" animate="visible">
-      <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-2" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.activity")}</span>
-      <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
-        <ActivityItem icon={<User className="h-3 w-3" />} title={t("dash.accountCreated")} description={t("dash.welcomeTo")} time={profile?.created_at ? new Date(profile.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }) : "—"} />
-        {roles.map((r: UserRole) => (
-          <ActivityItem key={r.role} icon={<Trophy className="h-3 w-3" />} title={`${t("dash.role")}: ${r.role}`} description={t("dash.roleUnlocked")} time={new Date(r.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })} />
-        ))}
-      </div>
-    </motion.div>
-  </div>
   );
 };
 /* ================================================================
@@ -681,7 +388,7 @@ const PlacementBadge = ({ placement }: { placement: string }) => {
       >
         {config.emoji}
       </motion.span>
-      <span className="text-[10px] tracking-[0.2em] uppercase font-bold" style={{ fontFamily: "var(--font-heading)" }}>
+      <span className="text-[10px] font-bold">
         {config.label}
       </span>
     </motion.div>
@@ -724,7 +431,7 @@ const CompetitionStatusLabel = ({
       return <ParticipantStageBadge status="results_declared" tags={[]} compact />;
     }
     return (
-      <span className="inline-flex items-center gap-1 text-[8px] tracking-[0.15em] uppercase px-2 py-0.5 border border-yellow-500/40 text-yellow-600 bg-yellow-500/5 rounded-full font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+      <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 border border-yellow-500/40 text-yellow-600 bg-yellow-500/5 rounded-full font-semibold">
         <Clock className="h-2.5 w-2.5" /> {t("dash.judgingInProgress")}
       </span>
     );
@@ -824,15 +531,12 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
     <div className="space-y-4">
       {/* Filter pills */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground mr-1" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.filter")}</span>
+        <span className="text-xs text-muted-foreground mr-1">{t("dash.filter")}</span>
         {statuses.map(s => (
-          <button key={s} onClick={() => setStatusFilter(s)}
-            className={`text-[9px] tracking-[0.15em] uppercase px-3 py-1 border transition-all duration-300 ${statusFilter === s ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:border-primary/50"}`}
-            style={{ fontFamily: "var(--font-heading)" }}
-          >
+          <Chip key={s} on={statusFilter === s} onClick={() => setStatusFilter(s)}>
             {STATUS_KEYS[s] ? t(STATUS_KEYS[s]) : s}
-            {statusCounts[s] ? <span className="ml-1 text-[8px] opacity-60">({statusCounts[s]})</span> : null}
-          </button>
+            {statusCounts[s] ? <span className="opacity-60">({statusCounts[s]})</span> : null}
+          </Chip>
         ))}
       </div>
 
@@ -876,7 +580,7 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
                 className="col-span-1"
               >
                 <div
-                  className="group relative cursor-pointer border-2 border-border hover:border-primary/50 transition-all duration-300 overflow-hidden"
+                  className="group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/50"
                   onClick={() => navigate(`/dashboard/submission/${group.competition_id}`)}
                 >
                   <div className="aspect-square relative overflow-hidden">
@@ -915,11 +619,11 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
 
                     {/* Competition title overlay */}
                     <div className="absolute bottom-0 left-0 right-0 p-3">
-                      <h4 className="text-white text-sm font-light leading-tight line-clamp-2" style={{ fontFamily: "var(--font-display)" }}>
+                      <h4 className="text-white text-sm font-medium leading-tight line-clamp-2">
                         {group.competition_title}
                       </h4>
                       <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                        <span className="text-white/60 text-[9px]" style={{ fontFamily: "var(--font-heading)" }}>
+                        <span className="text-white/60 text-[11px]">
                           {group.entries.length} {group.entries.length === 1 ? t("dash.entry") : t("dash.entriesLower")}
                         </span>
                         <CompetitionStatusLabel
@@ -931,9 +635,9 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
                   </div>
 
                   {/* Tags + Certificate below card — gated by Publish (Rule #5/#6) */}
-                  <div className="p-2 bg-card space-y-1.5">
+                  <div className="px-2.5 py-2 space-y-1.5">
                     {judgingInProgress ? (
-                      <p className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground/70" style={{ fontFamily: "var(--font-heading)" }}>
+                      <p className="text-xs text-muted-foreground">
                         {t("dash.judgingInProgress")}
                       </p>
                     ) : (
@@ -949,8 +653,7 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
                           <Link
                             to="/certificates"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 text-[8px] tracking-[0.15em] uppercase text-primary hover:underline"
-                            style={{ fontFamily: "var(--font-heading)" }}
+                            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                           >
                             <Award className="h-3 w-3" /> {t("dash.viewCertificate")}
                           </Link>
@@ -964,15 +667,17 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
           })}
         </div>
       ) : (
-        <div className="border border-dashed border-border p-10 text-center">
-          <ImageIcon className="h-6 w-6 text-muted-foreground/20 mx-auto mb-2" />
-          <p className="text-xs text-muted-foreground mb-3" style={{ fontFamily: "var(--font-body)" }}>
+        <Panel className="px-4 py-8 text-center">
+          <ImageIcon className="h-6 w-6 text-muted-foreground/40 mx-auto mb-2" />
+          <p className="text-sm text-muted-foreground mb-3">
             {statusFilter === "all" ? t("dash.noEntriesCta") : t("dash.noEntriesFilter")}
           </p>
-          <Link to="/competitions" className="inline-flex items-center gap-2 text-[10px] tracking-[0.15em] uppercase px-4 py-2 border border-border hover:border-primary hover:text-primary transition-all duration-500" style={{ fontFamily: "var(--font-heading)" }}>
-            <Trophy className="h-3 w-3" /> {t("dash.browseCompetitions")}
-          </Link>
-        </div>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/competitions">
+              <Trophy /> {t("dash.browseCompetitions")}
+            </Link>
+          </Button>
+        </Panel>
       )}
 
       {/*
@@ -985,12 +690,10 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
         <div className="space-y-3">
           {olderEntries.length > 0 && (
             <>
-              <div className="border-t border-border pt-4">
-                <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
-                  {t("dash.olderEntries")}
-                </span>
-              </div>
-              <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
+              <h2 className="pt-2 text-[15px] font-semibold text-foreground">
+                {t("dash.olderEntries")}
+              </h2>
+              <Panel divided className="overflow-hidden">
                 {olderEntries.map((entry) => (
                   <Link
                     key={entry.id}
@@ -1001,24 +704,24 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
                       <img
                         src={memberPhotoSrc(entry.photos[0], 320) ?? undefined}
                         alt={entry.title}
-                        className="h-12 w-12 object-cover border border-border"
+                        className="h-12 w-12 rounded-md object-cover"
                         loading="lazy"
                         onContextMenu={(e) => e.preventDefault()}
                         draggable={false}
                       />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-foreground truncate group-hover:text-primary transition-colors" style={{ fontFamily: "var(--font-body)" }}>
+                      <p className="text-sm text-foreground truncate group-hover:text-primary transition-colors">
                         {entry.title}
                       </p>
-                      <p className="text-[10px] text-muted-foreground truncate" style={{ fontFamily: "var(--font-heading)" }}>
+                      <p className="text-xs text-muted-foreground truncate">
                         {entry.competition?.title ?? "—"} · {new Date(entry.created_at).toLocaleDateString()}
                       </p>
                     </div>
-                    <ChevronRight className="h-3 w-3 text-muted-foreground/40 group-hover:text-primary transition-colors" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground/60 group-hover:text-primary transition-colors" />
                   </Link>
                 ))}
-              </div>
+              </Panel>
             </>
           )}
           <InfiniteScrollSentinel
@@ -1040,49 +743,30 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
 const SettingsTab = ({ user, profile, sendingReset, handlePasswordReset }: any) => {
   const t = useT();
   return (
-  <div className="space-y-4">
-    {/* Profile Insights - Only Me */}
-    {user && profile && (
-      <ProfileAnalytics userId={user.id} createdAt={profile.created_at} />
-    )}
-    {/* Account Info */}
-    <div className="border border-border p-4 md:p-5">
-      <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-3" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.accountInfo")}</span>
-      <div className="grid sm:grid-cols-2 gap-4">
-        <div>
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.emailAddress")}</span>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Mail className="h-3 w-3" />
-            <span style={{ fontFamily: "var(--font-body)" }}>{user.email}</span>
-            <span className="text-[8px] tracking-[0.1em] uppercase px-1.5 py-0.5 border border-border text-muted-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.fixed")}</span>
-          </div>
-        </div>
-        <div>
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>{t("auth.password")}</span>
-          <button onClick={handlePasswordReset} disabled={sendingReset} className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-3 py-1.5 border border-border hover:border-primary hover:text-primary transition-all duration-500 disabled:opacity-50" style={{ fontFamily: "var(--font-heading)" }}>
-            <KeyRound className="h-3 w-3" />
-            {sendingReset ? t("dash.sending") : t("dash.resetPassword")}
-          </button>
+  <div className="space-y-3">
+    {/* Account — the ONE place for e-mail + password (Owner 30 Nov 2026: no duplicates in Edit Profile) */}
+    <SettingsSection icon={Mail} title={t("dash.accountInfo")}>
+      <div className="flex items-center gap-3 px-4 py-2.5">
+        <Mail className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <span className="block text-sm">{t("dash.emailAddress")}</span>
+          <span className="block truncate text-xs text-muted-foreground">{user.email} · {t("dash.fixed")}</span>
         </div>
       </div>
-      {profile?.city && (
-        <div className="mt-3 pt-3 border-t border-border">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.location")}</span>
-          <p className="text-xs text-muted-foreground flex items-center gap-1.5"><MapPin className="h-3 w-3" />{[profile.city, profile.state, profile.country].filter(Boolean).join(", ")}</p>
+      <div className="flex items-center gap-3 px-4 py-2.5">
+        <KeyRound className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <span className="block text-sm">{t("auth.password")}</span>
+          <span className="block text-xs text-muted-foreground">We'll e-mail you a link to set a new one.</span>
         </div>
-      )}
-      {profile?.phone && (
-        <div className="mt-3 pt-3 border-t border-border">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.phoneLabel")}</span>
-          <p className="text-xs text-muted-foreground flex items-center gap-1.5"><Phone className="h-3 w-3" />{profile.phone}</p>
-        </div>
-      )}
-      <div className="mt-3 pt-3 border-t border-border">
-        <Link to="/edit-profile" className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>
-          <Edit2 className="h-3 w-3" /> {t("menu.editProfile")}
-        </Link>
+        <Button type="button" variant="secondary" size="sm" onClick={handlePasswordReset} disabled={sendingReset} className="shrink-0">
+          {sendingReset ? t("dash.sending") : t("dash.resetPassword")}
+        </Button>
       </div>
-    </div>
+    </SettingsSection>
+
+    {/* Privacy switches (moved here from Edit Profile) */}
+    {user && <PrivacySettings userId={user.id} />}
 
     {/* Active Devices */}
     {user && <ActiveDevices userId={user.id} />}
@@ -1110,70 +794,69 @@ const SocialTab = ({ friendRequests, recentPosts, user, profile, handleFriendAct
         { icon: Rss, labelKey: "nav.feed", to: "/feed" },
         { icon: Star, labelKey: "dash.discoverPhotographers", to: "/discover" },
       ].map(l => (
-        <Link key={l.to} to={l.to} className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-3 py-2 border border-border hover:border-primary hover:text-primary transition-all duration-300" style={{ fontFamily: "var(--font-heading)" }}>
-          <l.icon className="h-3 w-3" /> {t(l.labelKey)}
-        </Link>
+        <Button key={l.to} asChild variant="outline" size="sm">
+          <Link to={l.to}>
+            <l.icon /> {t(l.labelKey)}
+          </Link>
+        </Button>
       ))}
     </div>
     <div>
-      <div className="flex items-center gap-2 mb-2">
-        <Users className="h-3.5 w-3.5 text-primary" />
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
-          {t("notif.friendRequests")}
-          {friendRequests.length > 0 && <span className="ml-1.5 inline-flex items-center justify-center h-4 min-w-[1rem] px-1 text-[8px] bg-primary text-primary-foreground rounded-full">{friendRequests.length}</span>}
-        </span>
-      </div>
+      <h2 className="mb-2 flex items-center gap-2 text-[15px] font-semibold text-foreground">
+        {t("notif.friendRequests")}
+        {friendRequests.length > 0 && <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground">{friendRequests.length}</span>}
+      </h2>
       {friendRequests.length > 0 ? (
-        <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
+        <Panel divided className="overflow-hidden">
           {friendRequests.map((req: FriendRequest) => {
             const name = req.requester_name || t("dash.unknownUser");
             const reqInitials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
             return (
               <div key={req.id} className="flex items-center gap-3 p-3">
                 <ProfileLink userId={req.requester_id} handle={req.requester_handle} className="shrink-0">
-                  {req.requester_avatar ? <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={req.requester_avatar} alt={name} className="w-9 h-9 rounded-full object-cover" /> : <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center"><span className="text-xs font-light text-primary">{reqInitials}</span></div>}
+                  {req.requester_avatar ? <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={req.requester_avatar} alt={name} className="w-10 h-10 rounded-full object-cover" /> : <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center"><span className="text-sm font-medium text-primary">{reqInitials}</span></div>}
                 </ProfileLink>
                 <div className="flex-1 min-w-0">
-                  <ProfileLink userId={req.requester_id} handle={req.requester_handle} className="text-xs font-light hover:text-primary transition-colors" style={{ fontFamily: "var(--font-heading)" }}>{name}</ProfileLink>
+                  <ProfileLink userId={req.requester_id} handle={req.requester_handle} className="text-sm font-medium hover:text-primary transition-colors">{name}</ProfileLink>
                   <AutoBadge userId={req.requester_id} only="verified" />
-                  <p className="text-[9px] text-muted-foreground"><TimeAgo date={req.created_at} /></p>
+                  <p className="text-xs text-muted-foreground"><TimeAgo date={req.created_at} /></p>
                 </div>
                 <div className="flex gap-1.5 shrink-0">
-                  <button onClick={() => handleFriendAction(req.id, "accept", req.requester_id)} disabled={friendActionLoading === req.id} className="text-[9px] tracking-[0.1em] uppercase px-2.5 py-1 border border-primary/50 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300 disabled:opacity-50" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.accept")}</button>
-                  <button onClick={() => handleFriendAction(req.id, "decline")} disabled={friendActionLoading === req.id} className="text-[9px] tracking-[0.1em] uppercase px-2.5 py-1 border border-border text-muted-foreground hover:border-destructive hover:text-destructive transition-all duration-300 disabled:opacity-50" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.decline")}</button>
+                  <Button type="button" size="sm" className="h-8" onClick={() => handleFriendAction(req.id, "accept", req.requester_id)} disabled={friendActionLoading === req.id}>{t("dash.accept")}</Button>
+                  <Button type="button" size="sm" variant="secondary" className="h-8" onClick={() => handleFriendAction(req.id, "decline")} disabled={friendActionLoading === req.id}>{t("dash.decline")}</Button>
                 </div>
               </div>
             );
           })}
-        </div>
+        </Panel>
       ) : (
-        <div className="border border-dashed border-border p-6 text-center">
-          <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{t("dash.noPendingRequests")}</p>
-        </div>
+        <Panel className="px-4 py-5 text-center">
+          <p className="text-sm text-muted-foreground">{t("dash.noPendingRequests")}</p>
+        </Panel>
       )}
     </div>
     <div>
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.wallPosts")}</span>
-        <Link to={memberPath(profile?.custom_url) ?? "/friends"} className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.viewAllArrow")}</Link>
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-[15px] font-semibold text-foreground">{t("dash.wallPosts")}</h2>
+        <Link to={memberPath(profile?.custom_url) ?? "/friends"} className="text-sm text-primary hover:underline">{t("dash.viewAllArrow")}</Link>
       </div>
       {recentPosts.length > 0 ? (
-        <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
+        <Panel divided className="overflow-hidden">
           {recentPosts.map((post: RecentPost) => (
-            <div key={post.id} className="p-3">
-              <p className="text-xs text-foreground line-clamp-2 mb-1" style={{ fontFamily: "var(--font-body)" }}><MemberText text={post.content} /></p>
-              <div className="flex items-center gap-3 text-[9px] text-muted-foreground">
+            <div key={post.id} className="px-4 py-3">
+              <p className="text-sm text-foreground line-clamp-2 mb-1"><MemberText text={post.content} /></p>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <TimeAgo date={post.created_at} />
-                {post.like_count > 0 && <span className="inline-flex items-center gap-0.5"><Heart className="h-2.5 w-2.5" />{post.like_count}</span>}
-                {post.comment_count > 0 && <span className="inline-flex items-center gap-0.5"><MessageSquare className="h-2.5 w-2.5" />{post.comment_count}</span>}
+                {post.like_count > 0 && <span className="inline-flex items-center gap-1"><Heart className="h-3 w-3" />{post.like_count}</span>}
+                {post.comment_count > 0 && <span className="inline-flex items-center gap-1"><MessageSquare className="h-3 w-3" />{post.comment_count}</span>}
               </div>
             </div>
           ))}
-        </div>
+        </Panel>
       ) : (
-        <div className="border border-dashed border-border p-6 text-center">
-          <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{t("dash.noPostsYet")}</p>
-        </div>
+        <Panel className="px-4 py-5 text-center">
+          <p className="text-sm text-muted-foreground">{t("dash.noPostsYet")}</p>
+        </Panel>
       )}
     </div>
   </div>
@@ -1203,10 +886,10 @@ const ActivityItem = ({ icon, title, description, time }: { icon: React.ReactNod
   <div className="flex items-start gap-3 p-3">
     <div className="mt-0.5 text-primary">{icon}</div>
     <div className="flex-1 min-w-0">
-      <p className="text-xs font-light" style={{ fontFamily: "var(--font-heading)" }}>{title}</p>
-      <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{description}</p>
+      <p className="text-xs font-light">{title}</p>
+      <p className="text-[10px] text-muted-foreground">{description}</p>
     </div>
-    <span className="text-[9px] text-muted-foreground shrink-0">{time}</span>
+    <span className="text-[11px] text-muted-foreground shrink-0">{time}</span>
   </div>
 );
 

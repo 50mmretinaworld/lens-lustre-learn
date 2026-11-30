@@ -28,23 +28,75 @@ const PrivacyToggle = ({ value, onChange, compact }: PrivacyToggleProps) => {
     <button
       type="button"
       onClick={cycle}
-      className={`inline-flex items-center gap-1 text-[9px] tracking-[0.15em] uppercase px-2 py-1 border border-border rounded-sm hover:border-primary/50 transition-all duration-300 ${
+      // One corner size with every other button (Owner 30 Nov 2026: "one button style").
+      className={`inline-flex h-7 items-center gap-1 rounded-md border border-border px-2 text-xs transition-colors hover:border-primary/50 ${
         value === "public"
           ? "text-primary bg-primary/5"
           : value === "friends"
           ? "text-accent-foreground bg-accent/10"
           : "text-muted-foreground bg-muted/50"
       }`}
-      style={{ fontFamily: "var(--font-heading)" }}
       title={`Visibility: ${current.label}. Click to change.`}
     >
-      <CurrentIcon className="h-2.5 w-2.5" />
+      <CurrentIcon className="h-3 w-3" />
       {!compact && <span>{current.label}</span>}
     </button>
   );
 };
 
 export default PrivacyToggle;
+
+/**
+ * "Who can see this" as three clear choices (Owner 30 Nov 2026: very user friendly) — used in the Personal info
+ * editors instead of the click-to-cycle PrivacyToggle. Same corner as every button.
+ */
+export function PrivacyChoice({ value, onChange, label = "Who can see this" }: { value: PrivacyLevel; onChange: (v: PrivacyLevel) => void; label?: string }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-xs font-medium text-muted-foreground">{label}</p>
+      <div role="radiogroup" aria-label={label} className="grid grid-cols-3 gap-1.5">
+        {OPTIONS.map((o) => {
+          const Icon = o.icon;
+          const on = value === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(o.value)}
+              className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors ${
+                on ? "border-primary bg-primary/10 text-primary font-medium" : "border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {o.label === "Only Me" ? "Only me" : o.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Small icon only, for rows: shows who can see a field. */
+export function PrivacyIcon({ value }: { value: PrivacyLevel }) {
+  const o = OPTIONS.find((x) => x.value === value) || OPTIONS[0];
+  const Icon = o.icon;
+  return <Icon className="h-3.5 w-3.5" aria-label={`Visible to: ${o.label}`} />;
+}
+
+/** Read-only "who sees this" note for a text view: small icon + word. */
+export function PrivacyNote({ value }: { value: PrivacyLevel }) {
+  const o = OPTIONS.find((x) => x.value === value) || OPTIONS[0];
+  const Icon = o.icon;
+  return (
+    <span className="inline-flex items-center gap-1" title={`Visible to: ${o.label}`}>
+      <Icon className="h-3 w-3" aria-hidden="true" />
+      {o.label}
+    </span>
+  );
+}
 
 export const DEFAULT_PRIVACY: Record<string, PrivacyLevel> = {
   avatar: "public",
