@@ -38,7 +38,9 @@ describe("one button style on the account pages", () => {
 
     it(`${file}: a hand-drawn bordered button must use the shared Button or chipCls`, () => {
       // A raw <button …> whose own class list draws a bordered, padded box is a home-made button.
-      const raw = [...src.matchAll(/<button\b[\s\S]*?>/g)].map((m) => m[0]);
+      // The opening tag can hold `() =>` in onClick, so take everything up to the button's own text/children:
+      // from `<button` to the first `>` that ends a line (or `</button>`), capped at 800 chars.
+      const raw = [...src.matchAll(/<button\b[\s\S]{0,800}?(?:>\s*\n|<\/button>)/g)].map((m) => m[0]);
       const homeMade = raw.filter((tag) => {
         const cls = /className="([^"]*)"/.exec(tag)?.[1] ?? /className=\{`([^`]*)`\}/.exec(tag)?.[1] ?? "";
         return /\bborder\b/.test(cls) && /\bpx-\d/.test(cls) && !/chipCls\(/.test(tag);

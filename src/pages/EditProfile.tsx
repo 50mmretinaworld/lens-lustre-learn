@@ -964,7 +964,7 @@ const EditProfile = () => {
     <main className="min-h-screen bg-background text-foreground relative">
       {/* Floating saved indicator */}
       {saveStatus === "saved" && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[120] flex items-center gap-1.5 bg-primary/10 border border-primary/30 text-primary px-4 py-1.5 rounded-md text-xs animate-in fade-in slide-in-from-top-2 duration-300">
+        <div className="fixed top-[calc(var(--safe-top)+0.75rem)] left-1/2 -translate-x-1/2 z-[120] flex items-center gap-1.5 bg-primary/10 border border-primary/30 text-primary px-4 py-1.5 rounded-md text-xs animate-in fade-in slide-in-from-top-2 duration-300">
           <CheckCircle2 className="h-3 w-3" />
           Saved
         </div>
@@ -1031,7 +1031,7 @@ const EditProfile = () => {
 
         <p className="px-1 text-xs text-muted-foreground">
           Password, language, notifications and privacy switches are in{" "}
-          <Link to="/dashboard" className="text-primary hover:underline">Your account</Link>.
+          <Link to="/dashboard" className="text-primary underline underline-offset-2">Your account</Link>.
         </p>
       </div>
 

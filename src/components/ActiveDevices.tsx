@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Monitor, Smartphone, Tablet, LogOut, Loader2, Clock, Shield } from "lucide-react";
 import { useUserDevices, useRemoveDevice, type UserDevice } from "@/hooks/profile/useUserDevices";
@@ -65,15 +66,17 @@ function DeviceCard({
         </span>
       </div>
       {!device.is_current && (
-        <button
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
           onClick={onRemove}
           disabled={removing}
-          className="flex-shrink-0 inline-flex items-center gap-1 h-8 rounded-md px-3 text-xs font-medium border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
-         
+          className="h-8 shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
         >
-          {removing ? <Loader2 className="h-3 w-3 animate-spin" /> : <LogOut className="h-3 w-3" />}
+          {removing ? <Loader2 className="animate-spin" /> : <LogOut />}
           Remove
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -129,15 +132,17 @@ export default function ActiveDevices({ userId }: { userId: string }) {
           <Shield className="h-3 w-3" />Active Devices
         </span>
         {devices && devices.length > 1 && (
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={handleSignOutAll}
             disabled={signingOutAll}
-            className="inline-flex items-center gap-1.5 h-8 rounded-md px-3 text-xs font-medium border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
-           
+            className="h-8 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
-            {signingOutAll ? <Loader2 className="h-3 w-3 animate-spin" /> : <LogOut className="h-3 w-3" />}
-            Sign Out All Other Devices
-          </button>
+            {signingOutAll ? <Loader2 className="animate-spin" /> : <LogOut />}
+            Sign out other devices
+          </Button>
         )}
       </div>
 

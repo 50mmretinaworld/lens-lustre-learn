@@ -45,7 +45,7 @@ import { ArrowLeft } from "lucide-react";
 import { ACCOUNT_ICONS, AccountCards, AccountSearch, type AccountCard, type SearchItem } from "@/components/account/AccountHome";
 import { memberPhotoSrc } from "@/lib/photoProtection";
 import MemberText from "@/components/MemberText";
-import { PanelSection, SettingsCard, SettingsLinkRow, SettingsSection } from "@/components/settings/SettingsSection";
+import { PanelSection, SettingsCard, SettingsLinkRow, SettingsSection, chipCls } from "@/components/settings/SettingsSection";
 import { Button } from "@/components/ui/button";
 import { PreferencesSettings, PrivacySettings } from "@/components/settings/AppPreferencesSettings";
 /* ───── animation helpers ───── */
@@ -538,9 +538,8 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-[11px] text-muted-foreground mr-1">{t("dash.filter")}</span>
         {statuses.map(s => (
-          <button key={s} onClick={() => setStatusFilter(s)}
-            className={`text-[11px] px-3 py-1 border transition-all duration-300 ${statusFilter === s ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:border-primary/50"}`}
-           
+          <button key={s} type="button" onClick={() => setStatusFilter(s)} aria-pressed={statusFilter === s}
+            className={chipCls(statusFilter === s)}
           >
             {STATUS_KEYS[s] ? t(STATUS_KEYS[s]) : s}
             {statusCounts[s] ? <span className="ml-1 text-[10px] opacity-60">({statusCounts[s]})</span> : null}
@@ -832,8 +831,8 @@ const SocialTab = ({ friendRequests, recentPosts, user, profile, handleFriendAct
                   <p className="text-[11px] text-muted-foreground"><TimeAgo date={req.created_at} /></p>
                 </div>
                 <div className="flex gap-1.5 shrink-0">
-                  <button onClick={() => handleFriendAction(req.id, "accept", req.requester_id)} disabled={friendActionLoading === req.id} className="text-[11px] px-2.5 py-1 border border-primary/50 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300 disabled:opacity-50">{t("dash.accept")}</button>
-                  <button onClick={() => handleFriendAction(req.id, "decline")} disabled={friendActionLoading === req.id} className="text-[11px] px-2.5 py-1 border border-border text-muted-foreground hover:border-destructive hover:text-destructive transition-all duration-300 disabled:opacity-50">{t("dash.decline")}</button>
+                  <Button type="button" size="sm" className="h-8" onClick={() => handleFriendAction(req.id, "accept", req.requester_id)} disabled={friendActionLoading === req.id}>{t("dash.accept")}</Button>
+                  <Button type="button" size="sm" variant="secondary" className="h-8" onClick={() => handleFriendAction(req.id, "decline")} disabled={friendActionLoading === req.id}>{t("dash.decline")}</Button>
                 </div>
               </div>
             );

@@ -86,12 +86,15 @@ const DeleteAccountSection = () => {
         withdraw or resolve it first — deletion forfeits it.</>}
       </p>
 
-      <button
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
         onClick={() => { setConfirmText(""); setOpen(true); }}
-        className="inline-flex items-center gap-1.5 h-9 rounded-md px-3 text-sm font-medium border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-colors"
+        className="border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground"
       >
-        <Trash2 className="h-3 w-3" /> Delete My Account
-      </button>
+        <Trash2 /> Delete My Account
+      </Button>
 
       <Dialog open={open} onOpenChange={(v) => { if (!loading) setOpen(v); }}>
         <DialogContent className="sm:max-w-md">

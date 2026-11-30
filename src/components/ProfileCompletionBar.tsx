@@ -59,7 +59,7 @@ const ProfileCompletionBar = ({ profile, className = "" }: Props) => {
             </PopoverContent>
           </Popover>
         </span>
-        <span className={`text-xs font-semibold ${color}`}>
+        <span className={`text-xs font-semibold ${total < 60 ? "text-foreground" : color}`}>
           {total}%
         </span>
       </div>
