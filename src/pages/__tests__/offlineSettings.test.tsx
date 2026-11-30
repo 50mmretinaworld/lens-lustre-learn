@@ -59,8 +59,8 @@ describe("Saved for no internet", () => {
 });
 
 describe("how the member gets there", () => {
-  it("Edit Profile links to it and the app has the route", () => {
-    expect(readFileSync("src/pages/EditProfile.tsx", "utf8")).toContain('to="/settings/offline"');
+  it("Dashboard → Settings links to it and the app has the route", () => {
+    expect(readFileSync("src/components/settings/AppPreferencesSettings.tsx", "utf8")).toContain('to="/settings/offline"');
     expect(readFileSync("src/App.tsx", "utf8")).toMatch(/path="\/settings\/offline"/);
   });
 });
