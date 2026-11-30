@@ -1034,7 +1034,7 @@ const EditProfile = () => {
 
       {/* One focused editor: full screen on a phone, a small window on a computer */}
       <Dialog open={editing !== null} onOpenChange={(o) => { if (!o) cancelEditor(); }}>
-        <DialogContent className="flex max-h-[100dvh] flex-col gap-0 p-0 sm:max-w-md max-sm:left-0 max-sm:top-0 max-sm:h-[100dvh] max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:border-0 max-sm:pt-[var(--safe-top)]">
+        <DialogContent className="fixed flex max-h-[100dvh] flex-col gap-0 p-0 sm:max-w-md max-sm:left-0 max-sm:top-0 max-sm:h-[100dvh] max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:border-0 max-sm:pt-[var(--safe-top)]">
           <DialogHeader className="border-b border-border px-5 py-4 text-left">
             <DialogTitle className="text-lg font-semibold">{editing ? editorTitle[editing as EditorKey] : ""}</DialogTitle>
             <DialogDescription className="text-xs">Changes save when you press Save.</DialogDescription>
