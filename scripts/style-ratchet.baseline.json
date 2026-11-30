@@ -1,0 +1,1667 @@
+{
+  "$comment": "One modern style ratchet (Owner 30 Nov 2026). Per-file counts of old-style marks; a count may only go DOWN. Lower entries with `node scripts/style-ratchet.mjs --write`. Rule and kinds: scripts/style-ratchet.mjs. Test: src/__tests__/oneStyleSiteWide.test.ts.",
+  "files": {
+    "src/components/AdminGiftCredit.tsx": {
+      "caps": 16,
+      "sharp": 17,
+      "handBtn": 2,
+      "tiny": 3
+    },
+    "src/components/AnonymousSidebarFallback.tsx": {
+      "caps": 17,
+      "sharp": 9,
+      "handBtn": 2,
+      "tiny": 10
+    },
+    "src/components/AppErrorBoundary.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/AppUpdatePrompt.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/AppVersionLabel.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/AskAnything.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/AvatarCompletionRing.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/Breadcrumbs.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/CertificatePreviewModal.tsx": {
+      "caps": 2,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/CompetitionLightbox.tsx": {
+      "caps": 18,
+      "sharp": 0,
+      "handBtn": 2,
+      "tiny": 2
+    },
+    "src/components/CookieConsentBanner.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/CookiePreferencesModal.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/EngagementFooter.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/EntryCard.tsx": {
+      "caps": 19,
+      "sharp": 10,
+      "handBtn": 3,
+      "tiny": 19
+    },
+    "src/components/FacebookPhotoGrid.tsx": {
+      "caps": 0,
+      "sharp": 2,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/FeaturedArtist.tsx": {
+      "caps": 8,
+      "sharp": 3,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/FeedLeftSidebar.tsx": {
+      "caps": 12,
+      "sharp": 8,
+      "handBtn": 0,
+      "tiny": 9
+    },
+    "src/components/FeedRightSidebar.tsx": {
+      "caps": 24,
+      "sharp": 14,
+      "handBtn": 1,
+      "tiny": 17
+    },
+    "src/components/FileUploadDropZone.tsx": {
+      "caps": 12,
+      "sharp": 6,
+      "handBtn": 2,
+      "tiny": 6
+    },
+    "src/components/FriendFollowActions.tsx": {
+      "caps": 3,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/GiftCelebrationModal.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/GlobalSearch.tsx": {
+      "caps": 12,
+      "sharp": 1,
+      "handBtn": 1,
+      "tiny": 6
+    },
+    "src/components/ImageEngagement.tsx": {
+      "caps": 0,
+      "sharp": 2,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/InfiniteScrollSentinel.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/InlineImageDropZone.tsx": {
+      "caps": 4,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/JudgingStampBadge.tsx": {
+      "caps": 2,
+      "sharp": 2,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/JuryImageViewer.tsx": {
+      "caps": 13,
+      "sharp": 0,
+      "handBtn": 3,
+      "tiny": 12
+    },
+    "src/components/LearningTopBar.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/Lightbox.tsx": {
+      "caps": 2,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/MobileBottomNav.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/MobileProfileSheet.tsx": {
+      "caps": 3,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/Navbar.tsx": {
+      "caps": 12,
+      "sharp": 1,
+      "handBtn": 1,
+      "tiny": 1
+    },
+    "src/components/NotificationBell.tsx": {
+      "caps": 14,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 7
+    },
+    "src/components/OnboardingModal.tsx": {
+      "caps": 20,
+      "sharp": 3,
+      "handBtn": 2,
+      "tiny": 6
+    },
+    "src/components/PhaseBanner.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 4
+    },
+    "src/components/PhotoOfTheDay.tsx": {
+      "caps": 7,
+      "sharp": 3,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/PrivacyToggle.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/ProfileSkeleton.tsx": {
+      "caps": 0,
+      "sharp": 11,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/PublicProfileJoinWall.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 2,
+      "tiny": 0
+    },
+    "src/components/ReactorFriendAction.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/SimpleCaptcha.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/SiteFooter.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/SplashScreen.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/UserMenu.tsx": {
+      "caps": 16,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 7
+    },
+    "src/components/UserNextStepPanel.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/VotingLightbox.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/WallPosts.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/AdminActivityLogs.tsx": {
+      "caps": 28,
+      "sharp": 0,
+      "handBtn": 5,
+      "tiny": 10
+    },
+    "src/components/admin/AdminAnalytics.tsx": {
+      "caps": 26,
+      "sharp": 6,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/AdminAnalyticsReports.tsx": {
+      "caps": 10,
+      "sharp": 6,
+      "handBtn": 1,
+      "tiny": 2
+    },
+    "src/components/admin/AdminAnnouncements.tsx": {
+      "caps": 24,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/AdminAppEvents.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 3
+    },
+    "src/components/admin/AdminAuthPages.tsx": {
+      "caps": 22,
+      "sharp": 5,
+      "handBtn": 1,
+      "tiny": 3
+    },
+    "src/components/admin/AdminBadgeRoleDefinitions.tsx": {
+      "caps": 44,
+      "sharp": 23,
+      "handBtn": 2,
+      "tiny": 17
+    },
+    "src/components/admin/AdminBanners.tsx": {
+      "caps": 34,
+      "sharp": 38,
+      "handBtn": 6,
+      "tiny": 26
+    },
+    "src/components/admin/AdminCertificates.tsx": {
+      "caps": 40,
+      "sharp": 31,
+      "handBtn": 7,
+      "tiny": 8
+    },
+    "src/components/admin/AdminCommentReports.tsx": {
+      "caps": 56,
+      "sharp": 33,
+      "handBtn": 18,
+      "tiny": 43
+    },
+    "src/components/admin/AdminCompetitionFunnel.tsx": {
+      "caps": 2,
+      "sharp": 2,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/admin/AdminCompetitionJudges.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/admin/AdminCompetitionRounds.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 7
+    },
+    "src/components/admin/AdminCourses.tsx": {
+      "caps": 14,
+      "sharp": 12,
+      "handBtn": 1,
+      "tiny": 6
+    },
+    "src/components/admin/AdminDataTable.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/admin/AdminEmailTemplates.tsx": {
+      "caps": 34,
+      "sharp": 13,
+      "handBtn": 2,
+      "tiny": 7
+    },
+    "src/components/admin/AdminEmployee.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/admin/AdminEngagement.tsx": {
+      "caps": 47,
+      "sharp": 40,
+      "handBtn": 7,
+      "tiny": 28
+    },
+    "src/components/admin/AdminEntriesSection.tsx": {
+      "caps": 14,
+      "sharp": 4,
+      "handBtn": 0,
+      "tiny": 7
+    },
+    "src/components/admin/AdminExcellence.tsx": {
+      "caps": 19,
+      "sharp": 18,
+      "handBtn": 1,
+      "tiny": 3
+    },
+    "src/components/admin/AdminFeaturedArtist.tsx": {
+      "caps": 18,
+      "sharp": 15,
+      "handBtn": 1,
+      "tiny": 7
+    },
+    "src/components/admin/AdminGallery.tsx": {
+      "caps": 22,
+      "sharp": 29,
+      "handBtn": 7,
+      "tiny": 26
+    },
+    "src/components/admin/AdminHealth.tsx": {
+      "caps": 42,
+      "sharp": 0,
+      "handBtn": 4,
+      "tiny": 0
+    },
+    "src/components/admin/AdminJournal.tsx": {
+      "caps": 20,
+      "sharp": 11,
+      "handBtn": 0,
+      "tiny": 12
+    },
+    "src/components/admin/AdminJudgeActivityLog.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/admin/AdminJudgeMonitoringPanel.tsx": {
+      "caps": 8,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 6
+    },
+    "src/components/admin/AdminJudgingTags.tsx": {
+      "caps": 22,
+      "sharp": 3,
+      "handBtn": 0,
+      "tiny": 8
+    },
+    "src/components/admin/AdminKeywordBlocklist.tsx": {
+      "caps": 20,
+      "sharp": 13,
+      "handBtn": 3,
+      "tiny": 10
+    },
+    "src/components/admin/AdminLayout.tsx": {
+      "caps": 8,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/admin/AdminMenuBuilder.tsx": {
+      "caps": 24,
+      "sharp": 2,
+      "handBtn": 2,
+      "tiny": 3
+    },
+    "src/components/admin/AdminNewsletterFaq.tsx": {
+      "caps": 42,
+      "sharp": 11,
+      "handBtn": 3,
+      "tiny": 17
+    },
+    "src/components/admin/AdminNotificationCentre.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 6,
+      "tiny": 0
+    },
+    "src/components/admin/AdminNotifications.tsx": {
+      "caps": 14,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 4
+    },
+    "src/components/admin/AdminOnPageImages.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/AdminOrders.tsx": {
+      "caps": 14,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/AdminPageManagement.tsx": {
+      "caps": 40,
+      "sharp": 12,
+      "handBtn": 3,
+      "tiny": 9
+    },
+    "src/components/admin/AdminPerformance.tsx": {
+      "caps": 18,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/AdminPhotoOfDay.tsx": {
+      "caps": 18,
+      "sharp": 28,
+      "handBtn": 6,
+      "tiny": 23
+    },
+    "src/components/admin/AdminPostReports.tsx": {
+      "caps": 18,
+      "sharp": 11,
+      "handBtn": 5,
+      "tiny": 13
+    },
+    "src/components/admin/AdminPushBroadcast.tsx": {
+      "caps": 4,
+      "sharp": 8,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/admin/AdminRedirects.tsx": {
+      "caps": 14,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/AdminReferrals.tsx": {
+      "caps": 40,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/admin/AdminRoleApplications.tsx": {
+      "caps": 50,
+      "sharp": 5,
+      "handBtn": 4,
+      "tiny": 22
+    },
+    "src/components/admin/AdminSEO.tsx": {
+      "caps": 90,
+      "sharp": 3,
+      "handBtn": 5,
+      "tiny": 2
+    },
+    "src/components/admin/AdminSettings.tsx": {
+      "caps": 4,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/AdminSidePanel.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/AdminSupportTickets.tsx": {
+      "caps": 28,
+      "sharp": 0,
+      "handBtn": 6,
+      "tiny": 6
+    },
+    "src/components/admin/AdminTransactions.tsx": {
+      "caps": 36,
+      "sharp": 3,
+      "handBtn": 7,
+      "tiny": 18
+    },
+    "src/components/admin/AdminUserGuide.tsx": {
+      "caps": 3,
+      "sharp": 2,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/AdminUsers.tsx": {
+      "caps": 66,
+      "sharp": 46,
+      "handBtn": 11,
+      "tiny": 18
+    },
+    "src/components/admin/AdminVoteAuditPanel.tsx": {
+      "caps": 4,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/admin/AdminVoteRewardLedger.tsx": {
+      "caps": 32,
+      "sharp": 10,
+      "handBtn": 2,
+      "tiny": 13
+    },
+    "src/components/admin/AdminVoteRewards.tsx": {
+      "caps": 14,
+      "sharp": 7,
+      "handBtn": 1,
+      "tiny": 3
+    },
+    "src/components/admin/AdminWalletTab.tsx": {
+      "caps": 48,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 9
+    },
+    "src/components/admin/AwardsIntegrityAudit.tsx": {
+      "caps": 14,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 8
+    },
+    "src/components/admin/BadgePopupFields.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/CacheBusterControl.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/admin/CertificateDriftAudit.tsx": {
+      "caps": 11,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 6
+    },
+    "src/components/admin/ClientFailuresAudit.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 1
+    },
+    "src/components/admin/CloudflareEdgeChecklist.tsx": {
+      "caps": 8,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/CollusionAudit.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 3
+    },
+    "src/components/admin/CourseModuleManager.tsx": {
+      "caps": 2,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/CourseTrustSettings.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/CoverImageUploader.tsx": {
+      "caps": 18,
+      "sharp": 9,
+      "handBtn": 3,
+      "tiny": 14
+    },
+    "src/components/admin/DatabaseBackup.tsx": {
+      "caps": 6,
+      "sharp": 1,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/admin/EmailRichTextToolbar.tsx": {
+      "caps": 36,
+      "sharp": 20,
+      "handBtn": 2,
+      "tiny": 17
+    },
+    "src/components/admin/EntryStatusDriftAudit.tsx": {
+      "caps": 8,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 6
+    },
+    "src/components/admin/ImageCropModal.tsx": {
+      "caps": 10,
+      "sharp": 4,
+      "handBtn": 0,
+      "tiny": 4
+    },
+    "src/components/admin/JudgeRevealToggle.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 1
+    },
+    "src/components/admin/JudgeUIvsDBGateAudit.tsx": {
+      "caps": 14,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 7
+    },
+    "src/components/admin/JudgingDriftAudit.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 4
+    },
+    "src/components/admin/JudgingForensicDriftAudit.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 6
+    },
+    "src/components/admin/JudgingInvariantsAudit.tsx": {
+      "caps": 23,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/admin/MobileAdminNav.tsx": {
+      "caps": 8,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 5
+    },
+    "src/components/admin/NotificationsHealthAudit.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 1
+    },
+    "src/components/admin/ProfileTypeaheadPicker.tsx": {
+      "caps": 2,
+      "sharp": 3,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/RoundPublishPanel.tsx": {
+      "caps": 16,
+      "sharp": 3,
+      "handBtn": 1,
+      "tiny": 3
+    },
+    "src/components/admin/StorageMigrationPanel.tsx": {
+      "caps": 16,
+      "sharp": 6,
+      "handBtn": 2,
+      "tiny": 4
+    },
+    "src/components/admin/SystemTagRequestForm.tsx": {
+      "caps": 24,
+      "sharp": 0,
+      "handBtn": 3,
+      "tiny": 6
+    },
+    "src/components/admin/UnjudgedParityAudit.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/admin/WalletReconciliationAudit.tsx": {
+      "caps": 12,
+      "sharp": 0,
+      "handBtn": 2,
+      "tiny": 8
+    },
+    "src/components/admin/WalletReconciliationLogAudit.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/admin/ads/AdCreativeLibrary.tsx": {
+      "caps": 0,
+      "sharp": 2,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/ads/AdVideoButton.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/admin/ads/AdminAdsV2.tsx": {
+      "caps": 14,
+      "sharp": 16,
+      "handBtn": 6,
+      "tiny": 0
+    },
+    "src/components/admin/feed/AdminFeedMix.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/messages/BroadcastComposer.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 3,
+      "tiny": 0
+    },
+    "src/components/admin/pages/SidebarSectionsPanel.tsx": {
+      "caps": 6,
+      "sharp": 2,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/admin/push/PushComposer.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 4,
+      "tiny": 1
+    },
+    "src/components/admin/push/pushUi.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/settings/AiModelSection.tsx": {
+      "caps": 10,
+      "sharp": 4,
+      "handBtn": 1,
+      "tiny": 12
+    },
+    "src/components/admin/settings/EmailSettingsSection.tsx": {
+      "caps": 18,
+      "sharp": 6,
+      "handBtn": 3,
+      "tiny": 4
+    },
+    "src/components/admin/settings/SocialMediaSection.tsx": {
+      "caps": 8,
+      "sharp": 3,
+      "handBtn": 1,
+      "tiny": 1
+    },
+    "src/components/admin/settings/StorageSettingsSection.tsx": {
+      "caps": 14,
+      "sharp": 4,
+      "handBtn": 2,
+      "tiny": 11
+    },
+    "src/components/admin/settings/WhatsAppSettingsSection.tsx": {
+      "caps": 4,
+      "sharp": 1,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/admin/users/AdminMembersTable.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 2,
+      "tiny": 0
+    },
+    "src/components/admin/users/MemberDrawer.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 2,
+      "tiny": 0
+    },
+    "src/components/admin/video/AdminVideoConversion.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/video/AdminVideoFeature.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/admin/video/MemberSearch.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/admin/video/memberBits.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/ads/AdZone.tsx": {
+      "caps": 4,
+      "sharp": 7,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/ads/FullscreenAdShell.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/ads/RewardedAd.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/ads/RewardedAdEntry.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/auth/GoogleSignInButton.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/auth/LoginViaAppButton.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/comments/CommentSuggestionChips.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/comments/CommentThread.tsx": {
+      "caps": 2,
+      "sharp": 3,
+      "handBtn": 2,
+      "tiny": 0
+    },
+    "src/components/competition/EditEntryDialog.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/competition/PhaseWatermark.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/competition/PublicJudgeScoresReveal.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/course/CourseCurriculum.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/course/CourseDescription.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/course/CourseHero.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/course/CourseSidebar.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/discover/DiscoverCard.tsx": {
+      "caps": 1,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/feed/CategoryStrip.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/feed/FeedFriendSuggestions.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/feed/TrendingWeekCard.tsx": {
+      "caps": 3,
+      "sharp": 4,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/gallery/GalleryBento.tsx": {
+      "caps": 4,
+      "sharp": 3,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/gallery/GalleryClassic.tsx": {
+      "caps": 4,
+      "sharp": 4,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/gallery/GalleryMagazine.tsx": {
+      "caps": 6,
+      "sharp": 5,
+      "handBtn": 0,
+      "tiny": 4
+    },
+    "src/components/gallery/GalleryMasonry.tsx": {
+      "caps": 4,
+      "sharp": 3,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/judge/BulkActionsBar.tsx": {
+      "caps": 8,
+      "sharp": 0,
+      "handBtn": 2,
+      "tiny": 4
+    },
+    "src/components/judge/CinemaDashboard.tsx": {
+      "caps": 11,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 6
+    },
+    "src/components/judge/CinemaFullView.tsx": {
+      "caps": 60,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 38
+    },
+    "src/components/judge/CinemaJudgeView.tsx": {
+      "caps": 14,
+      "sharp": 0,
+      "handBtn": 7,
+      "tiny": 9
+    },
+    "src/components/judge/CinemaListView.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/judge/CompleteRoundDialog.tsx": {
+      "caps": 22,
+      "sharp": 1,
+      "handBtn": 2,
+      "tiny": 9
+    },
+    "src/components/judge/ConflictBadge.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/judge/JudgeDuplicatesPanel.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 4
+    },
+    "src/components/judge/JudgeGuideModal.tsx": {
+      "caps": 1,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/judge/JudgeProgressPanel.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/judge/JudgeRawSubmissionsPanel.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 5
+    },
+    "src/components/judge/JudgeRoundSidebar.tsx": {
+      "caps": 14,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 17
+    },
+    "src/components/judge/JudgeSessionTimer.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/judge/MobileJudgeView.tsx": {
+      "caps": 12,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 10
+    },
+    "src/components/judge/ParticipantStageBadge.tsx": {
+      "caps": 6,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 4
+    },
+    "src/components/judge/PhotoExifAuditTrail.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 16
+    },
+    "src/components/judge/PreflightStatusBadge.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/judge/RoundDecisionButtons.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/judge/SeatModeBar.tsx": {
+      "caps": 4,
+      "sharp": 2,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/judge/StartJudgingPrompt.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/judge/StartRoundDialog.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/judge/TagDecisionPanel.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/judge/UnsavedChangesDialog.tsx": {
+      "caps": 6,
+      "sharp": 0,
+      "handBtn": 2,
+      "tiny": 0
+    },
+    "src/components/judge/VirtualizedPhotoGrid.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 5
+    },
+    "src/components/messages/MessagesNavButtonInner.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/messages/MessagesTabIcon.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/messages/ReportChat.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/moderation/BlockUserButton.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/notifications/CentreNotificationList.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/notifications/CentreNotificationRow.tsx": {
+      "caps": 0,
+      "sharp": 2,
+      "handBtn": 3,
+      "tiny": 0
+    },
+    "src/components/post/CameraDetails.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/post/CategoryChips.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/post/PostAudienceChooser.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/post/PostCard.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 3,
+      "tiny": 0
+    },
+    "src/components/post/PostCardSkeleton.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/post/PostComposerPreview.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/post/PostMedia.tsx": {
+      "caps": 0,
+      "sharp": 2,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/post/PostPageMore.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/premium/ShareHonourButton.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/profile/FallbackAvatarPicker.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/profile/FavouriteMuteButtons.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/profile/FeaturedPhotos.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/profile/PhotoAlbums.tsx": {
+      "caps": 2,
+      "sharp": 3,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/components/profile/ProfileLeftSidebar.tsx": {
+      "caps": 6,
+      "sharp": 2,
+      "handBtn": 0,
+      "tiny": 4
+    },
+    "src/components/profile/ProfileStories.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/components/profile/QRCodeCard.tsx": {
+      "caps": 4,
+      "sharp": 1,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/components/sidebar/SidebarTopContributors.tsx": {
+      "caps": 1,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/components/stories/AddToStoryBox.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/stories/StoryTile.tsx": {
+      "caps": 1,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/ui/checkbox.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/ui/dialog.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/ui/dropdown-menu.tsx": {
+      "caps": 1,
+      "sharp": 4,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/ui/select.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/ui/sheet.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/ui/tabs.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/components/ui/toast.tsx": {
+      "caps": 1,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/modules/admin/CommentsModule.tsx": {
+      "caps": 12,
+      "sharp": 2,
+      "handBtn": 1,
+      "tiny": 5
+    },
+    "src/modules/admin/CompetitionsModule.tsx": {
+      "caps": 32,
+      "sharp": 6,
+      "handBtn": 0,
+      "tiny": 9
+    },
+    "src/modules/admin/DatabaseModule.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/modules/admin/JudgeActivityModule.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/modules/admin/JudgeMonitoringModule.tsx": {
+      "caps": 2,
+      "sharp": 2,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/modules/admin/UsersModule.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/modules/admin/VoteAuditModule.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/pages/Answers.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/CertificateVerifyByToken.tsx": {
+      "caps": 12,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/Certificates.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/pages/CompetitionDetail.tsx": {
+      "caps": 22,
+      "sharp": 1,
+      "handBtn": 1,
+      "tiny": 5
+    },
+    "src/pages/CompetitionSubmit.tsx": {
+      "caps": 28,
+      "sharp": 0,
+      "handBtn": 2,
+      "tiny": 5
+    },
+    "src/pages/Competitions.tsx": {
+      "caps": 16,
+      "sharp": 1,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/pages/CookiePolicy.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/CourseEditor.tsx": {
+      "caps": 40,
+      "sharp": 18,
+      "handBtn": 2,
+      "tiny": 14
+    },
+    "src/pages/Courses.tsx": {
+      "caps": 14,
+      "sharp": 2,
+      "handBtn": 2,
+      "tiny": 4
+    },
+    "src/pages/CustomUrlProfile.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/Discover.tsx": {
+      "caps": 20,
+      "sharp": 1,
+      "handBtn": 4,
+      "tiny": 4
+    },
+    "src/pages/EntryDetail.tsx": {
+      "caps": 4,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/FeaturedArtistPage.tsx": {
+      "caps": 23,
+      "sharp": 5,
+      "handBtn": 2,
+      "tiny": 1
+    },
+    "src/pages/Feed.tsx": {
+      "caps": 8,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/pages/ForgotPassword.tsx": {
+      "caps": 8,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/Friends.tsx": {
+      "caps": 16,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 8
+    },
+    "src/pages/HashtagFeed.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    },
+    "src/pages/HelpSupport.tsx": {
+      "caps": 28,
+      "sharp": 6,
+      "handBtn": 2,
+      "tiny": 3
+    },
+    "src/pages/IDVerification.tsx": {
+      "caps": 9,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/Index.tsx": {
+      "caps": 38,
+      "sharp": 6,
+      "handBtn": 2,
+      "tiny": 12
+    },
+    "src/pages/Journal.tsx": {
+      "caps": 16,
+      "sharp": 4,
+      "handBtn": 2,
+      "tiny": 3
+    },
+    "src/pages/JournalArticle.tsx": {
+      "caps": 32,
+      "sharp": 10,
+      "handBtn": 3,
+      "tiny": 4
+    },
+    "src/pages/JournalEditor.tsx": {
+      "caps": 18,
+      "sharp": 18,
+      "handBtn": 3,
+      "tiny": 9
+    },
+    "src/pages/JudgePanel.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/LessonView.tsx": {
+      "caps": 22,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 5
+    },
+    "src/pages/Login.tsx": {
+      "caps": 20,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/ManagedPageView.tsx": {
+      "caps": 0,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/MyPhotos.tsx": {
+      "caps": 0,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 2
+    },
+    "src/pages/NotFound.tsx": {
+      "caps": 0,
+      "sharp": 3,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/Notifications.tsx": {
+      "caps": 6,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/PostDetail.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/Profile.tsx": {
+      "caps": 44,
+      "sharp": 2,
+      "handBtn": 4,
+      "tiny": 8
+    },
+    "src/pages/PublicProfile.tsx": {
+      "caps": 44,
+      "sharp": 8,
+      "handBtn": 1,
+      "tiny": 23
+    },
+    "src/pages/ResetPassword.tsx": {
+      "caps": 12,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 3
+    },
+    "src/pages/Signup.tsx": {
+      "caps": 21,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 6
+    },
+    "src/pages/SubmissionDetail.tsx": {
+      "caps": 30,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 9
+    },
+    "src/pages/VerifyCertificate.tsx": {
+      "caps": 24,
+      "sharp": 1,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/Winners.tsx": {
+      "caps": 12,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/pages/admin/AdminTagSemanticsAudit.tsx": {
+      "caps": 20,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 8
+    },
+    "src/pages/admin/AdminTestAgent.tsx": {
+      "caps": 4,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/dev/Phase7BadgesQA.tsx": {
+      "caps": 2,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 0
+    },
+    "src/pages/qa/WatermarkQAMatrix.tsx": {
+      "caps": 5,
+      "sharp": 0,
+      "handBtn": 0,
+      "tiny": 1
+    },
+    "src/uiharness/scenes.tsx": {
+      "caps": 10,
+      "sharp": 0,
+      "handBtn": 1,
+      "tiny": 0
+    }
+  }
+}

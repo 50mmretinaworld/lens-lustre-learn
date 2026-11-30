@@ -41,11 +41,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { useI18n, useT } from "@/i18n/I18nContext";
 import { LANGS } from "@/i18n/translations";
-import { ArrowLeft } from "lucide-react";
+import { Chip, PageHeader, Panel } from "@/components/ui/page-kit";
 import { ACCOUNT_ICONS, AccountCards, AccountSearch, type AccountCard, type SearchItem } from "@/components/account/AccountHome";
 import { memberPhotoSrc } from "@/lib/photoProtection";
 import MemberText from "@/components/MemberText";
-import { PanelSection, SettingsCard, SettingsLinkRow, SettingsSection, chipCls } from "@/components/settings/SettingsSection";
+import { PanelSection, SettingsCard, SettingsLinkRow, SettingsSection } from "@/components/settings/SettingsSection";
 import { Button } from "@/components/ui/button";
 import { PreferencesSettings, PrivacySettings } from "@/components/settings/AppPreferencesSettings";
 /* ───── animation helpers ───── */
@@ -310,12 +310,7 @@ const Dashboard = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            <div>
-              <Button type="button" variant="ghost" size="sm" onClick={goHome} className="-ml-2 h-8 px-2 text-muted-foreground">
-                <ArrowLeft /> Your account
-              </Button>
-              <h1 className="mt-1 text-xl font-semibold md:text-2xl">{pageTitle[view] ?? "Your account"}</h1>
-            </div>
+            <PageHeader back={{ onClick: goHome, label: "Your account" }} title={pageTitle[view] ?? "Your account"} />
             <AnimatePresence mode="wait">
               {view === "submissions" && (
                 <motion.div key="submissions" {...tabContent}>
@@ -536,14 +531,12 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
     <div className="space-y-4">
       {/* Filter pills */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-[11px] text-muted-foreground mr-1">{t("dash.filter")}</span>
+        <span className="text-xs text-muted-foreground mr-1">{t("dash.filter")}</span>
         {statuses.map(s => (
-          <button key={s} type="button" onClick={() => setStatusFilter(s)} aria-pressed={statusFilter === s}
-            className={chipCls(statusFilter === s)}
-          >
+          <Chip key={s} on={statusFilter === s} onClick={() => setStatusFilter(s)}>
             {STATUS_KEYS[s] ? t(STATUS_KEYS[s]) : s}
-            {statusCounts[s] ? <span className="ml-1 text-[10px] opacity-60">({statusCounts[s]})</span> : null}
-          </button>
+            {statusCounts[s] ? <span className="opacity-60">({statusCounts[s]})</span> : null}
+          </Chip>
         ))}
       </div>
 
@@ -587,7 +580,7 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
                 className="col-span-1"
               >
                 <div
-                  className="group relative cursor-pointer border-2 border-border hover:border-primary/50 transition-all duration-300 overflow-hidden"
+                  className="group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/50"
                   onClick={() => navigate(`/dashboard/submission/${group.competition_id}`)}
                 >
                   <div className="aspect-square relative overflow-hidden">
@@ -626,7 +619,7 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
 
                     {/* Competition title overlay */}
                     <div className="absolute bottom-0 left-0 right-0 p-3">
-                      <h4 className="text-white text-sm font-light leading-tight line-clamp-2">
+                      <h4 className="text-white text-sm font-medium leading-tight line-clamp-2">
                         {group.competition_title}
                       </h4>
                       <div className="flex items-center gap-2 mt-1.5 flex-wrap">
@@ -642,9 +635,9 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
                   </div>
 
                   {/* Tags + Certificate below card — gated by Publish (Rule #5/#6) */}
-                  <div className="p-2 bg-card space-y-1.5">
+                  <div className="px-2.5 py-2 space-y-1.5">
                     {judgingInProgress ? (
-                      <p className="text-[11px] text-muted-foreground/70">
+                      <p className="text-xs text-muted-foreground">
                         {t("dash.judgingInProgress")}
                       </p>
                     ) : (
@@ -660,8 +653,7 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
                           <Link
                             to="/certificates"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline"
-                           
+                            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                           >
                             <Award className="h-3 w-3" /> {t("dash.viewCertificate")}
                           </Link>
@@ -675,15 +667,17 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
           })}
         </div>
       ) : (
-        <div className="border border-dashed border-border p-10 text-center">
-          <ImageIcon className="h-6 w-6 text-muted-foreground/20 mx-auto mb-2" />
-          <p className="text-xs text-muted-foreground mb-3">
+        <Panel className="px-4 py-8 text-center">
+          <ImageIcon className="h-6 w-6 text-muted-foreground/40 mx-auto mb-2" />
+          <p className="text-sm text-muted-foreground mb-3">
             {statusFilter === "all" ? t("dash.noEntriesCta") : t("dash.noEntriesFilter")}
           </p>
-          <Link to="/competitions" className="inline-flex items-center gap-2 text-[10px] px-4 py-2 border border-border hover:border-primary hover:text-primary transition-all duration-500">
-            <Trophy className="h-3 w-3" /> {t("dash.browseCompetitions")}
-          </Link>
-        </div>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/competitions">
+              <Trophy /> {t("dash.browseCompetitions")}
+            </Link>
+          </Button>
+        </Panel>
       )}
 
       {/*
@@ -696,12 +690,10 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
         <div className="space-y-3">
           {olderEntries.length > 0 && (
             <>
-              <div className="border-t border-border pt-4">
-                <span className="text-[11px] text-muted-foreground">
-                  {t("dash.olderEntries")}
-                </span>
-              </div>
-              <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
+              <h2 className="pt-2 text-[15px] font-semibold text-foreground">
+                {t("dash.olderEntries")}
+              </h2>
+              <Panel divided className="overflow-hidden">
                 {olderEntries.map((entry) => (
                   <Link
                     key={entry.id}
@@ -712,24 +704,24 @@ const SubmissionsTab = ({ myEntries, statusFilter, setStatusFilter, statusCounts
                       <img
                         src={memberPhotoSrc(entry.photos[0], 320) ?? undefined}
                         alt={entry.title}
-                        className="h-12 w-12 object-cover border border-border"
+                        className="h-12 w-12 rounded-md object-cover"
                         loading="lazy"
                         onContextMenu={(e) => e.preventDefault()}
                         draggable={false}
                       />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-foreground truncate group-hover:text-primary transition-colors">
+                      <p className="text-sm text-foreground truncate group-hover:text-primary transition-colors">
                         {entry.title}
                       </p>
-                      <p className="text-[10px] text-muted-foreground truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {entry.competition?.title ?? "—"} · {new Date(entry.created_at).toLocaleDateString()}
                       </p>
                     </div>
-                    <ChevronRight className="h-3 w-3 text-muted-foreground/40 group-hover:text-primary transition-colors" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground/60 group-hover:text-primary transition-colors" />
                   </Link>
                 ))}
-              </div>
+              </Panel>
             </>
           )}
           <InfiniteScrollSentinel
@@ -802,33 +794,32 @@ const SocialTab = ({ friendRequests, recentPosts, user, profile, handleFriendAct
         { icon: Rss, labelKey: "nav.feed", to: "/feed" },
         { icon: Star, labelKey: "dash.discoverPhotographers", to: "/discover" },
       ].map(l => (
-        <Link key={l.to} to={l.to} className="inline-flex items-center gap-1.5 text-[10px] px-3 py-2 border border-border hover:border-primary hover:text-primary transition-all duration-300">
-          <l.icon className="h-3 w-3" /> {t(l.labelKey)}
-        </Link>
+        <Button key={l.to} asChild variant="outline" size="sm">
+          <Link to={l.to}>
+            <l.icon /> {t(l.labelKey)}
+          </Link>
+        </Button>
       ))}
     </div>
     <div>
-      <div className="flex items-center gap-2 mb-2">
-        <Users className="h-3.5 w-3.5 text-primary" />
-        <span className="text-[11px] text-muted-foreground">
-          {t("notif.friendRequests")}
-          {friendRequests.length > 0 && <span className="ml-1.5 inline-flex items-center justify-center h-4 min-w-[1rem] px-1 text-[10px] bg-primary text-primary-foreground rounded-full">{friendRequests.length}</span>}
-        </span>
-      </div>
+      <h2 className="mb-2 flex items-center gap-2 text-[15px] font-semibold text-foreground">
+        {t("notif.friendRequests")}
+        {friendRequests.length > 0 && <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground">{friendRequests.length}</span>}
+      </h2>
       {friendRequests.length > 0 ? (
-        <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
+        <Panel divided className="overflow-hidden">
           {friendRequests.map((req: FriendRequest) => {
             const name = req.requester_name || t("dash.unknownUser");
             const reqInitials = name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
             return (
               <div key={req.id} className="flex items-center gap-3 p-3">
                 <ProfileLink userId={req.requester_id} handle={req.requester_handle} className="shrink-0">
-                  {req.requester_avatar ? <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={req.requester_avatar} alt={name} className="w-9 h-9 rounded-full object-cover" /> : <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center"><span className="text-xs font-light text-primary">{reqInitials}</span></div>}
+                  {req.requester_avatar ? <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={req.requester_avatar} alt={name} className="w-10 h-10 rounded-full object-cover" /> : <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center"><span className="text-sm font-medium text-primary">{reqInitials}</span></div>}
                 </ProfileLink>
                 <div className="flex-1 min-w-0">
-                  <ProfileLink userId={req.requester_id} handle={req.requester_handle} className="text-xs font-light hover:text-primary transition-colors">{name}</ProfileLink>
+                  <ProfileLink userId={req.requester_id} handle={req.requester_handle} className="text-sm font-medium hover:text-primary transition-colors">{name}</ProfileLink>
                   <AutoBadge userId={req.requester_id} only="verified" />
-                  <p className="text-[11px] text-muted-foreground"><TimeAgo date={req.created_at} /></p>
+                  <p className="text-xs text-muted-foreground"><TimeAgo date={req.created_at} /></p>
                 </div>
                 <div className="flex gap-1.5 shrink-0">
                   <Button type="button" size="sm" className="h-8" onClick={() => handleFriendAction(req.id, "accept", req.requester_id)} disabled={friendActionLoading === req.id}>{t("dash.accept")}</Button>
@@ -837,35 +828,35 @@ const SocialTab = ({ friendRequests, recentPosts, user, profile, handleFriendAct
               </div>
             );
           })}
-        </div>
+        </Panel>
       ) : (
-        <div className="border border-dashed border-border p-6 text-center">
-          <p className="text-[10px] text-muted-foreground">{t("dash.noPendingRequests")}</p>
-        </div>
+        <Panel className="px-4 py-5 text-center">
+          <p className="text-sm text-muted-foreground">{t("dash.noPendingRequests")}</p>
+        </Panel>
       )}
     </div>
     <div>
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] text-muted-foreground">{t("dash.wallPosts")}</span>
-        <Link to={memberPath(profile?.custom_url) ?? "/friends"} className="text-[11px] text-primary hover:underline">{t("dash.viewAllArrow")}</Link>
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-[15px] font-semibold text-foreground">{t("dash.wallPosts")}</h2>
+        <Link to={memberPath(profile?.custom_url) ?? "/friends"} className="text-sm text-primary hover:underline">{t("dash.viewAllArrow")}</Link>
       </div>
       {recentPosts.length > 0 ? (
-        <div className="rounded-2xl border border-border/50 bg-card/30 divide-y divide-border/40 overflow-hidden">
+        <Panel divided className="overflow-hidden">
           {recentPosts.map((post: RecentPost) => (
-            <div key={post.id} className="p-3">
-              <p className="text-xs text-foreground line-clamp-2 mb-1"><MemberText text={post.content} /></p>
-              <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+            <div key={post.id} className="px-4 py-3">
+              <p className="text-sm text-foreground line-clamp-2 mb-1"><MemberText text={post.content} /></p>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <TimeAgo date={post.created_at} />
-                {post.like_count > 0 && <span className="inline-flex items-center gap-0.5"><Heart className="h-2.5 w-2.5" />{post.like_count}</span>}
-                {post.comment_count > 0 && <span className="inline-flex items-center gap-0.5"><MessageSquare className="h-2.5 w-2.5" />{post.comment_count}</span>}
+                {post.like_count > 0 && <span className="inline-flex items-center gap-1"><Heart className="h-3 w-3" />{post.like_count}</span>}
+                {post.comment_count > 0 && <span className="inline-flex items-center gap-1"><MessageSquare className="h-3 w-3" />{post.comment_count}</span>}
               </div>
             </div>
           ))}
-        </div>
+        </Panel>
       ) : (
-        <div className="border border-dashed border-border p-6 text-center">
-          <p className="text-[10px] text-muted-foreground">{t("dash.noPostsYet")}</p>
-        </div>
+        <Panel className="px-4 py-5 text-center">
+          <p className="text-sm text-muted-foreground">{t("dash.noPostsYet")}</p>
+        </Panel>
       )}
     </div>
   </div>
