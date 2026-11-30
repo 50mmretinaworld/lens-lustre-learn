@@ -21,12 +21,9 @@ const ProfileCompletionBar = ({ profile, className = "" }: Props) => {
 
   return (
     <div className={className}>
-      <div className="flex items-center justify-between mb-2">
-        <span
-          className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-1.5"
-          style={{ fontFamily: "var(--font-heading)" }}
-        >
-          Profile Completion
+      <div className="flex items-center justify-between mb-1">
+        <span className="text-xs text-muted-foreground flex items-center gap-1.5">
+          Profile complete
           <Popover>
             <PopoverTrigger asChild>
               <button
@@ -62,14 +59,11 @@ const ProfileCompletionBar = ({ profile, className = "" }: Props) => {
             </PopoverContent>
           </Popover>
         </span>
-        <span
-          className={`text-sm font-semibold ${color}`}
-          style={{ fontFamily: "var(--font-heading)" }}
-        >
+        <span className={`text-xs font-semibold ${color}`}>
           {total}%
         </span>
       </div>
-      <Progress value={total} className="h-2" aria-label="Profile completion" />
+      <Progress value={total} className="h-1.5" aria-label="Profile completion" />
     </div>
   );
 };

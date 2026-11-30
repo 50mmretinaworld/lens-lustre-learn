@@ -3,7 +3,6 @@ import { Ban } from "lucide-react";
 import { useBlockedUsers } from "@/hooks/core/useBlockedUsers";
 import { useProfileMap } from "@/hooks/profile/useProfileMap";
 
-const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
 
 /** Settings → Blocked members: who the viewer has blocked, with Unblock (App Store 1.2). */
@@ -13,8 +12,8 @@ const BlockedUsersSection = () => {
   const { profileMap } = useProfileMap(ids);
 
   return (
-    <div className="border border-border p-4 md:p-5" id="blocked-members">
-      <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-3 flex items-center gap-1.5" style={headingFont}>
+    <div className="rounded-xl border border-border bg-card p-4" id="blocked-members">
+      <span className="text-[15px] font-semibold text-foreground block mb-3 flex items-center gap-1.5">
         <Ban className="h-3 w-3" /> Blocked members
       </span>
       {blockedRows.length === 0 ? (
@@ -34,8 +33,8 @@ const BlockedUsersSection = () => {
                   type="button"
                   onClick={() => unblock(r.blocked_id)}
                   disabled={unblocking}
-                  className="text-[10px] tracking-[0.15em] uppercase px-3 py-1.5 border border-border hover:border-primary hover:text-primary transition-all duration-300 disabled:opacity-50"
-                  style={headingFont}
+                  className="h-8 rounded-md px-3 text-xs font-medium border border-border hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
+                 
                 >
                   Unblock
                 </button>

@@ -86,7 +86,7 @@
     "src/pages/CompetitionSubmit.tsx": 1,
     "src/pages/CourseEditor.tsx": 2,
     "src/pages/CropTest.tsx": 1,
-    "src/pages/Dashboard.tsx": 8,
+    "src/pages/Dashboard.tsx": 4,
     "src/pages/EditProfile.tsx": 2,
     "src/pages/EntryDetail.tsx": 2,
     "src/pages/FeaturedArtistPage.tsx": 5,

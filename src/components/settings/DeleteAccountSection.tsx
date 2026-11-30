@@ -66,10 +66,9 @@ const DeleteAccountSection = () => {
   };
 
   return (
-    <div ref={anchorRef} id="delete-account" className="border border-destructive/40 p-4 md:p-5">
+    <div ref={anchorRef} id="delete-account" className="rounded-xl border border-destructive/40 bg-card p-4">
       <span
-        className="text-[9px] tracking-[0.3em] uppercase text-destructive block mb-3 flex items-center gap-1.5"
-        style={{ fontFamily: "var(--font-heading)" }}
+        className="text-[15px] font-semibold text-destructive block mb-3 flex items-center gap-1.5"
       >
         <AlertTriangle className="h-3 w-3" /> Danger Zone
       </span>
@@ -89,8 +88,7 @@ const DeleteAccountSection = () => {
 
       <button
         onClick={() => { setConfirmText(""); setOpen(true); }}
-        className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-3 py-2 border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-all duration-500"
-        style={{ fontFamily: "var(--font-heading)" }}
+        className="inline-flex items-center gap-1.5 h-9 rounded-md px-3 text-sm font-medium border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-colors"
       >
         <Trash2 className="h-3 w-3" /> Delete My Account
       </button>
@@ -110,7 +108,7 @@ const DeleteAccountSection = () => {
 
           <div className="py-1">
             <label
-              className="block text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5"
+              className="block text-xs font-medium text-muted-foreground mb-1.5"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               Type <span className="text-destructive font-semibold">{CONFIRM_WORD}</span> to confirm
@@ -131,7 +129,7 @@ const DeleteAccountSection = () => {
               variant="ghost"
               onClick={() => setOpen(false)}
               disabled={loading}
-              className="text-[10px] tracking-[0.1em] uppercase h-9"
+              className="h-9"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               Cancel
@@ -139,7 +137,7 @@ const DeleteAccountSection = () => {
             <Button
               onClick={handleDelete}
               disabled={!canConfirm}
-              className="text-[10px] tracking-[0.1em] uppercase h-9 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="h-9 bg-destructive text-destructive-foreground hover:bg-destructive/90"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               {loading ? <Loader2 className="h-3 w-3 mr-1.5 animate-spin" /> : <Trash2 className="h-3 w-3 mr-1.5" />}
