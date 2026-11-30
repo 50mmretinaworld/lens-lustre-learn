@@ -1420,7 +1420,7 @@
     "src/pages/Certificates.tsx": {
       "caps": 18,
       "sharp": 9,
-      "handBtn": 2,
+      "handBtn": 3,
       "tiny": 4
     },
     "src/pages/CompetitionDetail.tsx": {
