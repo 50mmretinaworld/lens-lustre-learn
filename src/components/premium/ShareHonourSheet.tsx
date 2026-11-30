@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Share2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/core/use-toast";
 import {
   drawHonourImages,
@@ -92,6 +93,9 @@ const ShareHonourSheet = ({ userId, name, handle, onClose, heading, quiet = fals
     try {
       const how = await shareHonourImage(made[SIZE].blob, honourFileName(handle, SIZE));
       if (how === "saved") toast({ title: "Image saved", description: "Post it on Instagram from your photos." });
+      // Done (Owner 30 Nov: "share done still showing this pop up"): once it is shared or saved the job is finished,
+      // so the window closes. A closed share list ("cancelled") keeps it open — the member may still want to share.
+      if (how !== "cancelled") onClose();
     } catch (e) {
       toast({ title: "Not shared", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     } finally {
@@ -116,18 +120,13 @@ const ShareHonourSheet = ({ userId, name, handle, onClose, heading, quiet = fals
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            disabled={!made || busy !== null}
-            onClick={share}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-40"
-          >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
+          <Button type="button" size="lg" disabled={!made || busy !== null} onClick={share} className="px-3">
+            {busy ? <Loader2 className="animate-spin" /> : <Share2 />}
             Share
-          </button>
-          <button type="button" onClick={onClose} className="min-h-11 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:text-foreground">
+          </Button>
+          <Button type="button" variant="ghost" size="lg" onClick={onClose} className="px-3 text-muted-foreground hover:text-foreground">
             Not now
-          </button>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

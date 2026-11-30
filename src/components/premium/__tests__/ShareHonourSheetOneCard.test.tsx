@@ -43,21 +43,33 @@ describe("the honour popup", () => {
     expect(screen.getByRole("button", { name: "Not now" })).toBeInTheDocument();
   });
 
-  it("Share hands over the story-size card", async () => {
+  it("Share hands over the story-size card, then the window closes (Owner 30 Nov: 'share done still showing')", async () => {
     share.mockResolvedValue("shared");
-    draw();
+    const onClose = draw();
     await screen.findByRole("img", { name: "Your honour card" });
     fireEvent.click(screen.getByRole("button", { name: /share/i }));
     await waitFor(() => expect(share).toHaveBeenCalledWith(expect.any(Blob), "honour-story.jpg"));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(toast).not.toHaveBeenCalled();
   });
 
-  it("closing the phone's share list says nothing (no red 'Not shared')", async () => {
+  it("on a computer the image is saved, the member is told, and the window closes", async () => {
+    share.mockResolvedValue("saved");
+    const onClose = draw();
+    await screen.findByRole("img", { name: "Your honour card" });
+    fireEvent.click(screen.getByRole("button", { name: /share/i }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Image saved" }));
+  });
+
+  it("closing the phone's share list says nothing (no red 'Not shared') and keeps the window open", async () => {
     share.mockResolvedValue("cancelled");
-    draw();
+    const onClose = draw();
     await screen.findByRole("img", { name: "Your honour card" });
     fireEvent.click(screen.getByRole("button", { name: /share/i }));
     await waitFor(() => expect(share).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole("button", { name: /share/i })).not.toBeDisabled());
+    expect(onClose).not.toHaveBeenCalled();
     expect(toast).not.toHaveBeenCalled();
   });
 
