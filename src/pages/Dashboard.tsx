@@ -41,7 +41,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { useI18n, useT } from "@/i18n/I18nContext";
 import { LANGS } from "@/i18n/translations";
-import { ArrowLeft } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-kit";
 import { ACCOUNT_ICONS, AccountCards, AccountSearch, type AccountCard, type SearchItem } from "@/components/account/AccountHome";
 import { memberPhotoSrc } from "@/lib/photoProtection";
 import MemberText from "@/components/MemberText";
@@ -310,12 +310,7 @@ const Dashboard = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            <div>
-              <Button type="button" variant="ghost" size="sm" onClick={goHome} className="-ml-2 h-8 px-2 text-muted-foreground">
-                <ArrowLeft /> Your account
-              </Button>
-              <h1 className="mt-1 text-xl font-semibold md:text-2xl">{pageTitle[view] ?? "Your account"}</h1>
-            </div>
+            <PageHeader back={{ onClick: goHome, label: "Your account" }} title={pageTitle[view] ?? "Your account"} />
             <AnimatePresence mode="wait">
               {view === "submissions" && (
                 <motion.div key="submissions" {...tabContent}>
