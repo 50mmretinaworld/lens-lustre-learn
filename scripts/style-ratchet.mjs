@@ -43,7 +43,9 @@ function ownClasses(tag) {
 
 /** Count the four marks in one file's source. */
 export function scanSource(src) {
-  const s = stripComments(src);
+  // Line endings first: a Windows checkout has \r\n, CI has \n, and the 800-character tag cap below must count the
+  // same text on both (it did not: one long tag was found on Linux and missed on Windows).
+  const s = stripComments(src.replace(/\r\n/g, "\n"));
   const caps = (s.match(/\buppercase\b|\btracking-(?:\[[^\]\s]*\]|wide\b|wider\b|widest\b)/g) || []).length;
   const sharp = (s.match(/\brounded-(?:sm|none)\b/g) || []).length;
   const tiny = (s.match(/\btext-\[[5-9]px\]/g) || []).length;

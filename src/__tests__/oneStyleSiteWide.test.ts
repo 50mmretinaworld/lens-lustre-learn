@@ -48,6 +48,12 @@ describe("style scanner", () => {
     expect(c.handBtn).toBe(3);
   });
 
+  it("counts the same on a Windows (\\r\\n) checkout as on CI (\\n)", () => {
+    const long = `<button onClick={() => {\n${"  doSomething();\n".repeat(44)}}} className="px-3 py-1 border">\n  Go\n</button>\n`;
+    expect(scanSource(long.replace(/\n/g, "\r\n"))).toEqual(scanSource(long));
+    expect(scanSource(long).handBtn).toBe(1);
+  });
+
   it("allows the shared pieces and one-side lines", () => {
     const c = scanSource(`<button className={chipCls(on)} onClick={() => t()}>
   a
