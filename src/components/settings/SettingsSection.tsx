@@ -19,19 +19,16 @@ import { Link } from "react-router-dom";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { panelCls } from "@/components/ui/page-kit";
 
 export const fieldInputCls =
   "w-full h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary/30 disabled:opacity-60 disabled:cursor-not-allowed";
 
-/** The one on/off chip (interests, language, He/She). Same corner as every button. */
-export const chipCls = (on: boolean) =>
-  cn(
-    "inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs transition-colors",
-    on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
-  );
+/** The one on/off chip (interests, language, He/She) lives in the page kit; re-exported for existing callers. */
+export { chipCls } from "@/components/ui/page-kit";
 
 export function SettingsCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-xl border border-border bg-card divide-y divide-border", className)}>{children}</div>;
+  return <div className={cn(panelCls, "divide-y divide-border", className)}>{children}</div>;
 }
 
 export function PanelSection({

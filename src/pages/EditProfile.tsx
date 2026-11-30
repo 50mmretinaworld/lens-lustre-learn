@@ -3,7 +3,7 @@ import { changeRefusalMessage, windowRefusalDate } from "@/lib/customUrlChangeWi
 import { validateCustomUrlValue } from "@/lib/customUrlRules";
 import { SITE_DISPLAY_HOST } from "@/lib/env";
 import { publicUrl } from "@/lib/publicUrl";
-import { ArrowLeft, Camera, CheckCircle2, Facebook, Instagram, Globe, Loader2, Save, User, X, AlertCircle, ExternalLink, Twitter, Youtube, CloudOff, Cloud, CalendarIcon } from "lucide-react";
+import { Camera, CheckCircle2, Facebook, Instagram, Globe, Loader2, Save, User, X, AlertCircle, ExternalLink, Twitter, Youtube, CloudOff, Cloud, CalendarIcon } from "lucide-react";
 import ProfileCompletionBar from "@/components/ProfileCompletionBar";
 import { DEFAULT_PRIVACY, PrivacyChoice, PrivacyIcon, type PrivacyLevel } from "@/components/PrivacyToggle";
 import { COUNTRIES } from "@/lib/profileCompletion";
@@ -33,6 +33,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { categoryLabelKey, normaliseInterests } from "@/lib/categories";
 import { InfoGroup, InfoRow, SettingsField, chipCls, fieldInputCls } from "@/components/settings/SettingsSection";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-kit";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 
@@ -972,23 +973,19 @@ const EditProfile = () => {
       <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarFileSelect} className="hidden" />
       <div className="container mx-auto max-w-3xl space-y-4 px-3 py-4 md:px-4 md:py-8">
         {/* Header */}
-        <div>
-          <Button asChild variant="ghost" size="sm" className="-ml-2 h-8 px-2 text-muted-foreground">
-            <Link to="/dashboard"><ArrowLeft /> Your account</Link>
-          </Button>
-          <div className="mt-1 flex items-start justify-between gap-3">
-            <div>
-              <h1 className="text-xl font-semibold md:text-2xl">Personal info</h1>
-              <p className="text-sm text-muted-foreground">Info about you, and who can see it on 50mm Retina World.</p>
-            </div>
-            <div className="shrink-0 pt-1.5 text-xs text-muted-foreground" aria-live="polite">
+        <PageHeader
+          back={{ to: "/dashboard", label: "Your account" }}
+          title="Personal info"
+          subtitle="Info about you, and who can see it on 50mm Retina World."
+          aside={
+            <div className="text-xs text-muted-foreground" aria-live="polite">
               {saveStatus === "saving" && <span className="inline-flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin" />{t("ep.saving")}</span>}
               {saveStatus === "saved" && <span className="inline-flex items-center gap-1 text-primary"><CheckCircle2 className="h-3 w-3" />{t("common.saved")}</span>}
               {saveStatus === "error" && <span className="inline-flex items-center gap-1 text-destructive"><CloudOff className="h-3 w-3" />{t("ep.fixErrors")}</span>}
               {saveStatus === "idle" && <span className="inline-flex items-center gap-1"><Cloud className="h-3 w-3" />{t("ep.autoSaved")}</span>}
             </div>
-          </div>
-        </div>
+          }
+        />
 
         <div className="rounded-xl border border-border bg-card px-4 py-3 md:px-5">
           <ProfileCompletionBar profile={profileData} />
@@ -1037,7 +1034,7 @@ const EditProfile = () => {
 
       {/* One focused editor: full screen on a phone, a small window on a computer */}
       <Dialog open={editing !== null} onOpenChange={(o) => { if (!o) cancelEditor(); }}>
-        <DialogContent className="flex max-h-[100dvh] flex-col gap-0 p-0 sm:max-w-md max-sm:left-0 max-sm:top-0 max-sm:h-[100dvh] max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:border-0 max-sm:pt-[var(--safe-top)]">
+        <DialogContent className="fixed flex max-h-[100dvh] flex-col gap-0 p-0 sm:max-w-md max-sm:left-0 max-sm:top-0 max-sm:h-[100dvh] max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:border-0 max-sm:pt-[var(--safe-top)]">
           <DialogHeader className="border-b border-border px-5 py-4 text-left">
             <DialogTitle className="text-lg font-semibold">{editing ? editorTitle[editing as EditorKey] : ""}</DialogTitle>
             <DialogDescription className="text-xs">Changes save when you press Save.</DialogDescription>
