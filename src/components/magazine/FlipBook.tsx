@@ -170,9 +170,12 @@ const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipBook(pro
         disableFlipByClick: true,
         swipeDistance: 30,
       });
+      // The UI is built inside loadFromHTML; it sets an inline min-width = minWidth (× 2) on our element — reset it
+      // after, or the block becomes 100000 px wide in Single page view.
+      pf.loadFromHTML(els);
       block.style.minWidth = "0px";
       block.style.minHeight = "0px";
-      pf.loadFromHTML(els);
+      pf.update();
       pf.on("flip", (e) => {
         slotRef.current = Number(e.data) || 0;
         loadNear(slotRef.current);

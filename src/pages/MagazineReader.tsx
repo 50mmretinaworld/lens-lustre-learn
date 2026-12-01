@@ -18,6 +18,7 @@
  *  · Not in search results (noindex); the issue page is the page Google lists.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -62,6 +63,8 @@ import { issueRatio } from "@/components/magazine/IssueCover";
 import { useReaderAudio } from "@/components/magazine/readerAudio";
 import "@/components/magazine/magazine.css";
 
+/** Placed inline (not only in the lazy stylesheet) so the first measurement already sees the reader where it will be. */
+const ROOM = { position: "fixed", left: 0, right: 0, top: "var(--safe-top, 0px)" } as const;
 const isView = (v: unknown): v is ReaderView => v === "book" || v === "single" || v === "scroll";
 const prefersReduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -402,7 +405,7 @@ function Reader({ issue, pages }: { issue: PublicIssue; pages: PublicPage[] }) {
 
   if (live === "gone") {
     return (
-      <div ref={rootRef} className="mz-reader" style={{ height: area.height }} role="dialog" aria-modal="true" aria-label="Magazine reader">
+      <div ref={rootRef} className="mz-reader" style={{ ...ROOM, height: area.height }} role="dialog" aria-modal="true" aria-label="Magazine reader">
         <div className="mz-gone" role="alert">
           <div className="grid max-w-sm gap-4">
             <b className="mz-display text-2xl">This issue is no longer available</b>
@@ -436,7 +439,7 @@ function Reader({ issue, pages }: { issue: PublicIssue; pages: PublicPage[] }) {
     <div
       ref={rootRef}
       className={cn("mz-reader", (fit.overlayBars || isScroll) && "mz-overlay", idle && "mz-idle")}
-      style={{ height: area.height }}
+      style={{ ...ROOM, height: area.height }}
       role="dialog"
       aria-modal="true"
       aria-label={`${issue.issue_label} · ${issue.title} — magazine reader`}
@@ -646,17 +649,17 @@ export default function MagazineReader() {
   const pagesQ = useMagazinePages(issue);
 
   if (issueQ.isLoading || (issue && pagesQ.isLoading)) {
-    return (
-      <div className="mz-reader" style={{ bottom: 0 }} aria-busy="true">
+    return createPortal(
+      <div className="mz-reader" style={{ ...ROOM, bottom: 0 }} aria-busy="true">
         <div className="mz-gone">
           <Loader2 className="h-7 w-7 animate-spin" aria-label="Opening the book" />
         </div>
       </div>
-    );
+    , document.body);
   }
   if (issueQ.isError || pagesQ.isError) {
-    return (
-      <div className="mz-reader" style={{ bottom: 0 }}>
+    return createPortal(
+      <div className="mz-reader" style={{ ...ROOM, bottom: 0 }}>
         <div className="mz-gone" role="alert">
           <div className="grid max-w-sm gap-4">
             <b>The book could not be opened.</b>
@@ -665,8 +668,10 @@ export default function MagazineReader() {
           </div>
         </div>
       </div>
-    );
+    , document.body);
   }
   if (!issue || !pagesQ.data || pagesQ.data.length === 0) return <NotFound />;
-  return <Reader key={issue.id} issue={issue} pages={pagesQ.data} />;
+  // On document.body: the page frame around routes can hold its own containing block (it is shorter than the
+  // screen), and the reader must cover the whole visible screen.
+  return createPortal(<Reader key={issue.id} issue={issue} pages={pagesQ.data} />, document.body);
 }

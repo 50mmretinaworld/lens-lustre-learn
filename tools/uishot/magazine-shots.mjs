@@ -167,6 +167,7 @@ const SIDEWAYS = { width: 844, height: 390 };
 const DESKTOP = { width: 1280, height: 900 };
 
 async function shot(browser, name, viewport, path, steps, opts = {}) {
+  if (process.env.SHOT_ONLY && !name.includes(process.env.SHOT_ONLY)) return;
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr ?? 2, hasTouch: viewport.width < 1000, isMobile: viewport.width < 1000 && !opts.desktopUA });
   await ctx.addInitScript((v) => {
     try {
@@ -177,8 +178,22 @@ async function shot(browser, name, viewport, path, steps, opts = {}) {
   }, opts.view ?? "book");
   const page = await ctx.newPage();
   await wire(page);
-  await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
+  page.setDefaultTimeout(180000);
+  await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded", timeout: 240000 });
+  if (process.env.SHOT_DEBUG) {
+    page.on("console", (m) => console.log("console", m.type(), m.text().slice(0, 300)));
+    page.on("pageerror", (e) => console.log("pageerror", e.message));
+  }
   if (steps) await steps(page);
+  if (process.env.SHOT_DEBUG) {
+    await page.waitForTimeout(1500);
+    console.log(JSON.stringify(await page.evaluate(() => ({
+      parent: document.querySelector(".stf__parent")?.getAttribute("style"),
+      parentRect: JSON.stringify(document.querySelector(".stf__parent")?.getBoundingClientRect()),
+      book: document.querySelector(".mz-book")?.getAttribute("style"),
+      items: [...document.querySelectorAll(".stf__item")].map((e) => (e.dataset.page ?? "blank") + " " + (e.getAttribute("style") ?? "").slice(0, 160)).filter((s) => !s.includes("display: none")),
+    })), null, 1));
+  }
   await page.waitForTimeout(1200);
   const file = join(OUT, `${name}.png`);
   await page.screenshot({ path: file, fullPage: !!opts.fullPage });
