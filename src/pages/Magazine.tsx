@@ -21,7 +21,7 @@ import { useFirstPageCovers, useMagazineIssues, type PublicIssue } from "@/hooks
 import { useReadingState } from "@/hooks/magazine/useReadingState";
 import "@/components/magazine/magazine.css";
 
-const issueName = (i: PublicIssue) => [i.issue_label, i.issue_number != null ? `Issue ${i.issue_number}` : ""].filter(Boolean).join(" · ");
+const issueLine = (i: PublicIssue) => [i.issue_label, i.issue_number != null ? `Issue ${i.issue_number}` : ""].filter(Boolean).join(" · ");
 
 function LatestIssue({ issue, coverKey }: { issue: PublicIssue; coverKey: string | null }) {
   const rs = useReadingState(issue.id, issue.live_version, issue.page_count ?? 1);
@@ -36,7 +36,7 @@ function LatestIssue({ issue, coverKey }: { issue: PublicIssue; coverKey: string
         </div>
       </Link>
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-muted-foreground">Latest issue · {issueName(issue)}</p>
+        <p className="text-sm font-semibold text-muted-foreground">Latest issue · {issueLine(issue)}</p>
         <h2 className="mz-display mt-2 mb-3 text-3xl md:text-5xl">{issue.title}</h2>
         <TrustRatingRow rating={issue.admin_rating} ratingCount={issue.admin_rating_count} readers={issue.admin_readers} />
         {intro && <p className="mt-3 mb-5 max-w-prose text-muted-foreground line-clamp-4">{intro}</p>}
@@ -118,7 +118,7 @@ export default function Magazine() {
               {group.map((i) => (
                 <Link key={i.id} to={`/magazine/${i.slug}`} className="mz-card flex flex-col gap-2 text-left" data-testid="magazine-card">
                   <IssueCover objectKey={coverKeyFor(i, covers.data)} ratio={issueRatio(i)} alt={`Cover of ${i.title}`} />
-                  <span className="text-xs font-semibold text-muted-foreground">{issueName(i)}</span>
+                  <span className="text-xs font-semibold text-muted-foreground">{issueLine(i)}</span>
                   <span className="font-semibold leading-snug">{i.title}</span>
                 </Link>
               ))}

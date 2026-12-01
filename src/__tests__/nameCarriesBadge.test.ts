@@ -30,6 +30,7 @@ const BADGE = /AutoBadge|UserBadgeInline|VerifiedTick|UserIdentityBlock|MemberNa
  * Keep each reason honest — this list is what the Owner reads when asking "where does a name show without a badge".
  */
 const REVIEWED: Record<string, Record<string, string>> = {
+  "src/pages/MagazineIssue.tsx": { "c.photographer": "editorial credit an admin typed into the issue's contents; no member id" },
   "src/components/AskAnything.tsx": { typingName: "the AI helper's name, not a member" },
   "src/components/FeaturedArtist.tsx": { "artist.artist_name": "editorial text typed by an admin; the row has no member id" },
   "src/components/PhotoOfTheDay.tsx": { "potd.photographer_name": "editorial text typed by an admin; the row has no member id" },

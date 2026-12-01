@@ -56,7 +56,7 @@ export default function MagazineIssue() {
   const last = rs.state.last;
   const read = (page?: number) => navigate(`/magazine/${issue.slug}/read${page ? `?page=${page}` : ""}`);
   const storyOf = (p: number) => rowForPage(issue.contents, p)?.title ?? "";
-  const name = [issue.issue_label, issue.issue_number != null ? `Issue ${issue.issue_number}` : ""].filter(Boolean).join(" · ");
+  const issueLine = [issue.issue_label, issue.issue_number != null ? `Issue ${issue.issue_number}` : ""].filter(Boolean).join(" · ");
   const share = async () => {
     try {
       const how = await shareLink({ title: issue.title, text: `${issue.issue_label} — ${issue.title}`, url: publicUrl(`/magazine/${issue.slug}`) });
@@ -80,7 +80,7 @@ export default function MagazineIssue() {
             <IssueCover objectKey={issue.cover_key ?? pagesQ.data?.[0]?.key_m ?? null} ratio={ratio} alt={`Cover of ${issue.title}`} eager />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-muted-foreground">{name}</p>
+            <p className="text-sm font-semibold text-muted-foreground">{issueLine}</p>
             <h1 className="mz-display mt-2 mb-3 text-4xl md:text-5xl">{issue.title}</h1>
             <TrustRatingRow rating={issue.admin_rating} ratingCount={issue.admin_rating_count} readers={issue.admin_readers} />
             {issue.subtitle && <p className="mt-3 text-lg">{issue.subtitle}</p>}

@@ -179,6 +179,8 @@ export function useIssueLiveCheck(issue: PublicIssue | null | undefined): LiveSt
   const q = useQuery({
     queryKey: magazineKeys.live(id),
     enabled: !!id,
+    // P10: plan v3.3 §10.4 — an unpublished issue must close an open book within 2 minutes; runs only while a
+    // book is open (reader page), paused in the background.
     refetchInterval: LIVE_CHECK_MS,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: "always",
