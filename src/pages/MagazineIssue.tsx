@@ -166,7 +166,7 @@ export default function MagazineIssue() {
             )}
 
             <p className="mt-6 text-sm text-muted-foreground">
-              {n} pages. No comments on the magazine; ratings and reader numbers are set by the editors.{" "}
+              {n} pages.{" "}
               <Link to="/magazine" className="underline">
                 All issues
               </Link>
