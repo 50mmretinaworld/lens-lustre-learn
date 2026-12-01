@@ -312,11 +312,11 @@ Deno.serve(async (req) => {
     const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     // deno-lint-ignore no-explicit-any
     const input: any = await req.json().catch(() => ({}));
-    const action = typeof input?.action === "string" ? input.action : "";
-
     // Who is calling: the job engine (sweep only) or a signed-in admin.
     const internal = Deno.env.get("PUSH_INTERNAL_SECRET");
     const isEngine = !!internal && req.headers.get("x-internal-secret") === internal;
+    // The scheduled job (cron.magazine-sweep, 20261201_7410) posts an empty body: an engine call is always a sweep.
+    const action = isEngine ? "sweep" : typeof input?.action === "string" ? input.action : "";
     let actor: string | null = null;
     let userDb: Db | null = null;
     if (!isEngine) {
