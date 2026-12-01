@@ -14,7 +14,7 @@ BEGIN
     RAISE EXCEPTION 'PROBE REFUSED — p32.lane is not asserted';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.job_kinds WHERE kind = 'cron.magazine-sweep' AND enabled
-                  AND handler = 'edge:magazine-files' AND extra_headers_secret = 'jobs:edge:send-push') THEN
+                  AND handler = 'edge:magazine-files' AND extra_headers_secret = 'jobs:edge:magazine-files') THEN
     RAISE EXCEPTION 'PROBE FAIL: job kind cron.magazine-sweep missing, disabled or wrong (7410 not applied?)';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'magazine-sweep' AND schedule = '23 * * * *' AND active

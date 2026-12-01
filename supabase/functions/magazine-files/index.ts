@@ -313,8 +313,15 @@ Deno.serve(async (req) => {
     // deno-lint-ignore no-explicit-any
     const input: any = await req.json().catch(() => ({}));
     // Who is calling: the job engine (sweep only) or a signed-in admin.
-    const internal = Deno.env.get("PUSH_INTERNAL_SECRET");
-    const isEngine = !!internal && req.headers.get("x-internal-secret") === internal;
+    // The engine sends x-magazine-secret from vault entry jobs:edge:magazine-files (20261201_7420); the database
+    // compares it (magazine_engine_check, service_role only) — no function secret to keep in step per lane.
+    const engineHeader = req.headers.get("x-magazine-secret");
+    let isEngine = false;
+    if (engineHeader && engineHeader.length >= 32 && engineHeader.length <= 200) {
+      const { data: ok } = await db.rpc("magazine_engine_check", { _secret: engineHeader });
+      isEngine = ok === true;
+      if (!isEngine) return json(401, { error: "Unauthorized" });
+    }
     // The scheduled job (cron.magazine-sweep, 20261201_7410) posts an empty body: an engine call is always a sweep.
     const action = isEngine ? "sweep" : typeof input?.action === "string" ? input.action : "";
     let actor: string | null = null;
