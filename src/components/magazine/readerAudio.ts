@@ -67,18 +67,17 @@ export function useReaderAudio(musicUrl: string | null, volume: number): ReaderA
       // iPhones ignore it (music then plays at the phone's volume); Android and desktop fade normally.
       const el = elRef.current;
       if (!el) return;
-      if (stepRef.current !== null) window.clearInterval(stepRef.current);
+      // A short chain of timeouts (ends by itself after `sec`), not a repeating interval (P10 rule).
+      if (stepRef.current !== null) window.clearTimeout(stepRef.current);
       const from = el.volume;
       const steps = Math.max(1, Math.round(sec * 20));
       let i = 0;
-      stepRef.current = window.setInterval(() => {
+      const step = () => {
         i++;
         el.volume = Math.min(1, Math.max(0, from + ((to - from) * i) / steps));
-        if (i >= steps && stepRef.current !== null) {
-          window.clearInterval(stepRef.current);
-          stepRef.current = null;
-        }
-      }, 50);
+        stepRef.current = i < steps ? window.setTimeout(step, 50) : null;
+      };
+      stepRef.current = window.setTimeout(step, 50);
       return;
     }
     if (!c) return;
@@ -218,7 +217,7 @@ export function useReaderAudio(musicUrl: string | null, volume: number): ReaderA
   useEffect(
     () => () => {
       try {
-        if (stepRef.current !== null) window.clearInterval(stepRef.current);
+        if (stepRef.current !== null) window.clearTimeout(stepRef.current);
         elRef.current?.pause();
         if (elRef.current) elRef.current.src = "";
         void ctxRef.current?.close().catch(() => {});

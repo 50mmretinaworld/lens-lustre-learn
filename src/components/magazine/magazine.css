@@ -871,3 +871,14 @@ html.app-ios .mz-reader {
   flex: 1 1 auto;
   text-align: left;
 }
+
+/* Stacked (tablet and phone): the text column is centred under the centred cover / book, same width everywhere */
+@media (max-width: 860px) {
+  .mz-issue .mz-col,
+  .mz-hero-text {
+    width: 100%;
+    max-width: 42rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

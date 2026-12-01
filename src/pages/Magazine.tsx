@@ -36,7 +36,7 @@ function LatestIssue({ issue, coverKey }: { issue: PublicIssue; coverKey: string
             <IssueCover objectKey={coverKey} ratio={issueRatio(issue)} alt={`Cover of ${issue.title}`} eager />
           </div>
         </Link>
-        <div className="min-w-0">
+        <div className="mz-hero-text min-w-0">
           <p className="text-sm font-semibold text-muted-foreground">Latest issue · {issueLine(issue)}</p>
           <h2 className="mz-display mt-2 mb-3 text-3xl md:text-5xl">{issue.title}</h2>
           <TrustRatingRow rating={issue.admin_rating} ratingCount={issue.admin_rating_count} readers={issue.admin_readers} />
