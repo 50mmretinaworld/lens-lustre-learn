@@ -42,6 +42,8 @@ const AdminCommentReports = lazy(() => import("@/components/admin/AdminCommentRe
 const AdminPostReports = lazy(() => import("@/components/admin/AdminPostReports"));
 const AdminCourses = lazy(() => import("@/components/admin/AdminCourses"));
 const AdminJournal = lazy(() => import("@/components/admin/AdminJournal"));
+/* Magazine (plan v3.3 §5): issues, page upload, page text, publish checks, Trash. Admin only. */
+const MagazineModule = lazy(() => import("@/modules/admin/MagazineModule"));
 const AdminCertificates = lazy(() => import("@/components/admin/AdminCertificates"));
 const AdminPhotoOfDay = lazy(() => import("@/components/admin/AdminPhotoOfDay"));
 const AdminExcellence = lazy(() => import("@/components/admin/AdminExcellence"));
@@ -98,7 +100,7 @@ const AdminEmployee = lazy(() => import("@/components/admin/AdminEmployee"));
 /* All valid admin route segments */
 const VALID_ROUTES = new Set([
   "banners", "potd", "on_page_images", "portfolio", "featured_artist",
-  "journal", "courses", "certificates", "excellence",
+  "journal", "magazine", "courses", "certificates", "excellence",
   "competitions", "competition_health", "entries", "judging_tags", "tag_semantics", "judge_monitoring", "vote_audit", "judge_activity", "vote_rewards",
   "users", "account_reviews", "messages", "applications", "referrals", "engagement", "employee",
   "comments", "keyword_blocklist", "reports", "post_reports",
@@ -141,6 +143,7 @@ const tabGroups = [
   ] as const },
   { label: "Editorial", items: [
     ["journal", "Journal", Newspaper],
+    ["magazine", "Magazine", BookMarked],
     ["courses", "Courses", BookOpen],
     ["certificates", "Certificates", Award],
     ["excellence", "Excellence", Star],
@@ -297,6 +300,7 @@ const AdminPanel = () => {
 
       {/* Editorial */}
       {currentRoute === "journal" && <LazyTab><AdminJournal /></LazyTab>}
+      {currentRoute === "magazine" && <LazyTab><MagazineModule /></LazyTab>}
       {currentRoute === "courses" && <LazyTab><AdminCourses /></LazyTab>}
       {currentRoute === "certificates" && <LazyTab><AdminCertificates user={user} /></LazyTab>}
       {currentRoute === "excellence" && <LazyTab><AdminExcellence user={user} /></LazyTab>}
