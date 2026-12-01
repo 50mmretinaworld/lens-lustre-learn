@@ -42,9 +42,11 @@ export function validateUploadDeclaration(size: unknown, contentType: unknown, l
   return { ok: true, size, contentType: ct };
 }
 
-/** Headers every presigned PUT signs, sorted by name (SigV4). */
-export function signedPutHeaders(host: string, d: { size: number; contentType: string }) {
+/** Headers every presigned PUT signs, sorted by name (SigV4). `cacheControl` (Magazine files) is signed too:
+ *  the client must send exactly that Cache-Control header or storage refuses the PUT. */
+export function signedPutHeaders(host: string, d: { size: number; contentType: string }, cacheControl?: string) {
   const headers: [string, string][] = [
+    ...(cacheControl ? [["cache-control", cacheControl] as [string, string]] : []),
     ["content-length", String(d.size)],
     ["content-type", d.contentType],
     ["host", host],

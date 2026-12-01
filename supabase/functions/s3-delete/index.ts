@@ -6,6 +6,7 @@ import {
   storageObjectUrl,
   validateStorageKey,
 } from "../_shared/s3.ts";
+import { isMagazineKey } from "../_shared/magazineFiles.ts";
 
 // ── Path-ownership gate (SEC-2) — mirrors s3-presign-upload ──────
 const SHARED_PREFIXES = ["inline/", "journal/", "gallery/", "covers/"] as const;
@@ -24,6 +25,8 @@ async function isAdminUser(adminClient: any, userId: string): Promise<boolean> {
 // `key` must already have passed validateStorageKey: these rules read the key
 // literally, so they are only meaningful for a key nothing will re-interpret.
 function isPathAllowed(key: string, userId: string, isAdmin: boolean): boolean {
+  // Magazine files are removed only through Trash (magazine-files service), never deleted directly.
+  if (isMagazineKey(key)) return false;
   const parts = key.split("/");
   const ownsPath = parts.some((p) => p === userId);
   if (isAdmin) return true;

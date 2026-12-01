@@ -45,6 +45,11 @@ const TARGETED_EXEMPT = new Set([
   "hard-delete-competition",
   // Deletes specific caller-named keys (own-content flows). Single-object.
   "s3-delete",
+  // Magazine (plan v3.3 §10.4/§10.7): deletes only the OLD copies of files it has just copied (keys from one
+  // issue's / one Trash item's own records), or the keys magazine_purge returns for ONE Trash item. Never derives
+  // scope from a listing or reference graph. Blast radius = issue_id / trash_id; hard ceiling MAX_DELETE_PER_ITEM;
+  // spot-checks the store after deleting.
+  "magazine-files",
 ]);
 
 const strip = (s: string) =>
