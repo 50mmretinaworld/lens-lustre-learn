@@ -55,6 +55,10 @@ project_id = "jtdtehuqtinjxropkkcn"
   # message-photo-verify (M25): called only by the job engine with x-internal-secret; deletes a chat file that is not a real image.
   [functions.message-photo-verify]
     verify_jwt = false
+  # magazine-files (Magazine PR-B): admin JWT checked inside (role read + every database action re-checks admin);
+  # the job engine calls `sweep` with x-internal-secret and no JWT, so the gateway check must stay off.
+  [functions.magazine-files]
+    verify_jwt = false
   [functions.send-transactional-email]
     verify_jwt = true
   [functions.preview-transactional-email]
