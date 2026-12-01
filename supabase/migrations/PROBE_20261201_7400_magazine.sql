@@ -151,10 +151,15 @@ BEGIN
   -- drop the in-progress upload by starting the re-publish path: unpublish the live one
   PERFORM public.magazine_unpublish(_i);
   RESET ROLE;
+  -- signed-out visitor: no login claims (otherwise the admin's claims would let the admin rule answer)
+  PERFORM set_config('request.jwt.claims', '{}', true);
+  PERFORM set_config('request.jwt.claim.sub', '', true);
   SET LOCAL ROLE anon;
   SELECT count(*) INTO _n FROM public.magazine_pages WHERE issue_id = _i;
   RESET ROLE;
   IF _n <> 0 THEN RAISE EXCEPTION 'PROBE FAIL B5: visitor still sees pages after Unpublish'; END IF;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', _admin, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', _admin::text, true);
   SET LOCAL ROLE authenticated;
   _r := public.magazine_publish(_i);
   RESET ROLE;
