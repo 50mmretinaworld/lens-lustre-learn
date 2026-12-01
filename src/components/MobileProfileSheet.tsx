@@ -16,13 +16,14 @@ import {
 import {
   LogOut, Shield, Scale, Wallet, LayoutDashboard, User, ImageIcon,
   Users, Rss, UserPlus, HelpCircle, Settings, Trophy, Edit2, Compass,
-  Sun, Moon, Globe, BookOpen, Award, FileText, Download, Image as ImageLucide, Crown, Bell, Aperture, MessageCircle,
+  Sun, Moon, Globe, BookOpen, Award, FileText, Download, Image as ImageLucide, Crown, Bell, Aperture, MessageCircle, Bookmark,
 } from "lucide-react";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { useTheme } from "@/hooks/core/useTheme";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/I18nContext";
 import { useMessagingAllowed } from "@/hooks/messages/useMessagingAllowed";
+import { useMagazineMenuAllowed } from "@/hooks/magazine/useMagazineAllowed";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 
@@ -67,6 +68,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
   const { theme, toggleTheme } = useTheme();
   const { balance: walletBalance } = useWalletSummary(!isAdmin ? user?.id : undefined);
   const canMessage = useMessagingAllowed();   // the admin has switched this member's message box on
+  const magazineAllowed = useMagazineMenuAllowed();   // the `magazine` switch (admins always)
   const { data: profileCore } = useProfileCore(user?.id);
   const ownPath = memberPath(profileCore?.custom_url);
   const wallPath = ownPath ? `${ownPath}?section=wall` : CLAIM_URL_PATH;
@@ -120,6 +122,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
         { icon: Crown, label: "Winners", to: "/winners", show: true },
         { icon: Award, label: "Premium Members", to: "/premium-members", show: true },
         { icon: Trophy, label: "Compete", to: "/competitions", show: true },
+        { icon: Bookmark, label: "Magazine", to: "/magazine", show: magazineAllowed },
         { icon: HelpCircle, label: "Help", to: "/help-support", show: true },
       ]
     : [
@@ -145,6 +148,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
         { icon: Trophy, label: "Compete", to: "/competitions", show: true },
         { icon: FileText, label: "Journal", to: "/journal", show: true },
         { icon: BookOpen, label: "Courses", to: "/courses", show: true },
+        { icon: Bookmark, label: "Magazine", to: "/magazine", show: magazineAllowed },
         { icon: Users, label: "Friends", to: "/friends", show: true },
         { icon: Award, label: "Certificates", to: "/certificates", show: true },
         { icon: UserPlus, label: "Referrals", to: "/referrals", show: !isNativeIOSApp() },

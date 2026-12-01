@@ -43,6 +43,7 @@ import { useT } from "@/i18n/I18nContext";
 import { navKeyForLabel } from "@/i18n/translations";
 import { useNavigationMenu, type MenuTree } from "@/hooks/core/useNavigationMenu";
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
+import { useMagazineMenuAllowed } from "@/hooks/magazine/useMagazineAllowed";
 import { useDismissOnRouteChange } from "@/hooks/core/useDismissOnRouteChange";
 
 interface NavbarProps {
@@ -87,8 +88,9 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
   const logoHref = user ? "/home" : "/";
 
   // Filter nav items
+  const magazineAllowed = useMagazineMenuAllowed();
   const navItems = menuTree.filter(
-    (item) => item.show_in_nav && isVisible(item.visibility, user, isAdmin)
+    (item) => item.show_in_nav && isVisible(item.visibility, user, isAdmin) && (item.path !== "/magazine" || magazineAllowed)
   );
 
   // Fallback while loading

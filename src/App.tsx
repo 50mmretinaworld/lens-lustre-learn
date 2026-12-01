@@ -155,6 +155,10 @@ const VerifyCertificate = lazyRetry(() => import("./pages/VerifyCertificate"), "
 const CertificateVerifyByToken = lazyRetry(() => import("./pages/CertificateVerifyByToken"), "CertificateVerifyByToken");
 const Winners = lazyRetry(() => import("./pages/Winners"), "Winners");
 const PremiumMembers = lazyRetry(() => import("./pages/PremiumMembers"), "PremiumMembers");
+// Magazine (plan v3.3 §4): library, issue page and the book reader — all on demand; page-flip only in the reader chunk.
+const Magazine = lazyRetry(() => import("./pages/Magazine"), "Magazine");
+const MagazineIssue = lazyRetry(() => import("./pages/MagazineIssue"), "MagazineIssue");
+const MagazineReader = lazyRetry(() => import("./pages/MagazineReader"), "MagazineReader");
 const JudgePanel = lazyRetry(() => import(/* webpackChunkName: "judge-panel", vite: { chunkName: "judge-panel" } */ "./pages/JudgePanel"), "JudgePanel");
 const Wallet = lazyRetry(() => import("./pages/Wallet"), "Wallet");
 const PublicProfile = lazyRetry(() => import("./pages/PublicProfile"), "PublicProfile");
@@ -458,6 +462,9 @@ const App = () => {
                 <Route path="/certificate/:token" element={<CertificateVerifyByToken />} />
                 <Route path="/winners" element={<Winners />} />
                 <Route path="/premium-members" element={<PremiumMembers />} />
+                <Route path="/magazine" element={<Magazine />} />
+                <Route path="/magazine/:slug" element={<MagazineIssue />} />
+                <Route path="/magazine/:slug/read" element={<MagazineReader />} />
                 <Route path="/wallet" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Wallet />} />
                 <Route path="/featured-artist/:slug" element={<FeaturedArtistPage />} />
                 <Route path="/referrals" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Referrals />} />
