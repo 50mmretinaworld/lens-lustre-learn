@@ -113,6 +113,8 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'version', _v);
 END
 $fn$;
+REVOKE ALL ON FUNCTION public.magazine_publish(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.magazine_publish(uuid) TO authenticated;
 
 DO $post$
 BEGIN
