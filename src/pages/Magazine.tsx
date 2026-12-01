@@ -30,31 +30,33 @@ function LatestIssue({ issue, coverKey }: { issue: PublicIssue; coverKey: string
   const intro = issue.subtitle || issue.description.split("\n\n")[0];
   return (
     <Panel className="mz-hero" as="section">
-      <Link to={`/magazine/${issue.slug}`} className="mz-book3d" aria-label={`${issue.title}: see what's inside`}>
-        <div className="mz-b">
-          <IssueCover objectKey={coverKey} ratio={issueRatio(issue)} alt={`Cover of ${issue.title}`} eager />
+      <div className="mz-hero-in">
+        <Link to={`/magazine/${issue.slug}`} className="mz-book3d" aria-label={`${issue.title}: see what's inside`}>
+          <div className="mz-b">
+            <IssueCover objectKey={coverKey} ratio={issueRatio(issue)} alt={`Cover of ${issue.title}`} eager />
+          </div>
+        </Link>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-muted-foreground">Latest issue · {issueLine(issue)}</p>
+          <h2 className="mz-display mt-2 mb-3 text-3xl md:text-5xl">{issue.title}</h2>
+          <TrustRatingRow rating={issue.admin_rating} ratingCount={issue.admin_rating_count} readers={issue.admin_readers} />
+          {intro && <p className="mt-3 mb-5 text-muted-foreground line-clamp-4">{intro}</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link to={`/magazine/${issue.slug}/read`}>
+                <BookOpen /> {last > 1 ? `Continue from page ${last}` : "Read now"}
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to={`/magazine/${issue.slug}`}>See what&rsquo;s inside</Link>
+            </Button>
+          </div>
+          {bms > 0 && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              You have {bms} bookmark{bms > 1 ? "s" : ""} in this issue.
+            </p>
+          )}
         </div>
-      </Link>
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-muted-foreground">Latest issue · {issueLine(issue)}</p>
-        <h2 className="mz-display mt-2 mb-3 text-3xl md:text-5xl">{issue.title}</h2>
-        <TrustRatingRow rating={issue.admin_rating} ratingCount={issue.admin_rating_count} readers={issue.admin_readers} />
-        {intro && <p className="mt-3 mb-5 max-w-prose text-muted-foreground line-clamp-4">{intro}</p>}
-        <div className="flex flex-wrap gap-2">
-          <Button asChild>
-            <Link to={`/magazine/${issue.slug}/read`}>
-              <BookOpen /> {last > 1 ? `Continue from page ${last}` : "Read now"}
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link to={`/magazine/${issue.slug}`}>See what&rsquo;s inside</Link>
-          </Button>
-        </div>
-        {bms > 0 && (
-          <p className="mt-3 text-sm text-muted-foreground">
-            You have {bms} bookmark{bms > 1 ? "s" : ""} in this issue.
-          </p>
-        )}
       </div>
     </Panel>
   );

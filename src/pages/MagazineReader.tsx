@@ -213,12 +213,17 @@ function Reader({ issue, pages }: { issue: PublicIssue; pages: PublicPage[] }) {
     window.clearTimeout(idleTimer.current);
     idleTimer.current = window.setTimeout(() => setIdle(true), 3500);
   }, []);
+  const hideBars = fit.overlayBars && !isScroll;
   useEffect(() => {
     if (busy) {
       window.clearTimeout(idleTimer.current);
       setIdle(false);
+    } else if (hideBars) {
+      // Phones and sideways tablets: the bars float over the page, so they are hidden while reading (tap shows them).
+      window.clearTimeout(idleTimer.current);
+      setIdle(true);
     } else wake();
-  }, [busy, wake]);
+  }, [busy, wake, hideBars]);
   useEffect(() => () => window.clearTimeout(idleTimer.current), []);
 
   /* ---------- turning ---------- */
@@ -401,7 +406,8 @@ function Reader({ issue, pages }: { issue: PublicIssue; pages: PublicPage[] }) {
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
   const zoomLabel = visible.length === 2 ? `Zoom page ${visible[0]} or ${visible[1]}` : "Zoom this page";
   const bmLabel = visible.length === 2 ? `Bookmark page ${visible[0]} or ${visible[1]} (B)` : anyMarked ? "Remove bookmark (B)" : "Bookmark this page (B)";
-  const sub = issue.issue_number != null ? `50mm Retina World Magazine · Issue ${issue.issue_number}` : "50mm Retina World Magazine";
+  // The title line is the issue TITLE; the issue name (and number) is the smaller second line.
+  const sub = issue.issue_number != null ? `${issue.issue_label} · Issue ${issue.issue_number}` : issue.issue_label;
 
   if (live === "gone") {
     return (
@@ -418,6 +424,8 @@ function Reader({ issue, pages }: { issue: PublicIssue; pages: PublicPage[] }) {
   }
 
   const moreItems = [
+    { icon: <LayoutGrid />, label: "All pages", onClick: () => setPanel("thumbs") },
+    { icon: <BookOpen />, label: `Reading view: ${VIEWS[effView][0]}`, onClick: () => setPanel("view") },
     { icon: <BookMarked />, label: `Bookmarks (${rs.state.bms.length})`, onClick: () => setPanel("bookmarks") },
     { icon: <Search />, label: "Search this issue", onClick: () => setPanel("search") },
     { icon: <ScanSearch />, label: magOn ? "Magnifier: on — tap to turn off" : "Magnifier (drag your finger over the page)", onClick: toggleMag },
@@ -445,7 +453,7 @@ function Reader({ issue, pages }: { issue: PublicIssue; pages: PublicPage[] }) {
       aria-label={`${issue.issue_label} · ${issue.title} — magazine reader`}
       data-testid="magazine-reader"
       onPointerMove={(e) => e.pointerType === "mouse" && wake()}
-      onPointerDown={(e) => e.pointerType !== "mouse" && !idle && wake()}
+      onPointerDown={(e) => e.pointerType !== "mouse" && (isScroll || !idle) && wake()}
     >
       <PageSEO title={`${issue.issue_label} — ${issue.title}`} noindex />
 
@@ -478,7 +486,8 @@ function Reader({ issue, pages }: { issue: PublicIssue; pages: PublicPage[] }) {
           reduceMotion={reduceMotion}
           onSlot={onSlot}
           onFailed={onEngineFailed}
-          onTap={() => (idle ? wake() : setIdle(true))}
+          // A finger tap shows / hides the bars; the mouse already shows them by moving, so a click only keeps them.
+          onTap={(kind) => (kind === "mouse" || idle ? wake() : setIdle(true))}
         />
       )}
 
@@ -489,7 +498,7 @@ function Reader({ issue, pages }: { issue: PublicIssue; pages: PublicPage[] }) {
         </Button>
         <div className="mz-title">
           <b>
-            {issue.issue_label} · {issue.title}
+            {issue.title}
           </b>
           <span>{audio.hasMusic && audio.musicOn && issue.music_title ? `${sub} · ♪ ${issue.music_title}` : sub}</span>
         </div>
@@ -515,13 +524,13 @@ function Reader({ issue, pages }: { issue: PublicIssue; pages: PublicPage[] }) {
         <Button variant="ghost" size="icon" className="mz-ib mz-opt" aria-label="Bookmarks" title="Bookmarks" onClick={() => setPanel("bookmarks")}>
           <BookMarked />
         </Button>
-        <Button variant="ghost" size="icon" className="mz-ib" aria-label="All pages" title="All pages" onClick={() => setPanel("thumbs")}>
+        <Button variant="ghost" size="icon" className="mz-ib mz-opt" aria-label="All pages" title="All pages" onClick={() => setPanel("thumbs")}>
           <LayoutGrid />
         </Button>
         <Button variant="ghost" size="icon" className="mz-ib mz-opt" aria-label="Text view" title="Text view (T)" onClick={() => setPanel("text")}>
           <AlignLeft />
         </Button>
-        <Button variant="ghost" size="icon" className="mz-ib" aria-label={`Reading view: ${VIEWS[effView][0]}`} title={`Reading view: ${VIEWS[effView][0]}`} onClick={() => setPanel("view")}>
+        <Button variant="ghost" size="icon" className="mz-ib mz-opt" aria-label={`Reading view: ${VIEWS[effView][0]}`} title={`Reading view: ${VIEWS[effView][0]}`} onClick={() => setPanel("view")}>
           <BookOpen />
         </Button>
         <Button variant="ghost" size="icon" className="mz-ib mz-opt" aria-label="Search this issue" title="Search this issue (/)" onClick={() => setPanel("search")}>
@@ -602,11 +611,11 @@ function Reader({ issue, pages }: { issue: PublicIssue; pages: PublicPage[] }) {
       {!started && (
         <div className="mz-start" data-testid="magazine-start">
           <div className="mz-in">
-            <b className="mz-display text-2xl">{issue.issue_label}</b>
+            <b className="mz-display text-2xl">{issue.title}</b>
             <span className="mz-muted" style={{ fontSize: 14 }}>
               {askedPage ? `Opens on page ${askedPage}.` : startPage > 1 ? `You stopped on page ${startPage}.` : "Choose how you like to read. You can change it any time with the book button at the top."}
             </span>
-            <span className="mz-muted text-left">Read as</span>
+            <span className="mz-muted">Read as</span>
             <div className="mz-seg" role="group" aria-label="Reading view">
               {(Object.keys(VIEWS) as ReaderView[]).map((k) => (
                 <Button key={k} variant="ghost" aria-pressed={view === k} onClick={() => setView(k)}>

@@ -60,7 +60,7 @@ export interface FlipBookProps {
   /** The page-turn engine failed: the reader falls back to Scroll view. */
   onFailed(): void;
   /** A tap that is not a page turn (shows / hides the bars). */
-  onTap(): void;
+  onTap(pointerType: string): void;
 }
 
 /** Slots around the open one whose pictures are loaded. */
@@ -342,17 +342,17 @@ const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipBook(pro
       turnDir = null;
     };
 
-    const tapAt = (x: number, y: number) => {
+    const tapAt = (x: number, y: number, kind: string) => {
       const e = visibleEdges();
       if (!e || isZoomed(zoomRef.current) || x < e.left || x > e.right || y < e.top || y > e.bottom) {
-        cb.current.onTap();
+        cb.current.onTap(kind);
         return;
       }
       const w = e.right - e.left;
       const corner = y > (e.top + e.bottom) / 2 ? "bottom" : "top";
       if (x < e.left + w * 0.3) pfRef.current?.flipPrev(corner);
       else if (x > e.right - w * 0.3) pfRef.current?.flipNext(corner);
-      else cb.current.onTap();
+      else cb.current.onTap(kind);
     };
 
     const onDown = (ev: PointerEvent) => {
@@ -465,7 +465,8 @@ const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipBook(pro
           lastTap = { t: now, x: ev.clientX, y: ev.clientY };
           const x = ev.clientX;
           const y = ev.clientY;
-          tapTimer = window.setTimeout(() => tapAt(x, y), DOUBLE_TAP_MS);
+          const kind = ev.pointerType;
+          tapTimer = window.setTimeout(() => tapAt(x, y, kind), DOUBLE_TAP_MS);
         }
       }
       mode = "idle";

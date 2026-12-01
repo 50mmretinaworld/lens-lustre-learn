@@ -162,12 +162,13 @@ describe("reading state on the device", () => {
 describe("visual-viewport fit: the page fills the screen", () => {
   const R = 900 / 1230;
 
-  it("phone upright: one page, full width, bars do not cover it", () => {
+  it("phone upright: one page edge to edge, centred in the whole screen, bars float (and hide) over it", () => {
     const f = fitBook({ width: 390, height: 844 }, R, showsTwoPages("book", { width: 390, height: 844 }));
     expect(f.two).toBe(false);
-    expect(f.pageW).toBe(390 - 2 * marginFor({ width: 390, height: 844 }));
-    expect(f.overlayBars).toBe(false);
-    expect(f.top).toBeGreaterThanOrEqual(56);
+    expect(f.pageW).toBe(390);
+    expect(marginFor({ width: 390, height: 844 })).toBe(0);
+    expect(f.overlayBars).toBe(true);
+    expect(Math.abs(f.top - (844 - f.bookH) / 2)).toBeLessThanOrEqual(1); // same band above and below
   });
 
   it("phone sideways: two pages, full height, bars float over the page", () => {

@@ -167,11 +167,13 @@ const SIDEWAYS = { width: 844, height: 390 };
 const DESKTOP = { width: 1280, height: 900 };
 
 async function shot(browser, name, viewport, path, steps, opts = {}) {
-  if (process.env.SHOT_ONLY && !name.includes(process.env.SHOT_ONLY)) return;
+  if (process.env.SHOT_ONLY && !process.env.SHOT_ONLY.split(",").some((s) => name.includes(s))) return;
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr ?? 2, hasTouch: viewport.width < 1000, isMobile: viewport.width < 1000 && !opts.desktopUA });
   await ctx.addInitScript((v) => {
     try {
       localStorage.setItem("mag.view", JSON.stringify(v));
+      // The cookie choice was already made (the banner is site chrome, not part of these screens).
+      localStorage.setItem("cookie_consent_v2", JSON.stringify({ essential: true, analytics: false, timestamp: "2026-12-01T00:00:00Z" }));
     } catch {
       /* fine */
     }
@@ -232,6 +234,9 @@ try {
   await shot(browser, "reader-more-phone", PHONE, `/magazine/${ISSUE.slug}/read?page=4`, async (p) => {
     await rd(p);
     await start(p);
+    // Phones hide the bars while reading: tap the middle of the page to show them first.
+    await p.touchscreen.tap(195, 420);
+    await p.waitForTimeout(600);
     await p.getByRole("button", { name: /^More:/ }).click();
   });
   await shot(browser, "reader-swipe-turned-phone", PHONE, `/magazine/${ISSUE.slug}/read?page=4`, async (p) => {
@@ -259,6 +264,25 @@ try {
     }
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   });
+  if (process.env.SHOT_EXTRA) {
+    // Alignment checks at the tablet width and on the reader panels (not part of the standard set).
+    const TABLET = { width: 768, height: 1024 };
+    await shot(browser, "extra-library-768", TABLET, "/magazine", lib, { fullPage: true });
+    await shot(browser, "extra-issue-768", TABLET, `/magazine/${ISSUE.slug}`, iss, { fullPage: true });
+    await shot(browser, "extra-reader-768", TABLET, `/magazine/${ISSUE.slug}/read?page=4`, async (p) => (await rd(p), await start(p)));
+    await shot(browser, "extra-reader-start-desktop", DESKTOP, `/magazine/${ISSUE.slug}/read`, rd, { dpr: 1 });
+    await shot(browser, "extra-reader-bars-phone", PHONE, `/magazine/${ISSUE.slug}/read?page=4`, async (p) => {
+      await rd(p);
+      await start(p);
+      await p.touchscreen.tap(195, 420);
+      await p.waitForTimeout(400);
+    });
+    await shot(browser, "extra-reader-thumbs-desktop", DESKTOP, `/magazine/${ISSUE.slug}/read?page=4`, async (p) => {
+      await rd(p);
+      await start(p);
+      await p.getByRole("button", { name: "All pages" }).first().click();
+    }, { dpr: 1 });
+  }
   await browser.close();
 } finally {
   server.kill();

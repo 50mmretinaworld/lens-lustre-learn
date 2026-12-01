@@ -172,7 +172,7 @@ export interface MoreItem {
 
 export function MorePanel({ items, onClose }: { items: MoreItem[]; onClose(): void }) {
   return (
-    <ReaderPanel title="More" onClose={onClose} testId="magazine-more">
+    <ReaderPanel title="More" onClose={onClose} className="mz-sheet" testId="magazine-more">
       {items.map((it) => (
         <Button key={it.label} variant="ghost" className="mz-opt-btn mz-flex" onClick={it.onClick}>
           {it.icon}

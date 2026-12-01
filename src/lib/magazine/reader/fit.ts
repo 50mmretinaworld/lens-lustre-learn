@@ -5,7 +5,8 @@
  * keyboard and the notch) — and laid out again on every resize and turn of the phone. Upright phone = one page,
  * sideways / computer = two facing pages (Book view).
  *
- * The top and bottom bars take room only when that costs the page little (≤ 15 % of its height). Otherwise they
+ * Phones: the bars always float over the page and hide while reading (tap shows them). Bigger screens: the bars
+ * take room only when that costs the page little (≤ 15 % of its height). Otherwise they
  * float over the page and fade while reading (phone sideways, tablet sideways), so there is never a big empty
  * band around a small page.
  */
@@ -37,9 +38,12 @@ export function showsTwoPages(view: "book" | "single" | "scroll", area: Area): b
   return view === "book" && area.width >= 560 && area.width >= area.height * 0.9;
 }
 
-/** Margin kept around the book: tight on phones, a little air on big screens. */
+/** A phone: its short side is under 600 CSS px. */
+export const isPhone = (area: Area) => Math.min(area.width, area.height) < 600;
+
+/** Margin kept around the book: none on phones (the page runs edge to edge), a little air on big screens. */
 export function marginFor(area: Area): number {
-  return Math.min(area.width, area.height) < 600 ? 4 : 12;
+  return isPhone(area) ? 0 : 12;
 }
 
 function fitInto(w: number, h: number, ratio: number, two: boolean): { pageW: number; pageH: number } {
@@ -60,7 +64,9 @@ export function fitBook(area: Area, ratio: number, two: boolean, bars = { top: B
   const H = Math.max(1, area.height - 2 * m);
   const full = fitInto(W, H, r, two);
   const reserved = fitInto(W, Math.max(1, H - bars.top - bars.bottom), r, two);
-  const overlayBars = reserved.pageH < full.pageH * KEEP_SHARE;
+  // Phones (upright and sideways): the bars always float over the page and hide while reading, so the page
+  // gets the whole visible screen. Bigger screens: bars in their own rows unless that costs the page > 15 %.
+  const overlayBars = isPhone(area) || reserved.pageH < full.pageH * KEEP_SHARE;
   const pick = overlayBars ? full : reserved;
   const pageW = Math.floor(pick.pageW);
   const pageH = Math.floor(pageW / r);

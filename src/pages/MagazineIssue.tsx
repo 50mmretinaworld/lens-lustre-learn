@@ -76,10 +76,10 @@ export default function MagazineIssue() {
           </Link>
         </Button>
         <div className="mz-issue">
-          <div>
+          <div className="mz-cover-col">
             <IssueCover objectKey={issue.cover_key ?? pagesQ.data?.[0]?.key_m ?? null} ratio={ratio} alt={`Cover of ${issue.title}`} eager />
           </div>
-          <div className="min-w-0">
+          <div className="mz-col">
             <p className="text-sm font-semibold text-muted-foreground">{issueLine}</p>
             <h1 className="mz-display mt-2 mb-3 text-4xl md:text-5xl">{issue.title}</h1>
             <TrustRatingRow rating={issue.admin_rating} ratingCount={issue.admin_rating_count} readers={issue.admin_readers} />
@@ -89,7 +89,7 @@ export default function MagazineIssue() {
                 .split(/\n{2,}/)
                 .filter(Boolean)
                 .map((para, k) => (
-                  <p key={k} className="mt-3 max-w-prose text-muted-foreground">
+                  <p key={k} className="mt-3 text-muted-foreground">
                     {para}
                   </p>
                 ))}
@@ -124,13 +124,13 @@ export default function MagazineIssue() {
 
             {issue.contents.length > 0 && (
               <section className="mt-8" aria-label="In this issue">
-                <h3 className="mb-1 font-semibold">In this issue</h3>
+                <h3 className="mb-2 font-semibold">In this issue</h3>
                 <ol className="divide-y divide-border border-y border-border">
                   {issue.contents.map((c, k) => (
                     <li key={`${c.page}-${k}`}>
                       <Button
                         variant="ghost"
-                        className="h-auto w-full justify-start gap-4 whitespace-normal px-1 py-3 text-left"
+                        className="h-auto w-full justify-start gap-4 whitespace-normal px-0 py-3 text-left"
                         onClick={() => read(c.page)}
                       >
                         <span className="w-8 shrink-0 font-semibold tabular-nums text-muted-foreground">{c.page}</span>
@@ -145,13 +145,13 @@ export default function MagazineIssue() {
 
             {pagesQ.data && pagesQ.data.length > 0 && (
               <section className="mt-8" aria-label="All pages">
-                <h3 className="mb-1 font-semibold">All pages</h3>
-                <div className="mz-strip">
+                <h3 className="mb-3 font-semibold">All pages</h3>
+                <div className="mz-pages">
                   {pagesQ.data.map((p) => (
                     <Button
                       key={p.page_no}
                       variant="ghost"
-                      className="h-auto w-20 shrink-0 flex-col gap-1 p-0 text-xs text-muted-foreground"
+                      className="h-auto w-full flex-col gap-1 p-0 text-xs text-muted-foreground"
                       onClick={() => read(p.page_no)}
                       aria-label={`Open page ${p.page_no}`}
                     >
