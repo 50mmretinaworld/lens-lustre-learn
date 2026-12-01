@@ -8,7 +8,8 @@
  *  · Pauses when the tab or app is left; fades out when the book is closed; a broken file hides the ♪ button.
  *
  * The music file comes from the media CDN (mediaUrlFor). It is requested with CORS so Web Audio may read it;
- * if the browser refuses it, the file counts as broken and the button hides — never a silent "on" button.
+ * if the CDN refuses CORS (another site address, the app), it plays as a plain audio element with a stepped
+ * volume fade instead. Only a file that fails both ways hides the ♪ button — never a silent "on" button.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deviceStore, readPref, writePref } from "@/lib/magazine/reader/readingState";
@@ -40,6 +41,7 @@ export function useReaderAudio(musicUrl: string | null, volume: number): ReaderA
   const gainRef = useRef<GainNode | null>(null);
   const elRef = useRef<HTMLAudioElement | null>(null);
   const startedRef = useRef(false);
+  const fellBackRef = useRef(false);
   const onRef = useRef(musicOn);
   onRef.current = musicOn;
   const vol = Math.min(1, Math.max(0, Number.isFinite(volume) ? volume : 0.25));
@@ -56,10 +58,30 @@ export function useReaderAudio(musicUrl: string | null, volume: number): ReaderA
     return ctxRef.current;
   }, []);
 
+  const stepRef = useRef<number | null>(null);
   const ramp = useCallback((to: number, sec: number) => {
     const c = ctxRef.current;
     const g = gainRef.current;
-    if (!c || !g) return;
+    if (!g) {
+      // Plain-element fallback (no CORS from the media CDN): fade by stepping the element's own volume.
+      // iPhones ignore it (music then plays at the phone's volume); Android and desktop fade normally.
+      const el = elRef.current;
+      if (!el) return;
+      if (stepRef.current !== null) window.clearInterval(stepRef.current);
+      const from = el.volume;
+      const steps = Math.max(1, Math.round(sec * 20));
+      let i = 0;
+      stepRef.current = window.setInterval(() => {
+        i++;
+        el.volume = Math.min(1, Math.max(0, from + ((to - from) * i) / steps));
+        if (i >= steps && stepRef.current !== null) {
+          window.clearInterval(stepRef.current);
+          stepRef.current = null;
+        }
+      }, 50);
+      return;
+    }
+    if (!c) return;
     const t = c.currentTime;
     g.gain.cancelScheduledValues(t);
     g.gain.setValueAtTime(g.gain.value, t);
@@ -79,7 +101,23 @@ export function useReaderAudio(musicUrl: string | null, volume: number): ReaderA
         el.loop = true;
         el.preload = "auto";
         el.src = musicUrl;
-        el.addEventListener("error", () => setBroken(true));
+        el.addEventListener("error", () => {
+          // The CDN refused the CORS read (e.g. another site address or the app): play the file plainly instead.
+          if (fellBackRef.current) return setBroken(true);
+          fellBackRef.current = true;
+          gainRef.current = null;
+          const plain = new Audio();
+          plain.loop = true;
+          plain.preload = "auto";
+          plain.volume = 0;
+          plain.src = musicUrl;
+          plain.addEventListener("error", () => setBroken(true));
+          elRef.current = plain;
+          if (onRef.current && !document.hidden) {
+            void plain.play().catch(() => {});
+            ramp(vol, 3);
+          }
+        });
         const src = c.createMediaElementSource(el);
         const g = c.createGain();
         g.gain.value = 0;
@@ -180,6 +218,7 @@ export function useReaderAudio(musicUrl: string | null, volume: number): ReaderA
   useEffect(
     () => () => {
       try {
+        if (stepRef.current !== null) window.clearInterval(stepRef.current);
         elRef.current?.pause();
         if (elRef.current) elRef.current.src = "";
         void ctxRef.current?.close().catch(() => {});
