@@ -58,7 +58,7 @@ BEGIN
     RAISE EXCEPTION 'PROBE FAIL B1: direct write or Trash/audit read open';
   END IF;
 
-  SELECT r.user_id INTO _admin FROM public.user_roles r WHERE r.role = 'admin'::public.app_role LIMIT 1;
+  SELECT r.user_id INTO _admin FROM public.user_roles r WHERE r.role::text = 'admin' LIMIT 1;
   SELECT u.id INTO _member FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = u.id) LIMIT 1;
   IF _admin IS NULL THEN
     RAISE NOTICE 'PROBE PASS (structure only: no admin on this lane)';
