@@ -30,7 +30,10 @@ BEGIN
                         ORDER BY id DESC LIMIT 1)
                  FROM public.jobs WHERE kind = 'cron.magazine-sweep'$q$ INTO _ok, _fail, _last;
     IF _last IS NOT NULL AND _last NOT IN ('done', 'cancelled') THEN
-      RAISE EXCEPTION 'PROBE FAIL: newest finished sweep run is % (done %, failed %)', _last, _ok, _fail;
+      RAISE EXCEPTION 'PROBE FAIL: newest finished sweep run is % (done %, failed %) — attempts %, error: %', _last, _ok, _fail,
+        (SELECT attempts FROM public.jobs WHERE kind = 'cron.magazine-sweep' AND status NOT IN ('queued', 'running') ORDER BY id DESC LIMIT 1),
+        (SELECT left(coalesce(last_error, '(none)'), 300) FROM public.jobs WHERE kind = 'cron.magazine-sweep'
+          AND status NOT IN ('queued', 'running') ORDER BY id DESC LIMIT 1);
     END IF;
   END IF;
   RAISE NOTICE 'PROBE PASS: sweep scheduled through the engine; runs done %, failed %, newest %',
