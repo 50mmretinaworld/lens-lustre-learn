@@ -8,6 +8,7 @@
  * Not published, unknown, or the `magazine` switch keeps this visitor out → the normal not-found page (the
  * database hides the issue; nothing here decides access).
  */
+import OptimizedImage from "@/components/OptimizedImage";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Bookmark, BookOpen, Loader2, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -156,7 +157,7 @@ export default function MagazineIssue() {
                       aria-label={`Open page ${p.page_no}`}
                     >
                       <span className="mz-thumb block w-full" style={ratioStyle(ratio)}>
-                        <img src={mediaUrlFor(p.key_s) ?? undefined} alt="" loading="lazy" decoding="async" />
+                        {mediaUrlFor(p.key_s) && <OptimizedImage src={mediaUrlFor(p.key_s) as string} alt="" />}
                       </span>
                       {p.page_no}
                     </Button>

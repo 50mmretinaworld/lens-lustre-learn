@@ -2,6 +2,7 @@
  * The reader's side panels (Owner-approved preview): All pages, Search this issue, Reading view, and the phone's
  * ⋯ More menu. Bookmarks, Text view and Zoom have their own files.
  */
+import OptimizedImage from "@/components/OptimizedImage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Bookmark, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,7 +52,7 @@ export function ReaderPanel({
 export function PageThumb({ url, ratio, className }: { url: string | null; ratio: number; className?: string }) {
   return (
     <span className={cn("mz-thumb block", className)} style={ratioStyle(ratio)}>
-      {url && <img src={url} alt="" loading="lazy" decoding="async" />}
+      {url && <OptimizedImage src={url} alt="" />}
     </span>
   );
 }

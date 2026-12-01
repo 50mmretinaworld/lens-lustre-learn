@@ -3,6 +3,7 @@
  * Chosen automatically for people who switch animations off, and whenever the page-turn engine has a problem.
  * Every page has its own bookmark and zoom buttons. Pictures load only when near the screen.
  */
+import OptimizedImage from "@/components/OptimizedImage";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Bookmark, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -101,7 +102,7 @@ const ScrollReader = forwardRef<ScrollReaderHandle, Props>(function ScrollReader
         const url = near.has(n) ? p.pageUrl(n, p.size) : null;
         return (
           <div key={n} className="mz-sp" data-page={n} style={{ width: p.width, height: h }}>
-            {url && <img src={url} alt={`Page ${n}${p.storyOf(n) ? `: ${p.storyOf(n)}` : ""}`} decoding="async" draggable={false} />}
+            {url && <OptimizedImage src={url} alt={`Page ${n}${p.storyOf(n) ? `: ${p.storyOf(n)}` : ""}`} loading="eager" />}
             <span className="mz-pnum">Page {n}</span>
             <div className="mz-ptools">
               <Button

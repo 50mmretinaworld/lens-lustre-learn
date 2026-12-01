@@ -1,3 +1,4 @@
+import OptimizedImage from "@/components/OptimizedImage";
 import type { CSSProperties } from "react";
 import { mediaUrlFor } from "@/lib/media/postMediaRead";
 import type { PublicIssue } from "@/hooks/magazine/useMagazine";
@@ -46,8 +47,8 @@ export default function IssueCover({
     <div className={cn("mz-cover", className)} style={ratioStyle(ratio)}>
       {url && (
         <>
-          <img className="mz-cover-fill" src={url} alt="" aria-hidden="true" loading={eager ? "eager" : "lazy"} decoding="async" />
-          <img className="mz-cover-img" src={url} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+          <OptimizedImage className="mz-cover-fill" src={url} alt="" loading={eager ? "eager" : "lazy"} />
+          <OptimizedImage className="mz-cover-img" src={url} alt={alt} loading={eager ? "eager" : "lazy"} />
         </>
       )}
     </div>
