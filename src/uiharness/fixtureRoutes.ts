@@ -287,6 +287,10 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   get_public_role_user_ids: () => [],
   get_public_roles_for_users: () => [],
 
+  // Magazine (20261201_7400): the `magazine` switch ships Off, so the menu shows no Magazine entry —
+  // every existing scene renders exactly as before.
+  magazine_open: () => false,
+
   // An inbox with nothing unread: the bell shows no dot, which is the layout
   // that must be right for the member who has just caught up.
   get_my_unread_notifications_grouped: () => (unreadSampleOn() ? sampleUnreadGroups() : []),
