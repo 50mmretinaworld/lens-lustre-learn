@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
+import { canonicalOrigin, cdnHost } from "../_shared/laneConfig.ts"; // one address (A2); Magazine covers' host
 import { postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
 import { ANSWERS } from "../_shared/answers.ts"; // AEO: one answer list
 import { moderatedSet } from "../_shared/moderated.ts"; // B: the head's own "not offered to search" rule
@@ -137,6 +137,25 @@ Deno.serve(async () => {
           "0.7",
           c.cover_image_url || undefined
         );
+      }
+    }
+
+    // 4b. Magazine (plan v3.3, PR-E): offered to search ONLY while the `magazine` switch is Everyone — the same
+    // rule seo-route-metadata uses (noindex otherwise). Published issues only; a draft or trashed one never.
+    const { data: magSwitch } = await supabase
+      .from("feature_access").select("mode").eq("feature", "magazine").maybeSingle();
+    if ((magSwitch as any)?.mode === "everyone") {
+      xml += urlEntry(`${SITE_URL()}/magazine`, undefined, "weekly", "0.8");
+      const { data: issues } = await supabase
+        .from("magazine_issues")
+        .select("slug, updated_at, cover_key")
+        .eq("status", "published")
+        .limit(HARD_CAP_PER_SECTION); // BUG-096
+      for (const m of (issues ?? []) as any[]) {
+        const cover = typeof m.cover_key === "string" && m.cover_key.startsWith("magazine/") ? m.cover_key : null;
+        let image: string | undefined;
+        try { image = cover ? `https://${cdnHost()}/${cover}` : undefined; } catch { image = undefined; }
+        xml += urlEntry(`${SITE_URL()}/magazine/${m.slug}`, m.updated_at?.split("T")[0], "monthly", "0.7", image);
       }
     }
 
