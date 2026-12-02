@@ -97,3 +97,28 @@ describe("the guide exists and names every rule", () => {
     expect(g).toContain("src/__tests__/seoRulesRatchet.test.ts");
   });
 });
+
+describe("Magazine (plan v3.3, PR-E) — search sees only what a signed-out visitor may see", () => {
+  const seo = read("supabase/functions/seo-route-metadata/index.ts");
+  const sitemap = read("supabase/functions/sitemap/index.ts");
+  it("an address naming no published issue is 404 (draft and trashed issues too)", () => {
+    expect(seo).toContain('missing(meta, "magazine")');
+    expect(seo).toMatch(/from\("magazine_issues"\)[\s\S]{0,400}\.eq\("status", "published"\)/);
+    expect(isAppRoute(parts("/magazine/x/read"))).toBe(true);
+    expect(isAppRoute(parts("/magazine/x/y"))).toBe(false);
+  });
+  it("while the switch is not Everyone the pages are noindex and the sitemap leaves them out", () => {
+    expect(seo).toMatch(/eq\("feature", "magazine"\)[\s\S]{0,120}mode === "everyone"/);
+    expect(seo).toContain('"magazine-not-public"');
+    expect(sitemap).toMatch(/eq\("feature", "magazine"\)[\s\S]{0,200}mode === "everyone"/);
+    expect(sitemap).toMatch(/from\("magazine_issues"\)[\s\S]{0,200}\.eq\("status", "published"\)/);
+  });
+  it("never aggregateRating in Magazine markup (Owner 1 Dec: final)", () => {
+    expect(seo).not.toMatch(/aggregateRating/);
+    expect(seo).not.toMatch(/admin_rating/);
+  });
+  it("only live magazine/ pictures are shown, never a Trash copy", () => {
+    expect(seo).toMatch(/startsWith\("magazine\/"\)/);
+    expect(sitemap).toMatch(/startsWith\("magazine\/"\)/);
+  });
+});

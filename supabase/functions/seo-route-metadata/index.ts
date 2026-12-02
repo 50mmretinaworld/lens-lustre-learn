@@ -12,7 +12,7 @@ const corsHeaders = {
   "Content-Type": "application/json",
 };
 
-import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
+import { canonicalOrigin, cdnHost } from "../_shared/laneConfig.ts"; // one address (A2); Magazine pictures' host
 import { isPostHandle, postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
 import { answersBody, captionTags, listBody, pageBody, postBody, snippet } from "./readable.ts"; // B: readable pages
 import { hashtagKey, hashtagPattern } from "../_shared/hashtagRule.ts"; // H1: one hashtag rule
@@ -723,6 +723,134 @@ async function listCourses(meta: Metadata) {
     (data ?? []).map((c: any) => ({ url: `${site}/courses/${encodeURIComponent(c.slug)}`, title: c.description ? `${c.title} — ${snippet(plainText(c.description), 140)}` : c.title })), site);
 }
 
+/**
+ * Magazine (plan v3.3, PR-E). PLAIN READS ONLY, like every resolver here: this endpoint is open and holds the
+ * service key, so the filters below ARE the protection. A robot is shown an issue only when it is published AND
+ * the `magazine` switch is Everyone (the same rule as public.magazine_open() for a signed-out visitor).
+ *  - an address that names no published issue → 404 (a draft or trashed issue is "not found" too);
+ *  - switch not Everyone → the page is kept out of search (noindex) and nothing of the issue is shown;
+ *  - no rating in the markup, ever (Owner 1 Dec: the rating is the editors' figure, shown like Courses).
+ */
+const MAGAZINE_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const MAGAZINE_NAME = `${SITE_NAME_FALLBACK} Magazine`;
+
+async function magazineForEveryone(): Promise<boolean> {
+  const { data } = orThrow(await supabase.from("feature_access").select("mode").eq("feature", "magazine").maybeSingle());
+  return (data as any)?.mode === "everyone";
+}
+/** A published picture's public address. Only live `magazine/` keys — never a Trash copy. */
+function magazineImage(key: unknown): string | undefined {
+  if (typeof key !== "string" || !key.startsWith("magazine/") || key.includes("..")) return undefined;
+  try { return `https://${cdnHost()}/${key}`; } catch { return undefined; } // no CDN_HOST: page without a picture, never broken
+}
+function issueName(i: { title: string; issue_label?: string | null; issue_number?: number | null }): string {
+  const label = String(i.issue_label ?? "").trim() || (i.issue_number ? `Issue ${i.issue_number}` : "");
+  return label ? `${i.title} — ${label}` : i.title;
+}
+function magazinePeriodical(site: string): object {
+  return { "@type": "Periodical", name: MAGAZINE_NAME, url: `${site}/magazine`,
+    publisher: { "@type": "Organization", name: SITE_NAME_FALLBACK, url: site } };
+}
+
+async function resolveMagazineIssue(slug: string, reader: boolean, meta: Metadata, global: any) {
+  if (!MAGAZINE_SLUG.test(slug) || slug.length < 3 || slug.length > 80) return missing(meta, "magazine");
+  const { data } = orThrow(await supabase.from("magazine_issues")
+    .select("id, slug, issue_number, issue_label, title, subtitle, description, cover_key, live_version, page_count, contents, seo_title, seo_description, first_published_at, published_at, updated_at")
+    .eq("slug", slug).eq("status", "published").maybeSingle());
+  if (!data) return missing(meta, "magazine");
+  const site = SITE_URL();
+  const issueUrl = `${site}/magazine/${data.slug}`;
+  // The reader shows the same issue: one address for search, the issue page.
+  meta.canonical = issueUrl;
+  if (!(await magazineForEveryone())) {
+    meta.noindex = true;
+    meta.source = "magazine-not-public";
+    return true;
+  }
+  const { data: pages } = await supabase.from("magazine_pages").select("page_no, key_m, text, description")
+    .eq("issue_id", data.id).eq("version_id", data.live_version).order("page_no").limit(12); // ≤3,000 letters used; keep the read small
+  const first = ((pages ?? []) as any[])[0];
+  const image = magazineImage(data.cover_key) ?? magazineImage(first?.key_m);
+  const name = issueName(data);
+  const contents = (Array.isArray(data.contents) ? data.contents : []) as Array<{ page?: number; title?: string; photographer?: string }>;
+  const contentLines = contents.filter((c) => c?.title).map((c) =>
+    `Page ${c.page}: ${plainText(c.title, 160)}${c.photographer ? ` — photographs by ${plainText(c.photographer, 80)}` : ""}.`);
+  let budget = 3000;
+  const pageText: string[] = [];
+  for (const p of (pages ?? []) as any[]) {
+    const t = plainText(p.text || p.description, budget);
+    if (!t) continue;
+    pageText.push(t);
+    budget -= t.length;
+    if (budget < 80) break;
+  }
+  const when = data.first_published_at ? String(data.first_published_at).slice(0, 10) : "";
+  const intro = [data.subtitle, data.description].map((s) => plainText(s, 1500)).filter(Boolean).join(" ");
+
+  meta.title = data.seo_title?.trim() ? data.seo_title.trim() : applyTitleTemplate(name, global);
+  meta.description = clampDesc(data.seo_description?.trim() || intro || `${name} — ${MAGAZINE_NAME}, read online free.`);
+  if (image) meta.ogImage = image;
+  meta.ogType = "article";
+  meta.body = pageBody("magazine", name, [
+    intro,
+    [when && `Published ${when}.`, data.page_count && `${data.page_count} pages.`].filter(Boolean).join(" "),
+    contentLines.length ? `Contents: ${contentLines.join(" ")}` : "",
+    ...pageText,
+  ], [["Read this issue", `/magazine/${data.slug}/read`], ["All issues", "/magazine"]], site);
+  meta.jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "PublicationIssue",
+      name,
+      url: issueUrl,
+      ...(data.issue_number ? { issueNumber: String(data.issue_number) } : {}),
+      ...(intro ? { description: plainText(intro, 500) } : {}),
+      ...(image ? { image } : {}),
+      ...(data.first_published_at ? { datePublished: data.first_published_at } : {}),
+      ...(data.updated_at ? { dateModified: data.updated_at } : {}),
+      ...(data.page_count ? { numberOfPages: data.page_count } : {}),
+      isAccessibleForFree: true,
+      inLanguage: "en",
+      isPartOf: magazinePeriodical(site),
+      ...(contentLines.length ? { hasPart: contents.filter((c) => c?.title).map((c) => ({
+        "@type": "Article", headline: plainText(c.title, 160), pageStart: String(c.page),
+        ...(c.photographer ? { author: { "@type": "Person", name: plainText(c.photographer, 80) } } : {}),
+      })) } : {}),
+    },
+    breadcrumbs([[SITE_NAME_FALLBACK, `${site}/`], ["Magazine", `${site}/magazine`], [name, issueUrl]]),
+  ];
+  meta.source = reader ? "magazine-reader" : "magazine-issue";
+  return true;
+}
+
+async function listMagazine(meta: Metadata, global: any) {
+  if (!(await magazineForEveryone())) { meta.noindex = true; meta.source = "magazine-not-public"; return; }
+  const site = SITE_URL();
+  const { data } = orThrow(await supabase.from("magazine_issues")
+    .select("slug, issue_number, issue_label, title, subtitle, cover_key, first_published_at")
+    .eq("status", "published").order("first_published_at", { ascending: false }).limit(40));
+  const items = ((data ?? []) as any[]).map((i) => ({
+    url: `${site}/magazine/${encodeURIComponent(i.slug)}`,
+    title: i.subtitle ? `${issueName(i)} — ${snippet(plainText(i.subtitle), 140)}` : issueName(i),
+    image: magazineImage(i.cover_key),
+    name: issueName(i),
+  }));
+  const intro = `${MAGAZINE_NAME}: photography stories and portfolios, read online free, page by page.`;
+  // An Admin SEO-screen entry for /magazine (seo_pages) stays final, as on every list page.
+  if (meta.source !== "seo_pages-override") {
+    meta.title = applyTitleTemplate("Magazine", global);
+    meta.description = clampDesc(intro);
+    if (items[0]?.image) meta.ogImage = items[0].image;
+  }
+  meta.jsonLd = [
+    { "@context": "https://schema.org", ...magazinePeriodical(site), description: intro, isAccessibleForFree: true,
+      ...(items.length ? { hasPart: items.map((it) => ({ "@type": "PublicationIssue", name: it.name, url: it.url, ...(it.image ? { image: it.image } : {}) })) } : {}) },
+    breadcrumbs([[SITE_NAME_FALLBACK, `${site}/`], ["Magazine", `${site}/magazine`]]),
+  ];
+  meta.body = listBody("magazine", MAGAZINE_NAME, intro, items.map(({ url, title, image }) => ({ url, title, image })), site);
+  meta.source = "magazine";
+}
+
 // --------- Main router ---------
 
 async function resolve(path: string): Promise<Metadata> {
@@ -761,6 +889,10 @@ async function resolve(path: string): Promise<Metadata> {
       await resolvePost(segments[1], meta, global);
     } else if (segments[0] === "hashtag" && segments[1] && segments.length === 2) {
       await resolveHashtag(segments[1], meta, global); // B: hashtag pages readable
+    } else if (segments[0] === "magazine" && segments.length === 1) {
+      await listMagazine(meta, global); // Magazine library (plan v3.3)
+    } else if (segments[0] === "magazine" && (segments.length === 2 || (segments.length === 3 && segments[2] === "read"))) {
+      await resolveMagazineIssue(segments[1], segments.length === 3, meta, global); // issue page / book reader
     } else if (segments[0] === "premium-members" && segments.length === 1) {
       await resolvePremiumMembers(meta); // Premium Members honour list (SQL 6000)
     } else if (segments[0] === "help" && segments.length <= 2) {
