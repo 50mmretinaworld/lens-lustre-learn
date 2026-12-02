@@ -1,5 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { buildBroadcastMessage, legacyTapTarget, safeLink, type BroadcastContent } from "../_shared/broadcastMessage.ts";
+import {
+  buildBroadcastMessage, fillName, firstNameOf, hasNameToken, legacyTapTarget, safeLink, type BroadcastContent,
+} from "../_shared/broadcastMessage.ts";
 import { buildFcmMessage, isSafeImageUrl } from "../_shared/pushMessage.ts";
 import { fcmErrorCode } from "../_shared/pushReceipts.ts";
 import { sendWithRetry } from "../_shared/pushRetry.ts";
@@ -178,6 +180,23 @@ Deno.serve(async (req) => {
       if (dead.length) await admin.from("push_tokens").delete().in("token", dead);
       return dead.length;
     };
+    /**
+     * {name} (Owner 2 Dec 2026): each member's first name, one read per 200 members, only when the
+     * title or message asks for it. A failed read is logged and those members get "there" — the push still goes.
+     */
+    const namesFor = async (ids: Array<string | null | undefined>): Promise<Map<string, string>> => {
+      const out = new Map<string, string>();
+      const uniq = [...new Set(ids.filter((x): x is string => typeof x === "string" && x.length > 0))];
+      for (let i = 0; i < uniq.length; i += 200) {
+        const { data, error } = await admin.from("profiles").select("id, full_name").in("id", uniq.slice(i, i + 200));
+        if (error) { console.error("send-broadcast-push: names read failed", error.message); continue; }
+        for (const r of (data ?? []) as Array<{ id: string; full_name: string | null }>) {
+          const n = firstNameOf(r.full_name);
+          if (n) out.set(r.id, n);
+        }
+      }
+      return out;
+    };
 
     // ── the old one-box page: everyone, immediately ──
     if (!hasBroadcast) {
@@ -194,10 +213,15 @@ Deno.serve(async (req) => {
       // Owner bug 16 Nov: apps ≤ 1.2.49 ignore `link`; legacyTapTarget also sends
       // it as a type their own table opens (see broadcastMessage.ts).
       const tapLink = safeLink(typeof link === "string" ? link.trim() : null);
+      const wantsName = hasNameToken(String(title)) || hasNameToken(body ? String(body) : "");
+      const names = wantsName ? await namesFor(devices.map((t: { user_id: string }) => t.user_id)) : new Map<string, string>();
+      const owner = new Map(devices.map((t: { token: string; user_id: string }) => [t.token, t.user_id] as const));
       const results = await sendEach(
         devices.map((t: { token: string }) => ({ delivery_id: null, token: t.token, caps: [] })),
         (t) => buildFcmMessage({
-          token: t.token, title: String(title), body: body ? String(body) : "",
+          token: t.token,
+          title: fillName(String(title), names.get(owner.get(t.token) ?? "")),
+          body: body ? fillName(String(body), names.get(owner.get(t.token) ?? "")) : "",
           data: { ...legacyTapTarget(tapLink), ...(tapLink ? { link: tapLink } : {}) },
           imageUrl: image_url ? String(image_url) : null, imageHosts,
         }),
@@ -233,9 +257,12 @@ Deno.serve(async (req) => {
           note: "Your account has no phone registered. Open the 50mm Retina app on your phone, sign in, and allow notifications." });
       }
       const fcm = await fcmReady();
+      // the test shows {name} exactly as a member sees it — with the admin's own first name
+      const myName = hasNameToken(content.title) || hasNameToken(content.body)
+        ? (await namesFor([adminId])).get(adminId) ?? null : null;
       const results = await sendEach(
         mine.map((t: { token: string; caps: string[] | null }) => ({ delivery_id: null, token: t.token, caps: t.caps })),
-        (t) => buildBroadcastMessage(content, t, { imageHosts, test: true, origin }),
+        (t) => buildBroadcastMessage(content, t, { imageHosts, test: true, origin, name: myName }),
         fcm,
       );
       const removed = await prune(results);
@@ -262,6 +289,7 @@ Deno.serve(async (req) => {
       if (!Deno.env.get("FCM_SERVICE_ACCOUNT")) throw new Error("FCM_SERVICE_ACCOUNT secret is not set");
       stage = "GOOGLE_SIGN_IN";
       const fcm = await fcmReady();
+      const wantsName = hasNameToken(content.title) || hasNameToken(content.body);
       let after = 0;
       for (;;) {
         // 200 members a page: their devices stay far under the API's row cap
@@ -269,12 +297,16 @@ Deno.serve(async (req) => {
         const { data: page, error: pErr } = await admin.rpc("push_broadcast_targets",
           { _id: broadcastId, _after: after, _limit: 200 });
         if (pErr) throw new Error(pErr.message);
-        const rows = (page ?? []) as Array<{ delivery_id: number; token: string; caps: string[] | null }>;
+        const rows = (page ?? []) as Array<{ delivery_id: number; member_id: string; token: string; caps: string[] | null }>;
         if (rows.length === 0) break;
+        const names = wantsName ? await namesFor(rows.map((r) => r.member_id)) : new Map<string, string>();
+        const owner = new Map(rows.map((r) => [r.token, r.member_id] as const));
         stage = "SEND_STOPPED";
         results.push(...await sendEach(
           rows.map((r) => ({ delivery_id: r.delivery_id, token: r.token, caps: r.caps })),
-          (t) => buildBroadcastMessage(content, t, { imageHosts, deliveryId: t.delivery_id, origin }),
+          (t) => buildBroadcastMessage(content, t, {
+            imageHosts, deliveryId: t.delivery_id, origin, name: names.get(owner.get(t.token) ?? "") ?? null,
+          }),
           fcm,
         ));
         after = Math.max(...rows.map((r) => r.delivery_id));
