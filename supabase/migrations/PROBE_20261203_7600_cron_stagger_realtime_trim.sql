@@ -1,6 +1,6 @@
 -- ═══════════════════════════════════════════════════════════════════════════
 -- PROBE · 20261203_7600 (A1: spread cron jobs, trim realtime). READ ONLY, ROLLBACK.
---   C1  every moved job present on this lane has its NEW schedule and is active
+--   C1  the 7 moved jobs exist, are active and have their NEW schedule
 --   C2  the 9 unused tables are out of supabase_realtime; the 20 listened-to stay in
 --   C3  moved jobs: every run in the last 60 min succeeded (WAIT if none ran yet)
 --   C4  evidence (not pass/fail): "active>=8" stall snapshots per day, last 3 days
@@ -16,13 +16,13 @@ BEGIN
   END IF;
 
   FOR r IN SELECT v.job, v.new_s, j.schedule, j.active FROM (VALUES
-      ('ops-monitor-tick','1-59/5 * * * *'), ('apply-scheduled-boosts','2-59/5 * * * *'),
-      ('video-source-housekeeping','4-59/5 * * * *'), ('ops-video-alarms','5-59/15 * * * *'),
-      ('notification-delivery-alarm','10-59/15 * * * *'), ('p1-backfill-last-seen','13,43 * * * *'),
-      ('purge-cron-history','29 * * * *'), ('first-post-reminders','31 * * * *'), ('autoscale-ad-traffic','7 */6 * * *')
+      ('ops-monitor-tick','1-59/5 * * * *'),
+      ('video-source-housekeeping','2-59/5 * * * *'), ('ops-video-alarms','4-59/15 * * * *'),
+      ('notification-delivery-alarm','14-59/15 * * * *'), ('p1-backfill-last-seen','8,38 * * * *'),
+      ('purge-cron-history','26 * * * *'), ('first-post-reminders','32 * * * *')
     ) AS v(job, new_s) LEFT JOIN cron.job j ON j.jobname = v.job
   LOOP
-    IF r.schedule IS NULL THEN _line := _line || format(E'\n  %-30s not on this lane', r.job);
+    IF r.schedule IS NULL THEN _line := _line || format(E'\n  %-30s MISSING', r.job); _bad := _bad + 1;
     ELSIF r.schedule = r.new_s AND r.active THEN _line := _line || format(E'\n  %-30s %s ok', r.job, r.schedule);
     ELSE _line := _line || format(E'\n  %-30s %s active=%s  EXPECTED %s', r.job, r.schedule, r.active, r.new_s); _bad := _bad + 1;
     END IF;
@@ -46,8 +46,8 @@ BEGIN
 
   SELECT count(*) AS n, count(*) FILTER (WHERE d.status = 'succeeded') AS ok INTO r
     FROM cron.job_run_details d JOIN cron.job j ON j.jobid = d.jobid
-   WHERE j.jobname IN ('ops-monitor-tick','apply-scheduled-boosts','video-source-housekeeping','ops-video-alarms',
-                       'notification-delivery-alarm','p1-backfill-last-seen','purge-cron-history','first-post-reminders','autoscale-ad-traffic')
+   WHERE j.jobname IN ('ops-monitor-tick','video-source-housekeeping','ops-video-alarms',
+                       'notification-delivery-alarm','p1-backfill-last-seen','purge-cron-history','first-post-reminders')
      AND d.start_time > now() - interval '60 minutes';
   RAISE NOTICE 'C3 % · moved jobs, last 60 min: % runs, % succeeded',
     CASE WHEN r.n = 0 THEN 'WAIT' WHEN r.n = r.ok THEN 'PASS' ELSE 'FAIL' END, r.n, r.ok;
