@@ -32,7 +32,7 @@ import {
   adminUsersSampleOn, sampleSearchV3, samplePlatformCounts, sampleSearchV4, sampleFacets,
   sampleUserRoles, sampleUserBadges, sampleProfiles, sampleRoleDefinitions, sampleBadgeDefinitions,
 } from "./adminUsersSample";
-import { adminPushSampleOn, sampleAudience, sampleBroadcasts, sampleSendResult } from "./adminPushSample";
+import { adminPushSampleOn, sampleAudience, sampleAutomations, sampleBroadcasts, samplePlaces, samplePushCompetitions, sampleSendResult } from "./adminPushSample";
 import { adminJobsSampleOn, sampleJobsOverview, sampleJobsList } from "./adminJobsSample";
 import { sampleMessageBroadcasts, sampleBroadcastReport, sampleBroadcastRecipients, sampleBroadcastAudience } from "./adminBroadcastsSample";
 import { adminMessagesSampleOn, sampleMessageAdminState, sampleWordRules, sampleReports, sampleWatchlist, sampleMemberSearch, sampleProfileSearch } from "./adminMessagesSample";
@@ -358,6 +358,11 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   admin_push_broadcast_schedule: (b) => (typeof b._at === "string" ? b._at : new Date().toISOString()),
   admin_push_broadcast_cancel: () => true,
   admin_push_broadcast_delete: () => true,
+  // 7500: places, automatic messages
+  admin_push_places: () => (adminPushSampleOn() ? samplePlaces() : []),
+  admin_push_automations: () => (adminPushSampleOn() ? sampleAutomations() : []),
+  admin_push_automation_save: () => true,
+  admin_push_automation_run_now: () => "Sent to 3 new members",
   // J5a Job Engine page (screen-admin-jobs): read-only sample shaped like production 18 Nov.
   admin_jobs_overview: () => (adminJobsSampleOn() ? sampleJobsOverview() : { checked_at: null, switches: {}, kinds: [], alarms: [] }),
   admin_jobs_list: (b) => (adminJobsSampleOn() ? sampleJobsList(b) : []),
@@ -793,6 +798,8 @@ export const fixtureRoutes: FakeRoute[] = [
     if (table === "user_badges" && badgeSampleOn()) return countable(sampleBadgeRows(params), method);
     // ?stories=1 only: the profile's highlights row for the Stories renders.
     if (table === "highlights" && storySampleOn()) return countable(sampleHighlights(), method);
+    // Push centre sample: the competitions list of the "Entered / Did not enter" audience.
+    if (table === "competitions" && adminPushSampleOn()) return countable(samplePushCompetitions(), method);
     // Messages sample: the harness member follows the second member, so the Message button shows on that wall.
     if (table === "follows" && messagesSampleOn()) {
       const rows = [...((TABLES.follows as unknown[] | undefined) ?? []), { id: "f-msg-1", follower_id: HARNESS_USER_ID, following_id: profiles[1].id, created_at: "2026-11-01T10:00:00.000Z" }];
