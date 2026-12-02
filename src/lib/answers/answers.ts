@@ -31,7 +31,7 @@ export const ANSWERS: Answer[] = [
     question: "What is 50mm Retina World?",
     answer: [
       "50mm Retina World is an international online community and competition platform for photographers.",
-      "It is an initiative of Payeliana, owned and led by renowned entrepreneur Payel Kundu Basu, and is based in Kolkata, India.",
+      "It is an initiative of Payeliana, founded and led by renowned entrepreneur Neil Basu, and is based in Kolkata, India.",
     ],
     links: [["Competitions", "/competitions"], ["Courses", "/courses"], ["Journal", "/journal"]],
   },
@@ -165,8 +165,11 @@ export const OFFICIAL_PROFILES: string[] = [
   "https://play.google.com/store/apps/details?id=com.fiftymmretina.app",
 ];
 
+/** The founder (Owner 2026-12-02). Same fact as the "What is 50mm Retina World?" answer. */
+export const FOUNDER = { "@type": "Person", name: "Neil Basu" };
+
 /**
- * Every Organization block about us names the one site address and the official pages.
+ * Every Organization block about us names the one site address, the official pages and the founder.
  * Other schema types pass through unchanged. `site` = canonical origin, no trailing slash.
  */
 export function withOfficialProfiles(schema: unknown, site: string): unknown {
@@ -174,7 +177,7 @@ export function withOfficialProfiles(schema: unknown, site: string): unknown {
   const s = schema as Record<string, unknown>;
   if (s["@type"] !== "Organization") return schema;
   const had = Array.isArray(s.sameAs) ? s.sameAs.filter((x): x is string => typeof x === "string") : [];
-  return { ...s, url: `${site}/`, sameAs: [...new Set([...had, ...OFFICIAL_PROFILES])] };
+  return { ...s, url: `${site}/`, sameAs: [...new Set([...had, ...OFFICIAL_PROFILES])], founder: FOUNDER };
 }
 
 /** schema.org FAQPage for one or more answers. `site` = canonical origin, no trailing slash. */
