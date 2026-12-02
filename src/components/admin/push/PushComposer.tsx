@@ -18,7 +18,9 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { opensOnEveryApp, safeAppLink } from "@/lib/notifications/broadcastTap";
+import { fillName, firstNameOf, hasNameToken, opensOnEveryApp, safeAppLink } from "@/lib/notifications/broadcastTap";
+import { useAuth } from "@/hooks/core/useAuth";
+import { useMemberNames } from "@/hooks/profile/useMemberNames";
 import { DEFAULT_MEMBER_FILTERS, useAdminMembers } from "@/hooks/admin/useAdminMembers";
 import { MemberAvatar, useMemberLabels } from "@/components/admin/users/memberUi";
 import {
@@ -26,6 +28,8 @@ import {
 } from "@/hooks/admin/usePushCentre";
 import { AudiencePanel, PhonePreview } from "./pushUi";
 
+/** The fill-in tag members never see: the sender swaps it for each member's first name. */
+const TAG_TEXT = "{name}";
 const label = "mb-1 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground";
 const card = "rounded-xl border border-border bg-card p-3 sm:p-4 space-y-3";
 /** Pages that open on every app build (see broadcastTap.ts). */
@@ -193,6 +197,22 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
   const [confirm, setConfirm] = useState(false);
   const [typed, setTyped] = useState("");
   const [lastTest, setLastTest] = useState<SendResult | null>(null);
+  // {name}: the preview shows the admin's own first name, exactly as the sender fills it for each member
+  const { user } = useAuth();
+  const me = useMemberNames(user?.id ? [user.id] : []);
+  const myFirst = firstNameOf(user?.id ? me.get(user.id)?.full_name : null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  /** Put {name} where the cursor is (end of the box when it has no cursor). */
+  const insertName = (k: "title" | "body") => {
+    const el = k === "title" ? titleRef.current : bodyRef.current;
+    const v = draft[k];
+    const at = el && typeof el.selectionStart === "number" && document.activeElement === el ? el.selectionStart : v.length;
+    const next = `${v.slice(0, at)}{name}${v.slice(at)}`;
+    if (next.length <= (k === "title" ? 80 : 240)) set(k, next);
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(at + 6, at + 6); });
+  };
+  const nameUsed = hasNameToken(draft.title) || hasNameToken(draft.body);
 
   const titleOk = draft.title.trim().length > 0;
   const audienceOk = draft.audience.kind !== "members" || draft.audience.ids.length > 0;
@@ -259,13 +279,22 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
         <section className={card}>
           <div>
             <label className={label} htmlFor="push-title">Title (required)</label>
-            <Input id="push-title" value={draft.title} maxLength={80} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Monsoon Moods closes tonight" className="text-sm" />
+            <Input ref={titleRef} id="push-title" value={draft.title} maxLength={80} onChange={(e) => set("title", e.target.value)} placeholder="e.g. {name}, Monsoon Moods closes tonight" className="text-sm" />
+            <Button type="button" variant="outline" size="sm" className="mt-1.5 h-7 text-xs" onClick={() => insertName("title")} data-testid="push-name-title">+ Member's name</Button>
           </div>
           <div>
             <label className={label} htmlFor="push-body">Message</label>
-            <Textarea id="push-body" value={draft.body} maxLength={240} onChange={(e) => set("body", e.target.value)} placeholder="One or two lines people read on the lock screen." className="min-h-[72px] text-sm" />
-            <p className="mt-0.5 text-right text-[10px] text-muted-foreground">{draft.body.length}/240</p>
+            <Textarea ref={bodyRef} id="push-body" value={draft.body} maxLength={240} onChange={(e) => set("body", e.target.value)} placeholder="One or two lines people read on the lock screen." className="min-h-[72px] text-sm" />
+            <div className="mt-1.5 flex items-center justify-between gap-2">
+              <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => insertName("body")} data-testid="push-name-body">+ Member's name</Button>
+              <p className="text-right text-[10px] text-muted-foreground">{draft.body.length}/240</p>
+            </div>
           </div>
+          <p className="text-xs text-muted-foreground" data-testid="push-name-tip">
+            Write <strong className="text-foreground">{TAG_TEXT}</strong> in the title or message and each member sees their own first name
+            (e.g. “Hi {TAG_TEXT}” → “Hi {myFirst ?? "Rahul"}”). A member with no name on their profile sees “there”.
+            {nameUsed ? " The preview shows your own name; “Send test” sends it to your phone with your name." : ""}
+          </p>
           <div>
             <label className={label} htmlFor="push-link">Opens when tapped</label>
             <Input id="push-link" value={draft.link} onChange={(e) => set("link", e.target.value)} placeholder="/competitions" className="text-sm" />
@@ -378,7 +407,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-        <PhonePreview title={draft.title} body={draft.body} image={draft.image_url} images={draft.images}
+        <PhonePreview title={fillName(draft.title, myFirst)} body={fillName(draft.body, myFirst)} image={draft.image_url} images={draft.images}
           countdownUntil={draft.countdown_until} actions={draft.actions} />
         <AudiencePanel count={count} loading={isFetching} />
       </aside>

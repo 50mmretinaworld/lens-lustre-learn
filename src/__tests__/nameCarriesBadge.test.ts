@@ -84,6 +84,9 @@ const REVIEWED: Record<string, Record<string, string>> = {
   "src/components/admin/messages/MembersPanel.tsx": { "m.chats === 1": "a count wording (person/people)" },
   "src/components/admin/messages/SwitchPanel.tsx": { "id: string; full_name: string | null": "a TypeScript parameter type, not printed", "id: p.id, full_name: p.full_name": "code (an object passed to a handler), not printed" },
   "src/components/admin/push/AdminPushCentre.tsx": { "c.reachable_members": "a count of members" },
+  "src/components/admin/push/PushComposer.tsx": {
+    "nameUsed ?": "help wording: whether the message uses {name}",
+  },
   "src/components/admin/push/PushLists.tsx": {
     "b.sent_by_name": "admin_push_broadcasts returns the sender's name only, no id (server function, not changed here)",
     "b.audience_members": "a count of members",
