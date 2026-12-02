@@ -113,9 +113,12 @@ export function buildBroadcastMessage(
     now?: number;
     /** This lane's site (canonicalOrigin()). The app opens origin + link on a tap; without it a tap only opens the app. */
     origin?: string | null;
+    /** The member's first name for {name} (firstNameOf(profiles.full_name)); null → "there". */
+    name?: string | null;
   },
 ): FcmMessage | DataOnlyMessage {
-  const title = (opts.test ? "Test · " : "") + b.title;
+  const title = (opts.test ? "Test · " : "") + fillName(b.title, opts.name);
+  const text = fillName(b.body ?? "", opts.name);
   const link = safeLink(b.link);
   const countdownMs = b.countdown_until ? Date.parse(b.countdown_until) : NaN;
   const now = opts.now ?? Date.now();
@@ -124,7 +127,7 @@ export function buildBroadcastMessage(
 
   if (!rich) {
     const ends = hasCountdown ? endsLine(b.countdown_until as string) : null;
-    const body = [b.body ?? "", ends ?? ""].filter(Boolean).join("\n");
+    const body = [text, ends ?? ""].filter(Boolean).join("\n");
     return buildFcmMessage({
       token: device.token,
       title,
@@ -141,7 +144,7 @@ export function buildBroadcastMessage(
     type: "broadcast_rich",
     broadcast_id: String(b.id),
     title,
-    body: b.body ?? "",
+    body: text,
   };
   if (link) data.link = link;
   if (typeof opts.origin === "string" && SAFE_ORIGIN.test(opts.origin)) data.origin = opts.origin;
@@ -160,4 +163,35 @@ export function buildBroadcastMessage(
   // a countdown push is worthless after the end — FCM drops it if still undelivered
   if (hasCountdown) msg.android.ttl = `${Math.max(60, Math.floor((countdownMs - now) / 1000))}s`;
   return msg;
+}
+
+/* ── {name}: each member's own first name in the title and the message (Owner 2 Dec 2026 "go name") ──
+ * Two identical copies, kept equal by src/__tests__/broadcastTapMirror.test.ts:
+ *   src/lib/notifications/broadcastTap.ts (the admin preview) and
+ *   supabase/functions/_shared/broadcastMessage.ts (the sender, one push per phone).
+ * Any spelling works: {name}, {Name}, { NAME }. No name on the profile → "there" ("Hi {name}" → "Hi there"),
+ * written "There" when {name} starts the text. */
+export const NAME_TOKEN = /\{\s*name\s*\}/gi;
+export const NAME_FALLBACK = "there";
+const NAME_TITLES = new Set(["mr", "mrs", "ms", "miss", "dr", "prof", "sri", "shri", "smt"]);
+
+/** True when the text asks for the member's name. */
+export function hasNameToken(text: string | null | undefined): boolean {
+  return typeof text === "string" && /\{\s*name\s*\}/i.test(text);
+}
+
+/** "Dr. Neil Basu" → "Neil"; "" / null → null. At most 30 characters, no control characters. */
+export function firstNameOf(fullName: unknown): string | null {
+  if (typeof fullName !== "string") return null;
+  const words = fullName.replace(/[\u0000-\u001f\u007f]/g, " ").trim().split(/\s+/).filter(Boolean);
+  while (words.length > 1 && NAME_TITLES.has(words[0].replace(/\.$/, "").toLowerCase())) words.shift();
+  const w = (words[0] ?? "").replace(/[{}]/g, "");
+  return w ? Array.from(w).slice(0, 30).join("") : null;
+}
+
+/** Put the member's first name where {name} is written. */
+export function fillName(text: string, firstName: string | null | undefined): string {
+  const name = typeof firstName === "string" && firstName.trim() ? firstName.trim() : null;
+  return text.replace(NAME_TOKEN, (_m: string, at: number) =>
+    name ?? (at === 0 ? NAME_FALLBACK[0].toUpperCase() + NAME_FALLBACK.slice(1) : NAME_FALLBACK));
 }
