@@ -105,12 +105,11 @@ describe("the comment send button is reachable with a thumb", () => {
     // Right padding on the input must clear the 44px button. react-mentions
     // overlays `input` and `highlighter`, so the two paddings must be identical
     // or every @mention pill drifts out of alignment.
-    const paddings = [...src.matchAll(/padding:\s*showSendButton \? "8px (\d+)px 8px 16px"/g)].map(
-      (m) => Number(m[1]),
-    );
-    expect(paddings, "expected an input padding and a highlighter padding").toHaveLength(2);
-    expect(paddings[0]).toBe(paddings[1]);
-    expect(paddings[0]).toBeGreaterThanOrEqual(sizeOf("w"));
+    // Since A2 (2 Dec 2026) both layers spread the ONE textLayer(), so they
+    // cannot differ; the right padding is TEXT_LAYER_PX.padRightWithSend.
+    expect([...src.matchAll(/\.\.\.textLayer\(showSendButton\)/g)], "input and highlighter both use textLayer()").toHaveLength(2);
+    const right = Number(src.match(/padRightWithSend:\s*(\d+)/)?.[1]);
+    expect(right).toBeGreaterThanOrEqual(sizeOf("w"));
   });
 });
 
@@ -129,9 +128,9 @@ describe("the box is multi-line, the way Instagram's is", () => {
     // Before this change lineHeight was set on the highlighter ONLY. On one
     // line that is invisible; the moment the text wraps, every @mention pill
     // drifts out of alignment and the measured height is wrong.
-    const lineHeights = [...src.matchAll(/lineHeight:\s*"(\d+)px"/g)].map((m) => Number(m[1]));
-    expect(lineHeights, "expected a lineHeight on both input and highlighter").toHaveLength(2);
-    expect(lineHeights[0]).toBe(lineHeights[1]);
+    // Since A2 (2 Dec 2026): ONE lineHeight in textLayer(), spread into both.
+    expect(src).toMatch(/lineHeight:\s*`\$\{TEXT_LAYER_PX\.lineHeight\}px`/);
+    expect([...src.matchAll(/\.\.\.textLayer\(showSendButton\)/g)]).toHaveLength(2);
   });
 
   it("caps its height so a long comment cannot push the composer off screen", () => {

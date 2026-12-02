@@ -1,7 +1,8 @@
 import AutoBadge from "@/components/AutoBadge";
 import { useCallback, useEffect, forwardRef, useRef, useState } from "react";
 import GroupMentionRow from "@/components/GroupMentionRow";
-import { groupMentionOptions } from "@/lib/groupMentions";
+import { groupMentionOptions, newlyAddedUsedUpGroup } from "@/lib/groupMentions";
+import { toast } from "@/hooks/core/use-toast";
 import { refreshGroupMentions } from "@/lib/groupMentionsLoad";
 import { Send } from "lucide-react";
 import { MentionsInput, Mention, SuggestionDataItem } from "react-mentions";
@@ -73,6 +74,46 @@ const SUGGESTION_LIST_BORDER_PX = 1;
 export const SUGGESTION_LIST_MAX_HEIGHT_PX =
   SUGGESTION_ROW_HEIGHT_PX * SUGGESTION_ROWS_VISIBLE + SUGGESTION_LIST_BORDER_PX * 2;
 
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ * ONE TYPOGRAPHY FOR BOTH LAYERS — THE REAL TEXT AND THE DRAWN TEXT.
+ *
+ * This box is two layers: a TRANSPARENT textarea (where the caret, selection
+ * and Backspace really act) laid over the highlighter (which draws every letter,
+ * so a tagged name can be blue). If the two break lines at different places,
+ * the member sees one text and edits another: partial selection, Backspace
+ * deleting on another line, "TO TO" drawn where the real text differs. Owner,
+ * 2 Dec 2026 (A2): "fixed many times, not solved".
+ *
+ * Measured 2 Dec in real Chromium with scrollbars shown, 1280px, long pasted
+ * text: textarea 1206px wide vs drawn layer 1216px — the textarea's 10px
+ * scrollbar (desktop only; phones overlay theirs). Earlier fixes matched
+ * padding and line height and never the scrollbar.
+ *
+ * So every property that decides WHERE A LINE BREAKS lives here once and is
+ * spread into both layers, and the textarea shows no scrollbar (inline here +
+ * the ::-webkit-scrollbar rule in index.css). Both guarded by
+ * src/components/__tests__/OneTextBoxNoDrift.test.ts and measured by
+ * tools/uishot/textbox-drift.mjs.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+export const TEXT_LAYER_PX = { lineHeight: 20, padY: 8, padLeft: 16, padRightWithSend: 44 } as const;
+function textLayer(showSendButton: boolean) {
+  return {
+    padding: `${TEXT_LAYER_PX.padY}px ${showSendButton ? TEXT_LAYER_PX.padRightWithSend : TEXT_LAYER_PX.padLeft}px ${TEXT_LAYER_PX.padY}px ${TEXT_LAYER_PX.padLeft}px`,
+    lineHeight: `${TEXT_LAYER_PX.lineHeight}px`,
+    border: "none",
+    borderRadius: "18px",
+    boxSizing: "border-box" as const,
+    letterSpacing: "normal",
+    whiteSpace: "pre-wrap" as const,
+    wordBreak: "break-word" as const,
+    overflowWrap: "break-word" as const,
+    // No scrollbar on EITHER layer: a scrollbar narrows only the layer that has it.
+    scrollbarWidth: "none" as const,
+  };
+}
+
 interface MentionInputProps {
   value: string;
   onChange: (value: string) => void;
@@ -89,6 +130,7 @@ interface UserSuggestion extends SuggestionDataItem {
   avatar_url?: string | null;
   group?: boolean;
   hint?: string;
+  usedUp?: boolean;
 }
 
 const MentionInput = forwardRef<HTMLInputElement, MentionInputProps>(({
@@ -318,7 +360,16 @@ const MentionInput = forwardRef<HTMLInputElement, MentionInputProps>(({
       <div className="relative">
       <MentionsInput
         value={value}
-        onChange={(_e, newValue) => onChange(newValue)}
+        onChange={(_e, newValue) => {
+          // A used-up @all / @followers is listed (greyed, with the reason) but
+          // never inserted — see groupMentionOptions().
+          const usedUp = newlyAddedUsedUpGroup(value, newValue);
+          if (usedUp) {
+            toast({ description: `@${usedUp} is used up for today — you can use it again tomorrow.` });
+            return;
+          }
+          onChange(newValue);
+        }}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         disabled={disabled}
@@ -405,16 +456,11 @@ const MentionInput = forwardRef<HTMLInputElement, MentionInputProps>(({
             // Same keys, so they override the library's (a `margin` shorthand would not).
             marginTop: 0,
             marginLeft: 0,
-            // Right padding must clear the 44px send button, or typed text runs
-            // underneath it. Padding AND lineHeight MUST stay identical to
-            // `highlighter` below — react-mentions overlays the two, and once
-            // the box wraps, any difference misaligns every @mention pill and
-            // makes the measured height wrong.
-            padding: showSendButton ? "8px 44px 8px 16px" : "8px 16px",
-            lineHeight: "20px",
-            border: "none",
+            // Right padding clears the 44px send button. Everything that decides
+            // where a line breaks comes from textLayer() — the SAME object the
+            // highlighter below uses (see the note at the top of this file).
+            ...textLayer(showSendButton),
             outline: "none",
-            borderRadius: "18px",
             // TRANSPARENT text, visible caret: the highlighter underneath draws
             // every character, so a mention can be coloured (Meta style) while
             // ordinary text keeps the foreground colour. Selection still shows.
@@ -427,10 +473,7 @@ const MentionInput = forwardRef<HTMLInputElement, MentionInputProps>(({
             overflowY: "auto",
           },
           highlighter: {
-            padding: showSendButton ? "8px 44px 8px 16px" : "8px 16px", // in step with `input`
-            lineHeight: "20px", // in step with `input` — see the note above
-            border: "none",
-            borderRadius: "18px",
+            ...textLayer(showSendButton), // the SAME line-breaking rules as `input`
             color: "hsl(var(--foreground))",
             maxHeight: "116px",
             // react-mentions hides plain text in the highlighter by default
@@ -552,7 +595,7 @@ const MentionInput = forwardRef<HTMLInputElement, MentionInputProps>(({
           displayTransform={(_id, display) => display}
           appendSpaceOnAdd
           renderSuggestion={(suggestion: UserSuggestion, _search, highlightedDisplay) => suggestion.group ? (
-            <GroupMentionRow id={String(suggestion.id)} display={String(suggestion.display)} hint={suggestion.hint} />
+            <GroupMentionRow id={String(suggestion.id)} display={String(suggestion.display)} hint={suggestion.hint} usedUp={suggestion.usedUp} />
           ) : (
             <div className="flex min-w-0 items-center gap-2.5">
               {suggestion.avatar_url ? (
