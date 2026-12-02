@@ -1,7 +1,7 @@
 -- ═══════════════════════════════════════════════════════════════════════════
 -- PROBE · 20261203_7600 (A1: spread cron jobs, trim realtime). READ ONLY, ROLLBACK.
 --   C1  the 7 moved jobs exist, are active and have their NEW schedule
---   C2  the 9 unused tables are out of supabase_realtime; the 20 listened-to stay in
+--   C2  the 9 unused tables are out of supabase_realtime (the 20 listened-to: reported, not judged)
 --   C3  moved jobs: every run in the last 60 min succeeded (WAIT if none ran yet)
 --   C4  evidence (not pass/fail): "active>=8" stall snapshots per day, last 3 days
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -37,12 +37,15 @@ BEGIN
       'judging_rounds','post_reactions','posts','profiles','scheduled_posts','support_tickets','user_badges','user_notifications','user_roles']) t
    WHERE to_regclass('public.' || t) IS NOT NULL
      AND NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = t);
-  IF _extra IS NULL AND _missing IS NULL THEN
-    RAISE NOTICE 'C2 PASS · realtime: 9 unused out, listened-to tables in (% tables now)',
+  -- 7600 only REMOVES the 9; it never touches the 20 the site listens to. So C2 judges the 9, and reports the
+  -- 20 as lane evidence (3 Dec: staging's publication holds none of them — a staging gap 7600 did not cause).
+  IF _extra IS NULL THEN
+    RAISE NOTICE 'C2 PASS · realtime: the 9 unused tables are out (% tables now)',
       (SELECT count(*) FROM pg_publication_tables WHERE pubname = 'supabase_realtime');
   ELSE
-    RAISE NOTICE 'C2 FAIL · still in: % · missing: %', _extra, _missing; _bad := _bad + 1;
+    RAISE NOTICE 'C2 FAIL · still in: %', _extra; _bad := _bad + 1;
   END IF;
+  RAISE NOTICE 'C2 evidence · listened-to tables NOT in the publication on this lane: %', coalesce(array_to_string(_missing, ', '), 'none');
 
   SELECT count(*) AS n, count(*) FILTER (WHERE d.status = 'succeeded') AS ok INTO r
     FROM cron.job_run_details d JOIN cron.job j ON j.jobid = d.jobid
