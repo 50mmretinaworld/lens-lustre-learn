@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { BookOpen, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+// The served origin (www on production, staging host on staging) — never a written-out host: the staging build's
+// isolation guard (R8) refuses production hosts in the bundle.
+import { SITE_ORIGIN } from "@/lib/env";
 import { toast } from "@/hooks/core/use-toast";
 import { Panel } from "@/components/ui/page-kit";
 import { Switch } from "@/components/ui/switch";
@@ -149,14 +152,14 @@ export default function SeoGuide({ userId, onSaved }: { userId?: string; onSaved
         <H>3. The rules every page follows</H>
         <L items={[
           <><b>One address per page.</b> http://, the address without www and a trailing "/" all forward to
-            https://www.50mmretina.com/… . A post's address is /member-name/post/…; old /post/… addresses point there.
+            {` ${SITE_ORIGIN}/… `}. A post's address is /member-name/post/…; old /post/… addresses point there.
             Google lists the forwarded ones as "Page with redirect" — that is expected, not an error.</>,
           <><b>A page that does not exist says so.</b> A missing member, post, competition, article or address answers
             "not found" (404), never an empty page.</>,
           <><b>No page is empty for Google.</b> Every listed page carries readable text: the article, the competition
             brief and prizes, the member's photos and bio, the list of items on list pages.</>,
           <><b>The sitemap lists only real, listable pages.</b> Nothing forwarded, missing, private, moderated or hidden.
-            Address: https://www.50mmretina.com/sitemap.xml.</>,
+            Address: {`${SITE_ORIGIN}/sitemap.xml`}.</>,
           <><b>Every main page has its own title.</b> Winners, Discover, Feed, Certificates, Sign up, Sign in, Help &amp;
             Support, Cookie Policy, Verify and Terms each send their own title and description. An entry in the
             "Page-Level" tab here replaces it for that page. Terms of Use and Community Guidelines are one page; its one
@@ -182,8 +185,9 @@ export default function SeoGuide({ userId, onSaved }: { userId?: string; onSaved
 
         <H>5. Google Search Console — where to look</H>
         <P>
-          Always use the property named <b>50mmretina.com</b> (the "Domain" property, top-left menu). The other one,
-          https://50mmretina.com, covers only the old address without www and shows a misleading part of the site.
+          Always use the property named <b>50mmretina.com</b> (the "Domain" property, top-left menu). The other one, whose
+          name starts with "https://" and has no "www", covers only the old address without www and shows a misleading
+          part of the site.
         </P>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-left text-sm text-muted-foreground">
