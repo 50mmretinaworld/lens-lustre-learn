@@ -31,7 +31,7 @@ export const ANSWERS: Answer[] = [
     question: "What is 50mm Retina World?",
     answer: [
       "50mm Retina World is an international online community and competition platform for photographers.",
-      "It is an initiative of Payeliana, founded by Neil Basu, and is based in Kolkata, India.",
+      "It is an initiative of Payeliana, founded and led by renowned entrepreneur Neil Basu, and is based in Kolkata, India.",
     ],
     links: [["Competitions", "/competitions"], ["Courses", "/courses"], ["Journal", "/journal"]],
   },
