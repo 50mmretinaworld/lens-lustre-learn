@@ -104,7 +104,7 @@ function AutomationCard({ a }: { a: PushAutomation }) {
 
       <div className="space-y-2">
         <Input value={f.title} maxLength={80} aria-label="Title" onChange={(e) => setF({ ...f, title: e.target.value })} className="text-sm" />
-        <Textarea value={f.body} maxLength={240} aria-label="Message" onChange={(e) => setF({ ...f, body: e.target.value })} className="min-h-[60px] text-sm" />
+        <Textarea value={f.body} maxLength={240} aria-label="Message" onChange={(e) => setF({ ...f, body: e.target.value })} className="min-h-[84px] text-sm [field-sizing:content]" />
         {a.key !== "closing" && (
           <Input value={f.link} aria-label="Opens when tapped" placeholder="Opens when tapped, e.g. /feed"
             onChange={(e) => setF({ ...f, link: e.target.value })} className="text-sm" />
