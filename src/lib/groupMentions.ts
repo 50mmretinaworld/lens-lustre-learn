@@ -19,7 +19,12 @@ export interface GroupMention {
   hint: string;
   group: true;
   avatar_url: null;
+  /** Today's allowance is used up: shown greyed with the reason, never inserted. */
+  usedUp?: boolean;
 }
+
+/** The hint a used-up tag shows instead of its normal one (Owner 2 Dec: a tag that silently vanished read as a bug). */
+export const USED_UP_HINT = "Used today · again tomorrow";
 
 export const GROUP_MENTIONS: readonly GroupMention[] = [
   { id: "followers", display: "@followers", hint: "Tag your followers", group: true, avatar_url: null },
@@ -33,13 +38,29 @@ export function setGroupMentions(next: { on: boolean; canAll: boolean; allLeft: 
   state = { ...next };
 }
 
-/** Group tags matching what was typed after "@" ("" = just "@"). @all only for a verified member;
- *  a tag with none left today is not offered (the server would refuse it). */
+/** Group tags matching what was typed after "@" ("" = just "@"). @all only for a verified member.
+ *
+ *  A tag with none left today is STILL LISTED, greyed with USED_UP_HINT, and can never be inserted
+ *  (both lists check `usedUp` on pick). It used to be dropped from the list silently, so after one
+ *  @all in a day the Owner saw it "missing on edit and on a first post" (2 Dec, A2) — the rule was
+ *  right, hiding it was not. The server still refuses at save time either way. */
 export function groupMentionOptions(query: string): GroupMention[] {
   if (!state.on) return [];
   const q = query.trim().toLowerCase().replace(/^@/, "");
-  return GROUP_MENTIONS.filter((g) =>
-    g.id.startsWith(q) && (g.id === "all" ? state.canAll && state.allLeft > 0 : state.followersLeft > 0));
+  return GROUP_MENTIONS.filter((g) => g.id.startsWith(q) && (g.id !== "all" || state.canAll)).map((g) => {
+    const left = g.id === "all" ? state.allLeft : state.followersLeft;
+    return left > 0 ? g : { ...g, usedUp: true, hint: USED_UP_HINT };
+  });
+}
+
+/** A group tag that is used up today and appears more often in `next` (stored markup) than in `prev`. */
+export function newlyAddedUsedUpGroup(prev: string, next: string): GroupMentionId | null {
+  for (const g of groupMentionOptions("")) {
+    if (!g.usedUp) continue;
+    const tag = `@[${g.display}](${g.id})`;
+    if (next.split(tag).length > prev.split(tag).length) return g.id;
+  }
+  return null;
 }
 
 export const isGroupMention = (s: { group?: boolean } | null | undefined): s is GroupMention => s?.group === true;
