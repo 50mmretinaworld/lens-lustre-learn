@@ -568,6 +568,9 @@ async function resolveHashtag(raw: string, meta: Metadata, global: any) {
   const { data: h } = await supabase.from("hashtags")
     .select("id, tag, display_tag, unique_user_count, post_count").eq("tag", tag).maybeSingle();
   if (!h || !(h as any).post_count) { meta.status = 404; meta.noindex = true; meta.source = "hashtag-missing"; return false; }
+  // S1 (2 Dec 2026): /hashtag/CandidPortrait, /hashtag/candidportrait … are one page. Every spelling names the
+  // lower-case key — the same address the sitemap lists — so Google stops filing them as duplicates.
+  meta.canonical = buildCanonical(`/hashtag/${encodeURIComponent(tag)}`);
   const { data: links } = await supabase.from("post_hashtags").select("post_id")
     .eq("hashtag_id", (h as any).id).order("post_created_at", { ascending: false }).limit(60);
   const items = await publicPostItems({ ids: ((links ?? []) as any[]).map((l) => l.post_id) }, null, 24);

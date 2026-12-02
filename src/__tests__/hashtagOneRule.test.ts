@@ -53,6 +53,12 @@ describe("one hashtag rule — the same letters in the database, the app and the
     expect(sitemap).toMatch(/\/hashtag\/\$\{encodeURIComponent\(t\.tag\)\}/);
   });
 
+  it("S1: every spelling of a hashtag page names the lower-case sitemap address as canonical (2 Dec 2026)", () => {
+    // Google filed /hashtag/CandidPortrait and /hashtag/FestivalOfColors as duplicates: each spelling said "I am the page".
+    const edge = readFileSync("supabase/functions/seo-route-metadata/index.ts", "utf8");
+    expect(edge).toMatch(/const tag = hashtagKey\(raw\);[\s\S]{0,700}meta\.canonical = buildCanonical\(`\/hashtag\/\$\{encodeURIComponent\(tag\)\}`\);/);
+  });
+
   it("the hashtag page reads the store, never a caption search", () => {
     const page = readFileSync("src/pages/HashtagFeed.tsx", "utf8");
     expect(page).toMatch(/useHashtagPosts\(/);
