@@ -51,7 +51,11 @@ so it cannot reach the website. Change a rule only by changing this file, its te
 - No bio, no public photo and no curators' honour → `noindex` (source `profile-thin`) and left out of the sitemap.
   One rule: `profileIsThin` in `_shared/staticPages.ts`. People still see the page.
 - It returns to search by itself as soon as the member adds a bio or a public photo, or is honoured.
-- A failed read never hides a member (the sitemap keeps everyone if the photo or honour read fails).
+- A failed read never hides a member (the sitemap keeps everyone if the settings, photo or honour read fails).
+- **Admin switch** (Admin → SEO → "How search works here"): "Show empty member pages to Google" =
+  `site_settings.seo_global.index_empty_profiles`. Only `true` turns S7 off (choice B, the Facebook way);
+  false or missing = S7 on (choice A, Owner 2 Dec 2026). `hideThinProfiles()` reads it for the page and the sitemap.
+  The same panel holds the full plain-English guide to this module (`src/components/admin/seo/SeoGuide.tsx`).
 
 ## S5 — Proof before "done"
 - After deploy, measure live as Googlebot: a missing member, a missing address, a trailing slash, a list page

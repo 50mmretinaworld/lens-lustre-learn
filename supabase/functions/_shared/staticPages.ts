@@ -81,3 +81,11 @@ export const STATIC_PAGES: Readonly<Record<string, StaticPage>> = {
 export function profileIsThin(p: { bio?: string | null; publicPhotos: number; honoured: boolean }): boolean {
   return !(p.bio ?? "").trim() && p.publicPhotos === 0 && !p.honoured;
 }
+
+/**
+ * The Admin → SEO switch "Show empty member pages to Google" (site_settings.seo_global.index_empty_profiles).
+ * Only an explicit `true` shows them (choice B); false or missing hides them (choice A, Owner 2 Dec 2026).
+ */
+export function hideThinProfiles(seoGlobal: unknown): boolean {
+  return (seoGlobal as { index_empty_profiles?: unknown } | null)?.index_empty_profiles !== true;
+}

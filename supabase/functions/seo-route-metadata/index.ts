@@ -19,7 +19,7 @@ import { hashtagKey, hashtagPattern } from "../_shared/hashtagRule.ts"; // H1: o
 import { authorCard, moderatedIds as sharedModeratedIds } from "../_shared/moderated.ts"; // B: one "not offered to search" rule
 import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, faqJsonLd, withOfficialProfiles } from "../_shared/answers.ts"; // AEO: one answer list + official pages
 import { isAppPage, isAppRoute } from "../_shared/appRoutes.ts"; // S2: the one list of real addresses
-import { STATIC_PAGES, profileIsThin } from "../_shared/staticPages.ts"; // S6: own title per page; S7: thin member page
+import { STATIC_PAGES, hideThinProfiles, profileIsThin } from "../_shared/staticPages.ts"; // S6: own title per page; S7: thin member page + admin switch
 const SITE_URL = () => canonicalOrigin();
 
 /**
@@ -407,8 +407,9 @@ async function resolveProfile(customUrl: string, meta: Metadata, global: any) {
   meta.body = listBody("profile", `${name} (@${customUrl})`,
     data.bio ? String(data.bio) : `Photographer on ${SITE_NAME_FALLBACK}.`, items, SITE_URL());
   meta.source = "profile";
-  // S7: nothing on the page yet (no bio, no public photo, no honour) → not offered to search; same rule as the sitemap.
-  if (profileIsThin({ bio: data.bio, publicPhotos: items.length, honoured: !!vb })) {
+  // S7: nothing on the page yet (no bio, no public photo, no honour) → not offered to search, unless the Admin → SEO
+  // switch shows empty member pages; same rule as the sitemap.
+  if (hideThinProfiles(global) && profileIsThin({ bio: data.bio, publicPhotos: items.length, honoured: !!vb })) {
     meta.noindex = true;
     meta.source = "profile-thin";
   }
