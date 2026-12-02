@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useMemberLabels } from "@/components/admin/users/memberUi";
 import {
-  audienceLabel, broadcastToDraft, usePushBroadcasts, usePushWrites,
+  audienceLabel, broadcastToDraft, usePushBroadcasts, usePushCompetitions, usePushWrites,
   type PushBroadcast, type PushDraft, type PushView,
 } from "@/hooks/admin/usePushCentre";
 import { PushStatusChip, fmtWhen } from "./pushUi";
@@ -48,7 +48,11 @@ function Thumb({ b }: { b: PushBroadcast }) {
 
 function useLabelFor() {
   const labels = useMemberLabels();
-  return (kind: "role" | "badge", key: string) => (kind === "role" ? labels.role(key).label : labels.badge(key).label);
+  const comps = usePushCompetitions(true);
+  return (kind: "role" | "badge" | "competition", key: string) =>
+    kind === "role" ? labels.role(key).label
+      : kind === "badge" ? labels.badge(key).label
+        : comps.data?.find((c) => c.id === key)?.title ?? "a competition";
 }
 
 function Outcome({ b }: { b: PushBroadcast }) {

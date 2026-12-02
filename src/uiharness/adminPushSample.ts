@@ -90,3 +90,31 @@ export function sampleBroadcasts(body: Record<string, unknown>): unknown[] {
 export const sampleSendResult = (body: Record<string, unknown> | undefined) =>
   body?.test ? { success: true, test: true, devices: 1, sent: 1, removed: 0, errors: [] }
              : { success: true, sent: 52, failed: 2, removed: 2, devices: 54, members: 53 };
+
+// ── 7500 · reminder, new audiences, automatic messages ────────────────────────
+export const samplePushCompetitions = () => [
+  { id: "0b7f3c2e-1111-4222-8333-944455556666", title: "Monsoon Moods", ends_at: iso(30 * H) },
+  { id: "1c8e4d3f-2222-4333-9444-a55566667777", title: "Street Life Kolkata", ends_at: iso(-200 * H) },
+];
+
+export const samplePlaces = () => [
+  { country: "India", city: "Kolkata", members: 58 },
+  { country: "India", city: null, members: 41 },
+  { country: "India", city: "Mumbai", members: 9 },
+  { country: "Bangladesh", city: "Dhaka", members: 6 },
+];
+
+export const sampleAutomations = () => [
+  { key: "welcome_1", enabled: true, title: "Welcome to 50mm Retina World, {name}!",
+    body: "Share your first photo today — the community is waiting to see how you see the world.", link: "/feed", image_url: null,
+    updated_at: iso(-50 * H), updated_by_name: "Neil Basu", last_run_at: iso(-3 * H), last_note: "Sent to 3 new members",
+    next_run_at: iso(21 * H), waiting: 2, sends_30d: 12, reached_30d: 31, opened_30d: 14 },
+  { key: "welcome_3", enabled: false, title: "{name}, enter your first competition",
+    body: "Open competitions are waiting: real judges, certificates and a worldwide audience.", link: "/competitions", image_url: null,
+    updated_at: iso(-50 * H), updated_by_name: null, last_run_at: iso(-3 * H), last_note: "Off — nothing sent",
+    next_run_at: iso(21 * H), waiting: 4, sends_30d: 0, reached_30d: 0, opened_30d: 0 },
+  { key: "closing", enabled: true, title: "{name}, {competition} closes tomorrow",
+    body: "You have not entered yet — there is still time to send your best photo.", link: null, image_url: null,
+    updated_at: iso(-50 * H), updated_by_name: "Neil Basu", last_run_at: iso(-3 * H), last_note: "No competition closes tomorrow",
+    next_run_at: iso(21 * H), waiting: 1, sends_30d: 2, reached_30d: 88, opened_30d: 23 },
+];
