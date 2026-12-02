@@ -798,6 +798,23 @@ html.app-zoom-locked body {
   box-shadow: 0 0 0 2px hsl(var(--ring));
 }
 
+/* A2 (Owner 2 Dec, "fixed many times, not solved"): the comment box is two
+ * layers — a transparent textarea (caret, selection, Backspace) over the drawn
+ * text. Once a long comment scrolls, a desktop browser gave the textarea a
+ * 10–17px scrollbar and NOT the drawn layer, so the two wrapped lines at
+ * different places: caret/selection/Backspace landed on other letters than the
+ * ones shown. No scrollbar on the textarea = identical width, identical lines.
+ * It still scrolls (wheel, touch, keys); the drawn layer follows its scrollTop.
+ * Guarded by src/components/__tests__/OneTextBoxNoDrift.test.ts. */
+.mention-input-wrapper textarea {
+  scrollbar-width: none;
+}
+.mention-input-wrapper textarea::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* react-mentions placeholder visibility in both themes */
 .mention-input-wrapper input::placeholder,
 .mention-input-wrapper textarea::placeholder {

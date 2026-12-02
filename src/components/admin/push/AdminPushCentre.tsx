@@ -5,7 +5,7 @@
  * On a database without 20261116_1500 it shows the previous one-box page, so
  * the code can ship before the SQL is applied (same rule as the Users table).
  */
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Bell, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -27,11 +27,8 @@ export default function AdminPushCentre() {
   const [draft, setDraft] = useState<PushDraft>(EMPTY_DRAFT);
   const everyone = usePushAudience({ kind: "all" });
   const scheduled = usePushBroadcasts("scheduled");
-  // Phone: the tab row scrolls sideways — keep the chosen tab fully in view.
+  // Phone: the tabs WRAP onto a second row (3 Dec: a sideways-scrolling row hid Templates / Automatic and cut a tab in half at the edge).
   const tabsRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    tabsRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ inline: "nearest", block: "nearest" });
-  }, [tab]);
 
   if (showPrevious() || everyone.error instanceof PushRpcMissing || scheduled.error instanceof PushRpcMissing) {
     return <Suspense fallback={null}><AdminPushBroadcast /></Suspense>;
@@ -69,7 +66,7 @@ export default function AdminPushCentre() {
         )}
       </div>
 
-      <div ref={tabsRef} className="flex gap-1 overflow-x-auto border-b border-border" role="tablist">
+      <div ref={tabsRef} className="flex flex-wrap gap-x-1 border-b border-border" role="tablist">
         {tabs.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} data-testid={`push-tab-${t.key}`}
             onClick={() => setTab(t.key)}

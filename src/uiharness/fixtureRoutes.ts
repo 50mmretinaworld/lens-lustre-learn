@@ -418,7 +418,8 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   mention_groups_me: () => {
     const s = typeof location !== "undefined" ? location.search : "";
     const on = s.includes("mentionall=1");
-    return { on, can_all: on && !s.includes("verified=0"), all_left: 1, followers_left: 3 };
+    // &allused=1: today's @all already used (A2 — listed greyed, never inserted).
+    return { on, can_all: on && !s.includes("verified=0"), all_left: s.includes("allused=1") ? 0 : 1, followers_left: 3 };
   },
   feature_allowed_me: (body: Record<string, unknown>) => {
     const f = body?._feature;

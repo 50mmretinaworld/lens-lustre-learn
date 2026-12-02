@@ -677,7 +677,7 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
           className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm ${i === captionMentions.focusIdx ? "bg-accent" : ""}`}
         >
           {s.group ? (
-            <GroupMentionRow display={s.display} hint={s.hint} id={s.id} />
+            <GroupMentionRow display={s.display} hint={s.hint} id={s.id} usedUp={s.usedUp} />
           ) : (
             <>
               {s.avatar_url ? (

@@ -24,10 +24,14 @@ export function refreshGroupMentions(force = false): Promise<void> {
         allLeft: Number(d?.all_left ?? 0),
         followersLeft: Number(d?.followers_left ?? 0),
       });
+      // Only a real answer is kept for 30 s. A failed or timed-out read (the slow
+      // database of 2 Dec) used to switch the tags off for 30 s as if the server
+      // had said "no" — now the next "@" simply asks again.
+      loadedAt = error ? 0 : Date.now();
     } catch {
       setGroupMentions({ on: false, canAll: false, allLeft: 0, followersLeft: 0 });
+      loadedAt = 0;
     } finally {
-      loadedAt = Date.now();
       inFlight = null;
     }
   })();
