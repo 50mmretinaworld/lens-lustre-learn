@@ -29,6 +29,7 @@ import {
 } from "@/lib/captionMentions";
 import { logger } from "@/lib/logger";
 import { groupMentionOptions } from "@/lib/groupMentions";
+import { toast } from "@/hooks/core/use-toast";
 import { refreshGroupMentions } from "@/lib/groupMentionsLoad";
 import { displayName } from "@/lib/displayName";
 import { editableText } from "@/lib/editableMemberTextLazy";
@@ -40,6 +41,8 @@ export interface MentionSuggestion {
   /** @followers / @all (src/lib/groupMentions.ts). */
   group?: boolean;
   hint?: string;
+  /** Today's allowance used up (groupMentionOptions): greyed, never inserted. */
+  usedUp?: boolean;
 }
 
 interface Options {
@@ -140,6 +143,11 @@ export function useCaptionMentions({ textareaRef, value, setValue, maxAutoGrowPx
     (s: MentionSuggestion) => {
       const el = textareaRef.current;
       if (!el || !active) return;
+      // A used-up @all / @followers is listed greyed with its reason, never inserted.
+      if (s.usedUp) {
+        toast({ description: `${s.display} is used up for today — you can use it again tomorrow.` });
+        return;
+      }
       const caret = el.selectionStart ?? value.length;
       const before = value.slice(0, active.start);
       const after = value.slice(caret);
