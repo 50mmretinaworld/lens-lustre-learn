@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP_ROUTES, isAppPage, isAppRoute } from "../../supabase/functions/_shared/appRoutes";
+import { STATIC_PAGES, hideThinProfiles, profileIsThin } from "../../supabase/functions/_shared/staticPages";
 import { pageBody, SITE_SECTIONS } from "../../supabase/functions/seo-route-metadata/readable";
 import { onRequest } from "../../functions/_middleware";
 
@@ -90,10 +91,79 @@ describe("S3 — no indexable page is empty for a robot", () => {
   });
 });
 
+describe("S6 — every public app page has its own title (Owner 'go seo', 2 Dec 2026)", () => {
+  const sitemap = read("supabase/functions/sitemap/index.ts");
+  // Pages whose title comes from their own resolver (lists, honour list, answers) or is the home page.
+  const RESOLVED = new Set(["/", "/competitions", "/courses", "/journal", "/premium-members", "/help"]);
+  const staticPaths = [...sitemap.matchAll(/\{ path: "(\/[^"]*)", priority/g)].map((m) => m[1]);
+  it("every static sitemap page is in STATIC_PAGES (or has its own resolver)", () => {
+    expect(staticPaths.length).toBeGreaterThan(10);
+    for (const p of staticPaths) if (!RESOLVED.has(p)) expect(STATIC_PAGES[p], p).toBeTruthy();
+  });
+  it("no two pages share a title unless one names the other as its one address", () => {
+    const byTitle = new Map<string, string[]>();
+    for (const [p, v] of Object.entries(STATIC_PAGES)) byTitle.set(v.title, [...(byTitle.get(v.title) ?? []), p]);
+    for (const [, paths] of byTitle) {
+      if (paths.length < 2) continue;
+      const one = new Set(paths.map((p) => STATIC_PAGES[p].canonical ?? p));
+      expect(one.size, paths.join(" ")).toBe(1);
+    }
+    for (const v of Object.values(STATIC_PAGES)) {
+      expect(v.title).not.toMatch(/Elite Photography Ecosystem/);
+      expect(v.description.length).toBeGreaterThan(50);
+    }
+  });
+  it("Terms of Use and Community Guidelines are one page at /terms-of-use, and only that one is in the sitemap", () => {
+    expect(STATIC_PAGES["/community-guidelines"].canonical).toBe("/terms-of-use");
+    expect(STATIC_PAGES["/terms-of-use"].canonical).toBe("/terms-of-use");
+    expect(staticPaths).toContain("/terms-of-use");
+    expect(staticPaths).not.toContain("/community-guidelines");
+  });
+  it("seo-route-metadata uses the list when there is no admin override, and always its one address", () => {
+    const src = read("supabase/functions/seo-route-metadata/index.ts");
+    expect(src).toMatch(/const fixed = STATIC_PAGES\[clean\];[\s\S]{0,120}if \(!override\)/);
+    expect(src).toMatch(/if \(fixed\.canonical\) meta\.canonical = buildCanonical\(fixed\.canonical\)/);
+  });
+});
+
+describe("S7 — a member page with nothing on it is not offered to search", () => {
+  it("profileIsThin: no bio, no public photo, no honour → thin; any one of them → offered", () => {
+    expect(profileIsThin({ bio: null, publicPhotos: 0, honoured: false })).toBe(true);
+    expect(profileIsThin({ bio: "   ", publicPhotos: 0, honoured: false })).toBe(true);
+    expect(profileIsThin({ bio: "Street photographer, Kolkata", publicPhotos: 0, honoured: false })).toBe(false);
+    expect(profileIsThin({ bio: null, publicPhotos: 1, honoured: false })).toBe(false);
+    expect(profileIsThin({ bio: null, publicPhotos: 0, honoured: true })).toBe(false);
+  });
+  it("the Admin → SEO switch: only an explicit true shows empty member pages (B); missing or false hides them (A)", () => {
+    expect(hideThinProfiles(null)).toBe(true);
+    expect(hideThinProfiles({})).toBe(true);
+    expect(hideThinProfiles({ index_empty_profiles: false })).toBe(true);
+    expect(hideThinProfiles({ index_empty_profiles: "true" })).toBe(true);
+    expect(hideThinProfiles({ index_empty_profiles: true })).toBe(false);
+  });
+  it("the page (noindex) and the sitemap (left out) use the same rule and switch; a failed read never hides a member", () => {
+    const page = read("supabase/functions/seo-route-metadata/index.ts");
+    expect(page).toMatch(/if \(hideThinProfiles\(global\) && profileIsThin\(\{ bio: data\.bio, publicPhotos: items\.length, honoured: !!vb \}\)\) \{\s*meta\.noindex = true;/);
+    const sm = read("supabase/functions/sitemap/index.ts");
+    expect(sm).toMatch(/const hideThin = !seoGlobalRead\.error && hideThinProfiles\(/);
+    expect(sm).toMatch(/const thinKnown = hideThin && photoReadOk && !honourRead\.error;/);
+    expect(sm).toMatch(/if \(thinKnown && profileIsThin\(/);
+    expect(sm).toMatch(/\.range\(from, from \+ 999\)/); // paged past the API's 1,000-row cap
+  });
+  it("Admin → SEO carries the switch and the full guide, and its own Save keeps the switch value", () => {
+    const guide = read("src/components/admin/seo/SeoGuide.tsx");
+    expect(guide).toContain("index_empty_profiles: next");
+    expect(guide).toContain("Show empty member pages to Google");
+    for (const s of ["1. What this module does", "2. The switch above", "5. Google Search Console", "7. For the developer"]) expect(guide).toContain(s);
+    const admin = read("src/components/admin/AdminSEO.tsx");
+    expect(admin).toMatch(/<SeoGuide userId=\{user\?\.id\} onSaved=\{\(v\) => setGlobalSEO\(\(p\) => \(\{ \.\.\.p, index_empty_profiles: v \}\)\)\} \/>/);
+  });
+});
+
 describe("the guide exists and names every rule", () => {
-  it("docs/SEO_RULES.md lists S1–S5 and points at this test", () => {
+  it("docs/SEO_RULES.md lists S1–S7 and points at this test", () => {
     const g = read("docs/SEO_RULES.md");
-    for (const r of ["S1", "S2", "S3", "S4", "S5"]) expect(g).toContain(`## ${r}`);
+    for (const r of ["S1", "S2", "S3", "S4", "S5", "S6", "S7"]) expect(g).toContain(`## ${r}`);
     expect(g).toContain("src/__tests__/seoRulesRatchet.test.ts");
   });
 });
