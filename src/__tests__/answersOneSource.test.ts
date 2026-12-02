@@ -58,8 +58,8 @@ describe("answers — one source", () => {
     expect(org.sameAs).toEqual(["https://x.example/a", ...OFFICIAL_PROFILES]);
     // Founder (Owner 2026-12-02): Neil Basu, in the markup and in the written answer + llms fact sheet.
     expect((org as unknown as { founder: unknown }).founder).toEqual({ "@type": "Person", name: "Neil Basu" });
-    expect(ANSWERS[0].answer.join(" ")).toContain("founded by Neil Basu");
-    expect(readFileSync(join(ROOT, "public/llms-full.txt"), "utf8")).toContain("founded by Neil Basu");
+    expect(ANSWERS[0].answer.join(" ")).toContain("founded and led by renowned entrepreneur Neil Basu");
+    expect(readFileSync(join(ROOT, "public/llms-full.txt"), "utf8")).toContain("founded and led by renowned entrepreneur Neil Basu");
     expect((withOfficialProfiles({ "@type": "Organization" }, site) as { sameAs: string[] }).sameAs).toEqual(OFFICIAL_PROFILES);
     const web = { "@type": "WebSite", name: "x" };
     expect(withOfficialProfiles(web, site)).toBe(web);
