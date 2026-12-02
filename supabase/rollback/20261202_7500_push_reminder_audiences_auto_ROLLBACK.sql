@@ -226,6 +226,11 @@ BEGIN
 END
 $fn$;
 
+-- replaced functions keep the same rights as 1500 (named here so every file states them)
+REVOKE ALL ON FUNCTION public.push_audience_check(jsonb) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.push_audience_members(jsonb) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.admin_push_broadcast_save(bigint, jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_push_broadcast_save(bigint, jsonb) TO authenticated;
 REVOKE ALL ON FUNCTION public.admin_push_broadcasts(text, integer, integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_push_broadcasts(text, integer, integer) TO authenticated;
 
