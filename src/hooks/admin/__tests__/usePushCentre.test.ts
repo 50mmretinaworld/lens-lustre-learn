@@ -10,21 +10,32 @@ import {
  * arguments and columns. A renamed column would not fail a build: the page
  * would show 0 / "—" and look fine.
  */
-const SQL = readFileSync(join(process.cwd(), "supabase/migrations/20261116_1500_push_centre.sql"), "utf8");
+// 1500 built it; 7500 (reminder, new audiences, automatic messages) replaces some functions — the LAST definition counts.
+const SQL = ["20261116_1500_push_centre.sql", "20261202_7500_push_reminder_audiences_auto.sql"]
+  .map((f) => readFileSync(join(process.cwd(), "supabase/migrations", f), "utf8")).join("\n");
 const HOOK = readFileSync(join(process.cwd(), "src/hooks/admin/usePushCentre.ts"), "utf8");
 const EDGE = readFileSync(join(process.cwd(), "supabase/functions/send-broadcast-push/index.ts"), "utf8");
 
-/** Argument names of `CREATE FUNCTION public.<name>(...)`. */
+/** Where the newest `CREATE [OR REPLACE] FUNCTION public.<name>(` starts. */
+function lastDef(name: string): number {
+  const re = new RegExp(`CREATE (?:OR REPLACE )?FUNCTION public\\.${name}\\(`, "g");
+  let at = -1;
+  for (let m = re.exec(SQL); m; m = re.exec(SQL)) at = m.index;
+  return at;
+}
+
+/** Argument names of the newest definition. */
 function sqlArgs(name: string): string[] {
-  const m = new RegExp(`CREATE FUNCTION public\\.${name}\\(([^)]*)\\)`).exec(SQL);
-  if (!m) throw new Error(`${name} is not created by 1500`);
+  const at = lastDef(name);
+  const m = at < 0 ? null : /\(([^)]*)\)/.exec(SQL.slice(at));
+  if (!m) throw new Error(`${name} is not created by 1500 / 7500`);
   return m[1].split(",").map((a) => a.trim().split(/\s+/)[0]).filter(Boolean);
 }
 
 /** Column names of that function's RETURNS TABLE (...). */
 function sqlColumns(name: string): string[] {
-  const at = SQL.indexOf(`CREATE FUNCTION public.${name}(`);
-  const m = /RETURNS TABLE \(([\s\S]*?)\)\s*LANGUAGE/.exec(SQL.slice(at));
+  const at = lastDef(name);
+  const m = /RETURNS TABLE \(([\s\S]*?)\)\s*(?:LANGUAGE|SET search_path)/.exec(SQL.slice(at));
   if (at < 0 || !m) throw new Error(`${name} has no RETURNS TABLE`);
   return m[1].split(",").map((c) => c.trim().split(/\s+/)[0]).filter(Boolean);
 }
@@ -43,7 +54,8 @@ describe("page ↔ SQL (20261116_1500)", () => {
   it("every function the page calls exists with exactly those argument names", () => {
     const calls = rpcCalls(HOOK);
     expect([...calls.keys()].sort()).toEqual([
-      "admin_push_audience", "admin_push_broadcast_cancel", "admin_push_broadcast_delete",
+      "admin_push_audience", "admin_push_automation_run_now", "admin_push_automation_save",
+      "admin_push_broadcast_cancel", "admin_push_broadcast_delete",
       "admin_push_broadcast_save", "admin_push_broadcast_schedule", "admin_push_broadcasts",
     ]);
     for (const [name, args] of calls) expect(sqlArgs(name), name).toEqual(args);
@@ -70,6 +82,7 @@ describe("page ↔ SQL (20261116_1500)", () => {
       id: 7, kind: "message", status: "sent", stuck: true, images: ["https://x/1.webp"], actions: [{ label: "Go", link: "/feed" }],
       audience: { kind: "all" }, audience_members: 9, reached_members: 8, devices: 7, delivered: 6, failed: 1, removed: 1,
       opened: 3, fail_reasons: { "404 UNREGISTERED": 1 }, total_count: 41,
+      reminder: { after_hours: 24, title: "R", body: "" }, reminder_of: 4, auto_key: "closing",
     });
     const { items, total } = parseBroadcasts([row]);
     expect(total).toBe(41);
@@ -78,16 +91,26 @@ describe("page ↔ SQL (20261116_1500)", () => {
   });
 
   it("a draft sends exactly the fields admin_push_broadcast_save reads", () => {
-    const read = [...new Set([...SQL.slice(SQL.indexOf("CREATE FUNCTION public.admin_push_broadcast_save(")).split("$fn$;")[0]
+    const read = [...new Set([...SQL.slice(lastDef("admin_push_broadcast_save")).split("$fn$;")[0]
       .matchAll(/_fields->>?'([a-z_]+)'/g)].map((m) => m[1]))].sort();
     expect(Object.keys(draftFields(EMPTY_DRAFT)).sort()).toEqual(read);
   });
 
   it("the audience kinds the page offers are the ones push_audience_check accepts", () => {
-    const body = SQL.slice(SQL.indexOf("CREATE FUNCTION public.push_audience_check("), SQL.indexOf("CREATE FUNCTION public.push_audience_members("));
-    const kinds = [...body.matchAll(/k = '([a-z]+)'/g)].map((m) => m[1]).sort();
-    expect(kinds).toEqual(["active", "all", "badge", "members", "role"]);
+    const from = lastDef("push_audience_check");
+    const body = SQL.slice(from, SQL.indexOf("$fn$;", from));
+    const kinds = [...body.matchAll(/k = '([a-z_]+)'/g)].map((m) => m[1]).sort();
+    expect(kinds).toEqual(["active", "all", "badge", "entered", "inactive", "members", "new", "not_entered", "not_opened", "place", "role"]);
+    // every kind the server accepts is also resolved by push_audience_members (else it matches nobody)
+    const mfrom = lastDef("push_audience_members");
+    const members = SQL.slice(mfrom, SQL.indexOf("$fn$;", mfrom));
+    for (const k of kinds) expect(members, k).toContain(`WHEN '${k}'`);
+    // the page offers every kind except the reminders' own
+    const page = readFileSync(join(process.cwd(), "src/components/admin/push/PushComposer.tsx"), "utf8");
+    for (const k of kinds.filter((x) => x !== "not_opened")) expect(page, k).toMatch(new RegExp(`kind: "${k}"`));
     expect(audienceLabel({ kind: "all" })).toBe("Everyone");
+    expect(audienceLabel({ kind: "inactive", days: 60 })).toBe("Not seen for 60+ days");
+    expect(audienceLabel({ kind: "place", country: "India", city: "Kolkata" })).toBe("Kolkata, India");
     expect(audienceLabel({ kind: "active", days: 7 })).toBe("Active in the last 7 days");
     expect(audienceLabel({ kind: "members", ids: ["a"] })).toBe("1 chosen member");
   });

@@ -86,6 +86,7 @@ const REVIEWED: Record<string, Record<string, string>> = {
   "src/components/admin/push/AdminPushCentre.tsx": { "c.reachable_members": "a count of members" },
   "src/components/admin/push/PushComposer.tsx": {
     "nameUsed ?": "help wording: whether the message uses {name}",
+    "p.members": "a count of members in a place (audience picker)",
   },
   "src/components/admin/push/PushLists.tsx": {
     "b.sent_by_name": "admin_push_broadcasts returns the sender's name only, no id (server function, not changed here)",

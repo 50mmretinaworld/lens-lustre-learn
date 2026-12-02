@@ -59,6 +59,12 @@ const SHOTS = [
   ["NEW-desktop-confirm", "new", DESKTOP, async (p) => { await useTemplate(p); await p.getByTestId("push-send").click(); await p.waitForTimeout(500); }, false],
   ["NEW-desktop-history", "new", DESKTOP, async (p) => { await p.getByTestId("push-tab-history").click(); await p.waitForTimeout(500); await p.getByTestId("push-history-row").first().click(); await p.waitForTimeout(400); }, false],
   ["NEW-desktop-scheduled", "new", DESKTOP, async (p) => { await p.getByTestId("push-tab-scheduled").click(); await p.waitForTimeout(500); }, false],
+  // 7500 (Owner "go 1 3 4"): reminder, new audiences, automatic messages
+  ["NEW-desktop-reminder", "new", DESKTOP, async (p) => { await useTemplate(p); await p.getByLabel("Send a reminder").click(); await p.waitForTimeout(500); await p.getByTestId("push-reminder").scrollIntoViewIfNeeded(); }, false],
+  ["NEW-desktop-audience-place", "new", DESKTOP, async (p) => { await useTemplate(p); await p.getByTestId("push-audience-place").click(); await p.waitForTimeout(600); await p.getByTestId("push-audience-country").click(); await p.waitForTimeout(400); await p.getByRole("option", { name: /^India/ }).click(); await p.waitForTimeout(600); await p.getByTestId("push-audience-country").scrollIntoViewIfNeeded(); }, false],
+  ["NEW-desktop-audience-not-entered", "new", DESKTOP, async (p) => { await useTemplate(p); await p.getByTestId("push-audience-not_entered").click(); await p.waitForTimeout(800); await p.getByTestId("push-audience-competition").scrollIntoViewIfNeeded(); }, false],
+  ["NEW-desktop-automatic", "new", DESKTOP, async (p) => { await p.getByTestId("push-tab-automatic").click(); await p.waitForSelector("[data-testid='push-automatic']"); await p.waitForTimeout(500); }, true],
+  ["NEW-phone-automatic", "new", PHONE, async (p) => { await p.getByTestId("push-tab-automatic").click(); await p.waitForSelector("[data-testid='push-automatic']"); await p.waitForTimeout(500); }, true],
   ["NEW-phone", "new", PHONE, useTemplate, true],
   ["NEW-phone-history", "new", PHONE, async (p) => { await p.getByTestId("push-tab-history").click(); await p.waitForTimeout(500); await p.getByTestId("push-history-row").first().click(); await p.waitForTimeout(400); }, false],
 ].filter(([name]) => WHICH === "all" || name.toLowerCase().startsWith(WHICH));
