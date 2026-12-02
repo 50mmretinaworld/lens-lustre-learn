@@ -10,7 +10,7 @@
  * audit row); a page that hides a control is never the enforcement.
  */
 export type FeatureKey = "video_posts" | "video_ads" | "copyright_music_check" | "personal_feed" | "media_ladder_feed" | "media_private_photos" | "photo_upload_resume"
-  | "photo_set_v2" | "competition_fullsize_purge" | "mention_groups" | "mention_all_blocked" | "feed_newest_first" | "floating_footer";
+  | "photo_set_v2" | "competition_fullsize_purge" | "mention_groups" | "mention_all_blocked" | "feed_newest_first" | "floating_footer" | "magazine";
 export type FeatureMode = "off" | "selected" | "everyone";
 
 export const FEATURE_MODES: ReadonlyArray<{ mode: FeatureMode; label: string }> = [
@@ -81,6 +81,15 @@ export const FEATURE_INFO: Record<FeatureKey, { title: string; blurb: string; mo
       everyone: "Every signed-in member gets the floating footer in the apps.",
     },
   },
+  // Magazine (20261201_7400 magazine_open(), Owner 1 Dec 2026): the database hides every issue unless this lets the visitor in.
+  magazine: {
+    title: "Magazine: who can see it",
+    blurb: "Who sees the Magazine menu entry and the published issues. Admins always see everything. \"All members\" here means everyone: members, signed-out visitors and Google. Changes reach the website within a few minutes.",
+    modeText: {
+      off: "Only admins can see the Magazine.",
+      everyone: "Everyone can read published issues: members, signed-out visitors and Google.",
+    },
+  },
 };
 
 export const NOTE_MAX = 500;
@@ -104,7 +113,7 @@ export interface FeatureState {
 }
 
 const FEATURES = new Set<string>(["video_posts", "video_ads", "copyright_music_check", "personal_feed", "media_ladder_feed", "media_private_photos", "photo_upload_resume",
-  "photo_set_v2", "competition_fullsize_purge", "mention_groups", "mention_all_blocked", "feed_newest_first", "floating_footer"]);
+  "photo_set_v2", "competition_fullsize_purge", "mention_groups", "mention_all_blocked", "feed_newest_first", "floating_footer", "magazine"]);
 const MODES = new Set<string>(["off", "selected", "everyone"]);
 
 /** feature_admin_state() → cards. Unknown features / modes are dropped, never guessed. */

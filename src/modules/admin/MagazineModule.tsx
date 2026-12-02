@@ -7,7 +7,7 @@
  *
  * Nothing here lets visitors review, rate or comment: Rating and Readers are typed by Admin (Owner decision).
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { Download, Loader2, Plus, RefreshCw } from "lucide-react";
 import IssueEditor from "@/components/admin/magazine/IssueEditor";
 import IssuesTable from "@/components/admin/magazine/IssuesTable";
@@ -20,6 +20,9 @@ import { toast } from "@/hooks/core/use-toast";
 import { exportAll, listIssues, listPageBytes, listTrash } from "@/lib/magazine/api";
 import { formatBytes, issueBytes, trashBytes } from "@/lib/magazine/sizes";
 import type { MagazineIssue, MagazineTrashRow } from "@/lib/magazine/types";
+
+/** The same Off / Selected members / All members card as Admin → Features (switch `magazine`). */
+const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
 
 type View = { kind: "list" } | { kind: "edit"; id: string | null };
 
@@ -121,6 +124,7 @@ export default function MagazineModule() {
           <TabsList>
             <TabsTrigger value="issues">Issues ({issues.length})</TabsTrigger>
             <TabsTrigger value="trash">Trash ({trash.length})</TabsTrigger>
+            <TabsTrigger value="access">Who can see it</TabsTrigger>
           </TabsList>
           <Button variant="ghost" size="sm" onClick={() => void load()} disabled={loading}>
             {loading ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh
@@ -131,6 +135,11 @@ export default function MagazineModule() {
         </TabsContent>
         <TabsContent value="trash" className="mt-3">
           <TrashTab rows={trash} onChanged={() => void load()} />
+        </TabsContent>
+        <TabsContent value="access" className="mt-3">
+          <Suspense fallback={<Loader2 className="animate-spin" />}>
+            <AdminVideoFeature feature="magazine" />
+          </Suspense>
         </TabsContent>
       </Tabs>
     </div>
