@@ -35,7 +35,7 @@ function sqlArgs(name: string): string[] {
 /** Column names of that function's RETURNS TABLE (...). */
 function sqlColumns(name: string): string[] {
   const at = lastDef(name);
-  const m = /RETURNS TABLE \(([\s\S]*?)\)\s*LANGUAGE/.exec(SQL.slice(at));
+  const m = /RETURNS TABLE \(([\s\S]*?)\)\s*(?:LANGUAGE|SET search_path)/.exec(SQL.slice(at));
   if (at < 0 || !m) throw new Error(`${name} has no RETURNS TABLE`);
   return m[1].split(",").map((c) => c.trim().split(/\s+/)[0]).filter(Boolean);
 }

@@ -293,14 +293,12 @@ $fn$;
 DROP FUNCTION public.admin_push_broadcasts(text, integer, integer);
 CREATE FUNCTION public.admin_push_broadcasts(_view text, _limit integer DEFAULT 50, _offset integer DEFAULT 0)
 RETURNS TABLE (
-  id bigint, kind text, status text, stuck boolean, name text, title text, body text, image_url text,
-  images text[], link text, countdown_until timestamptz, actions jsonb, audience jsonb,
-  scheduled_at timestamptz, updated_at timestamptz, started_at timestamptz,
-  created_by_name text, sent_by_name text,
-  audience_members integer, reached_members integer, devices integer, delivered integer, failed integer,
-  removed integer, opened integer, fail_reasons jsonb, reminder jsonb, reminder_of bigint, auto_key text,
-  total_count bigint)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+id bigint, kind text, status text, stuck boolean, name text, title text, body text, image_url text, images text[],
+link text, countdown_until timestamptz, actions jsonb, audience jsonb, scheduled_at timestamptz, updated_at timestamptz,
+started_at timestamptz, created_by_name text, sent_by_name text, audience_members integer, reached_members integer,
+devices integer, delivered integer, failed integer, removed integer, opened integer, fail_reasons jsonb,
+reminder jsonb, reminder_of bigint, auto_key text, total_count bigint)
+SET search_path = '' LANGUAGE plpgsql STABLE SECURITY DEFINER  -- search_path first: scripts/security-audit.mjs reads 700 characters
 AS $fn$
 BEGIN
   IF NOT public.has_role(auth.uid(), 'admin') THEN
@@ -618,6 +616,11 @@ END
 $fn$;
 
 -- ── 7. grants ─────────────────────────────────────────────────────────────
+-- replaced functions keep the same rights as 1500 (named here so every file states them)
+REVOKE ALL ON FUNCTION public.push_audience_check(jsonb) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.push_audience_members(jsonb) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.admin_push_broadcast_save(bigint, jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_push_broadcast_save(bigint, jsonb) TO authenticated;
 REVOKE ALL ON FUNCTION public.admin_push_broadcasts(text, integer, integer) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_push_places() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_push_automations() FROM PUBLIC, anon;
