@@ -4,7 +4,7 @@ import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
 import { postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
 import { ANSWERS } from "../_shared/answers.ts"; // AEO: one answer list
 import { moderatedSet } from "../_shared/moderated.ts"; // B: the head's own "not offered to search" rule
-import { profileIsThin } from "../_shared/staticPages.ts"; // S7: the page's own "nothing on it yet" rule
+import { hideThinProfiles, profileIsThin } from "../_shared/staticPages.ts"; // S7: the page's own "nothing on it yet" rule + admin switch
 // Call-time, not module load: a module-level throw would kill the whole function
 // before it can report why.
 const SITE_URL = () => canonicalOrigin();
@@ -196,10 +196,13 @@ Deno.serve(async () => {
 
     // S7: who has a public photo or a curators' honour — a member page with neither and no bio is noindex.
     // If either read fails, the set is unknown and no member is left out (a failed read never hides a page).
+    // The Admin → SEO switch "Show empty member pages to Google" (seo_global.index_empty_profiles) turns the rule off.
+    const seoGlobalRead = await supabase.from("site_settings").select("value").eq("key", "seo_global").maybeSingle();
+    const hideThin = !seoGlobalRead.error && hideThinProfiles(seoGlobalRead.data?.value ?? null);
     // Read in pages of 1,000 (the API's row cap), so no author is missed however many photos there are.
     const withPhoto = new Set<string>();
-    let photoReadOk = true;
-    for (let from = 0; from < HARD_CAP_PER_SECTION * 10; from += 1000) {
+    let photoReadOk = hideThin;
+    for (let from = 0; hideThin && from < HARD_CAP_PER_SECTION * 10; from += 1000) {
       const { data, error } = await supabase.from("posts").select("user_id")
         .eq("privacy", "public").eq("indexing_disabled", false)
         .order("id").range(from, from + 999);
@@ -207,8 +210,10 @@ Deno.serve(async () => {
       for (const r of (data ?? []) as any[]) withPhoto.add(r.user_id);
       if (!data || data.length < 1000) break;
     }
-    const honourRead = await supabase.from("user_badges").select("user_id").eq("badge_type", "verified");
-    const thinKnown = photoReadOk && !honourRead.error;
+    const honourRead = hideThin
+      ? await supabase.from("user_badges").select("user_id").eq("badge_type", "verified")
+      : { data: [], error: null };
+    const thinKnown = hideThin && photoReadOk && !honourRead.error;
     const honoured = new Set(((honourRead.data ?? []) as any[]).map((r) => r.user_id));
 
     if (profiles) {

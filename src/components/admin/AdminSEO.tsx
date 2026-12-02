@@ -8,6 +8,7 @@ import { Loader2, Save, Globe, FileText, Map, Bot, Plus, Trash2, RefreshCw, Code
 import FileUploadDropZone, { type UploadedFile } from "@/components/FileUploadDropZone";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import CloudflareEdgeChecklist from "@/components/admin/CloudflareEdgeChecklist";
+import SeoGuide from "@/components/admin/seo/SeoGuide";
 import type { User } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
@@ -32,6 +33,8 @@ interface GlobalSEO {
   canonical_base: string;
   google_verification: string;
   bing_verification: string;
+  /** SEO rule S7 switch, set by SeoGuide: true = empty member pages shown to Google (B); false/missing = hidden (A). */
+  index_empty_profiles?: boolean;
 }
 
 const defaultGlobalSEO: GlobalSEO = {
@@ -405,6 +408,8 @@ ${urls.map((u) => `  <url>
           SEO <em className="italic text-primary">Settings</em>
         </h2>
       </div>
+
+      <SeoGuide userId={user?.id} onSaved={(v) => setGlobalSEO((p) => ({ ...p, index_empty_profiles: v }))} />
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList className="bg-card border border-border mb-8">

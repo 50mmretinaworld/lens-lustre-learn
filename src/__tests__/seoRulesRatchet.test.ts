@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP_ROUTES, isAppPage, isAppRoute } from "../../supabase/functions/_shared/appRoutes";
-import { STATIC_PAGES, profileIsThin } from "../../supabase/functions/_shared/staticPages";
+import { STATIC_PAGES, hideThinProfiles, profileIsThin } from "../../supabase/functions/_shared/staticPages";
 import { pageBody, SITE_SECTIONS } from "../../supabase/functions/seo-route-metadata/readable";
 import { onRequest } from "../../functions/_middleware";
 
@@ -134,12 +134,29 @@ describe("S7 — a member page with nothing on it is not offered to search", () 
     expect(profileIsThin({ bio: null, publicPhotos: 1, honoured: false })).toBe(false);
     expect(profileIsThin({ bio: null, publicPhotos: 0, honoured: true })).toBe(false);
   });
-  it("the page (noindex) and the sitemap (left out) use the same rule; a failed read never hides a member", () => {
+  it("the Admin → SEO switch: only an explicit true shows empty member pages (B); missing or false hides them (A)", () => {
+    expect(hideThinProfiles(null)).toBe(true);
+    expect(hideThinProfiles({})).toBe(true);
+    expect(hideThinProfiles({ index_empty_profiles: false })).toBe(true);
+    expect(hideThinProfiles({ index_empty_profiles: "true" })).toBe(true);
+    expect(hideThinProfiles({ index_empty_profiles: true })).toBe(false);
+  });
+  it("the page (noindex) and the sitemap (left out) use the same rule and switch; a failed read never hides a member", () => {
     const page = read("supabase/functions/seo-route-metadata/index.ts");
-    expect(page).toMatch(/if \(profileIsThin\(\{ bio: data\.bio, publicPhotos: items\.length, honoured: !!vb \}\)\) \{\s*meta\.noindex = true;/);
+    expect(page).toMatch(/if \(hideThinProfiles\(global\) && profileIsThin\(\{ bio: data\.bio, publicPhotos: items\.length, honoured: !!vb \}\)\) \{\s*meta\.noindex = true;/);
     const sm = read("supabase/functions/sitemap/index.ts");
+    expect(sm).toMatch(/const hideThin = !seoGlobalRead\.error && hideThinProfiles\(/);
+    expect(sm).toMatch(/const thinKnown = hideThin && photoReadOk && !honourRead\.error;/);
     expect(sm).toMatch(/if \(thinKnown && profileIsThin\(/);
     expect(sm).toMatch(/\.range\(from, from \+ 999\)/); // paged past the API's 1,000-row cap
+  });
+  it("Admin → SEO carries the switch and the full guide, and its own Save keeps the switch value", () => {
+    const guide = read("src/components/admin/seo/SeoGuide.tsx");
+    expect(guide).toContain("index_empty_profiles: next");
+    expect(guide).toContain("Show empty member pages to Google");
+    for (const s of ["1. What this module does", "2. The switch above", "5. Google Search Console", "7. For the developer"]) expect(guide).toContain(s);
+    const admin = read("src/components/admin/AdminSEO.tsx");
+    expect(admin).toMatch(/<SeoGuide userId=\{user\?\.id\} onSaved=\{\(v\) => setGlobalSEO\(\(p\) => \(\{ \.\.\.p, index_empty_profiles: v \}\)\)\} \/>/);
   });
 });
 
