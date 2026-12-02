@@ -28,6 +28,8 @@ import {
 } from "@/hooks/admin/usePushCentre";
 import { AudiencePanel, PhonePreview } from "./pushUi";
 
+/** The fill-in tag members never see: the sender swaps it for each member's first name. */
+const TAG_TEXT = "{name}";
 const label = "mb-1 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground";
 const card = "rounded-xl border border-border bg-card p-3 sm:p-4 space-y-3";
 /** Pages that open on every app build (see broadcastTap.ts). */
@@ -289,8 +291,8 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
             </div>
           </div>
           <p className="text-xs text-muted-foreground" data-testid="push-name-tip">
-            Write <strong className="text-foreground">{"{name}"}</strong> in the title or message and each member sees their own first name
-            (e.g. “Hi {"{name}"}” → “Hi {myFirst ?? "Rahul"}”). A member with no name on their profile sees “there”.
+            Write <strong className="text-foreground">{TAG_TEXT}</strong> in the title or message and each member sees their own first name
+            (e.g. “Hi {TAG_TEXT}” → “Hi {myFirst ?? "Rahul"}”). A member with no name on their profile sees “there”.
             {nameUsed ? " The preview shows your own name; “Send test” sends it to your phone with your name." : ""}
           </p>
           <div>
