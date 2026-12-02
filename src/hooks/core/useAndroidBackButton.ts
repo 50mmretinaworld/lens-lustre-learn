@@ -263,9 +263,22 @@ const routerIdx = (): number | null => {
   return typeof idx === "number" ? idx : null;
 };
 
-/** Router pushes still on our own stack: 0 = nothing of ours beneath this screen. */
+/**
+ * Router pushes still on our own stack: 0 = nothing of ours beneath this screen.
+ *
+ * ⚠ ASKED BETWEEN A PAGE CHANGE AND ITS RENDER, THE COUNT WAS STALE (3 Dec 2026).
+ * The router writes its new entry (`history.state.idx`) at once, but with
+ * `v7_startTransition` the render — and the effect below that counts it — comes
+ * later. A push tapped in that gap read the OLD count: 0 on a page the member
+ * had just opened, so openNotificationTarget REPLACED that page with the feed
+ * and Back skipped it (nav-harness, WebKit: "expected /below, still at /").
+ * So the count includes what the router has already moved that the effect has
+ * not seen yet. No router index (a raw entry, e.g. the crop dialog's) = the count.
+ */
 export function inAppHistoryDepth(): number {
-  return depth;
+  const idx = routerIdx();
+  if (idx === null || lastIdx === null || idx === lastIdx) return depth;
+  return idx > lastIdx ? depth + (idx - lastIdx) : Math.max(0, depth - (lastIdx - idx));
 }
 
 /**
@@ -312,7 +325,7 @@ export function useAndroidBackButton() {
 
     const onBack = () => {
       handleBackPress({
-        canGoBack: () => depth > 0,
+        canGoBack: () => inAppHistoryDepth() > 0, // same count the push tap reads, incl. a not-yet-rendered page change
         navigateBack: () => navigate(-1),
         exitApp: () => plugin.exitApp?.(),
       });

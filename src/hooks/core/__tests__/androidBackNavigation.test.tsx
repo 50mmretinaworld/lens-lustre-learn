@@ -289,6 +289,26 @@ describe("the depth counter stays honest", () => {
     fireEvent.click(screen.getByText("go /a"));
     await waitFor(() => expect(depth!()).toBe(1));
   });
+
+  it("counts a page change the render has not reached yet (push tapped right after opening a page — nav-harness WebKit, 3 Dec)", async () => {
+    coldStartAt("/start");
+    app(<GoTo to="/a" />);
+    fireEvent.click(screen.getByText("go /a"));
+    await waitFor(() => expect(Back.inAppHistoryDepth()).toBe(1));
+    // What the router writes FIRST on a push (its own index + 1); the render and the
+    // counting effect come later (v7_startTransition). Simulated in place, so the
+    // file's single history stack is left exactly as it was.
+    const real = window.history.state as { idx: number };
+    window.history.replaceState({ ...real, idx: real.idx + 1 }, "");
+    try {
+      expect(Back.inAppHistoryDepth(), "a push the effect has not counted yet still counts").toBe(2);
+      window.history.replaceState({ ...real, idx: real.idx - 1 }, "");
+      expect(Back.inAppHistoryDepth(), "a pop the effect has not counted yet still counts").toBe(0);
+    } finally {
+      window.history.replaceState(real, "");
+    }
+    expect(Back.inAppHistoryDepth()).toBe(1);
+  });
 });
 
 describe("PN4 · an admin push opens its own page (link first)", () => {

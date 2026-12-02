@@ -15,8 +15,9 @@ import PushComposer from "./PushComposer";
 import { PushList } from "./PushLists";
 
 const AdminPushBroadcast = lazy(() => import("@/components/admin/AdminPushBroadcast"));
+const PushAutomations = lazy(() => import("./PushAutomations"));
 
-type Tab = "write" | PushView;
+type Tab = "write" | PushView | "automatic";
 
 /** Dev / harness only: `?pushui=old` shows the previous page for the Now-vs-New pictures. */
 const showPrevious = () => import.meta.env.DEV && new URLSearchParams(window.location.search).get("pushui") === "old";
@@ -43,6 +44,7 @@ export default function AdminPushCentre() {
     { key: "history", label: "History" },
     { key: "drafts", label: "Drafts" },
     { key: "templates", label: "Templates" },
+    { key: "automatic", label: "Automatic" },
   ];
   const open = (d: PushDraft) => { setDraft(d); setTab("write"); };
 
@@ -83,7 +85,9 @@ export default function AdminPushCentre() {
 
       {tab === "write"
         ? <PushComposer draft={draft} setDraft={setDraft} onSent={(where) => { setDraft(EMPTY_DRAFT); setTab(where); }} />
-        : <PushList view={tab} onEdit={open} />}
+        : tab === "automatic"
+          ? <Suspense fallback={null}><PushAutomations /></Suspense>
+          : <PushList view={tab} onEdit={open} />}
     </div>
   );
 }

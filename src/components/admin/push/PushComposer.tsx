@@ -12,6 +12,7 @@ import OptimizedImage from "@/components/OptimizedImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import AutoBadge from "@/components/AutoBadge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -24,12 +25,14 @@ import { useMemberNames } from "@/hooks/profile/useMemberNames";
 import { DEFAULT_MEMBER_FILTERS, useAdminMembers } from "@/hooks/admin/useAdminMembers";
 import { MemberAvatar, useMemberLabels } from "@/components/admin/users/memberUi";
 import {
-  audienceLabel, usePushAudience, usePushWrites, type PushAudience, type PushDraft, type SendResult,
+  REMINDER_HOURS, audienceLabel, usePushAudience, usePushCompetitions, usePushPlaces, usePushWrites, type PushAudience, type PushDraft, type SendResult,
 } from "@/hooks/admin/usePushCentre";
 import { AudiencePanel, PhonePreview } from "./pushUi";
 
 /** The fill-in tag members never see: the sender swaps it for each member's first name. */
 const TAG_TEXT = "{name}";
+/** The reminder starts as "Reminder: <title>" (80 letters at most), ready to edit. */
+const fillReminderTitle = (t: string) => `Reminder: ${t}`.slice(0, 80);
 const label = "mb-1 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground";
 const card = "rounded-xl border border-border bg-card p-3 sm:p-4 space-y-3";
 /** Pages that open on every app build (see broadcastTap.ts). */
@@ -103,17 +106,39 @@ function MemberPicker({ ids, onChange }: { ids: string[]; onChange: (ids: string
   );
 }
 
+/** True when the audience is complete enough to count and send (a picked competition / country, ≥ 1 member). */
+export function audienceReady(a: PushAudience): boolean {
+  if (a.kind === "members") return a.ids.length > 0;
+  if (a.kind === "entered" || a.kind === "not_entered") return /^[0-9a-f-]{36}$/i.test(a.competition);
+  if (a.kind === "place") return a.country.trim().length > 0;
+  return a.kind !== "not_opened";
+}
+
 function AudiencePicker({ value, onChange }: { value: PushAudience; onChange: (a: PushAudience) => void }) {
   const labels = useMemberLabels();
+  const comps = usePushCompetitions(true);
+  const places = usePushPlaces(value.kind === "place");
+  const firstComp = comps.data?.[0]?.id ?? "";
+  const countries = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const p of places.data ?? []) m.set(p.country, (m.get(p.country) ?? 0) + p.members);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }, [places.data]);
   const opts: Array<{ key: string; text: string; pick: () => PushAudience }> = [
     { key: "all", text: "Everyone", pick: () => ({ kind: "all" }) },
     { key: "active7", text: "Active · 7 days", pick: () => ({ kind: "active", days: 7 }) },
     { key: "active30", text: "Active · 30 days", pick: () => ({ kind: "active", days: 30 }) },
+    { key: "new", text: "New members", pick: () => ({ kind: "new", days: 7 }) },
+    { key: "inactive", text: "Not seen lately", pick: () => ({ kind: "inactive", days: 30 }) },
+    { key: "not_entered", text: "Did not enter a competition", pick: () => ({ kind: "not_entered", competition: firstComp }) },
+    { key: "entered", text: "Entered a competition", pick: () => ({ kind: "entered", competition: firstComp }) },
+    { key: "place", text: "A place", pick: () => ({ kind: "place", country: "" }) },
     { key: "role", text: "A role", pick: () => ({ kind: "role", role: labels.allRoles.find((r) => r !== "user") ?? "admin" }) },
     { key: "badge", text: "A badge", pick: () => ({ kind: "badge", badge: labels.allBadges[0] ?? "" }) },
     { key: "members", text: "Chosen members", pick: () => ({ kind: "members", ids: [] }) },
   ];
   const current = value.kind === "active" ? `active${value.days}` : value.kind;
+  const ALL_CITIES = "__all__";
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Who gets it">
@@ -143,6 +168,60 @@ function AudiencePicker({ value, onChange }: { value: PushAudience; onChange: (a
         </Select>
       )}
       {value.kind === "members" && <MemberPicker ids={value.ids} onChange={(ids) => onChange({ kind: "members", ids })} />}
+      {value.kind === "new" && (
+        <Select value={String(value.days)} onValueChange={(d) => onChange({ kind: "new", days: Number(d) as 7 | 30 })}>
+          <SelectTrigger className="h-9 w-full text-xs sm:w-64" data-testid="push-audience-new-days"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="7" className="text-xs">Joined in the last 7 days</SelectItem>
+            <SelectItem value="30" className="text-xs">Joined in the last 30 days</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
+      {value.kind === "inactive" && (
+        <Select value={String(value.days)} onValueChange={(d) => onChange({ kind: "inactive", days: Number(d) as 30 | 60 | 90 })}>
+          <SelectTrigger className="h-9 w-full text-xs sm:w-64" data-testid="push-audience-inactive-days"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {[30, 60, 90].map((d) => <SelectItem key={d} value={String(d)} className="text-xs">Not seen for {d}+ days</SelectItem>)}
+          </SelectContent>
+        </Select>
+      )}
+      {(value.kind === "entered" || value.kind === "not_entered") && (
+        <Select value={value.competition || undefined} onValueChange={(competition) => onChange({ kind: value.kind, competition })}>
+          <SelectTrigger className="h-9 w-full text-xs sm:w-80" data-testid="push-audience-competition">
+            <SelectValue placeholder={comps.isLoading ? "Loading competitions…" : "Pick a competition"} />
+          </SelectTrigger>
+          <SelectContent>{(comps.data ?? []).map((c) => (
+            <SelectItem key={c.id} value={c.id} className="text-xs">{c.title}</SelectItem>
+          ))}</SelectContent>
+        </Select>
+      )}
+      {value.kind === "place" && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Select value={value.country || undefined} onValueChange={(country) => onChange({ kind: "place", country })}>
+            <SelectTrigger className="h-9 w-full text-xs sm:w-56" data-testid="push-audience-country">
+              <SelectValue placeholder={places.isLoading ? "Loading places…" : "Pick a country"} />
+            </SelectTrigger>
+            <SelectContent>{countries.map(([c, n]) => (
+              <SelectItem key={c} value={c} className="text-xs">{c} · {n}</SelectItem>
+            ))}</SelectContent>
+          </Select>
+          {value.country && (
+            <Select value={value.city || ALL_CITIES}
+              onValueChange={(city) => onChange(city === ALL_CITIES ? { kind: "place", country: value.country } : { kind: "place", country: value.country, city })}>
+              <SelectTrigger className="h-9 w-full text-xs sm:w-56" data-testid="push-audience-city"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_CITIES} className="text-xs">Whole country</SelectItem>
+                {(places.data ?? []).filter((p) => p.country === value.country && p.city).map((p) => (
+                  <SelectItem key={p.city as string} value={p.city as string} className="text-xs">{p.city} · {p.members}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
+      )}
+      {value.kind === "place" && (
+        <p className="text-xs text-muted-foreground">From the country and city members wrote on their profile. Members who left them empty are not included.</p>
+      )}
     </div>
   );
 }
@@ -188,7 +267,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
   const set = <K extends keyof PushDraft>(k: K, v: PushDraft[K]) => setDraft({ ...draft, [k]: v });
   const [debouncedAudience, setDebouncedAudience] = useState(draft.audience);
   useEffect(() => { const t = setTimeout(() => setDebouncedAudience(draft.audience), 250); return () => clearTimeout(t); }, [draft.audience]);
-  const { data: count, isFetching } = usePushAudience(debouncedAudience);
+  const { data: count, isFetching } = usePushAudience(debouncedAudience, audienceReady(debouncedAudience));
   const writes = usePushWrites();
   const [when, setWhen] = useState<"now" | "later">("now");
   const [at, setAt] = useState("");
@@ -215,7 +294,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
   const nameUsed = hasNameToken(draft.title) || hasNameToken(draft.body);
 
   const titleOk = draft.title.trim().length > 0;
-  const audienceOk = draft.audience.kind !== "members" || draft.audience.ids.length > 0;
+  const audienceOk = audienceReady(draft.audience);
   const atOk = when === "now" || (!!at && Date.parse(at) > Date.now());
   // Owner bug 16 Nov: say BEFORE sending where a tap will really land.
   const link = draft.link.trim();
@@ -224,7 +303,8 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
     : !linkOk ? { bad: true, text: "Use an address inside the site that starts with / — for example /competitions." }
     : !opensOnEveryApp(link) ? { bad: false, text: "On the app members have today this opens the dashboard. It opens this page after they update the app. The buttons above open on every app." }
     : null;
-  const canSend = titleOk && audienceOk && atOk && linkOk && !busy && !uploading;
+  const reminderOk = !draft.reminder || draft.reminder.title.trim().length > 0;
+  const canSend = titleOk && audienceOk && atOk && linkOk && reminderOk && !busy && !uploading;
   const audienceText = useMemo(() => audienceLabel(draft.audience), [draft.audience]);
 
   const run = async (kind: NonNullable<typeof busy>) => {
@@ -385,6 +465,40 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
           )}
         </section>
 
+        <section className={card} data-testid="push-reminder">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium">Reminder to people who did not open it</p>
+              <p className="text-xs text-muted-foreground">
+                Goes later only to members who got this push, did not tap it and have not opened the app since. It appears under Scheduled, where you can cancel it.
+              </p>
+            </div>
+            <Switch id="push-reminder-on" checked={!!draft.reminder} aria-label="Send a reminder"
+              onCheckedChange={(on) => set("reminder", on
+                ? { after_hours: 24, title: draft.title ? fillReminderTitle(draft.title) : "", body: draft.body }
+                : null)} />
+          </div>
+          {draft.reminder && (
+            <div className="space-y-2.5">
+              <Select value={String(draft.reminder.after_hours)}
+                onValueChange={(h) => set("reminder", { ...draft.reminder!, after_hours: Number(h) as (typeof REMINDER_HOURS)[number] })}>
+                <SelectTrigger className="h-9 w-full text-xs sm:w-64" data-testid="push-reminder-hours"><SelectValue /></SelectTrigger>
+                <SelectContent>{REMINDER_HOURS.map((h) => (
+                  <SelectItem key={h} value={String(h)} className="text-xs">{h} hours after it is sent</SelectItem>
+                ))}</SelectContent>
+              </Select>
+              <Input value={draft.reminder.title} maxLength={80} aria-label="Reminder title" placeholder="Reminder title"
+                onChange={(e) => set("reminder", { ...draft.reminder!, title: e.target.value })} className="text-sm" />
+              <Textarea value={draft.reminder.body} maxLength={240} aria-label="Reminder message" placeholder="Reminder message"
+                onChange={(e) => set("reminder", { ...draft.reminder!, body: e.target.value })} className="min-h-[60px] text-sm" />
+              {!draft.reminder.title.trim() && <p className="text-xs text-destructive">The reminder needs a title.</p>}
+              {count && !count.scheduling_on && (
+                <p className="text-xs text-destructive">Scheduling is switched off on this site, so no reminder will be sent.</p>
+              )}
+            </div>
+          )}
+        </section>
+
         <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-t border-border bg-background/95 px-1 py-3 backdrop-blur">
           <Button type="button" variant="outline" size="sm" disabled={!titleOk || !!busy} onClick={() => run("save")} className="h-9 text-[11px]">
             {busy === "save" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1.5 h-3.5 w-3.5" />}Save draft
@@ -421,6 +535,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
                 <p><strong>{draft.title}</strong> · {audienceText}</p>
                 <p>Reaches <strong>{count?.reachable_members ?? 0}</strong> members on <strong>{count?.devices ?? 0}</strong> phones.
                   {when === "now" ? " Once a phone buzzes it cannot be taken back." : " You can cancel it until it goes."}</p>
+                {draft.reminder && <p>Reminder: <strong>{draft.reminder.after_hours} hours</strong> later, only to members who did not open it.</p>}
                 {when === "now" && (
                   <Input autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type SEND to confirm" aria-label="Type SEND to confirm" />
                 )}
