@@ -17,6 +17,8 @@ so it cannot reach the website. Change a rule only by changing this file, its te
 - `http://`, `50mmretina.com` (no www) and `/index.html` forward (301/308) to `https://www.50mmretina.com/...`.
 - A page address never ends in `/`: `/neil.basu/` forwards (301) to `/neil.basu`, query kept.
 - A post's one address is `/<handle>/post/<id>` (`_shared/postPath.ts`); the canonical tag is that address.
+- A hashtag page answers at any spelling (`/hashtag/CandidPortrait`), but its canonical is always the lower-case key
+  the sitemap lists (`/hashtag/candidportrait`) — 2 Dec 2026, Google had filed the spellings as duplicates.
 - Google lists forwarded old addresses as "Page with redirect". That is expected, not an error.
 
 ## S2 — A page that does not exist says so (404 + noindex)
