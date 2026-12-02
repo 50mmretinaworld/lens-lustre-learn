@@ -35,6 +35,8 @@ export function useProfileMap(userIds: string[]) {
     queryFn: () => fetchProfileMapDirect(sorted),
     enabled,
     staleTime: 5 * 60_000,
+    // A1: a failed / badge-less lookup is retried ONCE for the whole app by profileMapCache
+    // (10 s → 60 s backing off), which then refreshes these queries — not per component.
   });
 
   const profileMap = useMemo(() => {

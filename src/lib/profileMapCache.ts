@@ -145,9 +145,96 @@ const BATCH_WINDOW_MS = 10;
  */
 const NEGATIVE_TTL_MS = 30_000;
 
-interface CachedEntity { entry: ProfileMapEntry; at: number; negative: boolean }
+/**
+ * A1 (Owner 2 Dec 2026: "Elite badge disappears" while the live database was slow).
+ *
+ * The name and the BADGES are separate reads. Only a failed NAME read counted as
+ * a failure, so when just the badge read timed out the member was cached for the
+ * full 5 minutes as having NO badges — the gold Elite tick vanished. Now a batch
+ * whose badge or role read failed keeps the badges/roles this device already knew,
+ * is marked `partial`, and is asked again after PARTIAL_TTL_MS.
+ */
+const PARTIAL_TTL_MS = 5_000;
+
+interface CachedEntity { entry: ProfileMapEntry; at: number; negative: boolean; partial?: boolean }
 
 const entityCache = new Map<string, CachedEntity>();
+
+/**
+ * LAST KNOWN ON THIS DEVICE (A1). Names, pictures and badges seen before are kept
+ * in localStorage and loaded as STALE entries (at: 0) — asked for again at once,
+ * but shown meanwhile, so a slow or failed lookup draws the member as last seen
+ * instead of "Photographer" with no badge. Real answers always replace them.
+ */
+const LAST_KNOWN_KEY = "pm-last-known-v1";
+const LAST_KNOWN_MAX = 400;
+let lastKnownLoaded = false;
+let lastKnownTimer: ReturnType<typeof setTimeout> | null = null;
+
+function loadLastKnown(): void {
+  if (lastKnownLoaded) return;
+  lastKnownLoaded = true;
+  try {
+    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(LAST_KNOWN_KEY) : null;
+    const rows = raw ? (JSON.parse(raw) as ProfileMapEntry[]) : [];
+    if (!Array.isArray(rows)) return;
+    for (const e of rows) {
+      if (e && typeof e.id === "string" && Array.isArray(e.badges) && !entityCache.has(e.id)) {
+        entityCache.set(e.id, { entry: { ...e, last_active_at: null }, at: 0, negative: false });
+      }
+    }
+  } catch { /* storage blocked or corrupt: start empty, as before */ }
+}
+
+function saveLastKnownSoon(): void {
+  if (lastKnownTimer !== null || typeof localStorage === "undefined") return;
+  lastKnownTimer = setTimeout(() => {
+    lastKnownTimer = null;
+    try {
+      const rows = [...entityCache.values()]
+        .filter((c) => !c.negative)
+        .sort((a, b) => b.at - a.at)
+        .slice(0, LAST_KNOWN_MAX)
+        .map((c) => ({ ...c.entry, last_active_at: null }));
+      localStorage.setItem(LAST_KNOWN_KEY, JSON.stringify(rows));
+    } catch { /* full or blocked: the in-memory cache still works */ }
+  }, 2_000);
+}
+
+/** True while any of these members is not yet confirmed this session (missing, last-known only, or partial). */
+export function profileMapNeedsRetry(ids: string[]): boolean {
+  return ids.some((id) => {
+    const c = entityCache.get(id);
+    return !c || c.at === 0 || !!c.partial;
+  });
+}
+
+/**
+ * ONE retry for the whole app (A1). Members asked for this session whose lookup failed or came back
+ * without badges are asked again together — 10 s, then 20, 40, 60 s — and the screens re-read the
+ * cache once it answers. Per-component polling would multiply requests exactly when the database is
+ * struggling, so it lives here, once.
+ */
+const wanted = new Set<string>();
+const RETRY_FIRST_MS = 10_000;
+const RETRY_MAX_MS = 60_000;
+let retryDelayMs = RETRY_FIRST_MS;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleRetry(): void {
+  if (retryTimer !== null) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    const ids = [...wanted].filter((id) => profileMapNeedsRetry([id]));
+    if (ids.length === 0) { retryDelayMs = RETRY_FIRST_MS; return; }
+    void enqueue(ids).then(() => {
+      const still = ids.filter((id) => profileMapNeedsRetry([id]));
+      if (still.length < ids.length) void _qc?.invalidateQueries({ queryKey: ["profile-map"] });
+      if (still.length > 0) { retryDelayMs = Math.min(retryDelayMs * 2, RETRY_MAX_MS); scheduleRetry(); }
+      else retryDelayMs = RETRY_FIRST_MS;
+    });
+  }, retryDelayMs);
+}
 /** ids currently being fetched -> the batch promise that will fill them. */
 const inFlight = new Map<string, Promise<void>>();
 
@@ -158,7 +245,7 @@ let pendingPromise: Promise<void> | null = null;
 
 function isFresh(c: CachedEntity | undefined, now: number): c is CachedEntity {
   if (!c) return false;
-  return now - c.at < (c.negative ? NEGATIVE_TTL_MS : ENTITY_TTL_MS);
+  return now - c.at < (c.partial ? PARTIAL_TTL_MS : c.negative ? NEGATIVE_TTL_MS : ENTITY_TTL_MS);
 }
 
 function placeholder(id: string): ProfileMapEntry {
@@ -193,21 +280,29 @@ async function flush(): Promise<void> {
 
   try {
     if (ids.length > 0) {
-      const { map, found, failed } = await rawFetchProfileMap(ids);
+      const { map, found, failed, badgesFailed, rolesFailed } = await rawFetchProfileMap(ids);
       if (!failed) {
         const now = Date.now();
+        const partial = badgesFailed || rolesFailed;
         for (const id of ids) {
-          entityCache.set(id, {
-            entry: map.get(id) ?? placeholder(id),
-            at: now,
-            negative: !found.has(id),
-          });
+          let entry = map.get(id) ?? placeholder(id);
+          const known = entityCache.get(id)?.entry;
+          // A failed badge / role read is NOT "this member has none": keep what this device knew.
+          if (partial && known) {
+            entry = { ...entry, badges: badgesFailed ? known.badges : entry.badges, roles: rolesFailed ? known.roles : entry.roles };
+          }
+          entityCache.set(id, { entry, at: now, negative: !found.has(id), partial });
         }
+        saveLastKnownSoon();
+        if (partial) scheduleRetry();
+      } else {
+        scheduleRetry();
       }
     }
   } catch (err) {
     // A failed batch must not poison the cache or hang its waiters. The ids stay
-    // uncached, so the next request retries them.
+    // uncached, so the next request retries them — and so does the one app-wide retry (A1).
+    scheduleRetry();
     logger.warn({
       code: "DB-3005",
       event: "PROFILE_MAP_BATCH_FAILED",
@@ -231,6 +326,8 @@ async function flush(): Promise<void> {
  * Concurrent callers within BATCH_WINDOW_MS share one round trip.
  */
 async function loadIntoCache(sortedIds: string[]): Promise<void> {
+  loadLastKnown();
+  for (const id of sortedIds) wanted.add(id);
   const now = Date.now();
   const missing: string[] = [];
   const waits: Promise<void>[] = [];
@@ -308,8 +405,8 @@ async function withRetry<T extends { data: unknown; error: unknown }>(
  */
 async function rawFetchProfileMap(
   sortedIds: string[],
-): Promise<{ map: ProfileMap; found: Set<string>; failed: boolean }> {
-  if (sortedIds.length === 0) return { map: new Map(), found: new Set(), failed: false };
+): Promise<{ map: ProfileMap; found: Set<string>; failed: boolean; badgesFailed: boolean; rolesFailed: boolean }> {
+  if (sortedIds.length === 0) return { map: new Map(), found: new Set(), failed: false, badgesFailed: false, rolesFailed: false };
 
   /**
    * N3 (Owner 23 Nov: "build like Meta"): a signed-in member reads name AND online dot in ONE request
@@ -387,7 +484,7 @@ type Res = { data: unknown; error: unknown };
 /** One assembly for both paths: names + badges + roles + online dot, a placeholder for every id not found. */
 function assembleProfileMap(
   sortedIds: string[], profilesRes: Res, badgesRes: Res, rolesRes: Res, presenceRes: Res,
-): { map: ProfileMap; found: Set<string>; failed: boolean } {
+): { map: ProfileMap; found: Set<string>; failed: boolean; badgesFailed: boolean; rolesFailed: boolean } {
   const presenceMap = new Map<string, string | null>();
   ((presenceRes.data as any[]) || []).forEach((p: any) => {
     presenceMap.set(p.id, p.last_active_at ?? null);
@@ -431,7 +528,10 @@ function assembleProfileMap(
   // A query ERROR is not the same as "this user has no row". The first must not
   // be cached at all or a transient blip blanks a name for the whole TTL; the
   // second is a real answer and is cached (briefly — see NEGATIVE_TTL_MS).
-  return { map: result, found, failed: !!(profilesRes as any)?.error };
+  return {
+    map: result, found, failed: !!(profilesRes as any)?.error,
+    badgesFailed: !!(badgesRes as any)?.error, rolesFailed: !!(rolesRes as any)?.error,
+  };
 }
 
 /**
@@ -451,6 +551,7 @@ export function seedProfileMap(ids: string[], profiles: unknown[], badges: unkno
     if (inFlight.has(id)) continue;
     entityCache.set(id, { entry: map.get(id) ?? placeholder(id), at: now, negative: !found.has(id) });
   }
+  saveLastKnownSoon();
 }
 
 /**

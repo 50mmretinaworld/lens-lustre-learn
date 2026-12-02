@@ -60,6 +60,7 @@ import { grantDue, requestGrant, type PlayGrant } from "@/lib/video/playGrant";
 import { VIDEO_FRAME_ASPECT } from "@/lib/video/videoFrame";
 import type { FeedVideo } from "@/lib/video/postVideoRead";
 import { playedStep, watchPercent } from "@/lib/feed/feedSignals";
+import { videoPoster } from "@/lib/video/blankPoster";
 
 // When a token is "due" (90 s before its 15 minutes end, on the device's
 // monotonic clock — review #411 C6): grantDue in src/lib/video/playGrant.ts.
@@ -548,7 +549,7 @@ export default function FeedVideoCard({ video, className = "", fillParent = fals
         playsInline
         loop={!story}
         preload="none"
-        poster={poster ?? undefined}
+        poster={videoPoster(poster)}
         aria-label="Video post"
         className="relative h-full w-full object-contain"
         onClick={tapPicture}
