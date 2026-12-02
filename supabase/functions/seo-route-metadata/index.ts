@@ -19,6 +19,7 @@ import { hashtagKey, hashtagPattern } from "../_shared/hashtagRule.ts"; // H1: o
 import { authorCard, moderatedIds as sharedModeratedIds } from "../_shared/moderated.ts"; // B: one "not offered to search" rule
 import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, faqJsonLd, withOfficialProfiles } from "../_shared/answers.ts"; // AEO: one answer list + official pages
 import { isAppPage, isAppRoute } from "../_shared/appRoutes.ts"; // S2: the one list of real addresses
+import { STATIC_PAGES, hideThinProfiles, profileIsThin } from "../_shared/staticPages.ts"; // S6: own title per page; S7: thin member page + admin switch
 const SITE_URL = () => canonicalOrigin();
 
 /**
@@ -406,6 +407,12 @@ async function resolveProfile(customUrl: string, meta: Metadata, global: any) {
   meta.body = listBody("profile", `${name} (@${customUrl})`,
     data.bio ? String(data.bio) : `Photographer on ${SITE_NAME_FALLBACK}.`, items, SITE_URL());
   meta.source = "profile";
+  // S7: nothing on the page yet (no bio, no public photo, no honour) → not offered to search, unless the Admin → SEO
+  // switch shows empty member pages; same rule as the sitemap.
+  if (hideThinProfiles(global) && profileIsThin({ bio: data.bio, publicPhotos: items.length, honoured: !!vb })) {
+    meta.noindex = true;
+    meta.source = "profile-thin";
+  }
   return true;
 }
 
@@ -742,6 +749,17 @@ async function resolve(path: string): Promise<Metadata> {
 
   // Strip query/hash, normalize trailing slash (except root)
   const clean = path.split("?")[0].split("#")[0].replace(/\/+$/, "") || "/";
+
+  // S6: a public app page without an admin override says its own title, never the site default.
+  const fixed = STATIC_PAGES[clean];
+  if (fixed) {
+    if (!override) {
+      meta.title = fixed.title;
+      meta.description = clampDesc(fixed.description);
+      meta.source = "static-page";
+    }
+    if (fixed.canonical) meta.canonical = buildCanonical(fixed.canonical);
+  }
   // Decoded (item 22): the sitemap's /featured-artist/Mukti%20Bhavan… must find the row whose slug has spaces.
   const segments = clean.split("/").filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
 

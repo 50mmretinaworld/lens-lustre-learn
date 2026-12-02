@@ -40,6 +40,23 @@ so it cannot reach the website. Change a rule only by changing this file, its te
   (`sitemapModeratedOneRule.test.ts`, `canonicalOneAddress.test.ts`).
 - Proof after each SEO change: fetch every sitemap address as Googlebot; all must answer 200 with no forward.
 
+## S6 — Every public app page has its own title (Owner "go seo", 2 Dec 2026)
+- A public app page without an Admin → SEO override answers with its own title and description from
+  `supabase/functions/_shared/staticPages.ts` (`STATIC_PAGES`), never the site default. An admin override still wins.
+- A page shown at two addresses names one of them as canonical: `/community-guidelines` → `/terms-of-use`.
+  Only that one is in the sitemap.
+- A new static page in the sitemap must be added to `STATIC_PAGES` in the same PR (test fails otherwise).
+
+## S7 — A member page with nothing on it is not offered to search (Owner "go seo", 2 Dec 2026)
+- No bio, no public photo and no curators' honour → `noindex` (source `profile-thin`) and left out of the sitemap.
+  One rule: `profileIsThin` in `_shared/staticPages.ts`. People still see the page.
+- It returns to search by itself as soon as the member adds a bio or a public photo, or is honoured.
+- A failed read never hides a member (the sitemap keeps everyone if the settings, photo or honour read fails).
+- **Admin switch** (Admin → SEO → "How search works here"): "Show empty member pages to Google" =
+  `site_settings.seo_global.index_empty_profiles`. Only `true` turns S7 off (choice B, the Facebook way);
+  false or missing = S7 on (choice A, Owner 2 Dec 2026). `hideThinProfiles()` reads it for the page and the sitemap.
+  The same panel holds the full plain-English guide to this module (`src/components/admin/seo/SeoGuide.tsx`).
+
 ## S5 — Proof before "done"
 - After deploy, measure live as Googlebot: a missing member, a missing address, a trailing slash, a list page
   and the full sitemap. Record the numbers on the Owner's bug page.

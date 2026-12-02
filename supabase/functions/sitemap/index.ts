@@ -4,6 +4,7 @@ import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
 import { postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
 import { ANSWERS } from "../_shared/answers.ts"; // AEO: one answer list
 import { moderatedSet } from "../_shared/moderated.ts"; // B: the head's own "not offered to search" rule
+import { hideThinProfiles, profileIsThin } from "../_shared/staticPages.ts"; // S7: the page's own "nothing on it yet" rule + admin switch
 // Call-time, not module load: a module-level throw would kill the whole function
 // before it can report why.
 const SITE_URL = () => canonicalOrigin();
@@ -31,6 +32,8 @@ const staticRoutes = [
   { path: "/help-support", priority: "0.4", changefreq: "monthly" },
   { path: "/cookie-policy", priority: "0.3", changefreq: "monthly" },
   { path: "/verify", priority: "0.3", changefreq: "monthly" },
+  // S6: the one address of Terms of Use & Community Guidelines (/community-guidelines names it as canonical).
+  { path: "/terms-of-use", priority: "0.3", changefreq: "monthly" },
   // AEO (Owner 2026-11-10): the answer pages, from the one answer list.
   { path: "/help", priority: "0.6", changefreq: "monthly" },
   ...ANSWERS.map((a) => ({ path: `/help/${a.slug}`, priority: "0.5", changefreq: "monthly" })),
@@ -186,14 +189,37 @@ Deno.serve(async () => {
     // 7. Public profiles — SOW §5.3: filter out indexing_disabled = true
     const { data: profiles } = await supabase
       .from("profiles")
-      .select("id, custom_url, updated_at, avatar_url")
+      .select("id, custom_url, updated_at, avatar_url, bio")
       .eq("indexing_disabled", false)
       .not("custom_url", "is", null)
       .limit(HARD_CAP_PER_SECTION);
 
+    // S7: who has a public photo or a curators' honour — a member page with neither and no bio is noindex.
+    // If either read fails, the set is unknown and no member is left out (a failed read never hides a page).
+    // The Admin → SEO switch "Show empty member pages to Google" (seo_global.index_empty_profiles) turns the rule off.
+    const seoGlobalRead = await supabase.from("site_settings").select("value").eq("key", "seo_global").maybeSingle();
+    const hideThin = !seoGlobalRead.error && hideThinProfiles(seoGlobalRead.data?.value ?? null);
+    // Read in pages of 1,000 (the API's row cap), so no author is missed however many photos there are.
+    const withPhoto = new Set<string>();
+    let photoReadOk = hideThin;
+    for (let from = 0; hideThin && from < HARD_CAP_PER_SECTION * 10; from += 1000) {
+      const { data, error } = await supabase.from("posts").select("user_id")
+        .eq("privacy", "public").eq("indexing_disabled", false)
+        .order("id").range(from, from + 999);
+      if (error) { photoReadOk = false; break; }
+      for (const r of (data ?? []) as any[]) withPhoto.add(r.user_id);
+      if (!data || data.length < 1000) break;
+    }
+    const honourRead = hideThin
+      ? await supabase.from("user_badges").select("user_id").eq("badge_type", "verified")
+      : { data: [], error: null };
+    const thinKnown = hideThin && photoReadOk && !honourRead.error;
+    const honoured = new Set(((honourRead.data ?? []) as any[]).map((r) => r.user_id));
+
     if (profiles) {
       for (const p of profiles as any[]) {
         if (!p.custom_url || moderated.has(p.id)) continue;
+        if (thinKnown && profileIsThin({ bio: p.bio, publicPhotos: withPhoto.has(p.id) ? 1 : 0, honoured: honoured.has(p.id) })) continue;
         xml += urlEntry(
           `${SITE_URL()}/${p.custom_url}`,
           p.updated_at?.split("T")[0],

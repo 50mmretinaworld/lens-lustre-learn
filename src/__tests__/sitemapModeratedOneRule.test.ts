@@ -28,6 +28,6 @@ describe("sitemap and page head share the moderated-member rule", () => {
     expect(sitemap).toMatch(/import \{ moderatedSet \} from "\.\.\/_shared\/moderated\.ts"/);
     expect(sitemap).toMatch(/if \(!p\.custom_url \|\| moderated\.has\(p\.id\)\) continue;/);
     expect(sitemap).toMatch(/if \(moderated\.has\(p\.user_id\)\) continue;/);
-    expect(sitemap).toMatch(/select\("id, custom_url, updated_at, avatar_url"\)/);
+    expect(sitemap).toMatch(/select\("id, custom_url, updated_at, avatar_url, bio"\)/); // bio: S7 thin-page rule
   });
 });
