@@ -101,7 +101,12 @@ describe("no other door for the stored form (Owner 18 Nov: no @[...] anywhere, f
 
   it("an editor never opens the stored form: no set…(x.content) outside the mention box", () => {
     const off = find(/\bset\w+\(\s*[\w$]+\??\.(content|caption)\b/, {
-      "src/components/comments/CommentThread.tsx": "the comment editor is MentionInput, which draws @Name from the markup",
+      // THE ONE TEXT BOX (TextComposer, Owner 3 Dec "like Meta") takes the stored form and draws every
+      // tag as one whole @Name chip (src/components/composer/TagNode.ts) — the stored form is never shown.
+      "src/components/comments/CommentThread.tsx": "the comment editor is TextComposer, which draws @Name chips from the markup",
+      "src/components/post/EditScheduledPostDialog.tsx": "the caption editor is TextComposer, which draws @Name chips from the markup",
+      "src/components/post/PostCard.tsx": "the caption editor is TextComposer, which draws @Name chips from the markup",
+      "src/components/WallPosts.tsx": "a resumed draft opens in TextComposer, which draws @Name chips from the markup",
     });
     expect(off, "Open stored text for editing with loadEditableText() (src/lib/editableMemberText.ts).").toEqual([]);
   });
