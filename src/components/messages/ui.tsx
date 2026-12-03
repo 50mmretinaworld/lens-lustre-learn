@@ -20,9 +20,9 @@ export const MSG = {
   // pb: the iPhone home-indicator strip (--safe-bottom, 0 elsewhere) — a phone chat has no bottom bar under it
   composerWrap: "relative shrink-0 border-t border-border bg-background px-3 pb-[max(0.5rem,var(--safe-bottom))] pt-2",
   composerPill: "flex items-end gap-0.5 rounded-[22px] border border-border bg-foreground/[0.04] px-1 py-1 transition-colors focus-within:border-primary/60",
-  composerIcon: "grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50",
+  composerIcon: "mb-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50",
   composerInput: "max-h-32 min-h-9 flex-1 resize-none bg-transparent px-1.5 py-2 text-[14px] leading-5 placeholder:text-muted-foreground focus:outline-none",
-  sendBtn: "mb-0.5 mr-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:opacity-35",
+  sendBtn: "mb-1.5 mr-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:opacity-35",
   menuItem: "flex cursor-pointer items-center gap-2 text-sm",
   /** text of a small pill button (accept / decline / suggested reply) */
   pill: "inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition-colors disabled:opacity-50",
