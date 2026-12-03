@@ -1,5 +1,6 @@
 import AutoBadge from "@/components/AutoBadge";
-import { useCallback, useEffect, forwardRef, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, forwardRef, useRef, useState } from "react";
+import { applyPlainEdit, plainOf } from "@/lib/mentionMarkupEdit";
 import GroupMentionRow from "@/components/GroupMentionRow";
 import { groupMentionOptions, newlyAddedUsedUpGroup } from "@/lib/groupMentions";
 import { toast } from "@/hooks/core/use-toast";
@@ -145,6 +146,15 @@ const MentionInput = forwardRef<HTMLInputElement, MentionInputProps>(({
   autoFocus = false,
 }: MentionInputProps, _forwardedRef) => {
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  /** Caret to restore after a whole tag was removed (the box text then differs from what the browser typed). */
+  const pendingCaret = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const c = pendingCaret.current;
+    if (c == null) return;
+    pendingCaret.current = null;
+    const el = inputRef.current;
+    if (el && document.activeElement === el && typeof el.setSelectionRange === "function") el.setSelectionRange(c, c);
+  }, [value]);
 
   const fetchUsers = useCallback(
     async (query: string, callback: (data: UserSuggestion[]) => void) => {
@@ -321,6 +331,20 @@ const MentionInput = forwardRef<HTMLInputElement, MentionInputProps>(({
    * and the key label below are unchanged and deliberate.
    */
   const [coarse, setCoarse] = useState(isTouch);
+
+  /** Open the @ list upward only when a whole list fits between the box and what clips it (see the prop below). */
+  const [listAbove, setListAbove] = useState(true);
+  const measureListRoom = useCallback(() => {
+    const el = inputRef.current;
+    if (!el || typeof window === "undefined") return;
+    let clipTop = 0;
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const oy = getComputedStyle(p).overflowY;
+      if (oy === "auto" || oy === "scroll" || oy === "hidden" || oy === "clip") clipTop = Math.max(clipTop, p.getBoundingClientRect().top);
+    }
+    setListAbove(el.getBoundingClientRect().top - clipTop >= SUGGESTION_LIST_MAX_HEIGHT_PX + 8);
+  }, []);
+
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia("(pointer: coarse)");
@@ -360,7 +384,20 @@ const MentionInput = forwardRef<HTMLInputElement, MentionInputProps>(({
       <div className="relative">
       <MentionsInput
         value={value}
-        onChange={(_e, newValue) => {
+        onChange={(_e, guessed) => {
+          // THE BROWSER'S RESULT, NOT THE LIBRARY'S GUESS (src/lib/mentionMarkupEdit.ts).
+          // A real edit in the box (typing, paste, cut, Backspace, Delete, autocorrect) has
+          // already changed the textarea correctly; the stored text is rebuilt from that.
+          // Picking a name from the list does not touch the textarea first, so its value
+          // still equals the old visible text — then the library's new value is used as is.
+          measureListRoom(); // the box may have moved since focus (thread scrolled, box grew)
+          let newValue = guessed;
+          const el = inputRef.current;
+          if (el && el.value !== plainOf(value)) {
+            const exact = applyPlainEdit(value, el.value, el.selectionEnd);
+            newValue = exact.markup;
+            if (exact.plain !== el.value) pendingCaret.current = exact.caret; // a whole tag went
+          }
           // A used-up @all / @followers is listed (greyed, with the reason) but
           // never inserted — see groupMentionOptions().
           const usedUp = newlyAddedUsedUpGroup(value, newValue);
@@ -399,8 +436,17 @@ const MentionInput = forwardRef<HTMLInputElement, MentionInputProps>(({
          * on the inner <ul> only looked right at one line, and took the <ul>
          * out of flow — which is what disarmed the right-edge guard. See the
          * long note on `suggestions` below.
+         *
+         * …BUT ONLY WHERE THERE IS ROOM ABOVE. Owner, 3 Dec 2026: "@all/@followers
+         * suggestions missing when editing". Measured on staging: the EDIT box sits
+         * at the TOP of the comment list, so the list opened upward into the
+         * "Comments" heading — 4 of 6 rows hidden under it. listAbove() measures the
+         * room between the box and the top of whatever clips it (the scrolling list,
+         * the dialog, the screen); with less than one full list of room it opens
+         * downward instead. Checked by tools/uishot/textbox-stress.mjs (listCovered).
          */
-        forceSuggestionsAboveCursor
+        forceSuggestionsAboveCursor={listAbove}
+        onFocus={measureListRoom}
         /**
          * `autoCapitalize` was never set, so a comment started lowercase. Every
          * other social app capitalises the first letter.
@@ -542,7 +588,9 @@ const MentionInput = forwardRef<HTMLInputElement, MentionInputProps>(({
             // The library's default is `marginTop: 14`, which offsets the
             // computed position. The placement is now computed; the nudge is a
             // 4px breathing gap above the pill and nothing more.
-            marginTop: 0,
+            // Opening DOWNWARD the library places the list at the TOP of the caret's
+            // line, so it would cover the line being typed: one line + 4px down.
+            marginTop: listAbove ? 0 : TEXT_LAYER_PX.lineHeight + 4,
             marginBottom: 4,
             // ⚠ THE SIZE LIVES HERE, NOT ON `list`. This is the whole fix:
             // these three lines are what the right-edge guard measures.
