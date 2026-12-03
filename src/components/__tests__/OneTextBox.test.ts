@@ -79,8 +79,8 @@ describe("5 — the stored text keeps its format", () => {
   });
 });
 
-describe("6 — every comment and post box uses the one box", () => {
-  for (const f of ["src/components/comments/CommentComposer.tsx", "src/components/comments/CommentThread.tsx", "src/components/WallPosts.tsx", "src/components/post/PostCard.tsx", "src/components/post/EditScheduledPostDialog.tsx", "src/components/video/VideoPostComposer.tsx"]) {
+describe("6 — every comment, post and message box uses the one box", () => {
+  for (const f of ["src/components/comments/CommentComposer.tsx", "src/components/comments/CommentThread.tsx", "src/components/WallPosts.tsx", "src/components/post/PostCard.tsx", "src/components/post/EditScheduledPostDialog.tsx", "src/components/video/VideoPostComposer.tsx", "src/components/messages/ChatPane.tsx", "src/components/messages/GroupChatPane.tsx"]) {
     it(f, () => {
       const t = readFileSync(join(ROOT, f), "utf8");
       // TextComposer, or LazyTextComposer (the same box, loaded on demand on first-download screens)

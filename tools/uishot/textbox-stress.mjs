@@ -12,7 +12,7 @@
 //   VPS='[{"w":1536,"h":864,"m":false,"d":1.25}]'  screens
 import { chromium, webkit } from "playwright";
 const [OUT = ".", ROUNDS = "40", ENG = "chromium,webkit"] = process.argv.slice(2);
-const HARNESS = (process.env.HARNESS_ORIGIN || "http://127.0.0.1:5199") + "/uiharness.html?scene=mention-list-over-comment-box&mentionall=1";
+const HARNESS = (process.env.HARNESS_ORIGIN || "http://127.0.0.1:5199") + `/uiharness.html?scene=${process.env.SCENE || "mention-list-over-comment-box"}&mentionall=1&strict=0`;
 const BOX = ".text-composer__input";
 const PASTE =
   "Dear Photographer,\n\nWe’re delighted to tell you that your work has been selected — “Featured Artist of the Week”.\n" +

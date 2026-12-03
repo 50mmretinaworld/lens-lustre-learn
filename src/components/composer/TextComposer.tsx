@@ -78,6 +78,8 @@ export interface TextComposerHandle {
   /** Focus the box with the caret after the last character. */
   focusEnd: () => void;
   focus: () => void;
+  /** Insert text at the caret (replacing a selection) — e.g. an emoji picked from a panel. */
+  insertText: (text: string) => void;
 }
 
 export interface TextComposerProps {
@@ -94,8 +96,10 @@ export interface TextComposerProps {
    * "comment" (default): the round 36px pill that grows to 5 lines, Enter posts on a desktop.
    * "caption": a post's caption — 3 lines tall, grows to `maxHeightPx`, Enter is always a new
    * line (posting is the Post button), # suggestions on, over-the-limit text highlighted.
+   * "message": a chat box — no tags, no # list, Enter sends on every device (Shift+Enter = new line),
+   * the chat draws its own send button; transparent, 15px text, grows to 128px.
    */
-  variant?: "comment" | "caption";
+  variant?: "comment" | "caption" | "message";
   /** Caption only: the tallest the box grows before it scrolls (web 280, app sheet 440). */
   maxHeightPx?: number;
   /** "float" (default): the @/# list floats above or below the box. "inline": it takes real space under the box, pushing
@@ -103,9 +107,13 @@ export interface TextComposerProps {
   listPlacement?: "float" | "inline";
   /** The box's accessible name when it differs from the placeholder (F-D3-10: a placeholder vanishes; the name must not). */
   ariaLabel?: string;
+  /** data-testid on the editable field (tests and screenshot tools). */
+  testId?: string;
 }
 
 /** The caption look: 16px text (no iPhone focus-zoom), 24px lines, 3 lines minimum. */
+/** The chat look: 15px text, 20px lines, sits inside the chat's own rounded bar. */
+const MESSAGE_STYLE = { fontSize: 15, lineHeight: "20px", padding: "12px 6px", minHeight: 44, borderRadius: 0, background: "transparent" } as const;
 const CAPTION_STYLE = { fontSize: 16, lineHeight: "24px", padding: "10px 12px", minHeight: 120, borderRadius: 16, background: "transparent" } as const;
 
 /* ── stored text ⇄ editor ─────────────────────────────────────────────────── */
@@ -390,6 +398,11 @@ function Bridge({ value, onChange, onEnter, disabled, autoFocus, handleRef }: {
   useImperativeHandle(handleRef, () => ({
     focusEnd: () => editor.focus(undefined, { defaultSelection: "rootEnd" }),
     focus: () => editor.focus(),
+    insertText: (text: string) => editor.update(() => {
+      const sel = $getSelection();
+      if ($isRangeSelection(sel)) sel.insertText(text);
+      else $getRoot().selectEnd().insertText(text);
+    }),
   }), [editor]);
 
   /**
@@ -415,10 +428,11 @@ const theme = { paragraph: "composer-p", characterLimit: "composer-over" };
 
 const TextComposer = forwardRef<TextComposerHandle, TextComposerProps>(function TextComposer({
   value, onChange, onSubmit, placeholder = "Write a comment...", disabled = false, maxLength = 2200,
-  className = "", showSendButton: sendProp, autoFocus = false, variant = "comment", maxHeightPx = 280, ariaLabel, listPlacement = "float",
+  className = "", showSendButton: sendProp, autoFocus = false, variant = "comment", maxHeightPx = 280, ariaLabel, listPlacement = "float", testId,
 }, ref) {
   const caption = variant === "caption";
-  const showSendButton = sendProp ?? !caption;
+  const message = variant === "message";
+  const showSendButton = sendProp ?? (!caption && !message);
   const box = useRef<HTMLDivElement | null>(null);
   const initial = useRef(value);
   const config = useMemo(() => ({
@@ -461,15 +475,18 @@ const TextComposer = forwardRef<TextComposerHandle, TextComposerProps>(function 
   }, []);
   const onEnter = useCallback((e: KeyboardEvent | null) => {
     if (caption) return false; // a caption posts with its Post button; Enter is always a new line
+    if (message) { if (!e || e.shiftKey || e.isComposing) return false; e.preventDefault(); fire(); return true; } // chat: Enter sends everywhere
     if (!e || e.shiftKey || isTouch()) return false; // let the editor insert a new line
     e.preventDefault();
     fire();
     return true;
-  }, [fire, caption]);
+  }, [fire, caption, message]);
 
   const placeholderEl: ReactNode = (
     <div className="pointer-events-none absolute left-0 top-0 select-none truncate text-muted-foreground"
-      style={caption
+      style={message
+        ? { padding: MESSAGE_STYLE.padding, lineHeight: MESSAGE_STYLE.lineHeight, fontSize: MESSAGE_STYLE.fontSize, maxWidth: "100%" }
+        : caption
         ? { padding: CAPTION_STYLE.padding, lineHeight: CAPTION_STYLE.lineHeight, fontSize: CAPTION_STYLE.fontSize, maxWidth: "100%", opacity: 0.6 }
         : { padding: `${TEXT_LAYER_PX.padY}px ${showSendButton ? TEXT_LAYER_PX.padRightWithSend : TEXT_LAYER_PX.padLeft}px ${TEXT_LAYER_PX.padY}px ${TEXT_LAYER_PX.padLeft}px`, lineHeight: `${TEXT_LAYER_PX.lineHeight}px`, fontSize: 14, maxWidth: "100%" }}>
       {placeholder}
@@ -477,7 +494,7 @@ const TextComposer = forwardRef<TextComposerHandle, TextComposerProps>(function 
   );
 
   return (
-    <div className={`flex-1 min-w-0 text-composer ${className}`}>
+    <div className={`flex-1 min-w-0 text-composer text-composer--${variant} ${className}`}>
       <LexicalComposer initialConfig={config}>
         <div ref={box} className="relative">
           <PlainTextPlugin
@@ -490,11 +507,13 @@ const TextComposer = forwardRef<TextComposerHandle, TextComposerProps>(function 
                   minHeight: 36, maxHeight: MAX_BOX_PX, overflowY: "auto",
                   whiteSpace: "pre-wrap", overflowWrap: "anywhere", wordBreak: "break-word",
                   ...(caption ? { ...CAPTION_STYLE, maxHeight: maxHeightPx } : {}),
+                  ...(message ? { ...MESSAGE_STYLE, maxHeight: 128 } : {}),
                 }}
                 aria-label={ariaLabel ?? placeholder}
                 aria-placeholder={placeholder}
                 placeholder={placeholderEl}
-                enterKeyHint={coarse || caption ? "enter" : "send"}
+                enterKeyHint={message ? "send" : coarse || caption ? "enter" : "send"}
+                data-testid={testId}
                 autoCapitalize="sentences"
                 spellCheck
               />
@@ -502,7 +521,7 @@ const TextComposer = forwardRef<TextComposerHandle, TextComposerProps>(function 
             ErrorBoundary={LexicalErrorBoundary}
           />
           <HistoryPlugin />
-          <TagMenu editorBox={box} inline={listPlacement === "inline"} />
+          {!message && <TagMenu editorBox={box} inline={listPlacement === "inline"} />}
           {caption && <HashtagMenu editorBox={box} inline={listPlacement === "inline"} />}
           {/* Text past the limit is highlighted IN the text (one layer) — the member sees exactly what to delete. */}
           <CharacterLimitPlugin charset="UTF-16" maxLength={maxLength} renderer={() => <></>} />

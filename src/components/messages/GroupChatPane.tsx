@@ -4,6 +4,7 @@
  * member list (the owner can add friends and remove members) or leaves the group.
  * The 1:1 chat keeps its own screen (ChatPane); MessagesRoutes picks this one when the chat's kind is "group".
  */
+import TextComposer from "@/components/composer/TextComposer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
@@ -188,11 +189,15 @@ export default function GroupChatPane({ conversationId, onBack }: { conversation
       <div className="border-t border-border/70 bg-background/80 p-2.5 backdrop-blur">
         {error && <p role="alert" className="px-2 pb-1.5 text-xs text-destructive" data-testid="group-error">{error}</p>}
         <div className="flex items-end gap-2 rounded-3xl border border-border bg-background px-3 py-1.5">
-          <textarea
-            value={text} onChange={(e) => { setText(e.target.value); live.notifyTyping(e.target.value.trim().length > 0); }} rows={1} maxLength={4000}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void sendNow(); } }}
-            placeholder={t("messages.placeholder", "Message…")} aria-label={t("messages.placeholder", "Message…")} data-testid="group-input"
-            className="max-h-32 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-[15px] outline-none placeholder:text-muted-foreground"
+          {/* THE ONE TEXT BOX (Owner 3 Dec "like Meta") — the same box as 1:1 chat, comments and posts. */}
+          <TextComposer
+            variant="message"
+            value={text}
+            onChange={(v) => { setText(v.slice(0, 4000)); live.notifyTyping(v.trim().length > 0); }}
+            onSubmit={() => void sendNow()}
+            placeholder={t("messages.placeholder", "Message…")}
+            maxLength={4000}
+            testId="group-input"
           />
           <button type="button" onClick={() => void sendNow()} disabled={!text.trim() || send.isPending} aria-label={t("messages.send", "Send")} data-testid="group-send"
             className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-amber-400 text-white disabled:opacity-40">

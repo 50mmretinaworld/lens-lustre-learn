@@ -749,6 +749,11 @@ html.app-zoom-locked body {
   /* P23 S10a-3 (C): keyboard focus must show */
   box-shadow: 0 0 0 2px hsl(var(--ring));
 }
+.text-composer--message .text-composer__input:focus-visible,
+.text-composer--caption .text-composer__input:focus-visible {
+  /* the chat bar / the post dialog already shows focus around the box — no second frame inside it */
+  box-shadow: none;
+}
 .text-composer .composer-p {
   margin: 0;
 }

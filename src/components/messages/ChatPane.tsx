@@ -3,6 +3,7 @@
  * The server decides who may send; the composer only shows what it answers. Plain text only. A retry of the
  * same text reuses its message id, so the server stores it once. Photos are re-encoded to WebP in the browser first.
  */
+import TextComposer, { type TextComposerHandle } from "@/components/composer/TextComposer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ProfileLink from "@/components/ProfileLink";
@@ -79,7 +80,8 @@ export default function ChatPane({ conversationId, userId, onBack }: { conversat
   const { accept, decline, markRead } = useConversationActions();
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
-  const areaRef = useRef<HTMLTextAreaElement>(null);
+  /** THE ONE TEXT BOX (Owner 3 Dec "like Meta"): the chat box is the same box as comments and posts. */
+  const composerRef = useRef<TextComposerHandle>(null);
   const lastMarked = useRef<number | null>(null);
   const [replyTo, setReplyTo] = useState<ThreadMessage | null>(null);   // the message the next send answers
   useEffect(() => { setReplyTo(null); }, [convId]);
@@ -104,13 +106,7 @@ export default function ChatPane({ conversationId, userId, onBack }: { conversat
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- markRead is a stable mutation object per render; the guard above is the dedupe
   }, [convId, newestId, inRequests]);
-  // the box grows with the text, up to about five lines
-  useEffect(() => {
-    const el = areaRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
-  }, [text]);
+  // the box grows with the text up to 128px by itself (TextComposer variant="message")
 
   const busy = send.isPending || sendPhotos.isPending || uploading;
 
@@ -149,12 +145,9 @@ export default function ChatPane({ conversationId, userId, onBack }: { conversat
   const chips = allowed && !viewAs && lastMsg && lastMsg.senderId !== meId && !inRequests ? suggestReplies(lastMsg) : [];
 
   const addEmoji = (e: string) => {
-    const el = areaRef.current;
-    const at = el ? el.selectionStart ?? text.length : text.length;
-    const to = el ? el.selectionEnd ?? at : at;
-    const next = (text.slice(0, at) + e + text.slice(to)).slice(0, 4000);
-    setText(next);
-    window.requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(at + e.length, at + e.length); });
+    if (text.length + e.length > 4000) return;
+    composerRef.current?.insertText(e); // at the caret, replacing a selection — the box keeps its own caret
+    composerRef.current?.focus();
   };
 
   const onPickPhotos = async (files: FileList | null) => {
@@ -253,7 +246,7 @@ export default function ChatPane({ conversationId, userId, onBack }: { conversat
           ) : (
             <MessageBubble
               key={it.key} m={it.m} mine={it.m.senderId === meId} first={it.first} last={it.last}
-              onReply={allowed && !viewAs && !inRequests ? (msg) => { setReplyTo(msg); areaRef.current?.focus(); } : undefined}
+              onReply={allowed && !viewAs && !inRequests ? (msg) => { setReplyTo(msg); composerRef.current?.focusEnd(); } : undefined}
               onJump={jumpTo} nameOf={quoteName}
             />
           ),
@@ -338,15 +331,15 @@ export default function ChatPane({ conversationId, userId, onBack }: { conversat
             <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} aria-label={t("messages.addPhoto", "Add photo")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-primary disabled:opacity-50">
               {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : <ImagePlus className="h-6 w-6" />}
             </button>
-            <textarea
-              ref={areaRef}
+            <TextComposer
+              ref={composerRef}
+              variant="message"
               value={text}
-              onChange={(e) => { setText(e.target.value.slice(0, 4000)); live.notifyTyping(e.target.value.trim().length > 0); }}
-              rows={1}
+              onChange={(v) => { setText(v.slice(0, 4000)); live.notifyTyping(v.trim().length > 0); }}
+              onSubmit={() => void onSend()}
               placeholder={t("messages.placeholder", "Message…")}
-              aria-label={t("messages.placeholder", "Message…")}
-              className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-1.5 py-3 text-[15px] leading-5 placeholder:text-muted-foreground focus:outline-none"
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void onSend(); } }}
+              maxLength={4000}
+              className="px-0"
             />
             <button
               type="button"
