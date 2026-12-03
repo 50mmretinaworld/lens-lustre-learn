@@ -1,135 +1,58 @@
 /**
- * THE @NAME LIST HAS TO FIT ON THE PHONE.
+ * THE @NAME LIST HAS TO FIT — on the phone, in the comments panel, and above or below the box.
  *
- * ─────────────────────────────────────────────────────────────────────────────
- * WHAT WAS WRONG, measured in the harness on 2026-08-31
+ * History kept short: Owner 2026-08-31 "options are hiding, not coming in front" (list under the
+ * send button, list off the right edge of a 360px phone); Android 1.2.18 rows sliced in half
+ * (200px cap against 44px rows); 3 Dec 2026 the edit box's list opened UP under the "Comments"
+ * heading (4 of 6 rows hidden, measured on staging).
  *
- * The owner reported, with a screenshot: "during tagging in a coments, options
- * are hiding not coming in fornt". Rendered at 360px in the harness scene
- * `mention-list-over-comment-box`:
- *
- *     list left 92px + width 277.3px = 369.3px   against a 360px screen
- *     document.scrollWidth 369                    the PAGE scrolled sideways
- *     suggestions overlay z-index 1   vs   send button z-index 10
- *
- * So two things at once: the list ran 9.3px off the right edge of the screen
- * (taking the end of every long name with it), and the send button painted over
- * its bottom-right corner. Desktop was fine, which is why it survived review.
- *
- * ⚠ THE CAUSE IS THE PART WORTH REMEMBERING.
- *
- * react-mentions ALREADY guards its right edge. From updateSuggestionsPosition:
- *
- *     if (left + suggestions.offsetWidth > container.offsetWidth) right = 0
- *     else                                                        left = left
- *
- * It measures `suggestions` — the OVERLAY. Every sizing rule had been written on
- * `list`, the <ul> inside it, together with `position: absolute`. An absolutely
- * positioned child is out of flow, so the overlay never grew past the library's
- * default `minWidth: 100`. The guard compared 100px, decided the list fitted,
- * and anchored it to the caret while 277px of names hung off the screen.
- *
- * The guard was not missing. It was being fed the wrong number by this file's
- * own styling. That is why the fix is structural — sizing on the overlay, looks
- * on the <ul> — and why this test asserts the STRUCTURE rather than a pixel.
- *
- * This test reads the source rather than rendering: jsdom reports every element
- * as 0 x 0, so a rendered assertion about width would pass at any size. The
- * pixel proof lives in tools/uishot/mention-overflow.mjs, which drives real
- * Chromium at 360px and fails on the pre-fix code.
- * ─────────────────────────────────────────────────────────────────────────────
+ * Since 3 Dec 2026 the list belongs to THE ONE TEXT BOX (src/components/composer/TextComposer.tsx,
+ * Lexical). It is drawn INSIDE the box's own positioning context (no page-level portal that a
+ * dialog would block or clip), as wide as a name needs but never wider than the box or 320px,
+ * on top of the send button, upward only when four whole rows fit above.
+ * Real-render check: tools/uishot/textbox-stress.mjs (listCovered).
  */
-
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { stripComments } from "@/test-utils/sourceText";
+import { SUGGESTION_LIST_MAX_HEIGHT_PX, SUGGESTION_ROW_HEIGHT_PX, SUGGESTION_ROWS_VISIBLE } from "@/components/composer/TextComposer";
 
-const src = readFileSync(join(process.cwd(), "src/components/MentionInput.tsx"), "utf8");
-const code = stripComments(src);
+const code = stripComments(readFileSync(join(process.cwd(), "src/components/composer/TextComposer.tsx"), "utf8"));
+const listJsx = code.slice(code.indexOf("<ul"), code.indexOf("</ul>"));
 
-/** The `suggestions: { … }` style block, comments stripped. */
-const suggestionsBlock = (() => {
-  const start = code.indexOf("suggestions: {");
-  expect(start, "the suggestions style block moved — update this test").toBeGreaterThan(-1);
-  // Balance braces from the opening one so `list` and `item` are included.
-  const from = code.indexOf("{", start);
-  let depth = 0;
-  for (let i = from; i < code.length; i++) {
-    if (code[i] === "{") depth++;
-    else if (code[i] === "}") {
-      depth--;
-      if (depth === 0) return code.slice(start, i + 1);
-    }
-  }
-  throw new Error("unbalanced braces in the suggestions style block");
-})();
-
-/** Just the nested `list: { … }` sub-block. */
-const listBlock = (() => {
-  const start = suggestionsBlock.indexOf("list: {");
-  expect(start, "the list sub-block moved — update this test").toBeGreaterThan(-1);
-  const from = suggestionsBlock.indexOf("{", start);
-  let depth = 0;
-  for (let i = from; i < suggestionsBlock.length; i++) {
-    if (suggestionsBlock[i] === "{") depth++;
-    else if (suggestionsBlock[i] === "}") {
-      depth--;
-      if (depth === 0) return suggestionsBlock.slice(start, i + 1);
-    }
-  }
-  throw new Error("unbalanced braces in the list sub-block");
-})();
-
-/** The overlay's own properties: the block minus its nested `list`/`item`. */
-const overlayOwnProps = (() => {
-  const listAt = suggestionsBlock.indexOf("list: {");
-  return suggestionsBlock.slice(0, listAt);
-})();
-
-describe("the @mention list cannot leave the screen", () => {
-  it("sizes the OVERLAY, which is what the library's right-edge guard measures", () => {
-    // This is the whole fix. If width moves back onto `list`, the overlay
-    // collapses to minWidth:100, the guard is blind again, and the list walks
-    // off a 360px screen exactly as it did on 2026-08-31.
-    expect(overlayOwnProps, "the overlay needs its own width").toMatch(/width:\s*"max-content"/);
-    expect(overlayOwnProps, "the overlay needs a maxWidth bounded by the field").toMatch(
-      /maxWidth:\s*"min\(320px,\s*100%\)"/,
-    );
+describe("the @ list", () => {
+  it("shows WHOLE rows only: 4 × 44 + 2px border = 178", () => {
+    expect(SUGGESTION_ROW_HEIGHT_PX).toBe(44);
+    expect(SUGGESTION_ROWS_VISIBLE).toBe(4);
+    expect(SUGGESTION_LIST_MAX_HEIGHT_PX).toBe(178);
+    expect(listJsx).toMatch(/maxHeight: SUGGESTION_LIST_MAX_HEIGHT_PX/);
   });
 
-  it("does NOT take the <ul> out of flow — that is what disarmed the guard", () => {
-    expect(listBlock, "position on `list` collapses the overlay").not.toMatch(/position:\s*"absolute"/);
-    expect(listBlock, "sizing belongs on the overlay, not the <ul>").not.toMatch(/\bwidth:/);
-    expect(listBlock, "sizing belongs on the overlay, not the <ul>").not.toMatch(/\bmaxWidth:/);
-    expect(listBlock, "a minWidth wider than a 360px field re-opens the overflow").not.toMatch(/\bminWidth:/);
-    expect(listBlock, "hand-positioning the <ul> is what broke this").not.toMatch(/\bbottom:/);
+  it("is never wider than the box (phone) or 320px (desktop)", () => {
+    expect(listJsx).toMatch(/max-w-\[min\(320px,100%\)\]/);
   });
 
-  it("opens upward using the library's computed placement, not a fixed bottom:100%", () => {
-    // The composer sits at the bottom of a thread, so the list must open up.
-    // `forceSuggestionsAboveCursor` recomputes from the measured overlay
-    // height, so it stays right as the box grows from one line to five.
-    expect(code).toMatch(/forceSuggestionsAboveCursor/);
+  it("stacks above the send button (z-10)", () => {
+    expect(listJsx).toMatch(/z-50/);
   });
 
-  it("stacks above the send button", () => {
-    // The send button is z-10 and sits INSIDE the field; the library's default
-    // for this overlay is z-index 1, so the list rendered underneath it.
-    const z = overlayOwnProps.match(/zIndex:\s*(\d+)/);
-    expect(z, "the suggestions overlay needs an explicit zIndex").not.toBeNull();
-    expect(Number(z![1])).toBeGreaterThan(10);
-    // ⚠ On the overlay, not on `list`: the <ul> is a child of the box that
-    // already lost the stacking comparison, so a zIndex there changes nothing.
-    expect(listBlock, "zIndex on `list` is inert — it belongs on the overlay").not.toMatch(/zIndex/);
+  it("is drawn inside the box's own positioning context, not at the page level", () => {
+    expect(code).toMatch(/createPortal\(\s*<ul/);
+    expect(code).toMatch(/editorBox\.current,\s*\)/);
+  });
+
+  it("opens upward only when four whole rows fit above, otherwise downward", () => {
+    expect(code).toMatch(/return el\.getBoundingClientRect\(\)\.top - clipTop >= SUGGESTION_LIST_MAX_HEIGHT_PX \+ 8/);
+    expect(listJsx).toMatch(/above \? \{ bottom: "calc\(100% \+ 4px\)" \} : \{ top: "calc\(100% \+ 4px\)" \}/);
   });
 
   it("truncates a long name instead of widening the list", () => {
-    expect(suggestionsBlock).toMatch(/textOverflow:\s*"ellipsis"/);
-    expect(suggestionsBlock).toMatch(/whiteSpace:\s*"nowrap"/);
-    // A flex row's default min-width is its content, so without min-w-0 the
-    // row refuses to shrink and the ellipsis never appears.
-    expect(code).toMatch(/className="flex min-w-0 items-center/);
-    expect(code).toMatch(/className="truncate font-medium"/);
+    expect(listJsx).toMatch(/text-ellipsis whitespace-nowrap/);
+    expect(listJsx).toMatch(/truncate font-medium/);
+  });
+
+  it("keeps the caret in the box while a name is picked", () => {
+    expect(listJsx).toMatch(/onMouseDown=\{\(e\) => e\.preventDefault\(\)/);
   });
 });

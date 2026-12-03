@@ -42,7 +42,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { stripComments } from "@/test-utils/sourceText";
 
-const src = readFileSync(join(process.cwd(), "src/components/MentionInput.tsx"), "utf8");
+const src = readFileSync(join(process.cwd(), "src/components/composer/TextComposer.tsx"), "utf8");
 
 /** The send button's JSX, comments stripped so a mention in prose cannot satisfy a check. */
 const buttonJsx = (() => {
@@ -102,12 +102,9 @@ describe("the comment send button is reachable with a thumb", () => {
   });
 
   it("does not let typed text run underneath the button", () => {
-    // Right padding on the input must clear the 44px button. react-mentions
-    // overlays `input` and `highlighter`, so the two paddings must be identical
-    // or every @mention pill drifts out of alignment.
-    // Since A2 (2 Dec 2026) both layers spread the ONE textLayer(), so they
-    // cannot differ; the right padding is TEXT_LAYER_PX.padRightWithSend.
-    expect([...src.matchAll(/\.\.\.textLayer\(showSendButton\)/g)], "input and highlighter both use textLayer()").toHaveLength(2);
+    // Right padding on the editable field must clear the 44px button. Since 3 Dec 2026
+    // the box is ONE layer (Lexical), so there is one padding: TEXT_LAYER_PX.padRightWithSend.
+    expect(src).toMatch(/showSendButton \? TEXT_LAYER_PX\.padRightWithSend : TEXT_LAYER_PX\.padLeft/);
     const right = Number(src.match(/padRightWithSend:\s*(\d+)/)?.[1]);
     expect(right).toBeGreaterThanOrEqual(sizeOf("w"));
   });
@@ -122,30 +119,18 @@ describe("the box is multi-line, the way Instagram's is", () => {
     expect(body).not.toMatch(/^\s*singleLine\s*$/m);
   });
 
-  it("pins lineHeight identically on the input and the highlighter", () => {
-    // THE TRAP. react-mentions overlays the textarea on the highlighter, and
-    // the highlighter — being in normal flow — is what sets the box height.
-    // Before this change lineHeight was set on the highlighter ONLY. On one
-    // line that is invisible; the moment the text wraps, every @mention pill
-    // drifts out of alignment and the measured height is wrong.
-    // Since A2 (2 Dec 2026): ONE lineHeight in textLayer(), spread into both.
+  it("pins one 20px line height (one layer — nothing to drift from)", () => {
+    // Since 3 Dec 2026 the box is ONE editable layer (Lexical): the text on screen
+    // IS the text. One lineHeight, from TEXT_LAYER_PX.
     expect(src).toMatch(/lineHeight:\s*`\$\{TEXT_LAYER_PX\.lineHeight\}px`/);
-    expect([...src.matchAll(/\.\.\.textLayer\(showSendButton\)/g)]).toHaveLength(2);
+    expect(src).not.toMatch(/highlighter/);
   });
 
   it("caps its height so a long comment cannot push the composer off screen", () => {
     // The field accepts 2200 characters. Uncapped, that is a very tall box.
-    //
-    // Scoped to the style block BEFORE `suggestions:` on purpose — the @mention
-    // dropdown has its own maxHeight and is a different thing. An earlier draft
-    // of this test scooped that up and failed for the wrong reason.
-    const boxStyles = src.slice(
-      src.indexOf("control: {"),
-      src.indexOf("suggestions: {"),
-    );
-    const caps = [...boxStyles.matchAll(/maxHeight:\s*"(\d+)px"/g)].map((m) => Number(m[1]));
-    expect(caps.length, "expected a cap on the control and on the highlighter").toBe(2);
-    expect(new Set(caps).size, "the two caps must agree or the overlay drifts").toBe(1);
+    // Five lines (5 × 20 + 2 × 8 = 116px), then it scrolls.
+    expect(src).toMatch(/const MAX_BOX_PX = TEXT_LAYER_PX\.lineHeight \* 5 \+ TEXT_LAYER_PX\.padY \* 2/);
+    expect(src).toMatch(/maxHeight: MAX_BOX_PX, overflowY: "auto"/);
   });
 
   it("centres the disc on the LAST LINE — the -4px is arithmetic, not taste", () => {
@@ -172,13 +157,13 @@ describe("the box is multi-line, the way Instagram's is", () => {
     const body = stripComments(src).replace(/\/\/.*$/gm, "");
 
     // the outer wrapper must NOT be the positioning context
-    expect(body).toMatch(/className=\{`flex-1 mention-input-wrapper \$\{className\}`\}/);
-    expect(body).not.toMatch(/className=\{`relative flex-1 mention-input-wrapper/);
+    expect(body).toMatch(/className=\{`flex-1 min-w-0 text-composer \$\{className\}`\}/);
+    expect(body).not.toMatch(/className=\{`relative flex-1/);
 
     // ...and a relative box must sit between the wrapper and the field
-    const wrapperAt = body.indexOf("mention-input-wrapper");
-    const relativeAt = body.indexOf('<div className="relative">', wrapperAt);
-    const fieldAt = body.indexOf("<MentionsInput", wrapperAt);
+    const wrapperAt = body.indexOf("text-composer ${className}");
+    const relativeAt = body.indexOf('<div ref={box} className="relative">', wrapperAt);
+    const fieldAt = body.indexOf("<ContentEditable", wrapperAt);
     expect(relativeAt, "expected a relative div after the wrapper").toBeGreaterThan(wrapperAt);
     expect(relativeAt, "the relative div must come BEFORE the field").toBeLessThan(fieldAt);
 
@@ -238,7 +223,7 @@ describe("the keyboard behaves like Instagram's", () => {
     // write a second line — which would defeat the whole point of the change.
     const body = stripComments(src).replace(/\/\/.*$/gm, "");
     expect(body).toMatch(/\(pointer:\s*coarse\)/);
-    expect(body).toMatch(/if\s*\(isTouch\(\)\)\s*return/);
-    expect(body).toMatch(/if\s*\(e\.shiftKey\)\s*return/);
+    // Enter handler: Shift or a finger → return false, so the editor inserts a new line.
+    expect(body).toMatch(/if \(!e \|\| e\.shiftKey \|\| isTouch\(\)\) return false/);
   });
 });

@@ -198,7 +198,7 @@ describe("the story card shows the comment that is actually there", () => {
     // placeholder came back — the same red as the assertion above, for a
     // different reason, and this one would never actually run. It has to be
     // able to fail on its own terms.
-    await screen.findByPlaceholderText(/write a comment/i);
+    await screen.findByRole("textbox", { name: /write a comment/i });
     // The whole rendered subtree, not one node: the placeholder sat beside the
     // comment, so an assertion scoped to the comment's own element would have
     // walked straight past it.
@@ -209,7 +209,7 @@ describe("the story card shows the comment that is actually there", () => {
 
   it("draws ONE comment composer, not the two the bundle shipped", async () => {
     await openStoryCardThread();
-    const composers = await screen.findAllByPlaceholderText(/write a comment/i);
+    const composers = await screen.findAllByRole("textbox", { name: /write a comment/i });
     expect(composers).toHaveLength(1);
   });
 });

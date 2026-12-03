@@ -149,7 +149,7 @@ describe("scope: the hashtag list appears in the post section and nowhere else",
       "components/PostCommentsSection.tsx",
       "components/CommentsSection.tsx",
       "components/GlobalSearch.tsx",
-      "components/MentionInput.tsx",
+      "components/composer/TextComposer.tsx",
     ]) {
       expect(readFileSync(join(ROOT, f), "utf8")).not.toContain("HashtagSuggestions");
     }
