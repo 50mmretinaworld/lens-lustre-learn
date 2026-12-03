@@ -752,6 +752,11 @@ html.app-zoom-locked body {
 .text-composer .composer-p {
   margin: 0;
 }
+.text-composer .composer-over {
+  /* text past the limit, highlighted in place (one layer, nothing to drift) */
+  background-color: hsl(54 95% 62% / 0.55);
+  border-radius: 2px;
+}
 .text-composer .composer-tag {
   /* Meta style (Owner 10 Nov): the name, highlighted, no "@"; NOT bold */
   background-color: hsl(var(--primary) / 0.14);

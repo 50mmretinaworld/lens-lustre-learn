@@ -125,33 +125,38 @@ describe("applyHashtagPick — what lands in the caption", () => {
 describe("scope: the hashtag list appears in the post section and nowhere else", () => {
   const ROOT = join(__dirname, "..", "..");
 
-  const ALLOWED = [
+  // Since 3 Dec 2026 (Owner: "like Meta, one single method") the # list lives in THE ONE TEXT BOX and opens
+  // ONLY in its caption variant. So the scope rule is: exactly the caption surfaces ask for variant="caption".
+  const CAPTION_SURFACES = [
     "components/WallPosts.tsx", // web composer AND the app's caption screen
     "components/post/PostCard.tsx", // inline caption edit
     "components/post/EditScheduledPostDialog.tsx", // scheduled-post caption edit
+    "components/video/VideoPostComposer.tsx", // video post caption
   ];
+  const BOX = readFileSync(join(ROOT, "components/composer/TextComposer.tsx"), "utf8");
 
-  it("is imported by exactly the four caption surfaces and no others", () => {
-    const users = ALLOWED.filter((f) =>
-      readFileSync(join(ROOT, f), "utf8").includes("HashtagSuggestions"),
-    );
-    expect(users.sort()).toEqual([...ALLOWED].sort());
+  it("the # list opens only in the box's caption variant", () => {
+    expect(BOX).toMatch(/\{caption && <HashtagMenu /);
   });
 
-  it("is rendered twice in WallPosts — the web composer and the app caption screen are different boxes", () => {
+  it("is asked for by exactly the caption surfaces", () => {
+    for (const f of CAPTION_SURFACES) expect(readFileSync(join(ROOT, f), "utf8"), f).toMatch(/variant="caption"/);
+  });
+
+  it("is drawn twice in WallPosts — the web composer and the app caption screen are different boxes", () => {
     const src = readFileSync(join(ROOT, "components/WallPosts.tsx"), "utf8");
-    const rendered = src.match(/<HashtagSuggestions/g) ?? [];
-    expect(rendered).toHaveLength(2);
+    expect(src.match(/variant="caption"/g) ?? []).toHaveLength(2);
   });
 
   it("does not reach comments, search, bios or messages", () => {
     for (const f of [
+      "components/comments/CommentComposer.tsx",
+      "components/comments/CommentThread.tsx",
       "components/PostCommentsSection.tsx",
       "components/CommentsSection.tsx",
       "components/GlobalSearch.tsx",
-      "components/composer/TextComposer.tsx",
     ]) {
-      expect(readFileSync(join(ROOT, f), "utf8")).not.toContain("HashtagSuggestions");
+      expect(readFileSync(join(ROOT, f), "utf8"), f).not.toMatch(/variant="caption"/);
     }
   });
 });

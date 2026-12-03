@@ -8,7 +8,6 @@ import { Link } from "react-router-dom";
 import { Share2, Copy, MoreHorizontal, Trash2, Flag, Ban, Eye, EyeOff, VolumeX, Pencil, UserPlus, UserCheck, UserMinus, Users, TrendingUp } from "lucide-react";
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
 import { useTrendingMark, useTrendingWeek } from "@/hooks/feed/useTrendingWeek";
-import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/core/use-toast";
@@ -28,8 +27,8 @@ import { useFeedSignals } from "@/hooks/feed/FeedSignalsContext";
 import { postMedia } from "@/lib/posts/subjectMedia";
 import { postPathOf } from "@/lib/posts/postPath";
 import Caption from "@/components/post/Caption";
-import HashtagSuggestions from "@/components/post/HashtagSuggestions";
-import { useCaptionHashtags } from "@/hooks/feed/useCaptionHashtags";
+// THE ONE TEXT BOX, on demand (the feed card is in the first download)
+import LazyTextComposer from "@/components/composer/LazyTextComposer";
 import { useCommentsOverlay, usePostCommentsDeepLink } from "@/contexts/CommentsOverlayContext";
 import { timeAgo, privacyIcon } from "@/lib/postUtils";
 import { formatNumber } from "@/lib/postAnalytics";
@@ -122,17 +121,8 @@ const PostCard = ({
   const [actionLoading, setActionLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editDraft, setEditDraft] = useState(post.content || "");
-  const editRef = useRef<HTMLTextAreaElement>(null);
-  // Owner, 2026-08-16: hashtags are offered on inline edit too. Editing a
-  // caption is where a tag is most often FIXED — "#strret" → "#street" — so
-  // leaving the list out of the edit box would be leaving it out of the one
-  // place spelling gets corrected. There is no @mention list here to collide
-  // with, so no `enabled` gate is needed.
-  const editHashtags = useCaptionHashtags({
-    textareaRef: editRef,
-    value: editDraft,
-    setValue: setEditDraft,
-  });
+  // Owner, 2026-08-16: hashtags are offered on inline edit too (that is where "#strret" becomes "#street").
+  // The ONE text box carries them (variant="caption"); tags stay blocks, nothing to convert.
   const [savingEdit, setSavingEdit] = useState(false);
   // Add-friend from suggested posts (sends request + auto-follows)
   const sendFriend = useSendFriendRequest();
@@ -173,7 +163,6 @@ const PostCard = ({
     const trimmed = editDraft.trim();
     if (trimmed === (post.content || "").trim()) {
       setIsEditing(false);
-      editHashtags.reset();
       return;
     }
     setSavingEdit(true);
@@ -188,7 +177,6 @@ const PostCard = ({
     }
     onContentChange?.(post.id, trimmed);
     setIsEditing(false);
-    editHashtags.reset();
     toast({ title: "Caption updated" });
   };
 
@@ -820,31 +808,18 @@ const PostCard = ({
           {/* No `relative` wrapper needed: the list here is INLINE, because
               Cancel and Save sit immediately below this box and a floating
               list would cover both. It pushes them down instead. */}
-          <div>
-            <Textarea
-              ref={editRef}
-              value={editDraft}
-              onChange={(e) => {
-                setEditDraft(e.target.value);
-                editHashtags.refresh();
-              }}
-              onClick={editHashtags.refresh}
-              onKeyUp={editHashtags.refresh}
-              onKeyDown={editHashtags.onKeyDown}
-              placeholder="Write a caption..."
-              aria-label="Caption" /* F-D3-10: a placeholder is not a label */
-              className="text-[13px] min-h-[80px] resize-none"
-              autoFocus
-            />
-            <HashtagSuggestions
-              open={editHashtags.open}
-              suggestions={editHashtags.suggestions}
-              focusIdx={editHashtags.focusIdx}
-              onFocusIdx={editHashtags.setFocusIdx}
-              onPick={editHashtags.pick}
-              placement="inline"
-            />
-          </div>
+          <LazyTextComposer
+            variant="caption"
+            value={editDraft}
+            onChange={setEditDraft}
+            onSubmit={() => {}}
+            placeholder="Write a caption..."
+            ariaLabel="Caption" /* F-D3-10: a placeholder is not a label */
+            maxLength={2200}
+            maxHeightPx={280}
+            listPlacement="inline" /* Cancel and Save sit right below: the list pushes them down, never covers them */
+            autoFocus
+          />
           {/* No running counter (owner, 2026-08-04: "Don't show it anywhere").
               The line appears ONLY over the limit, where Save is disabled and
               silence would leave a dead button unexplained. */}
@@ -855,7 +830,7 @@ const PostCard = ({
           )}
           <div className="flex items-center justify-end gap-2">
             <button
-              onClick={() => { setIsEditing(false); setEditDraft(post.content || ""); editHashtags.reset(); }}
+              onClick={() => { setIsEditing(false); setEditDraft(post.content || ""); }}
               disabled={savingEdit}
               /* min-h-11 = 44px, the thumb floor the capture sweep enforces.
                  Measured 2026-08-17 at 63x31 — small enough that a miss lands

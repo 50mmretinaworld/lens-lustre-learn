@@ -203,7 +203,8 @@ describe("the keyboard behaves like Instagram's", () => {
     expect(body).not.toMatch(/enterKeyHint=\{"send"\}/);
 
     // The required shape: chosen by the same test the key handler uses.
-    expect(body).toMatch(/enterKeyHint=\{coarse \? "enter" : "send"\}/);
+    // (a caption never posts on Enter, so it is labelled "enter" too)
+    expect(body).toMatch(/enterKeyHint=\{coarse \|\| caption \? "enter" : "send"\}/);
   });
 
   it("reads the key label from the SAME media query as the key handler", () => {

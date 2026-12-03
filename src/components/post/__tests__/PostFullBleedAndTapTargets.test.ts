@@ -463,13 +463,13 @@ describe("the card is laid out in Instagram's order", () => {
     // cannot be left behind if the caption ever moves again.
     const captionBlock = postCard.slice(postCard.indexOf(CAPTION_ANCHOR)); // caption is the last section now — see the note by MEDIA_ANCHOR above
     expect(captionBlock, "the editor is not in the caption's slot").toContain("{isEditing ? (");
-    expect(captionBlock).toContain("<Textarea");
+    expect(captionBlock).toContain("<LazyTextComposer"); // THE ONE TEXT BOX (3 Dec 2026)
     expect(captionBlock).toContain("handleSaveCaption");
     expect(captionBlock).toContain(") : (");
     expect(captionBlock).toContain("<Caption");
     // And nothing that edits a caption may sit above the photo any more.
     const beforeMedia = postCard.slice(0, postCard.indexOf(MEDIA_ANCHOR));
-    expect(beforeMedia, "an edit box above the photo is the bug that was fixed").not.toContain("<Textarea");
+    expect(beforeMedia, "an edit box above the photo is the bug that was fixed").not.toMatch(/<Textarea|<LazyTextComposer|<TextComposer/);
   });
 
   it("writes the author's name in front of the caption, inside the clamp", () => {

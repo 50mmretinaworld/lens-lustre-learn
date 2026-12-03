@@ -25,8 +25,12 @@ import { join } from "path";
 const SRC = readFileSync(join(__dirname, "..", "WallPosts.tsx"), "utf8");
 
 describe("both caption boxes are wired to the same caption machinery", () => {
-  it("has exactly two caption textareas and both carry the shared ref", () => {
-    expect(SRC.match(/ref=\{textareaRef\}/g) ?? []).toHaveLength(2);
+  // Since 3 Dec 2026 both boxes are THE ONE TEXT BOX (caption variant): the @ list, the # list and the tags
+  // live inside it, so the web box and the app box cannot drift apart — there is nothing to wire twice.
+  it("has exactly two caption boxes, both the one text box, both on the shared handle", () => {
+    expect(SRC.match(/<TextComposer\b/g) ?? []).toHaveLength(2);
+    expect(SRC.match(/ref=\{composerRef\}/g) ?? []).toHaveLength(2);
+    expect(SRC.match(/variant="caption"/g) ?? []).toHaveLength(2);
   });
 
   it("has no second, app-only ref — that is the shape that split the picks", () => {
@@ -34,14 +38,12 @@ describe("both caption boxes are wired to the same caption machinery", () => {
     expect(SRC).not.toContain("appCaptionHashtags");
   });
 
-  it("draws the @mention list under BOTH boxes, from one definition", () => {
-    expect(SRC.match(/\{mentionList\}/g) ?? []).toHaveLength(2);
-    // One definition, not two copies of the markup.
-    expect(SRC.match(/const mentionList =/g) ?? []).toHaveLength(1);
+  it("draws no list of its own — the box carries the @ and # lists (no second copy to drift)", () => {
+    expect(SRC).not.toMatch(/const mentionList =|<HashtagSuggestions|useCaptionMentions\(|useCaptionHashtags\(/);
   });
 
-  it("draws the #hashtag list under both boxes too", () => {
-    expect(SRC.match(/<HashtagSuggestions/g) ?? []).toHaveLength(2);
+  it("the stored caption goes out as written — tags are already in the text, nothing to convert", () => {
+    expect(SRC).not.toMatch(/\.convert\(newContent/);
   });
 });
 

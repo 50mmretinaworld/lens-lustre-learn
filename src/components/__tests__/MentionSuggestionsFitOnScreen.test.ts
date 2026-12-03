@@ -52,7 +52,8 @@ describe("the @ list", () => {
     expect(listJsx).toMatch(/truncate font-medium/);
   });
 
-  it("keeps the caret in the box while a name is picked", () => {
-    expect(listJsx).toMatch(/onMouseDown=\{\(e\) => e\.preventDefault\(\)/);
+  it("picks on pointerdown and keeps the caret in the box (Android WebView: a tap must beat the blur)", () => {
+    expect(listJsx).toMatch(/onPointerDown=\{\(e\) => \{ e\.preventDefault\(\); selectOptionAndCleanUp\(o\); \}\}/);
+    expect(listJsx).not.toMatch(/onClick=/);
   });
 });

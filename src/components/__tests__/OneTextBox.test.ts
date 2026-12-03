@@ -79,12 +79,15 @@ describe("5 — the stored text keeps its format", () => {
   });
 });
 
-describe("6 — the comment screens use the one box", () => {
-  for (const f of ["src/components/comments/CommentComposer.tsx", "src/components/comments/CommentThread.tsx"]) {
+describe("6 — every comment and post box uses the one box", () => {
+  for (const f of ["src/components/comments/CommentComposer.tsx", "src/components/comments/CommentThread.tsx", "src/components/WallPosts.tsx", "src/components/post/PostCard.tsx", "src/components/post/EditScheduledPostDialog.tsx", "src/components/video/VideoPostComposer.tsx"]) {
     it(f, () => {
       const t = readFileSync(join(ROOT, f), "utf8");
-      expect(t).toMatch(/from "@\/components\/composer\/TextComposer"/);
-      expect(t).toMatch(/<TextComposer\b/);
+      // TextComposer, or LazyTextComposer (the same box, loaded on demand on first-download screens)
+      expect(t).toMatch(/from "@\/components\/composer\/(Lazy)?TextComposer"/);
+      expect(t).toMatch(/<(Lazy)?TextComposer\b/);
+      // and no plain caption/comment box beside it
+      expect(t).not.toMatch(/<Textarea[^>]*aria-label="Caption"/);
     });
   }
 });
