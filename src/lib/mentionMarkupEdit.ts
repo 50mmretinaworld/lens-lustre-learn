@@ -24,8 +24,10 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-/** Same markup MentionInput declares: `@[__display__](__id__)`, shown as `display`. */
-const TAG = /@\[([^\]]*)\]\(([^)]*)\)/g;
+import { MENTION_SOURCE } from "@/lib/memberText";
+
+/** The ONE stored-tag pattern (src/lib/memberText.ts): `@[__display__](__id__)`, shown as `display`. */
+const TAG = new RegExp(MENTION_SOURCE, "g");
 
 interface Piece {
   /** index range in the stored text */
