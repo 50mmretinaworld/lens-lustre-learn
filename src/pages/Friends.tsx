@@ -1,3 +1,4 @@
+import FriendRequestButtons from "@/components/social/FriendRequestButtons";
 import AutoBadge from "@/components/AutoBadge";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { fadeUp } from "@/lib/motionVariants";
@@ -623,22 +624,13 @@ const Friends = () => {
                         subtitle={t("fr.wantsToBe")}
                         date={formatDate(req.since)}
                         actions={
-                          <div className="flex gap-2">
-                            <ActionBtn
-                              icon={<UserCheck className="h-3 w-3" />}
-                              label={t("dash.accept")}
-                              onClick={() => acceptRequest(req.friendshipId, req.profile.id)}
-                              disabled={actionLoading === req.friendshipId}
-                              variant="primary"
-                            />
-                            <ActionBtn
-                              icon={<UserX className="h-3 w-3" />}
-                              label={t("dash.decline")}
-                              onClick={() => declineRequest(req.friendshipId)}
-                              disabled={actionLoading === req.friendshipId}
-                              variant="muted"
-                            />
-                          </div>
+                          <FriendRequestButtons
+                            size="compact"
+                            name={req.profile.full_name}
+                            busy={actionLoading === req.friendshipId}
+                            onConfirm={() => acceptRequest(req.friendshipId, req.profile.id)}
+                            onReject={() => declineRequest(req.friendshipId)}
+                          />
                         }
                       />
                     ))}

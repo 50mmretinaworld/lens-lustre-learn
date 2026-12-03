@@ -283,7 +283,7 @@ const te: Dict = {
   "dash.noApplications": "ఇంకా దరఖాస్తులు లేవు.",
   "dash.friendsNetwork": "స్నేహితులు & నెట్‌వర్క్",
   "dash.discoverPhotographers": "ఫోటోగ్రాఫర్లను కనుగొనండి",
-  "dash.accept": "ఆమోదించు",
+  "dash.accept": "నిర్ధారించు",
   "dash.decline": "తిరస్కరించు",
   "dash.noPendingRequests": "పెండింగ్ స్నేహితుని అభ్యర్థనలు లేవు",
   "dash.wallPosts": "వాల్ పోస్ట్‌లు",
