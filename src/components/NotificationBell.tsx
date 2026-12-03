@@ -687,14 +687,14 @@ function BellCentreList({ totalCount, onNavigate, requestsBox }: {
   totalCount: number;
   onNavigate: () => void;
   /** friend requests WITHOUT a notification row (those with a row are answered on the row) */
-  requestsBox: (requestersWithRow: Set<string>) => React.ReactNode;
+  requestsBox: (rowSenderIds: Set<string>) => React.ReactNode;
 }) {
   const t = useT();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { data, isLoading, hasNextPage } = useNotificationHistory();
   const groups = visibleCentreGroups(data?.pages?.[0] ?? []);
-  const requestersWithRow = new Set(
+  const rowSenderIds = new Set(
     groups.filter((g) => g.type === "friend_request").map((g) => g.actor_ids?.[0]).filter(Boolean) as string[],
   );
   // The badge is live (realtime); the history is cached. When the panel opens,
@@ -713,7 +713,7 @@ function BellCentreList({ totalCount, onNavigate, requestsBox }: {
   if (groups.length === 0) {
     return (
       <>
-        {requestsBox(requestersWithRow)}
+        {requestsBox(rowSenderIds)}
         <div className="py-10 text-center">
           <Bell className="h-6 w-6 text-muted-foreground/20 mx-auto mb-2" />
           <p className="text-xs text-muted-foreground" style={bodyFont}>
@@ -725,7 +725,7 @@ function BellCentreList({ totalCount, onNavigate, requestsBox }: {
   }
   return (
     <>
-      {requestsBox(requestersWithRow)}
+      {requestsBox(rowSenderIds)}
       <CentreNotificationList groups={groups} hasMore={!!hasNextPage || (data?.pages?.length ?? 0) > 1} onNavigate={onNavigate} />
     </>
   );
