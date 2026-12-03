@@ -1,4 +1,5 @@
-import { UserPlus, UserMinus, UserCheck, Users, Heart, Clock, MessageCircle } from "lucide-react";
+import FriendRequestButtons from "@/components/social/FriendRequestButtons";
+import { UserPlus, UserMinus, Users, Heart, Clock, MessageCircle } from "lucide-react";
 import PendingMark from "@/components/offline/PendingMark";
 import { useMessagingAllowed } from "@/hooks/messages/useMessagingAllowed";
 import { useCanReachMember } from "@/hooks/messages/useCanReachMember";
@@ -249,15 +250,8 @@ export const FriendFollowButtons = ({ targetUserId }: Props) => {
         </button>
       )}
       {friendStatus === "pending_received" && (
-        <button
-          onClick={acceptFriendRequest}
-          disabled={loading}
-          className={`${btnBase} bg-emerald-600 text-white hover:bg-emerald-600/90`}
-          style={headingFont}
-        >
-          <UserCheck className="h-3.5 w-3.5" />
-          Accept
-        </button>
+        // THE ONE friend-request answer (Owner 3 Dec): Confirm + Reject, central Button
+        <FriendRequestButtons busy={loading} onConfirm={acceptFriendRequest} onReject={removeFriend} />
       )}
       {friendStatus === "accepted" && (
         <button

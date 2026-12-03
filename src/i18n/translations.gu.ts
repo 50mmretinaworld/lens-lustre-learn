@@ -283,7 +283,7 @@ const gu: Dict = {
   "dash.noApplications": "હજી કોઈ અરજી નથી.",
   "dash.friendsNetwork": "મિત્રો અને નેટવર્ક",
   "dash.discoverPhotographers": "ફોટોગ્રાફરો શોધો",
-  "dash.accept": "સ્વીકારો",
+  "dash.accept": "પુષ્ટિ કરો",
   "dash.decline": "નકારો",
   "dash.noPendingRequests": "કોઈ બાકી મિત્ર વિનંતી નથી",
   "dash.wallPosts": "વોલ પોસ્ટ્સ",

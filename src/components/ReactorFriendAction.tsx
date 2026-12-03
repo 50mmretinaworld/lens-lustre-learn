@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { UserPlus, UserCheck, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import FriendRequestButtons from "@/components/social/FriendRequestButtons";
 import { useAuth } from "@/hooks/core/useAuth";
 import {
   useSendFriendRequest,
   useAcceptFriendRequest,
+  useRemoveFriendship,
 } from "@/hooks/social/useFriendshipMutations";
 
 interface Props {
@@ -20,6 +22,7 @@ const ReactorFriendAction = ({ targetUserId }: Props) => {
 
   const sendMutation = useSendFriendRequest();
   const acceptMutation = useAcceptFriendRequest();
+  const removeMutation = useRemoveFriendship();
 
   useEffect(() => {
     if (!user) return;
@@ -52,7 +55,7 @@ const ReactorFriendAction = ({ targetUserId }: Props) => {
 
   if (!user || status === "self") return null;
 
-  const loading = sendMutation.isPending || acceptMutation.isPending;
+  const loading = sendMutation.isPending || acceptMutation.isPending || removeMutation.isPending;
 
   const handleAdd = async () => {
     if (loading) return;
@@ -64,6 +67,13 @@ const ReactorFriendAction = ({ targetUserId }: Props) => {
     if (loading || !friendshipId) return;
     await acceptMutation.mutateAsync({ friendshipId, targetUserId });
     setStatus("accepted");
+  };
+
+  const handleReject = async () => {
+    if (loading || !friendshipId) return;
+    await removeMutation.mutateAsync(friendshipId);
+    setFriendshipId(null);
+    setStatus("none");
   };
 
   const base = "inline-flex items-center gap-1 text-[9px] tracking-wide uppercase font-semibold px-2 py-0.5 rounded-md border transition-colors whitespace-nowrap shrink-0";
@@ -87,15 +97,15 @@ const ReactorFriendAction = ({ targetUserId }: Props) => {
   }
 
   if (status === "pending_received") {
+    // THE ONE friend-request answer (Owner 3 Dec): Confirm + Reject, central Button
     return (
-      <button
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAccept(); }}
-        disabled={loading}
-        className={`${base} border-emerald-500/40 text-emerald-600 hover:bg-emerald-500 hover:text-white cursor-pointer`}
-      >
-        <UserCheck className="h-3 w-3" />
-        Accept
-      </button>
+      <FriendRequestButtons
+        size="compact"
+        stopPropagation
+        busy={loading}
+        onConfirm={handleAccept}
+        onReject={handleReject}
+      />
     );
   }
 

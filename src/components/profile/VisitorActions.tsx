@@ -20,6 +20,7 @@ import { useAuthorPrefs } from "@/components/profile/FavouriteMuteButtons";
 import BlockUserDialog from "@/components/moderation/BlockUserDialog";
 import PendingMark from "@/components/offline/PendingMark";
 import { useT } from "@/i18n/I18nContext";
+import FriendRequestButtons from "@/components/social/FriendRequestButtons";
 
 const BTN = "inline-flex h-9 min-w-0 flex-1 basis-0 items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold transition-colors disabled:opacity-50";
 const SOFT = "bg-foreground/[0.08] text-foreground hover:bg-foreground/[0.12]";
@@ -52,9 +53,8 @@ export function VisitorActionRow({ targetUserId, displayName }: { targetUserId: 
         </button>
       )}
       {!isTargetAdmin && friendStatus === "pending_received" && (
-        <button type="button" onClick={acceptFriendRequest} disabled={loading} className={`${BTN} ${MAIN}`} data-testid="action-friend">
-          <UserCheck className="h-4 w-4 shrink-0" />{label(t("fr.accept", "Accept"))}
-        </button>
+        // THE ONE friend-request answer (Owner 3 Dec): Confirm + Reject, central Button — two slots of the row
+        <FriendRequestButtons fill className="flex-[2] basis-0" name={displayName} busy={loading} onConfirm={acceptFriendRequest} onReject={removeFriend} />
       )}
       {!isTargetAdmin && friendStatus === "accepted" && (
         <span className={`${BTN} ${SOFT} cursor-default`} data-testid="action-friend">

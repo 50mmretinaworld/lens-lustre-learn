@@ -283,7 +283,7 @@ const mr: Dict = {
   "dash.noApplications": "अजून अर्ज नाहीत.",
   "dash.friendsNetwork": "मित्र व नेटवर्क",
   "dash.discoverPhotographers": "फोटोग्राफर शोधा",
-  "dash.accept": "स्वीकारा",
+  "dash.accept": "पुष्टी करा",
   "dash.decline": "नाकारा",
   "dash.noPendingRequests": "प्रलंबित मित्र विनंत्या नाहीत",
   "dash.wallPosts": "वॉल पोस्ट",

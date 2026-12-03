@@ -28,7 +28,7 @@ vi.mock("@/hooks/core/useAdminIds", () => ({ useAdminIds: () => new Set<string>(
 vi.mock("@/hooks/profile/useMemberHandles", () => ({ useMemberHandles: () => new Map<string, string>() }));
 vi.mock("@/hooks/core/useNetworkQuality", () => ({ useNetworkQuality: () => ({ online: true }) }));
 vi.mock("@/lib/video/postVideoRead", () => ({ fetchPostVideoMap: () => Promise.resolve(new Map()) }));
-vi.mock("@/hooks/social/useFriendshipMutations", () => ({ useToggleFollow: () => ({ mutateAsync: vi.fn(), isPending: false }) }));
+vi.mock("@/hooks/social/useFriendshipMutations", () => ({ useToggleFollow: () => ({ mutateAsync: vi.fn(), isPending: false }), useAcceptFriendRequest: () => ({ mutateAsync: vi.fn(), isPending: false }), useRemoveFriendship: () => ({ mutateAsync: vi.fn(), isPending: false }) }));
 vi.mock("@/hooks/notifications/useNotificationPreferences", () => ({ useNotificationPreferences: () => ({ updatePreference: vi.fn() }) }));
 vi.mock("@/hooks/notifications/useMutualFollows", () => ({ useMutualFollowCounts: () => new Map([["f1", 2]]) }));
 vi.mock("@/hooks/notifications/useCommentPreviews", () => ({
