@@ -12,16 +12,13 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { ScheduleDateTimePicker } from "@/components/post/ScheduleDateTimePicker";
-import HashtagSuggestions from "@/components/post/HashtagSuggestions";
-import { useCaptionHashtags } from "@/hooks/feed/useCaptionHashtags";
+import TextComposer from "@/components/composer/TextComposer";
 import {
   useUpdateScheduledPost,
   type ScheduledPost,
 } from "@/hooks/feed/useScheduledPosts";
 import { toast } from "@/hooks/core/use-toast";
-import { editableText } from "@/lib/editableMemberTextLazy";
 
 const MIN_MINUTES_AHEAD = 5;
 const MAX_DAYS_AHEAD = 90;
@@ -42,37 +39,12 @@ export default function EditScheduledPostDialog({
   const update = useUpdateScheduledPost();
   const [content, setContent] = React.useState<string>("");
   const [when, setWhen] = React.useState<Date | null>(null);
-  const captionRef = React.useRef<HTMLTextAreaElement>(null);
-  // Opens as "@Name" (profile names), never the stored @[Name](id); picks turn names back into tags on save.
-  const picksRef = React.useRef<{ display: string; id: string }[]>([]);
 
-  // Owner, 2026-08-16: scheduled posts get the hashtag list too.
-  //
-  // ⚠ MUST be declared above the `if (!post) return null` below. Hooks run in
-  // the same order on every render or React throws — and this dialog renders
-  // with a null post every time it is closed, which is most of the time.
-  //
-  // setValue re-applies the 2200 clamp the textarea's own onChange applies.
-  // Picking a tag is the ONE way text enters this box without passing through
-  // that handler, so without this a long caption could be pushed over the
-  // limit by the very list meant to help.
-  const captionHashtags = useCaptionHashtags({
-    textareaRef: captionRef,
-    value: content,
-    setValue: (v) => setContent(v.slice(0, 2200)),
-  });
+  // Owner, 2026-08-16: scheduled posts get the hashtag list too — the ONE text box (variant="caption").
 
   React.useEffect(() => {
     if (post && open) {
-      const stored = post.content ?? "";
-      picksRef.current = [];
-      setContent(stored.includes("@[") ? "" : stored);
-      if (stored.includes("@[")) {
-        void editableText().then(({ loadEditableText }) => loadEditableText(stored)).then((e) => {
-          picksRef.current = e.picks;
-          setContent(e.text);
-        });
-      }
+      setContent(post.content ?? "");
       setWhen(new Date(post.scheduled_for));
     }
   }, [post, open]);
@@ -98,15 +70,9 @@ export default function EditScheduledPostDialog({
       const patch =
         isTime && when
           ? { id: post.id, scheduled_for: when.toISOString() }
-          : {
-              id: post.id,
-              content: picksRef.current.length
-                ? (await editableText()).storedFromEditable(content.trim(), picksRef.current)
-                : content.trim(),
-            };
+          : { id: post.id, content: content.trim() };
       await update.mutateAsync(patch);
       toast({ title: isTime ? "Rescheduled" : "Caption updated" });
-      captionHashtags.reset();
       onOpenChange(false);
     } catch (e: any) {
       toast({
@@ -132,36 +98,18 @@ export default function EditScheduledPostDialog({
             disabled={update.isPending}
           />
         ) : (
-          <div className="relative">
-            <Textarea
-              ref={captionRef}
-              value={content}
-              onChange={(e) => {
-                setContent(e.target.value.slice(0, 2200));
-                captionHashtags.refresh();
-              }}
-              onClick={captionHashtags.refresh}
-              onKeyUp={captionHashtags.refresh}
-              onKeyDown={captionHashtags.onKeyDown}
-              rows={6}
-              placeholder="Write your caption…"
-              aria-label="Caption" /* F-D3-10: a placeholder is not a label */
-              disabled={update.isPending}
-            />
-            {/* INLINE, so the dialog grows and the footer moves down.
-                Measured at 360px: floating the list downward covered Cancel and
-                Save; floating it upward covered the dialog title and its close
-                button. Taking real space is the only placement here that hides
-                no control at all. */}
-            <HashtagSuggestions
-              open={captionHashtags.open}
-              suggestions={captionHashtags.suggestions}
-              focusIdx={captionHashtags.focusIdx}
-              onFocusIdx={captionHashtags.setFocusIdx}
-              onPick={captionHashtags.pick}
-              placement="inline"
-            />
-          </div>
+          <TextComposer
+            variant="caption"
+            value={content}
+            onChange={setContent}
+            onSubmit={() => {}}
+            placeholder="Write your caption…"
+            ariaLabel="Caption" /* F-D3-10: a placeholder is not a label */
+            disabled={update.isPending}
+            maxLength={2200}
+            maxHeightPx={240}
+            listPlacement="inline" /* measured at 360px: floating covered Save or the title; inline hides nothing */
+          />
         )}
 
         <DialogFooter>

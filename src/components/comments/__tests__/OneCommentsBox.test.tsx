@@ -149,7 +149,7 @@ describe("bug 3 — the post box and the ad box are ONE box", () => {
 
   it("the ad's placeholder names the ad the way its header does", async () => {
     const box = await drawAd();
-    expect(within(box).getByPlaceholderText(/^Add a comment for Hideaway/)).toBeInTheDocument();
+    expect(within(box).getByRole("textbox", { name: /^Add a comment for Hideaway/ })).toBeInTheDocument();
     // …and its search row says which ad these comments belong to, as a post's says which post.
     expect(within(box).getByRole("button", { name: /search/i })).toHaveTextContent("Stay by the lake");
   });

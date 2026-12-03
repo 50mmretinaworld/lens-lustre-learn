@@ -4,6 +4,7 @@
  * member list (the owner can add friends and remove members) or leaves the group.
  * The 1:1 chat keeps its own screen (ChatPane); MessagesRoutes picks this one when the chat's kind is "group".
  */
+import TextComposer from "@/components/composer/TextComposer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
@@ -189,11 +190,16 @@ export default function GroupChatPane({ conversationId, onBack }: { conversation
       <div className={MSG.composerWrap}>
         {error && <p role="alert" className="mb-1.5 px-2 text-xs font-medium text-destructive" data-testid="group-error">{error}</p>}
         <div className={MSG.composerPill}>
-          <textarea
-            value={text} onChange={(e) => { setText(e.target.value); live.notifyTyping(e.target.value.trim().length > 0); }} rows={1} maxLength={4000}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void sendNow(); } }}
-            placeholder={t("messages.placeholder", "Message…")} aria-label={t("messages.placeholder", "Message…")} data-testid="group-input"
-            className={`${MSG.composerInput} pl-2.5`}
+          {/* THE ONE TEXT BOX (Owner 3 Dec "like Meta") — the same box as 1:1 chat, comments and posts. */}
+          <TextComposer
+            variant="message"
+            value={text}
+            onChange={(v) => { setText(v.slice(0, 4000)); live.notifyTyping(v.trim().length > 0); }}
+            onSubmit={() => void sendNow()}
+            placeholder={t("messages.placeholder", "Message…")}
+            maxLength={4000}
+            testId="group-input"
+            className="pl-1"
           />
           <button type="button" onClick={() => void sendNow()} disabled={!text.trim() || send.isPending} aria-label={t("messages.send", "Send")} data-testid="group-send"
             className={MSG.sendBtn}>

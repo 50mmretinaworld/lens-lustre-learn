@@ -114,6 +114,9 @@ export default defineConfig(({ mode }) => ({
           "vendor-react-markdown": ["react-markdown"],
           "vendor-react": ["react", "react-dom", "react-router-dom"],
           "vendor-query": ["@tanstack/react-query", "@tanstack/query-core"],
+          // THE ONE TEXT BOX (TextComposer, Owner 3 Dec "like Meta"): the editor loads only with a
+          // screen that has the box, in its own cacheable file, never inside one screen's chunk.
+          "vendor-lexical": ["lexical", "@lexical/react/LexicalComposer", "@lexical/react/LexicalComposerContext", "@lexical/react/LexicalPlainTextPlugin", "@lexical/react/LexicalContentEditable", "@lexical/react/LexicalErrorBoundary", "@lexical/react/LexicalHistoryPlugin", "@lexical/react/LexicalTypeaheadMenuPlugin"],
         },
       },
     },

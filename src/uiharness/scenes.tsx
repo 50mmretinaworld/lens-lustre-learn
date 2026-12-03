@@ -20,8 +20,7 @@ import ProfilePostGrid from "@/components/profile/ProfilePostGrid";
 import ImageCropModal from "@/components/admin/ImageCropModal";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import PostComposerPreview from "@/components/post/PostComposerPreview";
-import HashtagSuggestions from "@/components/post/HashtagSuggestions";
-import MentionInput from "@/components/MentionInput";
+import TextComposer from "@/components/composer/TextComposer";
 import CommentThread, { type ThreadComment } from "@/components/comments/CommentThread";
 import CommentComposer from "@/components/comments/CommentComposer";
 import { useReplyTarget } from "@/components/comments/replyTarget";
@@ -266,7 +265,7 @@ function CommentComposerHarness() {
       <p className="px-4 pb-2 text-xs uppercase tracking-widest text-primary">Comment composer</p>
       <div className="flex items-start gap-2 border-t border-border/60 px-3 py-2">
         <div className="mt-1 h-8 w-8 shrink-0 rounded-full bg-muted" />
-        <MentionInput value={value} onChange={setValue} onSubmit={() => {}} placeholder="Write a comment..." />
+        <TextComposer value={value} onChange={setValue} onSubmit={() => {}} placeholder="Write a comment..." />
       </div>
     </div>
   );
@@ -789,23 +788,7 @@ export const SCENES: Record<string, () => JSX.Element> = {
       <div className="relative">
         {/* aria-label mirrors the product caption box (F-D3-10); a bare
             Textarea here was the axe `label` finding on all 4 hashtag scenes. */}
-        <Textarea
-          aria-label="Caption"
-          value="morning light on the bridge #50mm"
-          readOnly
-          rows={3}
-          className="min-h-[120px] resize-none rounded-2xl border-0 bg-muted/30 px-3 py-2.5 text-base"
-        />
-        <HashtagSuggestions
-          open
-          focusIdx={0}
-          onFocusIdx={() => {}}
-          onPick={() => {}}
-          suggestions={[
-            { tag: "50mmretinaworld", display_tag: "50mmRetinaWorld", unique_user_count: 1, post_count: 11 },
-            { tag: "50mmretina", display_tag: "50mmRetina", unique_user_count: 1, post_count: 6 },
-          ]}
-        />
+        <TextComposer variant="caption" value="morning light on the bridge #50mm" onChange={() => {}} onSubmit={() => {}} ariaLabel="Caption" />
       </div>
     </div>
   ),
@@ -819,18 +802,7 @@ export const SCENES: Record<string, () => JSX.Element> = {
   "hashtag-list-ranked-by-people": () => (
     <div className="min-h-screen bg-background p-4">
       <div className="relative">
-        <Textarea aria-label="Caption" value="entry for the contest #a" readOnly rows={2} className="resize-none bg-muted/30" />
-        <HashtagSuggestions
-          open
-          focusIdx={1}
-          onFocusIdx={() => {}}
-          onPick={() => {}}
-          suggestions={[
-            { tag: "aug_gallerycontest2026", display_tag: "Aug_GalleryContest2026", unique_user_count: 13, post_count: 24 },
-            { tag: "artofphotography", display_tag: "ArtOfPhotography", unique_user_count: 1, post_count: 2 },
-            { tag: "a_very_long_hashtag_that_should_truncate_rather_than_push_the_counts_off", display_tag: "A_Very_Long_Hashtag_That_Should_Truncate_Rather_Than_Push_The_Counts_Off", unique_user_count: 1, post_count: 1 },
-          ]}
-        />
+        <TextComposer variant="caption" value="entry for the contest #a" onChange={() => {}} onSubmit={() => {}} ariaLabel="Caption" />
       </div>
     </div>
   ),
@@ -848,18 +820,7 @@ export const SCENES: Record<string, () => JSX.Element> = {
         <DialogContent className="sm:max-w-[520px]">
           <DialogTitle>Edit caption</DialogTitle>
           <div>
-            <Textarea aria-label="Caption" value="rescheduled for sunrise #stre" readOnly rows={6} className="resize-none" />
-            <HashtagSuggestions
-              open
-              placement="inline"
-              focusIdx={0}
-              onFocusIdx={() => {}}
-              onPick={() => {}}
-              suggestions={[
-                { tag: "streetphotography", display_tag: "StreetPhotography", unique_user_count: 2, post_count: 3 },
-                { tag: "streetlife", display_tag: "StreetLife", unique_user_count: 1, post_count: 1 },
-              ]}
-            />
+            <TextComposer variant="caption" value="rescheduled for sunrise #stre" onChange={() => {}} onSubmit={() => {}} ariaLabel="Caption" listPlacement="inline" />
           </div>
           <DialogFooter>
             <Button variant="ghost">Cancel</Button>
@@ -887,18 +848,7 @@ export const SCENES: Record<string, () => JSX.Element> = {
     <div className="min-h-screen bg-background p-3">
       <div className="space-y-2">
         <div>
-          <Textarea aria-label="Caption" value="reworking this caption #stre" readOnly className="min-h-[80px] resize-none text-[13px]" />
-          <HashtagSuggestions
-            open
-            placement="inline"
-            focusIdx={0}
-            onFocusIdx={() => {}}
-            onPick={() => {}}
-            suggestions={[
-              { tag: "streetphotography", display_tag: "StreetPhotography", unique_user_count: 2, post_count: 3 },
-              { tag: "streetlife", display_tag: "StreetLife", unique_user_count: 1, post_count: 1 },
-            ]}
-          />
+          <TextComposer variant="caption" value="reworking this caption #stre" onChange={() => {}} onSubmit={() => {}} ariaLabel="Caption" listPlacement="inline" />
         </div>
         <div className="flex items-center justify-end gap-2">
           <button className="min-h-11 rounded-md border border-border px-4 text-[11px] uppercase tracking-wider text-muted-foreground">

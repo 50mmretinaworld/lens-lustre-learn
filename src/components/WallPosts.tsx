@@ -1,4 +1,7 @@
-import { useEffect, useLayoutEffect, useState, useCallback, useRef, useMemo, lazy, Suspense } from "react";
+// THE ONE TEXT BOX, loaded on demand (this screen is in the first download)
+import TextComposer from "@/components/composer/LazyTextComposer";
+import type { TextComposerHandle } from "@/components/composer/TextComposer";
+import { useEffect, useState, useCallback, useRef, useMemo, lazy, Suspense } from "react";
 import PendingPhotoPosts from "@/components/upload/PendingPhotoPosts";
 import { noNetworkForPost, OFFLINE_NOT_SENT } from "@/lib/upload/offlineCompose";
 import { isNetworkError } from "@/lib/offline/retryPolicy";
@@ -61,10 +64,6 @@ import { featuredFirst } from "@/lib/premium/featuredRead";
 import WallViewToggle, { type WallView } from "@/components/profile/WallViewToggle";
 import { useFeedRealtime } from "@/hooks/feed/useRealtimeFeed";
 import { reportClientError, memberFacingMessage, memberFacingFailure, describeThrown } from "@/lib/reportClientError";
-import { useCaptionMentions } from "@/hooks/feed/useCaptionMentions";
-import { useCaptionHashtags } from "@/hooks/feed/useCaptionHashtags";
-import HashtagSuggestions from "@/components/post/HashtagSuggestions";
-import GroupMentionRow from "@/components/GroupMentionRow";
 import { PostAudienceChooser, type Privacy as AudiencePrivacy } from "@/components/post/PostAudienceChooser";
 import { logger, newCorrelationId } from "@/lib/logger";
 import {
@@ -287,8 +286,8 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
    * so a name picked on the app would have posted as plain text. One ref keeps
    * one list of picks, which is the thing that has to stay whole.
    */
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const highlightRef = useRef<HTMLDivElement>(null);
+  /** THE ONE TEXT BOX's handle — one box on whichever step shows the caption (web or app). */
+  const composerRef = useRef<TextComposerHandle>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [pendingTags, setPendingTags] = useState<PendingTag[]>([]);
   const [tagModalOpen, setTagModalOpen] = useState(false);
@@ -632,69 +631,6 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
   const createDraftMut = useCreateDraft();
   const updateDraftMut = useUpdateDraft();
   const publishDraftMut = usePublishDraft();
-  // Mentions in the caption — 1053 headline item. See the hook's header for
-  // why the plain <Textarea> stays and mentions layer on top of it.
-  const captionMentions = useCaptionMentions({
-    textareaRef,
-    value: newContent,
-    setValue: setNewContent,
-  });
-  // Hashtags in the caption — owner, 2026-08-16, "Post Section Only".
-  // ONE instance, on the shared caption ref above. `enabled` keeps the two
-  // dropdowns mutually exclusive: if the member is mid-@mention, the hashtag
-  // list stays shut rather than stacking on top of it.
-  const captionHashtags = useCaptionHashtags({
-    textareaRef,
-    value: newContent,
-    setValue: setNewContent,
-    enabled: !captionMentions.open,
-  });
-  /**
-   * THE @MENTION LIST, DRAWN ONCE AND USED BY BOTH CAPTION BOXES.
-   *
-   * It was written inline under the web composer's textarea and existed
-   * nowhere else, which is half of why the app never showed it. Hoisted to a
-   * single value rather than copied: the same rule the owner set on
-   * 2026-08-15 after a post rendered two different ways — if two screens draw
-   * the same thing, they draw it with the same code or they drift apart.
-   *
-   * Instagram places caption suggestions in a list under the text box, so we
-   * do too. Buttons use onPointerDown (not onClick): a tap must win the race
-   * with the textarea's blur, the same Android-WebView rule already recorded
-   * in MentionInput.tsx and GlobalSearch.tsx.
-   */
-  const mentionList = captionMentions.open ? (
-    <div className="absolute top-full left-0 right-0 mt-1 z-30 rounded-lg border border-border bg-popover shadow-lg overflow-hidden">
-      {captionMentions.suggestions.map((s, i) => (
-        <button
-          key={s.id}
-          type="button"
-          onPointerDown={(e) => {
-            e.preventDefault();
-            captionMentions.pick(s);
-          }}
-          onMouseEnter={() => captionMentions.setFocusIdx(i)}
-          className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm ${i === captionMentions.focusIdx ? "bg-accent" : ""}`}
-        >
-          {s.group ? (
-            <GroupMentionRow display={s.display} hint={s.hint} id={s.id} usedUp={s.usedUp} />
-          ) : (
-            <>
-              {s.avatar_url ? (
-                <img src={s.avatar_url} alt="" loading="lazy" className="h-7 w-7 rounded-full object-cover" />
-              ) : (
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
-                  {(s.display || "?")[0]?.toUpperCase()}
-                </div>
-              )}
-              <span className="font-medium">{s.display}</span>
-            </>
-          )}
-        </button>
-      ))}
-    </div>
-  ) : null;
-
   const createScheduled = useCreateScheduledPost();
   // Infinite scroll handled by <InfiniteScrollSentinel /> below.
 
@@ -1115,7 +1051,7 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
       );
 
       const payload = {
-        content: captionMentions.convert(newContent.trim()),
+        content: newContent.trim(),
         media_ids: mediaIds,
         image_url: urls[0] ?? null,
         image_urls: urls,
@@ -1158,10 +1094,8 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
   /** Load a draft back into the composer. Reading is not writing: no upload. */
   const resumeDraft = (d: PostDraft) => {
     setDraftId(d.id);
-    // A tag in the draft is opened as "@Name" (profile name), never as @[Name](id).
-    const savedText = d.content ?? "";
-    setNewContent(savedText.includes("@[") ? "" : savedText);
-    if (savedText.includes("@[")) void captionMentions.load(savedText).then(setNewContent);
+    // A tag in the draft opens as a whole tag chip in THE ONE TEXT BOX, never as @[Name](id).
+    setNewContent(d.content ?? "");
     setPostCategories(d.categories ?? []);
     setNewPrivacy((d.privacy as Privacy) ?? "public");
     setExcludeFromSearch(!!d.indexing_disabled);
@@ -1184,8 +1118,6 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
       setResumedUrls([]);
       setResumedThumbs([]);
       setNewContent("");
-      captionMentions.reset();
-      captionHashtags.reset();
       setPostCategories([]);
       setPendingTags([]);
       setExcludeFromSearch(false);
@@ -1236,7 +1168,7 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
       await createPhotoJob({
         id, userId: user.id, files: selectedImages, addToStory,
         post: {
-          content: captionMentions.convert(newContent.trim()), privacy: newPrivacy,
+          content: newContent.trim(), privacy: newPrivacy,
           categories: postCategories, indexingDisabled: excludeFromSearch,
         },
         ...(camera.length > 0 ? { camera } : {}),
@@ -1246,8 +1178,6 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
     }
     // On the device now: the composer is free, the post finishes on its own.
     setNewContent("");
-    captionMentions.reset();
-    captionHashtags.reset();
     setExcludeFromSearch(false);
     setAddToStory(STORY_RULES.addToStoryByDefault);
     setPostCategories([]);
@@ -1410,7 +1340,7 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
           await createScheduled.mutateAsync({
             // Picked @mentions become @[Name](id) markup — the same format
             // comments store, rendered by RichContentRenderer.
-            content: captionMentions.convert(newContent.trim()),
+            content: newContent.trim(),
             // Registered now: the publisher runs hours later with no member.
             media_ids: await registerAllOrNone(
               uploadedUrls.map((url, i) => ({
@@ -1437,8 +1367,6 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
           });
           toast({ title: "Post scheduled", description: `Will publish at ${scheduleAt.toLocaleString()}` });
           setNewContent("");
-          captionMentions.reset();
-          captionHashtags.reset();
           setExcludeFromSearch(false);
           setAddToStory(STORY_RULES.addToStoryByDefault);
           setScheduleAt(null);
@@ -1480,7 +1408,7 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
           thumbnailUrl: uploadedThumbs[i],
           stored: uploadedStored[i] ?? null,
         })),
-        content: captionMentions.convert(newContent.trim()),
+        content: newContent.trim(),
         privacy: newPrivacy,
         categories: postCategories,
         indexingDisabled: excludeFromSearch,
@@ -1515,7 +1443,7 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
         const legacy = await supabase.from("posts").insert({
           user_id: user.id,
           // Picked @mentions become @[Name](id) markup (see useCaptionMentions).
-          content: captionMentions.convert(newContent.trim()),
+          content: newContent.trim(),
           privacy: newPrivacy,
           // Always present: createPost refuses to run without at least one photo
           // (see the ruling at the top of createPost). This is the first of them.
@@ -1615,8 +1543,6 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
           }
         }
         setNewContent("");
-        captionMentions.reset();
-        captionHashtags.reset();
         setExcludeFromSearch(false);
         setAddToStory(STORY_RULES.addToStoryByDefault);
         setPostCategories([]);
@@ -1816,60 +1742,6 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
     patchWallPost(postId, () => ({ content: newContent }));
   }, [patchWallPost]);
 
-  // ── Highlight overlay sync ────────────────────────────────────────────
-  // Mirror the Textarea's exact computed text metrics onto the overlay so
-  // the yellow highlight aligns pixel-perfectly on every browser, zoom
-  // level, and responsive width. Re-runs on:
-  //   • content change (re-wrap)
-  //   • textarea resize (ResizeObserver — width, font-size via media query, zoom)
-  //   • textarea scroll (rAF-throttled scroll sync, both axes)
-  //   • window resize (zoom fallback for browsers w/o RO font reactivity)
-  useLayoutEffect(() => {
-    const ta = textareaRef.current;
-    const hl = highlightRef.current;
-    if (!ta || !hl) return;
-
-    const sync = () => {
-      const cs = window.getComputedStyle(ta);
-      // Copy every property that affects glyph layout.
-      const props = [
-        "fontFamily", "fontSize", "fontWeight", "fontStyle", "fontVariant",
-        "fontStretch", "lineHeight", "letterSpacing", "wordSpacing",
-        "textTransform", "textIndent", "tabSize", "whiteSpace", "wordBreak",
-        "overflowWrap", "paddingTop", "paddingRight", "paddingBottom",
-        "paddingLeft", "borderTopWidth", "borderRightWidth",
-        "borderBottomWidth", "borderLeftWidth", "boxSizing",
-      ] as const;
-      for (const p of props) hl.style[p as any] = cs[p as any];
-      // Match the textarea's exact box so wrap columns are identical.
-      hl.style.width = `${ta.clientWidth + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)}px`;
-      hl.style.height = `${ta.clientHeight + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)}px`;
-    };
-
-    let rafId = 0;
-    const onScroll = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        if (!textareaRef.current || !highlightRef.current) return;
-        highlightRef.current.scrollTop = textareaRef.current.scrollTop;
-        highlightRef.current.scrollLeft = textareaRef.current.scrollLeft;
-      });
-    };
-
-    sync();
-    ta.addEventListener("scroll", onScroll, { passive: true });
-    const ro = new ResizeObserver(sync);
-    ro.observe(ta);
-    window.addEventListener("resize", sync);
-
-    return () => {
-      ta.removeEventListener("scroll", onScroll);
-      ro.disconnect();
-      window.removeEventListener("resize", sync);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [newContent]);
 
 
   return (
@@ -2083,80 +1955,19 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
                       </div>
                     </div>
 
-                    <div className="relative">
-                      {/* Highlight overlay — paints yellow behind chars beyond 2200.
-                          Font metrics MUST exactly match the Textarea (font-family,
-                          size, line-height, letter-spacing, padding, border) or the
-                          highlight drifts off the lines. aria-hidden +
-                          pointer-events-none so it never blocks typing. */}
-                      {newContent.length > 2200 && (
-                        <div
-                          ref={highlightRef}
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-2xl pointer-events-none overflow-hidden text-transparent bg-muted/50"
-                        >
-                          <span>{newContent.slice(0, 2200)}</span>
-                          <span
-                            style={{
-                              backgroundColor: "hsl(54 95% 62% / 0.55)",
-                              borderRadius: "2px",
-                              boxDecorationBreak: "clone",
-                              WebkitBoxDecorationBreak: "clone",
-                            } as React.CSSProperties}
-                          >
-                            {newContent.slice(2200)}
-                          </span>
-                          {"\n"}
-                        </div>
-                      )}
-                      <Textarea
-                        ref={textareaRef}
-                        value={newContent}
-                        onChange={(e) => {
-                          setNewContent(e.target.value);
-                          const el = e.currentTarget;
-                          el.style.height = "auto";
-                          el.style.height = Math.min(el.scrollHeight, 440) + "px";
-                          captionMentions.refresh();
-                          captionHashtags.refresh();
-                        }}
-                        // Caret can move without the text changing (clicks, arrow
-                        // keys) — the @-dropdown must follow the caret, not the text.
-                        onClick={() => {
-                          captionMentions.refresh();
-                          captionHashtags.refresh();
-                        }}
-                        onKeyUp={() => {
-                          captionMentions.refresh();
-                          captionHashtags.refresh();
-                        }}
-                        // Mentions get first refusal. Its handler returns
-                        // immediately unless its own list is open, and the
-                        // hashtag hook is disabled while that list is open, so
-                        // exactly one of the two can ever consume a key.
-                        onKeyDown={(e) => {
-                          captionMentions.onKeyDown(e);
-                          captionHashtags.onKeyDown(e);
-                        }}
-                        placeholder={t("composer.placeholder")}
-                        // F-D3-10: a placeholder vanishes on the first keystroke; the name must not.
-                        aria-label={t("composer.captionLabel", "Caption")}
-                        className={`relative resize-none rounded-2xl border-0 px-3 py-2.5 text-base focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground/60 min-h-[120px] max-h-[280px] overflow-y-auto ${newContent.length > 2200 ? "bg-transparent" : "bg-transparent"}`}
-                        rows={3}
-                      />
-
-                      {mentionList}
-
-                      {/* #hashtag list — same anchor, same tap rule. Only one
-                          of the two can be open at a time (see `enabled`). */}
-                      <HashtagSuggestions
-                        open={captionHashtags.open}
-                        suggestions={captionHashtags.suggestions}
-                        focusIdx={captionHashtags.focusIdx}
-                        onFocusIdx={captionHashtags.setFocusIdx}
-                        onPick={captionHashtags.pick}
-                      />
-                    </div>
+                    {/* THE ONE TEXT BOX (Owner 3 Dec "like Meta"): tags as blocks, #/@ lists,
+                        text past 2200 highlighted in place — one layer, nothing to drift. */}
+                    <TextComposer
+                      ref={composerRef}
+                      variant="caption"
+                      value={newContent}
+                      onChange={setNewContent}
+                      onSubmit={() => {}}
+                      placeholder={t("composer.placeholder")}
+                      ariaLabel={t("composer.captionLabel", "Caption")}
+                      maxLength={2200}
+                      maxHeightPx={280}
+                    />
 
                     {/* No running counter (owner, 2026-08-04: "Don't show it
                         anywhere"). The line appears ONLY over the limit, where Post
@@ -2330,41 +2141,17 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
                             against whichever ancestor happens to be positioned
                             — which on this screen is the scrolling sheet, and
                             the list would sit somewhere else entirely. */}
-                        <div className="relative">
-                          <Textarea
-                            ref={textareaRef}
-                            value={newContent}
-                            onChange={(e) => {
-                              setNewContent(e.target.value);
-                              captionMentions.refresh();
-                              captionHashtags.refresh();
-                            }}
-                            onClick={() => {
-                              captionMentions.refresh();
-                              captionHashtags.refresh();
-                            }}
-                            onKeyUp={() => {
-                              captionMentions.refresh();
-                              captionHashtags.refresh();
-                            }}
-                            onKeyDown={(e) => {
-                              captionMentions.onKeyDown(e);
-                              captionHashtags.onKeyDown(e);
-                            }}
-                            placeholder={t("post.caption", "Add a caption…")}
-                            aria-label={t("composer.captionLabel", "Caption")}
-                            className="min-h-[72px] resize-none border-0 bg-transparent px-0 text-base focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground/60"
-                            rows={2}
-                          />
-                          {mentionList}
-                          <HashtagSuggestions
-                            open={captionHashtags.open}
-                            suggestions={captionHashtags.suggestions}
-                            focusIdx={captionHashtags.focusIdx}
-                            onFocusIdx={captionHashtags.setFocusIdx}
-                            onPick={captionHashtags.pick}
-                          />
-                        </div>
+                        <TextComposer
+                          ref={composerRef}
+                          variant="caption"
+                          value={newContent}
+                          onChange={setNewContent}
+                          onSubmit={() => {}}
+                          placeholder={t("post.caption", "Add a caption…")}
+                          ariaLabel={t("composer.captionLabel", "Caption")}
+                          maxLength={2200}
+                          maxHeightPx={440}
+                        />
                         {newContent.length > 2200 && (
                           <div className="pb-1 text-right text-[10px] font-semibold tabular-nums text-destructive">
                             {newContent.length - 2200} over the 2200 limit

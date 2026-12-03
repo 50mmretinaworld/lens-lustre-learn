@@ -33,26 +33,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 /**
- * react-mentions needs layout to position its overlay; the sentence under the
- * box and the attribute on the field are what is under test, so the library is
- * replaced by a plain textarea that forwards the props this file asserts on.
+ * The REAL box is drawn (TextComposer, Lexical — no stand-in): the attribute on
+ * the editable field and the absence of a hint sentence are what is under test.
  */
-vi.mock("react-mentions", () => ({
-  MentionsInput: ({ children: _children, ...props }: Record<string, unknown>) => (
-    <textarea
-      data-testid="field"
-      placeholder={props.placeholder as string}
-      enterKeyHint={props.enterKeyHint as never}
-      autoCapitalize={props.autoCapitalize as string}
-      value={props.value as string}
-      onChange={() => {}}
-    />
-  ),
-  Mention: () => null,
-}));
 vi.mock("@/lib/profilesPublic", () => ({ profilesPublic: () => ({ select: () => ({ ilike: () => ({ limit: async () => ({ data: [] }) }) }) }) }));
 
-import MentionInput from "@/components/MentionInput";
+import MentionInput from "@/components/composer/TextComposer"; // the ONE text box (Lexical)
 
 /** Point the media query at a finger or at a mouse, the way the code asks it. */
 const setPointer = (coarse: boolean) => {
@@ -81,7 +67,7 @@ beforeEach(() => setPointer(false));
 describe("on a desktop, where Enter really does post", () => {
   it("labels the key 'send' — inert on a desktop, but true", () => {
     draw();
-    expect(screen.getByTestId("field")).toHaveAttribute("enterkeyhint", "send");
+    expect(screen.getByRole("textbox")).toHaveAttribute("enterkeyhint", "send");
   });
 });
 
@@ -89,7 +75,7 @@ describe("on a touch device, where Enter inserts a line", () => {
   it("labels the key 'enter', because 'send' would lie about what it does", () => {
     setPointer(true);
     draw();
-    expect(screen.getByTestId("field")).toHaveAttribute("enterkeyhint", "enter");
+    expect(screen.getByRole("textbox")).toHaveAttribute("enterkeyhint", "enter");
   });
 });
 

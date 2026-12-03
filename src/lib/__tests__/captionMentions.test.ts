@@ -9,8 +9,8 @@
  *     because tagging the wrong member is worse than tagging nobody.
  *  2. The stored markup is byte-identical in format to what comments store,
  *     so RichContentRenderer / Caption.tsx render it with zero changes.
- *  3. The composer keeps its plain <Textarea> (the over-limit highlight and
- *     auto-grow are owner-approved) — mentions layer on top via the hook.
+ *  3. (3 Dec 2026) The composer is now THE ONE TEXT BOX (TextComposer); these pure helpers
+ *     stay for src/lib/editableMemberText.ts (TranslateBar sends plain @Name text).
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
@@ -104,44 +104,5 @@ describe("activeMentionQuery — when the dropdown may open", () => {
 
   it("no @ before the caret → null", () => {
     expect(activeMentionQuery("plain text", 5)).toBeNull();
-  });
-});
-
-describe("the composer is wired, the textarea is kept", () => {
-  const wall = readFileSync(
-    join(__dirname, "..", "..", "components", "WallPosts.tsx"),
-    "utf8",
-  );
-
-  it("WallPosts converts at EVERY submit site (post + schedule + save draft)", () => {
-    // Was two — post and schedule. Stage C added a third: saving a draft must
-    // store the SAME @[Name](id) markup, or a mention typed before saving would
-    // come back as plain text on resume and publish without its link.
-    //
-    // A FOURTH landed on 2026-08-20 with the Phase 2 media write path: the
-    // immediate publish now goes through `post_publish_with_media` first and
-    // falls back to the legacy `posts` insert. BOTH must convert, or the same
-    // caption publishes with working mentions or dead plain text depending on
-    // whether a verification endpoint happened to be up — which is exactly the
-    // kind of difference nobody would think to look for.
-    expect(wall).toContain("useCaptionMentions");
-    const conversions = wall.match(/captionMentions\.convert\(newContent\.trim\(\)\)/g) || [];
-    // S5-b: a fifth — the resumable photo job converts before it stores the caption.
-    expect(conversions.length).toBe(5);
-  });
-
-  it("the plain Textarea (with its over-limit overlay) survives — mentions did not replace it", () => {
-    expect(wall).toContain("<Textarea");
-    expect(wall).toContain("delete the highlighted text");
-  });
-
-  it("picks are forgotten when the caption is cleared after posting", () => {
-    const resets = wall.match(/captionMentions\.reset\(\)/g) || [];
-    expect(resets.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it("the dropdown taps use onPointerDown (Android WebView rule)", () => {
-    expect(wall).toContain("captionMentions.pick(s)");
-    expect(wall.slice(wall.indexOf("captionMentions.open"))).toContain("onPointerDown");
   });
 });

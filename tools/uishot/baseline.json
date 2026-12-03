@@ -7663,120 +7663,11 @@
       "options": null
     }
   ],
-  "hashtag-list-below-box--android-360": [
-    {
-      "path": "textarea.flex.w-full",
-      "w": 328,
-      "h": 120,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 326,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 326,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    }
-  ],
-  "hashtag-list-below-box--iphone-390": [
-    {
-      "path": "textarea.flex.w-full",
-      "w": 358,
-      "h": 120,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 356,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 356,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    }
-  ],
-  "hashtag-list-below-box--desktop-1280": [
-    {
-      "path": "textarea.flex.w-full",
-      "w": 1248,
-      "h": 120,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 1246,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 1246,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    }
-  ],
-  "hashtag-list-below-box--app-360": [
-    {
-      "path": "textarea.flex.w-full",
-      "w": 328,
-      "h": 120,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 326,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 326,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    }
-  ],
+  "hashtag-list-below-box--android-360": [],
+  "hashtag-list-below-box--iphone-390": [],
+  "hashtag-list-below-box--desktop-1280": [],
+  "hashtag-list-below-box--app-360": [],
   "hashtag-list-in-dialog--android-360": [
-    {
-      "path": "textarea.flex.min-h-[80px]",
-      "w": 310,
-      "h": 138,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 308,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 308,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
     {
       "path": "button.inline-flex.items-center",
       "w": 310,
@@ -7801,27 +7692,6 @@
   ],
   "hashtag-list-in-dialog--iphone-390": [
     {
-      "path": "textarea.flex.min-h-[80px]",
-      "w": 340,
-      "h": 138,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 338,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 338,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
       "path": "button.inline-flex.items-center",
       "w": 340,
       "h": 40,
@@ -7845,36 +7715,15 @@
   ],
   "hashtag-list-in-dialog--desktop-1280": [
     {
-      "path": "textarea.flex.min-h-[80px]",
-      "w": 470,
-      "h": 138,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 468,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 468,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
       "path": "button.inline-flex.items-center",
-      "w": 76,
+      "w": 78,
       "h": 40,
       "reachable": true,
       "options": null
     },
     {
       "path": "button.inline-flex.items-center",
-      "w": 64,
+      "w": 65,
       "h": 40,
       "reachable": true,
       "options": null
@@ -7888,27 +7737,6 @@
     }
   ],
   "hashtag-list-in-dialog--app-360": [
-    {
-      "path": "textarea.flex.min-h-[80px]",
-      "w": 310,
-      "h": 138,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 308,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 308,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
     {
       "path": "button.inline-flex.items-center",
       "w": 310,
@@ -7933,36 +7761,15 @@
   ],
   "hashtag-list-inline-edit--android-360": [
     {
-      "path": "textarea.flex.w-full",
-      "w": 336,
-      "h": 80,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 334,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 334,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
       "path": "button.min-h-11.rounded-md",
-      "w": 71,
+      "w": 73,
       "h": 44,
       "reachable": true,
       "options": null
     },
     {
       "path": "button.min-h-11.rounded-md",
-      "w": 67,
+      "w": 68,
       "h": 44,
       "reachable": true,
       "options": null
@@ -7970,36 +7777,15 @@
   ],
   "hashtag-list-inline-edit--iphone-390": [
     {
-      "path": "textarea.flex.w-full",
-      "w": 366,
-      "h": 80,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 364,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 364,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
       "path": "button.min-h-11.rounded-md",
-      "w": 71,
+      "w": 73,
       "h": 44,
       "reachable": true,
       "options": null
     },
     {
       "path": "button.min-h-11.rounded-md",
-      "w": 67,
+      "w": 68,
       "h": 44,
       "reachable": true,
       "options": null
@@ -8007,36 +7793,15 @@
   ],
   "hashtag-list-inline-edit--desktop-1280": [
     {
-      "path": "textarea.flex.w-full",
-      "w": 1256,
-      "h": 80,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 1254,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 1254,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
       "path": "button.min-h-11.rounded-md",
-      "w": 71,
+      "w": 73,
       "h": 44,
       "reachable": true,
       "options": null
     },
     {
       "path": "button.min-h-11.rounded-md",
-      "w": 67,
+      "w": 68,
       "h": 44,
       "reachable": true,
       "options": null
@@ -8044,161 +7809,24 @@
   ],
   "hashtag-list-inline-edit--app-360": [
     {
-      "path": "textarea.flex.w-full",
-      "w": 336,
-      "h": 80,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 334,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 334,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
       "path": "button.min-h-11.rounded-md",
-      "w": 71,
+      "w": 73,
       "h": 44,
       "reachable": true,
       "options": null
     },
     {
       "path": "button.min-h-11.rounded-md",
-      "w": 67,
+      "w": 68,
       "h": 44,
       "reachable": true,
       "options": null
     }
   ],
-  "hashtag-list-ranked-by-people--android-360": [
-    {
-      "path": "textarea.flex.min-h-[80px]",
-      "w": 328,
-      "h": 80,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 326,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 326,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 326,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    }
-  ],
-  "hashtag-list-ranked-by-people--iphone-390": [
-    {
-      "path": "textarea.flex.min-h-[80px]",
-      "w": 358,
-      "h": 80,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 356,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 356,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 356,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    }
-  ],
-  "hashtag-list-ranked-by-people--desktop-1280": [
-    {
-      "path": "textarea.flex.min-h-[80px]",
-      "w": 1248,
-      "h": 80,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 1246,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 1246,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 1246,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    }
-  ],
-  "hashtag-list-ranked-by-people--app-360": [
-    {
-      "path": "textarea.flex.min-h-[80px]",
-      "w": 328,
-      "h": 80,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 326,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 326,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    },
-    {
-      "path": "button.flex.w-full",
-      "w": 326,
-      "h": 36,
-      "reachable": true,
-      "options": null
-    }
-  ],
+  "hashtag-list-ranked-by-people--android-360": [],
+  "hashtag-list-ranked-by-people--iphone-390": [],
+  "hashtag-list-ranked-by-people--desktop-1280": [],
+  "hashtag-list-ranked-by-people--app-360": [],
   "journey-create-from-feed--android-360": [
     {
       "path": "button.relative.grid",
