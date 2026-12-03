@@ -44,8 +44,9 @@ describe("ONE friend-request answer: Confirm + Reject (central Button)", () => {
 
   it("every screen that accepts a request draws <FriendRequestButtons>", () => {
     const answering = files.filter((f) => f.rel !== ONE && ACCEPTS.test(f.src));
-    // the seven known places — a new one must join the rule, not draw its own
-    expect(answering.map((f) => f.rel).sort()).toEqual([
+    // the known places must all be found (the detector still works); any NEW one must join the rule below
+    const rels = answering.map((f) => f.rel);
+    for (const known of [
       "src/components/FriendFollowActions.tsx",
       "src/components/NotificationBell.tsx",
       "src/components/ReactorFriendAction.tsx",
@@ -53,7 +54,7 @@ describe("ONE friend-request answer: Confirm + Reject (central Button)", () => {
       "src/components/notifications/CentreNotificationRow.tsx",
       "src/pages/Dashboard.tsx",
       "src/pages/Friends.tsx",
-    ]);
+    ]) expect(rels).toContain(known);
     const without = answering.filter((f) => !/<FriendRequestButtons\b/.test(f.src)).map((f) => f.rel);
     expect(without, "these screens answer friend requests with their own buttons").toEqual([]);
   });

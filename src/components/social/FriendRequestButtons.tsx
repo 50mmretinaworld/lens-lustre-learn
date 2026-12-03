@@ -21,23 +21,25 @@ export interface FriendRequestButtonsProps {
   size?: "compact" | "default";
   /** inside a link or a clickable row: the tap must not also open the row */
   stopPropagation?: boolean;
+  /** share a row of equal buttons (profile actions): the pair fills its slot, each button half */
+  fill?: boolean;
   className?: string;
 }
 
 export default function FriendRequestButtons({
-  onConfirm, onReject, busy = false, name, size = "default", stopPropagation = false, className = "",
+  onConfirm, onReject, busy = false, name, size = "default", stopPropagation = false, fill = false, className = "",
 }: FriendRequestButtonsProps) {
   const { t } = useI18n();
   const confirm = t("dash.accept", "Confirm");
   const reject = t("dash.decline", "Reject");
   const who = name?.trim() ? ` ${name.trim()}` : "";
-  const sizeCls = size === "compact" ? "h-8 px-3 text-xs" : "h-9 px-4";
+  const sizeCls = `${size === "compact" ? "h-8 px-3 text-xs" : "h-9 px-4"}${fill ? " min-w-0 flex-1 basis-0" : ""}`;
   const run = (fn: () => void | Promise<void>) => (e: React.MouseEvent) => {
     if (stopPropagation) { e.preventDefault(); e.stopPropagation(); }
     void fn();
   };
   return (
-    <div className={`flex shrink-0 items-center gap-2 ${className}`} data-testid="friend-request-buttons">
+    <div className={`flex items-center gap-2 ${fill ? "min-w-0" : "shrink-0"} ${className}`} data-testid="friend-request-buttons">
       <Button type="button" size="sm" className={sizeCls} disabled={busy} onClick={run(onConfirm)}
         aria-label={`${confirm}${who}`} data-testid="friend-request-confirm">
         {confirm}
