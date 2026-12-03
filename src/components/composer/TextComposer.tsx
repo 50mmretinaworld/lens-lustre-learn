@@ -41,6 +41,7 @@ import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
 import { LexicalTypeaheadMenuPlugin, MenuOption, useBasicTypeaheadTriggerMatch } from "@lexical/react/LexicalTypeaheadMenuPlugin";
 import { Send } from "lucide-react";
 import AutoBadge from "@/components/AutoBadge";
+import OptimizedImage from "@/components/OptimizedImage";
 import GroupMentionRow from "@/components/GroupMentionRow";
 import { TagNode, $createTagNode, $isTagNode } from "@/components/composer/TagNode";
 import { piecesToStored, storedToPieces, type ComposerPiece } from "@/lib/composerMarkup";
@@ -212,7 +213,7 @@ function TagMenu({ editorBox }: { editorBox: React.RefObject<HTMLDivElement | nu
                   <GroupMentionRow id={o.id} display={o.name} hint={o.hint} usedUp={o.usedUp} />
                 ) : (
                   <div className="flex min-w-0 items-center gap-2.5">
-                    {o.avatar ? <img src={o.avatar} alt="" className="h-7 w-7 rounded-full object-cover" loading="lazy" />
+                    {o.avatar ? <OptimizedImage src={o.avatar} alt="" className="h-7 w-7 rounded-full object-cover" />
                       : <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">{(o.name || "?")[0]?.toUpperCase()}</div>}
                     <span className="truncate font-medium">{o.name}</span>
                     <AutoBadge userId={o.id} only="verified" />
