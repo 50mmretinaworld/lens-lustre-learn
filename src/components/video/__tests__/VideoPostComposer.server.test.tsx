@@ -39,6 +39,7 @@ vi.mock("@/lib/video/startOnServer", () => ({ startOnServer: (i: unknown, d: unk
 
 import VideoPostComposer from "../VideoPostComposer";
 import { readVideoFacts } from "@/lib/video/limits";
+import { setComposerText } from "@/test/composerTestUtils";
 
 beforeEach(() => {
   setting = "server"; answer = { kind: "started", jobId: "j1" }; startOnServer.mockClear(); createJob.mockClear();
@@ -59,7 +60,7 @@ describe("VideoPostComposer · server conversion", () => {
     expect(screen.getByTestId("video-server-note").textContent).toMatch(/once the upload reaches 100% you can close this page/);
     expect(screen.queryByTestId("video-cover")).toBeNull();
     expect(screen.queryByText("Remove sound")).toBeNull();
-    fireEvent.change(screen.getByRole("textbox", { name: /Say something/ }), { target: { value: "  Sunset  " } });
+    await setComposerText(await screen.findByRole("textbox", { name: /Say something/ }, { timeout: 15000 }), "  Sunset  "); // the ONE text box loads on demand
     fireEvent.click(screen.getByRole("button", { name: /add category/ }));
     await waitFor(() => expect(postButton().disabled).toBe(false));
     fireEvent.click(postButton());

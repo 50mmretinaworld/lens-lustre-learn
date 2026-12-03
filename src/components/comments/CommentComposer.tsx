@@ -15,7 +15,7 @@
 import AutoBadge from "@/components/AutoBadge";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import MentionInput from "@/components/MentionInput";
+import TextComposer, { type TextComposerHandle } from "@/components/composer/TextComposer";
 import { REPLY_PREVIEW_MAX, type ReplyTarget } from "@/components/comments/replyTarget";
 import MemberText from "@/components/MemberText";
 import { Avatar } from "@/components/comments/CommentThread";
@@ -99,15 +99,15 @@ const CommentComposer = ({
   onCancelReply,
 }: CommentComposerProps) => {
   const [value, setValue] = useState("");
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<TextComposerHandle | null>(null);
 
   // Reply tapped: the box starts with the answered member's name (a real
   // mention, highlighted, deleted as one piece) and takes the keyboard.
   useEffect(() => {
     if (!replyTo) return;
     setValue(`@[${replyTo.name}](${replyTo.userId}) `);
-    const el = inputRef.current;
-    if (el) requestAnimationFrame(() => { el.focus(); const end = el.value.length; el.setSelectionRange(end, end); });
+    const box = inputRef.current;
+    if (box) requestAnimationFrame(() => box.focusEnd());
   }, [replyTo]);
 
   if (!currentUserId) return null;
@@ -205,7 +205,7 @@ const CommentComposer = ({
       )}
       <div className="flex items-start gap-2">
         <Avatar src={viewer?.avatar_url} name={viewer?.full_name} size="sm" />
-        <MentionInput
+        <TextComposer
           ref={inputRef}
           value={value}
           onChange={setValue}

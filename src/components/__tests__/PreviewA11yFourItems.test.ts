@@ -247,7 +247,7 @@ describe("item 3 — the comments panel stops clipping once it has finished open
      * reported on 2026-08-31 ("options are hiding not coming in fornt"),
      * reintroduced one stacking context higher.
      */
-    const mentionInput = read("src/components/MentionInput.tsx");
+    const mentionInput = read("src/components/composer/TextComposer.tsx");
     expect(mentionInput).not.toMatch(/suggestionsPortalHost/);
     const lightbox = read("src/components/CompetitionLightbox.tsx");
     expect(lightbox).toMatch(/z-\[100\]/);

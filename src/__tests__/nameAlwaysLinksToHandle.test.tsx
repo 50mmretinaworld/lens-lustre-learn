@@ -84,9 +84,8 @@ const SURFACES: Array<[string, string]> = [
   ["Discover", "src/pages/Discover.tsx"],
   ["Index (home)", "src/pages/Index.tsx"],
   ["Friends", "src/pages/Friends.tsx"],
-  ["Mentions (caption)", "src/hooks/feed/useCaptionMentions.ts"],
   ["Tag people", "src/components/post/TagPeopleModal.tsx"],
-  ["Mention input", "src/components/MentionInput.tsx"],
+  ["Mention input", "src/components/composer/TextComposer.tsx"],
 ];
 
 describe("F-98 — a member's name is a link to their name-URL, on every surface", () => {
