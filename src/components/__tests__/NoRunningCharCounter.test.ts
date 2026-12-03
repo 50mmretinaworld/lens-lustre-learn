@@ -27,7 +27,7 @@ const read = (p: string) =>
 
 describe("no running character counter while typing", () => {
   it("MentionInput shows its limit line only when over the limit", () => {
-    const s = read("src/components/MentionInput.tsx");
+    const s = read("src/components/composer/TextComposer.tsx");
     // The always-on gate that produced "55 / 2200" must be gone…
     expect(s).not.toMatch(/value\.length > 0 && \(/);
     // …and the remaining line must be gated on overLimit alone.
@@ -48,7 +48,7 @@ describe("no running character counter while typing", () => {
 
   it("no member surface renders the running 'length} / 2200' pattern", () => {
     for (const p of [
-      "src/components/MentionInput.tsx",
+      "src/components/composer/TextComposer.tsx",
       "src/components/post/PostCard.tsx",
       "src/components/WallPosts.tsx",
     ]) {

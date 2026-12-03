@@ -68,7 +68,7 @@ import { MoreHorizontal, Trash2, Flag, Ban, Pin, Pencil, ChevronDown, Heart, Smi
 import { motion, AnimatePresence } from "framer-motion";
 import { useOnline } from "@/lib/presence/online";
 import { useT } from "@/i18n/I18nContext";
-import MentionInput from "@/components/MentionInput";
+import TextComposer from "@/components/composer/TextComposer";
 import CommentComposer from "@/components/comments/CommentComposer";
 import { toReplyTarget, useReplyTarget, type ReplyTarget } from "@/components/comments/replyTarget";
 import RichContentRenderer from "@/components/RichContentRenderer";
@@ -578,7 +578,7 @@ const CommentThread = ({
             {/* Editing mode */}
             {editingId === comment.id ? (
               <div className="flex gap-2 items-end">
-                <MentionInput
+                <TextComposer
                   value={editInput}
                   onChange={setEditInput}
                   onSubmit={() => saveEdit(comment.id)}

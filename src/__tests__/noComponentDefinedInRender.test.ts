@@ -124,7 +124,7 @@ describe("no component is declared in render and then used as an element", () =>
     return src.slice(i);
   }
 
-  const INPUT = /<(MentionInput|Textarea|Input|input|textarea)\b/;
+  const INPUT = /<(TextComposer|Textarea|Input|input|textarea)\b/;
 
   /** Offending component names inside one already-comment-stripped source. */
   function scan(src: string): string[] {
@@ -275,7 +275,7 @@ describe("the reply inputs are still there", () => {
       "src/components/comments/CommentThread.tsx",
       "src/components/comments/CommentComposer.tsx",
     ]) {
-      expect(code(read(f))).toMatch(/<(MentionInput|Textarea|Input|input|textarea)\b/);
+      expect(code(read(f))).toMatch(/<(TextComposer|Textarea|Input|input|textarea)\b/);
     }
   });
 });
@@ -290,7 +290,7 @@ describe("articles and competition entries draw the SAME comment row", () => {
   it("and grows no comment renderer or input of its own", () => {
     const src = code(read(F));
     expect(src, `${F} has grown a second comment renderer`).not.toMatch(/const render(Comment|Row)\s*=/);
-    expect(src, `${F} has grown a second comment box`).not.toMatch(/<(MentionInput|Textarea|input|textarea)\b/);
+    expect(src, `${F} has grown a second comment box`).not.toMatch(/<(TextComposer|Textarea|input|textarea)\b/);
   });
 });
 
@@ -332,7 +332,7 @@ describe("a post and an advertisement draw the SAME comment row", () => {
         /const render(Comment|Row)\s*=/,
       );
       expect(src, `${f} has grown a second comment composer`).not.toMatch(
-        /<(MentionInput|Textarea|input|textarea)\b/,
+        /<(TextComposer|Textarea|input|textarea)\b/,
       );
     }
   });

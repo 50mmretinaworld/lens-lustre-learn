@@ -21,7 +21,7 @@ import ImageCropModal from "@/components/admin/ImageCropModal";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import PostComposerPreview from "@/components/post/PostComposerPreview";
 import HashtagSuggestions from "@/components/post/HashtagSuggestions";
-import MentionInput from "@/components/MentionInput";
+import TextComposer from "@/components/composer/TextComposer";
 import CommentThread, { type ThreadComment } from "@/components/comments/CommentThread";
 import CommentComposer from "@/components/comments/CommentComposer";
 import { useReplyTarget } from "@/components/comments/replyTarget";
@@ -266,7 +266,7 @@ function CommentComposerHarness() {
       <p className="px-4 pb-2 text-xs uppercase tracking-widest text-primary">Comment composer</p>
       <div className="flex items-start gap-2 border-t border-border/60 px-3 py-2">
         <div className="mt-1 h-8 w-8 shrink-0 rounded-full bg-muted" />
-        <MentionInput value={value} onChange={setValue} onSubmit={() => {}} placeholder="Write a comment..." />
+        <TextComposer value={value} onChange={setValue} onSubmit={() => {}} placeholder="Write a comment..." />
       </div>
     </div>
   );

@@ -20,7 +20,8 @@
  * docs/evidence/d2/comments-sheet-redesign/.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, within, waitFor } from "@testing-library/react";
+import { setComposerText, composerText } from "@/test/composerTestUtils";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ThreadComment } from "@/components/comments/CommentThread";
@@ -275,9 +276,9 @@ describe("replies", () => {
     hookState.comments = [comment({ content: "Congratulations", author_name: "Somnath" })];
     draw();
 
-    expect(screen.queryByPlaceholderText(/^Reply to Somnath/)).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /^Reply to Somnath/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Reply" }));
-    expect(screen.getByPlaceholderText(/^Reply to Somnath/)).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /^Reply to Somnath/ })).toBeInTheDocument();
   });
 });
 
@@ -293,26 +294,26 @@ describe("the quick-reaction row above the box", () => {
     }
   });
 
-  it("APPENDS to the draft rather than posting — a tap is never an un-undoable write", () => {
+  it("APPENDS to the draft rather than posting — a tap is never an un-undoable write", async () => {
     draw({ postOwnerHandle: "villagesquareindia" });
-    const box = screen.getByPlaceholderText(/^Add a comment for/) as HTMLInputElement;
+    const box = screen.getByRole("textbox", { name: /^Add a comment for/ });
 
-    fireEvent.change(box, { target: { value: "Stunning" } });
+    await setComposerText(box, "Stunning");
     fireEvent.click(screen.getByLabelText("Add Fire to your comment"));
 
-    expect(box.value).toBe("Stunning🔥");
+    await waitFor(() => expect(composerText(box)).toBe("Stunning🔥"));
     expect(hookState.addComment, "a tap must not post on its own").not.toHaveBeenCalled();
   });
 
-  it("will not push the draft past the length ceiling", () => {
+  it("will not push the draft past the length ceiling", async () => {
     draw();
-    const box = screen.getByPlaceholderText(/comment/i) as HTMLInputElement;
+    const box = screen.getByRole("textbox", { name: /comment/i });
     const atCeiling = "x".repeat(2200);
 
-    fireEvent.change(box, { target: { value: atCeiling } });
+    await setComposerText(box, atCeiling);
     fireEvent.click(screen.getByLabelText("Add Fire to your comment"));
 
-    expect(box.value, "silently truncating the member's sentence is worse than dropping the emoji")
+    expect(composerText(box), "silently truncating the member's sentence is worse than dropping the emoji")
       .toBe(atCeiling);
   });
 });
@@ -323,19 +324,19 @@ describe("the composer", () => {
     draw({ postOwnerHandle: "villagesquareindia" });
     // 10 characters then an ellipsis — the longest that stays on ONE line at
     // 360px; see HANDLE_PLACEHOLDER_MAX for the capture that set the number.
-    expect(screen.getByPlaceholderText("Add a comment for villagesqu…")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Add a comment for villagesqu…" })).toBeInTheDocument();
   });
 
   it("falls back to the ONE shared placeholder when the owner has no handle", () => {
     draw({ postOwnerHandle: null });
-    expect(screen.getByPlaceholderText("Write a comment...")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Write a comment..." })).toBeInTheDocument();
   });
 
   it("is not drawn at all for a signed-out reader", () => {
     hookState.currentUserId = null;
     draw({ postOwnerHandle: "villagesquareindia" });
 
-    expect(screen.queryByPlaceholderText(/^Add a comment for/)).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /^Add a comment for/ })).toBeNull();
     expect(screen.queryByLabelText("Add Fire to your comment")).toBeNull();
   });
 });
