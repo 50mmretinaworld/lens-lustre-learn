@@ -283,7 +283,7 @@ const hi: Dict = {
   "dash.noApplications": "अभी कोई आवेदन नहीं।",
   "dash.friendsNetwork": "मित्र और नेटवर्क",
   "dash.discoverPhotographers": "फोटोग्राफर खोजें",
-  "dash.accept": "स्वीकारें",
+  "dash.accept": "पुष्टि करें",
   "dash.decline": "अस्वीकारें",
   "dash.noPendingRequests": "कोई लंबित मित्र अनुरोध नहीं",
   "dash.wallPosts": "वॉल पोस्ट",

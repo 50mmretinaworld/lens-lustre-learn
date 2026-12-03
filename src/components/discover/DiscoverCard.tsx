@@ -1,8 +1,9 @@
+import FriendRequestButtons from "@/components/social/FriendRequestButtons";
 import AutoBadge from "@/components/AutoBadge";
 import { memo, useState, useEffect } from "react";
 import ProfileLink from "@/components/ProfileLink";
 import { Link } from "react-router-dom";
-import { UserPlus, Clock, UserCheck, UserMinus, Users, X } from "lucide-react";
+import { UserPlus, Clock, UserMinus, Users, X } from "lucide-react";
 import { useFriendFollow } from "@/hooks/social/useFriendFollow";
 import UserIdentityBlock from "@/components/UserIdentityBlock";
 import { supabase } from "@/integrations/supabase/client";
@@ -240,26 +241,13 @@ const DiscoverCard = memo(({ profile, onDismiss }: Props) => {
             </>
           )}
           {friendStatus === "pending_received" && (
-            <>
-              <button
-                onClick={acceptFriendRequest}
-                disabled={loading}
-                aria-label={named(t("dash.accept"))}
-                className={`${btnBase} bg-primary text-primary-foreground hover:bg-primary/90`}
-                style={headingFont}
-              >
-                <UserCheck className="h-3.5 w-3.5" />
-                {t("dash.accept")}
-              </button>
-              <button
-                onClick={() => onDismiss(profile.id)}
-                aria-label={named(t("fr.remove"))}
-                className={`${btnBase} bg-muted text-muted-foreground hover:bg-muted/80`}
-                style={headingFont}
-              >
-                {t("fr.remove")}
-              </button>
-            </>
+            <FriendRequestButtons
+              size="compact"
+              name={profile.full_name}
+              busy={loading}
+              onConfirm={acceptFriendRequest}
+              onReject={removeFriend}
+            />
           )}
           {friendStatus === "accepted" && (
             <button

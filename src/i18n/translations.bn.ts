@@ -283,7 +283,7 @@ const bn: Dict = {
   "dash.noApplications": "এখনও কোনো আবেদন নেই।",
   "dash.friendsNetwork": "বন্ধু ও নেটওয়ার্ক",
   "dash.discoverPhotographers": "ফটোগ্রাফার আবিষ্কার করুন",
-  "dash.accept": "গ্রহণ",
+  "dash.accept": "নিশ্চিত করুন",
   "dash.decline": "প্রত্যাখ্যান",
   "dash.noPendingRequests": "কোনো মুলতুবি বন্ধু অনুরোধ নেই",
   "dash.wallPosts": "ওয়াল পোস্ট",

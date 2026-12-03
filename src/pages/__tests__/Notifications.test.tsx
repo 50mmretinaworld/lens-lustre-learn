@@ -25,7 +25,7 @@ vi.mock("@/hooks/notifications/useNotificationHistory", () => ({
 
 vi.mock("@/hooks/core/useAuth", () => ({ useAuth: () => ({ user: { id: "me" } }) }));
 vi.mock("@/hooks/social/useFriendshipMutations", () => ({
-  useToggleFollow: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useToggleFollow: () => ({ mutateAsync: vi.fn(), isPending: false }), useAcceptFriendRequest: () => ({ mutateAsync: vi.fn(), isPending: false }), useRemoveFriendship: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 // Today's rows: the notification centre switch (notif_centre_ui) is OFF.
 vi.mock("@/lib/notifications/centreUi", () => ({ useCentreUi: () => false }));

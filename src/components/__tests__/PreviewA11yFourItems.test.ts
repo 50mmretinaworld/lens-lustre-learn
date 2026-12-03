@@ -77,8 +77,10 @@ describe("item 1 — /discover: a control that acts on a person says which perso
   const tags = buttonTags(discoverCard);
 
   it("DiscoverCard renders the buttons the Auditor counted", () => {
-    // Add Friend, Request Sent, Accept, Unfriend, and three Remove buttons.
-    expect(tags.length).toBe(7);
+    // Add Friend, Request Sent, Unfriend, and two Remove buttons. A received request is answered by
+    // <FriendRequestButtons> (Confirm + Reject, Owner 3 Dec), which names the person itself (name=…).
+    expect(tags.length).toBe(5);
+    expect(discoverCard).toMatch(/<FriendRequestButtons[^>]*name={profile.full_name}/s);
   });
 
   it("every one of them carries an aria-label", () => {

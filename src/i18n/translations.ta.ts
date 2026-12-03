@@ -283,7 +283,7 @@ const ta: Dict = {
   "dash.noApplications": "இன்னும் விண்ணப்பங்கள் இல்லை.",
   "dash.friendsNetwork": "நண்பர்கள் & வலையமைப்பு",
   "dash.discoverPhotographers": "புகைப்படக்காரர்களைக் கண்டறிக",
-  "dash.accept": "ஏற்று",
+  "dash.accept": "உறுதிசெய்",
   "dash.decline": "நிராகரி",
   "dash.noPendingRequests": "நிலுவையில் நண்பர் கோரிக்கைகள் இல்லை",
   "dash.wallPosts": "சுவர் இடுகைகள்",
