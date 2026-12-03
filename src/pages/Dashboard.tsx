@@ -1,3 +1,4 @@
+import FriendRequestButtons from "@/components/social/FriendRequestButtons";
 import AutoBadge from "@/components/AutoBadge";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ownDisplayName } from "@/lib/ownDisplayName";
@@ -821,10 +822,13 @@ const SocialTab = ({ friendRequests, recentPosts, user, profile, handleFriendAct
                   <AutoBadge userId={req.requester_id} only="verified" />
                   <p className="text-xs text-muted-foreground"><TimeAgo date={req.created_at} /></p>
                 </div>
-                <div className="flex gap-1.5 shrink-0">
-                  <Button type="button" size="sm" className="h-8" onClick={() => handleFriendAction(req.id, "accept", req.requester_id)} disabled={friendActionLoading === req.id}>{t("dash.accept")}</Button>
-                  <Button type="button" size="sm" variant="secondary" className="h-8" onClick={() => handleFriendAction(req.id, "decline")} disabled={friendActionLoading === req.id}>{t("dash.decline")}</Button>
-                </div>
+                <FriendRequestButtons
+                  size="compact"
+                  name={name}
+                  busy={friendActionLoading === req.id}
+                  onConfirm={() => handleFriendAction(req.id, "accept", req.requester_id)}
+                  onReject={() => handleFriendAction(req.id, "decline")}
+                />
               </div>
             );
           })}

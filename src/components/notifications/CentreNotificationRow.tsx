@@ -14,6 +14,7 @@
  *   No grey X on every row: a ⋯ menu (Remove · Turn off this kind) and, on
  *   touch, swipe left to remove. Follow back on follow rows.
  */
+import FriendRequestButtons from "@/components/social/FriendRequestButtons";
 import { useId, useRef, useState } from "react";
 import { AtSign, Bell, Check, Heart, MessageCircle, MoreHorizontal, Plus, Star, X } from "lucide-react";
 import ActorPhrase from "@/components/notifications/ActorPhrase";
@@ -125,6 +126,11 @@ export interface CentreNotificationRowProps {
   onRespondTag?: (group: NotificationGroup, decision: "approved" | "declined") => void;
   /** ⋯ Turn off this kind: switch off that bell setting (notification_preferences). */
   onTurnOff?: (setting: BellSetting) => void;
+  /** friend_request rows: the request is still waiting for my answer (usePendingFriendRequests). */
+  friendRequestPending?: boolean;
+  friendRequestBusy?: boolean;
+  /** Confirm / Reject on the row (Owner 3 Dec, like Meta) — <FriendRequestButtons>. */
+  onAnswerFriendRequest?: (requesterId: string, decision: "confirm" | "reject") => void;
 }
 
 export default function CentreNotificationRow({
@@ -142,6 +148,9 @@ export default function CentreNotificationRow({
   onReply,
   onRespondTag,
   onTurnOff,
+  friendRequestPending = false,
+  friendRequestBusy = false,
+  onAnswerFriendRequest,
 }: CentreNotificationRowProps) {
   const t = useT();
   const menuId = useId();
@@ -165,6 +174,8 @@ export default function CentreNotificationRow({
     group.type === "new_follower" && !!actorId && followReady && !isFollowing;
   // A photo tag still waiting for an answer: Approve / Decline beside the row.
   const pendingTag = group.type === "post_tag" && unread && !!onRespondTag;
+  // A friend request still waiting for my answer: Confirm / Reject on the row (Owner 3 Dec, like Meta).
+  const answerRequest = group.type === "friend_request" && !!actorId && friendRequestPending && !!onAnswerFriendRequest;
 
   // Impersonal types lead with an app headline; the server text stays
   // underneath (it names the competition / award). Big moments are cards.
@@ -340,6 +351,18 @@ export default function CentreNotificationRow({
           <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
+
+      {answerRequest && (
+        // under the words, lined up with them (px-4 + 44px face + 12px gap), like Meta
+        <FriendRequestButtons
+          size="compact"
+          className="pl-[72px] pr-4 pb-3 -mt-1"
+          name={group.actor_names?.[0]}
+          busy={friendRequestBusy}
+          onConfirm={() => onAnswerFriendRequest!(actorId!, "confirm")}
+          onReject={() => onAnswerFriendRequest!(actorId!, "reject")}
+        />
+      )}
 
       {menuOpen && (
         <div id={menuId} className="flex flex-wrap justify-end gap-2 px-4 pb-3" style={headingFont}>

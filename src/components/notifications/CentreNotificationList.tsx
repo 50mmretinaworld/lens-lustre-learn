@@ -19,6 +19,7 @@ import { useMutualFollowCounts } from "@/hooks/notifications/useMutualFollows";
 import { useCommentPreviews } from "@/hooks/notifications/useCommentPreviews";
 import { useNotificationActions } from "@/hooks/notifications/useNotificationActions";
 import { useNotificationPreferences } from "@/hooks/notifications/useNotificationPreferences";
+import { usePendingFriendRequests } from "@/hooks/notifications/usePendingFriendRequests";
 import { fetchPostVideoMap, type FeedVideo } from "@/lib/video/postVideoRead";
 import { centreSections } from "@/lib/notifications/sections";
 import { BELL_SETTING_COVERS, type BellSetting } from "@/lib/notifications/kinds";
@@ -75,6 +76,12 @@ export default function CentreNotificationList({
   const { following, ready: followReady } = useFollowingSet(newFollowerIds);
   const mutualFollows = useMutualFollowCounts(newFollowerIds, true);
   const commentPreviews = useCommentPreviews(groups, true);
+  // "X sent you a friend request" rows: Confirm / Reject on the row while the request is still pending (Owner 3 Dec)
+  const requesterIds = useMemo(
+    () => groups.filter((g) => g.type === "friend_request").map((g) => g.actor_ids?.[0]).filter(Boolean) as string[],
+    [groups],
+  );
+  const { pending: pendingRequests, answerFriendRequest, busy: requestBusy } = usePendingFriendRequests(requesterIds);
 
   const sections = useMemo(() => centreSections(groups, tab), [groups, tab]);
   const tabEmpty = tab !== "all" && groups.length > 0 && sections.length === 0;
@@ -147,6 +154,9 @@ export default function CentreNotificationList({
               commentPreview={group.reference_id ? commentPreviews.get(group.group_key) : undefined}
               onReply={reply}
               onRespondTag={respondToTag}
+              friendRequestPending={pendingRequests.has(group.actor_ids?.[0] ?? "")}
+              friendRequestBusy={requestBusy === group.actor_ids?.[0]}
+              onAnswerFriendRequest={answerFriendRequest}
               onTurnOff={turnOff}
             />
           ))}

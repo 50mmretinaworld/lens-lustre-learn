@@ -2,6 +2,7 @@ import AutoBadge from "@/components/AutoBadge";
 import { useState, useEffect, useRef } from "react";
 import { useMemberHandles } from "@/hooks/profile/useMemberHandles";
 import ProfileLink from "@/components/ProfileLink";
+import FriendRequestButtons from "@/components/social/FriendRequestButtons";
 import { createPortal } from "react-dom";
 import { Bell, UserPlus, Gift, Check, X, HelpCircle, MessageCircle, Heart, Award, Trophy, Eye, Vote, Users, Camera, BookOpen, GraduationCap, Star, Cake, Newspaper, Tag } from "lucide-react";
 import { toast } from "@/hooks/core/use-toast";
@@ -278,6 +279,44 @@ const NotificationBell = () => {
     setOpen(false);
   };
 
+  /** The "Friend Requests" box — each request answered with THE ONE Confirm / Reject (Owner 3 Dec). */
+  const friendRequestsBox = (list: typeof friendRequests) => list.length > 0 && (
+    <NotifSection title="Friend Requests">
+      {list.map((fr) => (
+        <div key={fr.id} className="flex items-start gap-3 px-4 py-3 border-b border-border/50 hover:bg-muted/20 transition-colors">
+          <ProfileLink userId={fr.requester_id} handle={fr.requester_handle} onClick={() => setOpen(false)} className="shrink-0" aria-label={`${fr.requester_name || "Someone"} — profile`}>
+            {fr.requester_avatar ? (
+              <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={fr.requester_avatar} alt="" className="w-9 h-9 rounded-full object-cover" />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
+                <UserPlus className="h-4 w-4 text-primary" />
+              </div>
+            )}
+          </ProfileLink>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs line-clamp-2" style={bodyFont}>
+              <span className="inline-flex items-center gap-1 flex-wrap">
+                <ProfileLink userId={fr.requester_id} handle={fr.requester_handle} onClick={() => setOpen(false)} className="font-medium hover:text-primary transition-colors">
+                  {fr.requester_name || "Someone"}
+                </ProfileLink>
+                <AutoBadge userId={fr.requester_id} only="verified" />
+              </span>
+              {" "}sent you a friend request
+            </p>
+            <span className="text-[9px] text-muted-foreground" style={headingFont}>{timeAgoFn(fr.created_at)}</span>
+            <FriendRequestButtons
+              size="compact"
+              className="mt-2"
+              name={fr.requester_name}
+              onConfirm={() => acceptFriend(fr.id, fr.requester_id)}
+              onReject={() => declineFriend(fr.id, fr.requester_id)}
+            />
+          </div>
+        </div>
+      ))}
+    </NotifSection>
+  );
+
   const dismissGift = async (id: string) => {
     await supabase.functions.invoke("manage-notifications", {
       body: { action: "dismiss_gift", id },
@@ -503,44 +542,10 @@ const NotificationBell = () => {
                   </div>
                 ) : (
                   <>
-                    {/* Friend Requests */}
-                    {friendRequests.length > 0 && (
-                      <NotifSection title="Friend Requests">
-                        {friendRequests.map((fr) => (
-                          <div key={fr.id} className="flex items-center gap-3 px-4 py-3 border-b border-border/50 hover:bg-muted/20 transition-colors">
-                            <ProfileLink userId={fr.requester_id} handle={fr.requester_handle} onClick={() => setOpen(false)} className="shrink-0" aria-label={`${fr.requester_name || "Someone"} — profile`}>
-                              {fr.requester_avatar ? (
-                                <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={fr.requester_avatar} alt="" className="w-9 h-9 rounded-full object-cover" />
-                              ) : (
-                                <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
-                                  <UserPlus className="h-4 w-4 text-primary" />
-                                </div>
-                              )}
-                            </ProfileLink>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-xs line-clamp-2" style={bodyFont}>
-                                <span className="inline-flex items-center gap-1 flex-wrap">
-                                  <ProfileLink userId={fr.requester_id} handle={fr.requester_handle} onClick={() => setOpen(false)} className="font-medium hover:text-primary transition-colors">
-                                    {fr.requester_name || "Someone"}
-                                  </ProfileLink>
-                                  <AutoBadge userId={fr.requester_id} only="verified" />
-                                </span>
-                                {" "}sent you a friend request
-                              </p>
-                              <span className="text-[9px] text-muted-foreground" style={headingFont}>{timeAgoFn(fr.created_at)}</span>
-                            </div>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button onClick={() => acceptFriend(fr.id, fr.requester_id)} className="h-7 w-7 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center text-primary transition-colors" title="Accept">
-                                <Check className="h-3.5 w-3.5" />
-                              </button>
-                              <button onClick={() => declineFriend(fr.id, fr.requester_id)} className="h-7 w-7 rounded-full bg-muted hover:bg-destructive/10 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors" title="Decline">
-                                <X className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </NotifSection>
-                    )}
+                    {/* Friend Requests — with the centre on, a request is answered on its own
+                        notification row (Confirm / Reject, like Meta); this box then lists ONLY the
+                        requests that have no row (notification removed or turned off). */}
+                    {!centreRows && friendRequestsBox(friendRequests)}
 
                     {/* Gift Credits */}
                     {!ios && giftNotifications.length > 0 && (
@@ -575,7 +580,7 @@ const NotificationBell = () => {
                         /notifications (CentreNotificationList) — one view, one
                         set of actions. Its classic per-category rows are only
                         for the switch off. */}
-                    {centreRows ? <BellCentreList totalCount={totalCount} onNavigate={() => setOpen(false)} /> : Object.entries(groupedNotifs).map(([category, groups]) => (
+                    {centreRows ? <BellCentreList totalCount={totalCount} onNavigate={() => setOpen(false)} requestsBox={(rowIds) => friendRequestsBox(friendRequests.filter((fr) => !rowIds.has(fr.requester_id)))} /> : Object.entries(groupedNotifs).map(([category, groups]) => (
                       <NotifSection key={category} title={category}>
                         {groups.map((group) => {
                           const IconComp = NOTIF_ICON[group.type] || Bell;
@@ -678,12 +683,20 @@ const NotificationBell = () => {
  * history /notifications shows (same query, same cache — so "See all" opens
  * instantly), rendered by the SAME list. Mounted only while the panel is open.
  */
-function BellCentreList({ totalCount, onNavigate }: { totalCount: number; onNavigate: () => void }) {
+function BellCentreList({ totalCount, onNavigate, requestsBox }: {
+  totalCount: number;
+  onNavigate: () => void;
+  /** friend requests WITHOUT a notification row (those with a row are answered on the row) */
+  requestsBox: (requestersWithRow: Set<string>) => React.ReactNode;
+}) {
   const t = useT();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { data, isLoading, hasNextPage } = useNotificationHistory();
   const groups = visibleCentreGroups(data?.pages?.[0] ?? []);
+  const requestersWithRow = new Set(
+    groups.filter((g) => g.type === "friend_request").map((g) => g.actor_ids?.[0]).filter(Boolean) as string[],
+  );
   // The badge is live (realtime); the history is cached. When the panel opens,
   // and whenever the badge moves while it is open, read the history afresh so
   // a new notification is never counted but missing from the list.
@@ -699,15 +712,23 @@ function BellCentreList({ totalCount, onNavigate }: { totalCount: number; onNavi
   }
   if (groups.length === 0) {
     return (
-      <div className="py-10 text-center">
-        <Bell className="h-6 w-6 text-muted-foreground/20 mx-auto mb-2" />
-        <p className="text-xs text-muted-foreground" style={bodyFont}>
-          {t("notifications.empty", "Nothing here yet.")}
-        </p>
-      </div>
+      <>
+        {requestsBox(requestersWithRow)}
+        <div className="py-10 text-center">
+          <Bell className="h-6 w-6 text-muted-foreground/20 mx-auto mb-2" />
+          <p className="text-xs text-muted-foreground" style={bodyFont}>
+            {t("notifications.empty", "Nothing here yet.")}
+          </p>
+        </div>
+      </>
     );
   }
-  return <CentreNotificationList groups={groups} hasMore={!!hasNextPage || (data?.pages?.length ?? 0) > 1} onNavigate={onNavigate} />;
+  return (
+    <>
+      {requestsBox(requestersWithRow)}
+      <CentreNotificationList groups={groups} hasMore={!!hasNextPage || (data?.pages?.length ?? 0) > 1} onNavigate={onNavigate} />
+    </>
+  );
 }
 
 /** N7b · below the md breakpoint (phones, the Android app) the bell opens the page. */

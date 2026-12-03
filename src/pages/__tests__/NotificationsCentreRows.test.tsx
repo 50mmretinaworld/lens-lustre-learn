@@ -31,7 +31,7 @@ vi.mock("@/hooks/notifications/useNotificationHistory", () => ({
 
 vi.mock("@/hooks/core/useAuth", () => ({ useAuth: () => ({ user: { id: "me" } }) }));
 vi.mock("@/hooks/social/useFriendshipMutations", () => ({
-  useToggleFollow: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useToggleFollow: () => ({ mutateAsync: vi.fn(), isPending: false }), useAcceptFriendRequest: () => ({ mutateAsync: vi.fn(), isPending: false }), useRemoveFriendship: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock("@/lib/notifications/centreUi", () => ({ useCentreUi: () => true }));
 let mutual = new Map<string, number>();
