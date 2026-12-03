@@ -29,8 +29,8 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  $createLineBreakNode, $createParagraphNode, $createTextNode, $getRoot, $getSelection, $isLineBreakNode, $isParagraphNode, $isRangeSelection,
-  COMMAND_PRIORITY_HIGH, COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND, type EditorState, type LexicalEditor, type TextNode,
+  $createLineBreakNode, $createParagraphNode, $createTextNode, $getRoot, $getSelection, $isElementNode, $isLineBreakNode, $isParagraphNode, $isRangeSelection,
+  COMMAND_PRIORITY_HIGH, COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND, type EditorState, type LexicalEditor, type LexicalNode, type TextNode,
 } from "lexical";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -47,9 +47,14 @@ import { TagNode, $createTagNode, $isTagNode } from "@/components/composer/TagNo
 import { piecesToStored, storedToPieces, type ComposerPiece } from "@/lib/composerMarkup";
 import { groupMentionOptions } from "@/lib/groupMentions";
 import { refreshGroupMentions } from "@/lib/groupMentionsLoad";
+import { activeHashtagQuery } from "@/lib/captionHashtags";
 import { profilesPublic } from "@/lib/profilesPublic";
 import { displayName } from "@/lib/displayName";
 import { toast } from "@/hooks/core/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { logger } from "@/lib/logger";
+import { OverflowNode } from "@lexical/overflow";
+import { CharacterLimitPlugin } from "@lexical/react/LexicalCharacterLimitPlugin";
 
 /* ── The @ list's size: a whole number of rows (Owner, Android 1.2.18: rows were cut). ── */
 /** `w-7 h-7` avatar in a row. */
@@ -73,6 +78,8 @@ export interface TextComposerHandle {
   /** Focus the box with the caret after the last character. */
   focusEnd: () => void;
   focus: () => void;
+  /** Insert text at the caret (replacing a selection) — e.g. an emoji picked from a panel. */
+  insertText: (text: string) => void;
 }
 
 export interface TextComposerProps {
@@ -85,7 +92,29 @@ export interface TextComposerProps {
   className?: string;
   showSendButton?: boolean;
   autoFocus?: boolean;
+  /**
+   * "comment" (default): the round 36px pill that grows to 5 lines, Enter posts on a desktop.
+   * "caption": a post's caption — 3 lines tall, grows to `maxHeightPx`, Enter is always a new
+   * line (posting is the Post button), # suggestions on, over-the-limit text highlighted.
+   * "message": a chat box — no tags, no # list, Enter sends on every device (Shift+Enter = new line),
+   * the chat draws its own send button; transparent, 15px text, grows to 128px.
+   */
+  variant?: "comment" | "caption" | "message";
+  /** Caption only: the tallest the box grows before it scrolls (web 280, app sheet 440). */
+  maxHeightPx?: number;
+  /** "float" (default): the @/# list floats above or below the box. "inline": it takes real space under the box, pushing
+   *  buttons below it down instead of covering them (edit-in-place, dialogs). */
+  listPlacement?: "float" | "inline";
+  /** The box's accessible name when it differs from the placeholder (F-D3-10: a placeholder vanishes; the name must not). */
+  ariaLabel?: string;
+  /** data-testid on the editable field (tests and screenshot tools). */
+  testId?: string;
 }
+
+/** The caption look: 16px text (no iPhone focus-zoom), 24px lines, 3 lines minimum. */
+/** The chat look: 15px text, 20px lines, sits inside the chat's own rounded bar. */
+const MESSAGE_STYLE = { fontSize: 15, lineHeight: "20px", padding: "12px 6px", minHeight: 44, borderRadius: 0, background: "transparent" } as const;
+const CAPTION_STYLE = { fontSize: 16, lineHeight: "24px", padding: "10px 12px", minHeight: 120, borderRadius: 16, background: "transparent" } as const;
 
 /* ── stored text ⇄ editor ─────────────────────────────────────────────────── */
 
@@ -95,11 +124,15 @@ function $readStored(): string {
   paras.forEach((para, i) => {
     if (i > 0) pieces.push({ kind: "text", text: "\n" });
     if (!$isParagraphNode(para)) { pieces.push({ kind: "text", text: para.getTextContent() }); return; }
-    for (const n of para.getChildren()) {
-      if ($isTagNode(n)) pieces.push({ kind: "tag", id: n.getTagId(), name: n.getTextContent() });
-      else if ($isLineBreakNode(n)) pieces.push({ kind: "text", text: "\n" });
-      else pieces.push({ kind: "text", text: n.getTextContent() });
-    }
+    const walk = (nodes: LexicalNode[]) => {
+      for (const n of nodes) {
+        if ($isTagNode(n)) pieces.push({ kind: "tag", id: n.getTagId(), name: n.getTextContent() });
+        else if ($isLineBreakNode(n)) pieces.push({ kind: "text", text: "\n" });
+        else if ($isElementNode(n)) walk(n.getChildren()); // e.g. the over-the-limit highlight wraps text AND tags
+        else pieces.push({ kind: "text", text: n.getTextContent() });
+      }
+    };
+    walk(para.getChildren());
   });
   return piecesToStored(pieces);
 }
@@ -158,7 +191,7 @@ function roomAbove(el: HTMLElement | null): boolean {
   return el.getBoundingClientRect().top - clipTop >= SUGGESTION_LIST_MAX_HEIGHT_PX + 8;
 }
 
-function TagMenu({ editorBox }: { editorBox: React.RefObject<HTMLDivElement | null> }) {
+function TagMenu({ editorBox, inline = false }: { editorBox: React.RefObject<HTMLDivElement | null>; inline?: boolean }) {
   const [editor] = useLexicalComposerContext();
   const [query, setQuery] = useState<string | null>(null);
   const options = useTagOptions(query);
@@ -194,8 +227,8 @@ function TagMenu({ editorBox }: { editorBox: React.RefObject<HTMLDivElement | nu
           <ul
             role="listbox"
             data-composer-list
-            className="absolute left-0 z-50 w-max min-w-[220px] max-w-[min(320px,100%)] overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-popover text-sm shadow-lg"
-            style={{ maxHeight: SUGGESTION_LIST_MAX_HEIGHT_PX, ...(above ? { bottom: "calc(100% + 4px)" } : { top: "calc(100% + 4px)" }) }}
+            className={`${inline ? "relative mt-1 w-full" : "absolute left-0 w-max min-w-[220px] max-w-[min(320px,100%)]"} z-50 overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-popover text-sm shadow-lg`}
+            style={{ maxHeight: SUGGESTION_LIST_MAX_HEIGHT_PX, ...(inline ? {} : above ? { bottom: "calc(100% + 4px)" } : { top: "calc(100% + 4px)" }) }}
           >
             {options.map((o, i) => (
               <li
@@ -206,8 +239,9 @@ function TagMenu({ editorBox }: { editorBox: React.RefObject<HTMLDivElement | nu
                 className={`cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap ${selectedIndex === i ? "bg-accent" : ""}`}
                 style={{ padding: `${SUGGESTION_ROW_PADDING_Y_PX}px 12px` }}
                 onMouseEnter={() => setHighlightedIndex(i)}
-                onMouseDown={(e) => e.preventDefault() /* keep the caret in the box */}
-                onClick={() => selectOptionAndCleanUp(o)}
+                // pointerdown, not click: on the Android WebView a tap must win the race with the box's
+                // blur, or the list closes before the click lands. preventDefault keeps the caret in the box.
+                onPointerDown={(e) => { e.preventDefault(); selectOptionAndCleanUp(o); }}
               >
                 {o.group ? (
                   <GroupMentionRow id={o.id} display={o.name} hint={o.hint} usedUp={o.usedUp} />
@@ -219,6 +253,86 @@ function TagMenu({ editorBox }: { editorBox: React.RefObject<HTMLDivElement | nu
                     <AutoBadge userId={o.id} only="verified" />
                   </div>
                 )}
+              </li>
+            ))}
+          </ul>,
+          editorBox.current,
+        )}
+    />
+  );
+}
+
+/* ── the # list (posts only — Owner 2026-08-16 "Post Section Only") ───────── */
+
+type SuggestHashtagsRpc = (fn: "suggest_hashtags", args: { prefix: string; max_results: number }) =>
+  Promise<{ data: { tag: string; display_tag: string; unique_user_count: number }[] | null; error: { message: string } | null }>;
+
+class HashOption extends MenuOption {
+  tag: string; display: string; count: number;
+  constructor(tag: string, display: string, count: number) { super(tag); this.tag = tag; this.display = display; this.count = count; }
+}
+
+function HashtagMenu({ editorBox, inline = false }: { editorBox: React.RefObject<HTMLDivElement | null>; inline?: boolean }) {
+  const [editor] = useLexicalComposerContext();
+  const [query, setQuery] = useState<string | null>(null);
+  const [options, setOptions] = useState<HashOption[]>([]);
+  const [above, setAbove] = useState(true);
+  // The SAME rule the renderer and the database use (src/lib/captionHashtags.ts, unit-tested): every
+  // language, digits and "_", up to 60 characters, and a "#" mid-word still starts a tag.
+  const trigger = useCallback((text: string) => {
+    const m = activeHashtagQuery(text, text.length);
+    if (!m || !m.query) return null;
+    return { leadOffset: m.start, matchingString: m.query, replaceableString: text.slice(m.start) };
+  }, []);
+  useEffect(() => {
+    const q = query?.trim() ?? "";
+    if (!q) { setOptions([]); return; }
+    let live = true;
+    const t = window.setTimeout(async () => {
+      const { data, error } = await (supabase.rpc as unknown as SuggestHashtagsRpc)("suggest_hashtags", { prefix: q, max_results: 5 });
+      if (!live) return;
+      if (error) {
+        logger.warn({ code: "UI-8010", event: "HASHTAG_SUGGEST_FAILED", fn: "HashtagMenu", file: "src/components/composer/TextComposer.tsx",
+          message: "Offering existing hashtags while a caption is being written.", reason: `The suggest_hashtags RPC failed: ${error.message}`,
+          nextStep: "The member can still type the tag; only the suggestions are missing. Check suggest_hashtags is deployed on this lane." });
+        setOptions([]);
+        return;
+      }
+      setOptions((data ?? []).map((h) => new HashOption(h.tag, h.display_tag || h.tag, h.unique_user_count)));
+    }, 200);
+    return () => { live = false; window.clearTimeout(t); };
+  }, [query]);
+
+  const onSelect = useCallback((opt: HashOption, nodeToReplace: TextNode | null, closeMenu: () => void) => {
+    editor.update(() => {
+      const text = $createTextNode(`#${opt.display} `);
+      if (nodeToReplace) nodeToReplace.replace(text);
+      text.select(text.getTextContentSize(), text.getTextContentSize());
+      closeMenu();
+    });
+  }, [editor]);
+
+  return (
+    <LexicalTypeaheadMenuPlugin<HashOption>
+      onQueryChange={(q) => { setQuery(q); if (q !== null) setAbove(roomAbove(editorBox.current)); }}
+      onSelectOption={onSelect}
+      triggerFn={trigger}
+      options={options}
+      commandPriority={COMMAND_PRIORITY_HIGH}
+      preselectFirstItem
+      menuRenderFn={(_anchor, { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex }) =>
+        options.length === 0 || !editorBox.current ? null : createPortal(
+          <ul role="listbox" data-composer-list
+            className={`${inline ? "relative mt-1 w-full" : "absolute left-0 w-max min-w-[220px] max-w-[min(320px,100%)]"} z-50 overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-popover text-sm shadow-lg`}
+            style={{ maxHeight: SUGGESTION_LIST_MAX_HEIGHT_PX, ...(inline ? {} : above ? { bottom: "calc(100% + 4px)" } : { top: "calc(100% + 4px)" }) }}>
+            {options.map((o, i) => (
+              <li key={o.key} role="option" aria-selected={selectedIndex === i} data-composer-option
+                className={`flex cursor-pointer items-center justify-between gap-3 whitespace-nowrap ${selectedIndex === i ? "bg-accent" : ""}`}
+                style={{ padding: `${SUGGESTION_ROW_PADDING_Y_PX + 4}px 12px` }}
+                onMouseEnter={() => setHighlightedIndex(i)}
+                onPointerDown={(e) => { e.preventDefault(); selectOptionAndCleanUp(o); }}>
+                <span className="truncate font-medium">#{o.display}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{o.count}</span>
               </li>
             ))}
           </ul>,
@@ -284,6 +398,11 @@ function Bridge({ value, onChange, onEnter, disabled, autoFocus, handleRef }: {
   useImperativeHandle(handleRef, () => ({
     focusEnd: () => editor.focus(undefined, { defaultSelection: "rootEnd" }),
     focus: () => editor.focus(),
+    insertText: (text: string) => editor.update(() => {
+      const sel = $getSelection();
+      if ($isRangeSelection(sel)) sel.insertText(text);
+      else $getRoot().selectEnd().insertText(text);
+    }),
   }), [editor]);
 
   /**
@@ -305,20 +424,28 @@ function Bridge({ value, onChange, onEnter, disabled, autoFocus, handleRef }: {
   return null;
 }
 
-const theme = { paragraph: "composer-p" };
+const theme = { paragraph: "composer-p", characterLimit: "composer-over" };
 
 const TextComposer = forwardRef<TextComposerHandle, TextComposerProps>(function TextComposer({
   value, onChange, onSubmit, placeholder = "Write a comment...", disabled = false, maxLength = 2200,
-  className = "", showSendButton = true, autoFocus = false,
+  className = "", showSendButton: sendProp, autoFocus = false, variant = "comment", maxHeightPx = 280, ariaLabel, listPlacement = "float", testId,
 }, ref) {
+  const caption = variant === "caption";
+  const message = variant === "message";
+  const showSendButton = sendProp ?? (!caption && !message);
   const box = useRef<HTMLDivElement | null>(null);
   const initial = useRef(value);
   const config = useMemo(() => ({
     namespace: "text-composer",
-    nodes: [TagNode],
+    nodes: [TagNode, OverflowNode],
     theme,
     editable: !disabled,
-    onError: (e: Error) => { console.error(e); },
+    onError: (e: Error) => {
+      logger.error({ code: "UI-8013", event: "TEXT_BOX_EDITOR_ERROR", fn: "TextComposer", file: "src/components/composer/TextComposer.tsx",
+        message: "The one text box (Lexical) reported an internal error.", reason: e.message,
+        expected: "Every edit applies cleanly", actual: "The editor threw while applying an edit",
+        nextStep: "Read the reason; the box keeps the last good text. Reproduce with tools/uishot/textbox-stress.mjs." });
+    },
     editorState: (editor: LexicalEditor) => { void editor; $writeStored(initial.current); },
   }), []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -347,21 +474,27 @@ const TextComposer = forwardRef<TextComposerHandle, TextComposerProps>(function 
     return () => mq.removeEventListener?.("change", sync);
   }, []);
   const onEnter = useCallback((e: KeyboardEvent | null) => {
+    if (caption) return false; // a caption posts with its Post button; Enter is always a new line
+    if (message) { if (!e || e.shiftKey || e.isComposing) return false; e.preventDefault(); fire(); return true; } // chat: Enter sends everywhere
     if (!e || e.shiftKey || isTouch()) return false; // let the editor insert a new line
     e.preventDefault();
     fire();
     return true;
-  }, [fire]);
+  }, [fire, caption, message]);
 
   const placeholderEl: ReactNode = (
     <div className="pointer-events-none absolute left-0 top-0 select-none truncate text-muted-foreground"
-      style={{ padding: `${TEXT_LAYER_PX.padY}px ${showSendButton ? TEXT_LAYER_PX.padRightWithSend : TEXT_LAYER_PX.padLeft}px ${TEXT_LAYER_PX.padY}px ${TEXT_LAYER_PX.padLeft}px`, lineHeight: `${TEXT_LAYER_PX.lineHeight}px`, fontSize: 14, maxWidth: "100%" }}>
+      style={message
+        ? { padding: MESSAGE_STYLE.padding, lineHeight: MESSAGE_STYLE.lineHeight, fontSize: MESSAGE_STYLE.fontSize, maxWidth: "100%" }
+        : caption
+        ? { padding: CAPTION_STYLE.padding, lineHeight: CAPTION_STYLE.lineHeight, fontSize: CAPTION_STYLE.fontSize, maxWidth: "100%", opacity: 0.6 }
+        : { padding: `${TEXT_LAYER_PX.padY}px ${showSendButton ? TEXT_LAYER_PX.padRightWithSend : TEXT_LAYER_PX.padLeft}px ${TEXT_LAYER_PX.padY}px ${TEXT_LAYER_PX.padLeft}px`, lineHeight: `${TEXT_LAYER_PX.lineHeight}px`, fontSize: 14, maxWidth: "100%" }}>
       {placeholder}
     </div>
   );
 
   return (
-    <div className={`flex-1 min-w-0 text-composer ${className}`}>
+    <div className={`flex-1 min-w-0 text-composer text-composer--${variant} ${className}`}>
       <LexicalComposer initialConfig={config}>
         <div ref={box} className="relative">
           <PlainTextPlugin
@@ -373,11 +506,14 @@ const TextComposer = forwardRef<TextComposerHandle, TextComposerProps>(function 
                   padding: `${TEXT_LAYER_PX.padY}px ${showSendButton ? TEXT_LAYER_PX.padRightWithSend : TEXT_LAYER_PX.padLeft}px ${TEXT_LAYER_PX.padY}px ${TEXT_LAYER_PX.padLeft}px`,
                   minHeight: 36, maxHeight: MAX_BOX_PX, overflowY: "auto",
                   whiteSpace: "pre-wrap", overflowWrap: "anywhere", wordBreak: "break-word",
+                  ...(caption ? { ...CAPTION_STYLE, maxHeight: maxHeightPx } : {}),
+                  ...(message ? { ...MESSAGE_STYLE, maxHeight: 128 } : {}),
                 }}
-                aria-label={placeholder}
+                aria-label={ariaLabel ?? placeholder}
                 aria-placeholder={placeholder}
                 placeholder={placeholderEl}
-                enterKeyHint={coarse ? "enter" : "send"}
+                enterKeyHint={message ? "send" : coarse || caption ? "enter" : "send"}
+                data-testid={testId}
                 autoCapitalize="sentences"
                 spellCheck
               />
@@ -385,7 +521,10 @@ const TextComposer = forwardRef<TextComposerHandle, TextComposerProps>(function 
             ErrorBoundary={LexicalErrorBoundary}
           />
           <HistoryPlugin />
-          <TagMenu editorBox={box} />
+          {!message && <TagMenu editorBox={box} inline={listPlacement === "inline"} />}
+          {caption && <HashtagMenu editorBox={box} inline={listPlacement === "inline"} />}
+          {/* Text past the limit is highlighted IN the text (one layer) — the member sees exactly what to delete. */}
+          <CharacterLimitPlugin charset="UTF-16" maxLength={maxLength} renderer={() => <></>} />
           <Bridge value={value} onChange={onChange} onEnter={onEnter} disabled={disabled} autoFocus={autoFocus} handleRef={ref} />
           {showSendButton && value.trim() && (
             <button

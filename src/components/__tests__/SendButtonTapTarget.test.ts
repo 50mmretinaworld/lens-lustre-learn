@@ -157,11 +157,11 @@ describe("the box is multi-line, the way Instagram's is", () => {
     const body = stripComments(src).replace(/\/\/.*$/gm, "");
 
     // the outer wrapper must NOT be the positioning context
-    expect(body).toMatch(/className=\{`flex-1 min-w-0 text-composer \$\{className\}`\}/);
+    expect(body).toMatch(/className=\{`flex-1 min-w-0 text-composer text-composer--\$\{variant\} \$\{className\}`\}/);
     expect(body).not.toMatch(/className=\{`relative flex-1/);
 
     // ...and a relative box must sit between the wrapper and the field
-    const wrapperAt = body.indexOf("text-composer ${className}");
+    const wrapperAt = body.indexOf("text-composer--${variant} ${className}");
     const relativeAt = body.indexOf('<div ref={box} className="relative">', wrapperAt);
     const fieldAt = body.indexOf("<ContentEditable", wrapperAt);
     expect(relativeAt, "expected a relative div after the wrapper").toBeGreaterThan(wrapperAt);
@@ -203,7 +203,8 @@ describe("the keyboard behaves like Instagram's", () => {
     expect(body).not.toMatch(/enterKeyHint=\{"send"\}/);
 
     // The required shape: chosen by the same test the key handler uses.
-    expect(body).toMatch(/enterKeyHint=\{coarse \? "enter" : "send"\}/);
+    // (a caption never posts on Enter, so it is labelled "enter" too; a chat box sends on Enter everywhere, so "send")
+    expect(body).toMatch(/enterKeyHint=\{message \? "send" : coarse \|\| caption \? "enter" : "send"\}/);
   });
 
   it("reads the key label from the SAME media query as the key handler", () => {

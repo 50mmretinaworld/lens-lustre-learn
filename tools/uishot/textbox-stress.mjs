@@ -12,7 +12,7 @@
 //   VPS='[{"w":1536,"h":864,"m":false,"d":1.25}]'  screens
 import { chromium, webkit } from "playwright";
 const [OUT = ".", ROUNDS = "40", ENG = "chromium,webkit"] = process.argv.slice(2);
-const HARNESS = (process.env.HARNESS_ORIGIN || "http://127.0.0.1:5199") + "/uiharness.html?scene=mention-list-over-comment-box&mentionall=1";
+const HARNESS = (process.env.HARNESS_ORIGIN || "http://127.0.0.1:5199") + `/uiharness.html?scene=${process.env.SCENE || "mention-list-over-comment-box"}&mentionall=1&strict=0`;
 const BOX = ".text-composer__input";
 const PASTE =
   "Dear Photographer,\n\nWe’re delighted to tell you that your work has been selected — “Featured Artist of the Week”.\n" +
@@ -147,8 +147,15 @@ for (const name of ENG.split(",")) {
     if (STG) {
       await page.goto(STG.SITE + (process.env.STG_PATH || "/feed"), { waitUntil: "domcontentloaded", timeout: 120000 });
       await page.waitForTimeout(6000);
-      const opener = page.locator('button[aria-label*="omment" i]').first();
-      if (await opener.count()) await opener.click();
+      if (process.env.STG_POST) {
+        // the post composer's caption box (STG_POST=1) — never posted
+        await page.getByText("What's on your mind?").first().click();
+        await page.locator(`${BOX}[aria-label="Caption"]`).first().waitFor({ timeout: 60000 });
+        await page.evaluate(() => document.querySelectorAll(".text-composer__input").forEach((x) => { if (x.getAttribute("aria-label") !== "Caption") x.setAttribute("data-not-target", "1"); }));
+      } else {
+        const opener = page.locator('button[aria-label*="omment" i]').first();
+        if (await opener.count()) await opener.click();
+      }
       await page.waitForSelector(BOX, { timeout: 60000 });
     } else { await page.goto(HARNESS, { waitUntil: "load", timeout: 180000 }); await page.waitForSelector(BOX, { timeout: 180000 }); }
     const EDIT = STG && process.env.STG_EDIT;
@@ -163,8 +170,9 @@ for (const name of ENG.split(",")) {
       await page.mouse.click(bb.x + 40, bb.y + 12); await page.waitForTimeout(200);
       await page.keyboard.press("Control+End");
     } else {
-      const inDialog = page.locator(`[role=dialog] ${BOX}`);
-      const box = (await inDialog.count()) ? inDialog.last() : page.locator(BOX).last();
+      const inDialog = page.locator(`[role=dialog] ${BOX}:not([data-not-target])`);
+      const box = process.env.STG_POST ? page.locator(`${BOX}[aria-label="Caption"]`).first()
+        : (await inDialog.count()) ? inDialog.last() : page.locator(BOX).last();
       const bb = await box.boundingBox(); await page.mouse.click(bb.x + 40, bb.y + bb.height / 2); await page.waitForTimeout(300);
       await page.evaluate(() => document.activeElement.setAttribute("data-stress", "1"));
     }
@@ -259,8 +267,13 @@ for (const name of ENG.split(",")) {
         const exp = S.model.slice(0, w.start) + "FIXED" + S.model.slice(w.end);
         if (A.model !== exp) note(r, `browser replaced "${w.text}" → ${diff(A.model, exp)}`);
       } else if (op === "tagback") {
-        // the tags sit near the top: scroll there so one is on screen
-        await page.evaluate(() => { document.querySelector("[data-stress]").scrollTop = 0; });
+        // bring a random tag into the middle of the box
+        await page.evaluate((f) => {
+          const box = document.querySelector("[data-stress]");
+          const all = [...box.querySelectorAll(".composer-tag")];
+          const t = all[Math.floor(f * all.length)];
+          if (t) box.scrollTop += t.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 2;
+        }, rnd());
         await page.waitForTimeout(80);
         const ts = tags(await page.evaluate(snapshot));
         if (!ts.length) { if (L2.tagCount) note(r, `${L2.tagCount} tags in the text but none on screen at the top`); continue; }

@@ -36,7 +36,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Film, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import LazyTextComposer from "@/components/composer/LazyTextComposer";
 import OptimizedImage from "@/components/OptimizedImage";
 import CategoryChips, { canPublishCategories } from "@/components/post/CategoryChips";
 import { PostAudienceChooser, type Privacy } from "@/components/post/PostAudienceChooser";
@@ -351,12 +351,16 @@ export default function VideoPostComposer({ open, onOpenChange, encode, initialF
 
         {url && (
           <>
-            <Textarea
+            {/* THE ONE TEXT BOX (Owner 3 Dec "like Meta"): same tags, # list and limit as a photo post. */}
+            <LazyTextComposer
+              variant="caption"
               value={caption}
-              onChange={(e) => setCaption(e.target.value)}
+              onChange={setCaption}
+              onSubmit={() => {}}
               placeholder={t("video.caption", "Say something about this video…")}
-              aria-label={t("video.caption", "Say something about this video…")}
+              ariaLabel={t("video.caption", "Say something about this video…")}
               maxLength={2200}
+              maxHeightPx={240}
             />
             <PostAudienceChooser value={privacy} onChange={setPrivacy} variant="row" rowLabel={t("composer.audience", "Post audience")} />
             <AddToStoryBox checked={addToStory} onChange={setAddToStory} audience={privacy} className="" />

@@ -5,6 +5,7 @@
     "": {
       "name": "vite_react_shadcn_ts",
       "dependencies": {
+        "@lexical/overflow": "^0.54.0",
         "@lexical/react": "^0.54.0",
         "@lovable.dev/cloud-auth-js": "^1.1.2",
         "@mediabunny/aac-encoder": "1.61.3",

@@ -749,8 +749,18 @@ html.app-zoom-locked body {
   /* P23 S10a-3 (C): keyboard focus must show */
   box-shadow: 0 0 0 2px hsl(var(--ring));
 }
+.text-composer--message .text-composer__input:focus-visible,
+.text-composer--caption .text-composer__input:focus-visible {
+  /* the chat bar / the post dialog already shows focus around the box — no second frame inside it */
+  box-shadow: none;
+}
 .text-composer .composer-p {
   margin: 0;
+}
+.text-composer .composer-over {
+  /* text past the limit, highlighted in place (one layer, nothing to drift) */
+  background-color: hsl(54 95% 62% / 0.55);
+  border-radius: 2px;
 }
 .text-composer .composer-tag {
   /* Meta style (Owner 10 Nov): the name, highlighted, no "@"; NOT bold */

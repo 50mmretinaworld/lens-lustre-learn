@@ -793,6 +793,13 @@ export const ERROR_CATALOG: readonly ErrorCodeEntry[] = [
       "`reason` no-photo: member has no Featured or public photo. draw-failed: read `actual`; check `detail.photo` sends CORS for this origin. One row = one member who missed it.",
   },
   {
+    code: "UI-8013",
+    severity: "error",
+    description: "The one text box (TextComposer, Lexical — comments, captions) reported an internal editor error.",
+    resolution:
+      "Read `reason`. The box keeps the last good text, so the member usually sees nothing wrong. Reproduce with tools/uishot/textbox-stress.mjs (12 kinds of random edits) on the same browser; a repeat on one browser only is a Lexical version issue.",
+  },
+  {
     code: "EDGE-9101",
     severity: "info",
     description:
