@@ -99,9 +99,13 @@ BEGIN
     IF NOT r.active THEN
       RAISE EXCEPTION 'OB-7710-PRE-010: job % is paused on this lane — nothing changed', r.jobname;
     END IF;
-    IF r.command !~* '^\s*SELECT\s+public\.[a-z_][a-z0-9_]*\s*\(' OR r.command ~ ';\s*\S'
+    -- rollup-engagement-daily runs two SELECTs (yesterday, then today): a command may be 1–3 plain SELECTs,
+    -- each of a public function; cron_task_run() runs them in order, all-or-nothing as pg_cron did.
+    IF EXISTS (SELECT 1 FROM unnest(regexp_split_to_array(r.command, ';')) AS s(stmt)
+                WHERE btrim(stmt) <> '' AND btrim(stmt) !~* '^SELECT\s+public\.[a-z_][a-z0-9_]*\s*\(')
+       OR (SELECT count(*) FROM unnest(regexp_split_to_array(r.command, ';')) AS s(stmt) WHERE btrim(stmt) <> '') NOT BETWEEN 1 AND 3
        OR r.command ~* '\m(CALL|COMMIT|ROLLBACK)\M' OR r.command ~* 'net\s*\.\s*http_|vault\s*\.' THEN
-      RAISE EXCEPTION 'OB-7710-PRE-011: job % is not one plain SELECT of a public function — nothing changed', r.jobname;
+      RAISE EXCEPTION 'OB-7710-PRE-011: job % is not 1–3 plain SELECTs of public functions — nothing changed', r.jobname;
     END IF;
   END LOOP;
 END
@@ -273,6 +277,7 @@ DECLARE
   _t0 timestamptz := clock_timestamp();
   _ok boolean := true;
   _err text;
+  _stmt text;
 BEGIN
   SELECT * INTO _r FROM public.cron_tasks WHERE task = _task FOR UPDATE;
   IF NOT FOUND THEN
@@ -280,7 +285,11 @@ BEGIN
   END IF;
   PERFORM set_config('lock_timeout', '10s', true);
   BEGIN
-    EXECUTE _r.command;
+    -- 1–3 plain SELECTs (checked at copy time, PRE-011), in order; one failing undoes all of them.
+    FOREACH _stmt IN ARRAY regexp_split_to_array(_r.command, ';') LOOP
+      CONTINUE WHEN btrim(_stmt) = '';
+      EXECUTE _stmt;
+    END LOOP;
   EXCEPTION WHEN OTHERS THEN
     _ok := false;
     _err := SQLSTATE || ' ' || left(SQLERRM, 300);
