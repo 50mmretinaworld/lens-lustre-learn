@@ -3,8 +3,9 @@ import { useState, useEffect, useRef } from "react";
 import { useMemberHandles } from "@/hooks/profile/useMemberHandles";
 import ProfileLink from "@/components/ProfileLink";
 import FriendRequestButtons from "@/components/social/FriendRequestButtons";
+import PhotoTagButtons from "@/components/social/PhotoTagButtons";
 import { createPortal } from "react-dom";
-import { Bell, UserPlus, Gift, Check, X, HelpCircle, MessageCircle, Heart, Award, Trophy, Eye, Vote, Users, Camera, BookOpen, GraduationCap, Star, Cake, Newspaper, Tag } from "lucide-react";
+import { Bell, UserPlus, Gift, X, HelpCircle, MessageCircle, Heart, Award, Trophy, Eye, Vote, Users, Camera, BookOpen, GraduationCap, Star, Cake, Newspaper, Tag } from "lucide-react";
 import { toast } from "@/hooks/core/use-toast";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -371,7 +372,7 @@ const NotificationBell = () => {
     }
     await dismissUserGroup(group, false);
     toast({
-      title: decision === "approved" ? "Tag approved" : "Tag declined",
+      title: decision === "approved" ? "Tag approved" : "Tag removed",
       description: decision === "approved" ? "Now visible on your Photos of You." : "This person can no longer tag you on this post.",
     });
     setOpen(false);
@@ -604,17 +605,17 @@ const NotificationBell = () => {
                                   {described.text}
                                 </Link>
                                 <span className="text-[9px] text-muted-foreground" style={headingFont}>{timeAgoFn(group.latest_at)}</span>
+                                {group.type === "post_tag" && (
+                                  // Approve / Remove under the words (Owner 5 Dec) — the one piece, like Confirm / Reject
+                                  <PhotoTagButtons
+                                    className="mt-2"
+                                    name={group.actor_names?.[0]}
+                                    onApprove={() => respondToTag(group, "approved")}
+                                    onRemove={() => respondToTag(group, "declined")}
+                                  />
+                                )}
                               </div>
-                              {group.type === "post_tag" ? (
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <button onClick={() => respondToTag(group, "approved")} className="h-7 w-7 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center text-primary transition-colors" title="Approve">
-                                    <Check className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button onClick={() => respondToTag(group, "declined")} className="h-7 w-7 rounded-full bg-muted hover:bg-destructive/10 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors" title="Decline">
-                                    <X className="h-3.5 w-3.5" />
-                                  </button>
-                                </div>
-                              ) : (
+                              {group.type === "post_tag" ? null : (
                                 <button onClick={() => dismissUserGroup(group, false)} className="h-7 w-7 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center text-muted-foreground shrink-0 transition-colors" title={group.event_count > 1 ? `Dismiss all ${group.event_count}` : "Dismiss"}>
                                   <X className="h-3 w-3" />
                                 </button>

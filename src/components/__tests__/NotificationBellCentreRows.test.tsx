@@ -182,8 +182,19 @@ describe("bell — centre rows (switch on)", () => {
   it("a waiting photo tag can still be approved from the bell", async () => {
     renderBell();
     openBell();
-    fireEvent.click(await screen.findByRole("button", { name: "Approve tag" }));
+    const approve = await screen.findByRole("button", { name: /^Approve tag/ });
+    expect(approve.textContent).toBe("Approve"); // words, not a ✓ icon (Owner 5 Dec)
+    fireEvent.click(approve);
     await waitFor(() => expect(tagUpdate).toHaveBeenCalledWith(expect.objectContaining({ status: "approved" })));
+  });
+
+  it("a waiting photo tag can be removed from the bell (Remove, not ✕)", async () => {
+    renderBell();
+    openBell();
+    const remove = await screen.findByRole("button", { name: /^Remove tag/ });
+    expect(remove.textContent).toBe("Remove");
+    fireEvent.click(remove);
+    await waitFor(() => expect(tagUpdate).toHaveBeenCalledWith(expect.objectContaining({ status: "declined" })));
   });
 
   it("an impersonal type leads with the app headline and keeps the server detail; a big moment is a card", async () => {

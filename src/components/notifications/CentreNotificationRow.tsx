@@ -15,8 +15,9 @@
  *   touch, swipe left to remove. Follow back on follow rows.
  */
 import FriendRequestButtons from "@/components/social/FriendRequestButtons";
+import PhotoTagButtons from "@/components/social/PhotoTagButtons";
 import { useId, useRef, useState } from "react";
-import { AtSign, Bell, Check, Heart, MessageCircle, MoreHorizontal, Plus, Star, X } from "lucide-react";
+import { AtSign, Bell, Heart, MessageCircle, MoreHorizontal, Plus, Star } from "lucide-react";
 import ActorPhrase from "@/components/notifications/ActorPhrase";
 import VideoPoster from "@/components/video/VideoPoster";
 import { useT } from "@/i18n/I18nContext";
@@ -329,17 +330,6 @@ export default function CentreNotificationRow({
           </button>
         )}
 
-        {pendingTag && (
-          <div className="flex items-center gap-1 shrink-0">
-            <button onClick={() => onRespondTag!(group, "approved")} aria-label={t("notifications.approve_tag", "Approve tag")} className="h-7 w-7 tap-44 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center text-primary transition-colors" title="Approve">
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-            <button onClick={() => onRespondTag!(group, "declined")} aria-label={t("notifications.decline_tag", "Decline tag")} className="h-7 w-7 tap-44 rounded-full bg-muted hover:bg-destructive/10 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors" title="Decline">
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        )}
-
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
@@ -361,6 +351,16 @@ export default function CentreNotificationRow({
           busy={friendRequestBusy}
           onConfirm={() => onAnswerFriendRequest!(actorId!, "confirm")}
           onReject={() => onAnswerFriendRequest!(actorId!, "reject")}
+        />
+      )}
+
+      {pendingTag && (
+        // Approve / Remove under the words, lined up with them — same place as Confirm / Reject (Owner 5 Dec)
+        <PhotoTagButtons
+          className="pl-[72px] pr-4 pb-3 -mt-1"
+          name={group.actor_names?.[0]}
+          onApprove={() => onRespondTag!(group, "approved")}
+          onRemove={() => onRespondTag!(group, "declined")}
         />
       )}
 

@@ -98,7 +98,7 @@ export function useNotificationActions(handles: Map<string, string>) {
     }
     await markRead(group);
     toast({
-      title: decision === "approved" ? "Tag approved" : "Tag declined",
+      title: decision === "approved" ? "Tag approved" : "Tag removed",
       description: decision === "approved" ? "Now visible on your Photos of You." : "This person can no longer tag you on this post.",
     });
   };
