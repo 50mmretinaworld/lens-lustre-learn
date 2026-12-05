@@ -26,15 +26,15 @@ BEGIN
   END IF;
   IF public.push_sticky_check(NULL) IS NOT NULL OR public.push_sticky_check('""') IS NOT NULL
      OR public.push_sticky_check('0') IS NOT NULL OR public.push_sticky_check('false') IS NOT NULL THEN
-    _fail := _fail || 'S1 empty / 0 / false is not "not sticky"';
+    _fail := array_append(_fail, 'S1 empty / 0 / false is not "not sticky"');
   END IF;
   IF public.push_sticky_check('1') <> 1 OR public.push_sticky_check('168') <> 168 OR public.push_sticky_check('"24"') <> 24 THEN
-    _fail := _fail || 'S1 1 / 168 / "24" not kept';
+    _fail := array_append(_fail, 'S1 1 / 168 / "24" not kept');
   END IF;
   FOREACH _bad IN ARRAY ARRAY['0.5', '169', '-3', '"abc"', '[1]'] LOOP
     BEGIN
       _v := public.push_sticky_check(_bad::jsonb);
-      _fail := _fail || ('S1 accepted ' || _bad);
+      _fail := array_append(_fail, ('S1 accepted ' || _bad));
     EXCEPTION WHEN invalid_parameter_value THEN NULL;
     END;
   END LOOP;
@@ -48,21 +48,21 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', _admin::text, true);
   _id := public.admin_push_broadcast_save(NULL, jsonb_build_object('title', 'Probe 7840 sticky', 'body', 'x',
            'audience', '{"kind":"all"}'::jsonb, 'sticky_hours', 24));
-  IF (SELECT sticky_hours FROM public.push_broadcasts WHERE id = _id) IS DISTINCT FROM 24 THEN _fail := _fail || 'S2 new draft did not store 24'; END IF;
+  IF (SELECT sticky_hours FROM public.push_broadcasts WHERE id = _id) IS DISTINCT FROM 24 THEN _fail := array_append(_fail, 'S2 new draft did not store 24'); END IF;
 
   -- S3 (while sticky)
   SELECT count(*) INTO _n FROM public.admin_push_broadcasts('drafts', 200, 0) l WHERE l.id = _id AND l.sticky_hours = 24;
-  IF _n <> 1 THEN _fail := _fail || 'S3 the drafts list does not return sticky_hours 24'; END IF;
+  IF _n <> 1 THEN _fail := array_append(_fail, 'S3 the drafts list does not return sticky_hours 24'); END IF;
 
   PERFORM public.admin_push_broadcast_save(_id, jsonb_build_object('title', 'Probe 7840 sticky', 'body', 'x',
            'audience', '{"kind":"all"}'::jsonb, 'sticky_hours', ''));
-  IF (SELECT sticky_hours FROM public.push_broadcasts WHERE id = _id) IS NOT NULL THEN _fail := _fail || 'S2 edit to "" did not clear it'; END IF;
+  IF (SELECT sticky_hours FROM public.push_broadcasts WHERE id = _id) IS NOT NULL THEN _fail := array_append(_fail, 'S2 edit to "" did not clear it'); END IF;
   -- an old admin page (no sticky key) saves a normal push
   PERFORM public.admin_push_broadcast_save(_id, jsonb_build_object('title', 'Probe 7840 sticky', 'body', 'x', 'audience', '{"kind":"all"}'::jsonb));
-  IF (SELECT sticky_hours FROM public.push_broadcasts WHERE id = _id) IS NOT NULL THEN _fail := _fail || 'S2 save without the key is not a normal push'; END IF;
+  IF (SELECT sticky_hours FROM public.push_broadcasts WHERE id = _id) IS NOT NULL THEN _fail := array_append(_fail, 'S2 save without the key is not a normal push'); END IF;
   BEGIN
     PERFORM public.admin_push_broadcast_save(_id, jsonb_build_object('title', 'Probe 7840 sticky', 'audience', '{"kind":"all"}'::jsonb, 'sticky_hours', 500));
-    _fail := _fail || 'S2 500 hours accepted';
+    _fail := array_append(_fail, 'S2 500 hours accepted');
   EXCEPTION WHEN invalid_parameter_value THEN NULL;
   END;
 
@@ -70,21 +70,21 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', _member::text, true);
   BEGIN
     PERFORM public.admin_push_broadcasts('drafts', 10, 0);
-    _fail := _fail || 'S3 a member listed drafts';
+    _fail := array_append(_fail, 'S3 a member listed drafts');
   EXCEPTION WHEN OTHERS THEN NULL;
   END;
   BEGIN
     PERFORM public.admin_push_broadcast_save(NULL, jsonb_build_object('title', 'x', 'sticky_hours', 2));
-    _fail := _fail || 'S3 a member saved a push';
+    _fail := array_append(_fail, 'S3 a member saved a push');
   EXCEPTION WHEN OTHERS THEN NULL;
   END;
   IF has_function_privilege('anon', 'public.push_sticky_check(jsonb)', 'EXECUTE') OR has_function_privilege('authenticated', 'public.push_sticky_check(jsonb)', 'EXECUTE') THEN
-    _fail := _fail || 'S3 push_sticky_check callable by anon/authenticated';
+    _fail := array_append(_fail, 'S3 push_sticky_check callable by anon/authenticated');
   END IF;
 
   -- S4 the reminder insert in push_broadcast_spawn_reminder names its columns: sticky_hours stays NULL
   IF (SELECT prosrc FROM pg_proc WHERE oid = 'public.push_broadcast_spawn_reminder()'::regprocedure) LIKE '%sticky%' THEN
-    _fail := _fail || 'S4 reminder copies sticky (not intended)';
+    _fail := array_append(_fail, 'S4 reminder copies sticky (not intended)');
   END IF;
 
   IF array_length(_fail, 1) > 0 THEN
