@@ -10,6 +10,8 @@
 --   INV-4  starts per day from the schedules; most jobs started in one minute (72 h)
 --   INV-5  For-you learning: config, watermark lag, rows per 8 h per source (7 d)
 -- No member data: job names, schedules, commands, counts and timings only.
+-- No secrets: a command or error text that mentions http or a credential word
+-- is replaced by its length; quoted text over 40 characters is masked.
 -- ═══════════════════════════════════════════════════════════════════════════
 BEGIN READ ONLY;
 SET LOCAL statement_timeout = '60s';
@@ -40,7 +42,11 @@ BEGIN
   line := '';
   FOR r IN
     SELECT j.jobid, j.jobname, j.schedule, j.active, j.username,
-           left(regexp_replace(btrim(j.command), '\s+', ' ', 'g'), 160) AS cmd,
+           -- old commands carried secrets (PROBE_j4): anything that looks like one is NOT printed
+           CASE WHEN j.command ~* '(https?:|bearer|authori[sz]ation|apikey|api_key|secret|token|password|eyJ[A-Za-z0-9_-]{8})'
+                THEN format('[not printed: %s chars, mentions http/credential words]', length(j.command))
+                ELSE left(regexp_replace(regexp_replace(btrim(j.command), '\s+', ' ', 'g'), '''[^'']{41,}''', '''<long text>''', 'g'), 160)
+           END AS cmd,
            count(d.runid) AS runs,
            count(d.runid) FILTER (WHERE d.status = 'succeeded') AS ok,
            count(d.runid) FILTER (WHERE d.status = 'failed') AS bad,
@@ -62,7 +68,11 @@ BEGIN
   -- failure texts (last 72 h, newest 3 per job)
   line := '';
   FOR r IN
-    SELECT jobname, left(regexp_replace(coalesce(return_message, ''), '\s+', ' ', 'g'), 140) AS msg, start_time
+    SELECT jobname,
+           CASE WHEN coalesce(return_message, '') ~* '(https?:|bearer|authori[sz]ation|apikey|api_key|secret|token|password|eyJ[A-Za-z0-9_-]{8})'
+                THEN '[not printed: mentions http/credential words]'
+                ELSE left(regexp_replace(regexp_replace(coalesce(return_message, ''), '\s+', ' ', 'g'), '''[^'']{41,}''', '''<long text>''', 'g'), 140)
+           END AS msg, start_time
       FROM (SELECT j.jobname, d.return_message, d.start_time,
                    row_number() OVER (PARTITION BY j.jobname ORDER BY d.start_time DESC) AS rn
               FROM cron.job_run_details d JOIN cron.job j ON j.jobid = d.jobid
