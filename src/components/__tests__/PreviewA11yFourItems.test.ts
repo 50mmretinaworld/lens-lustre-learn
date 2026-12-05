@@ -52,11 +52,11 @@ const postComments = read("src/components/PostCommentsSection.tsx");
 const imageEngagement = read("src/components/ImageEngagement.tsx");
 
 /** Every `<button …>` opening tag in a file, attributes only. */
-function buttonTags(src: string): string[] {
+function buttonTags(src: string, tag = "<button"): string[] {
   const out: string[] = [];
   let i = 0;
   for (;;) {
-    const start = src.indexOf("<button", i);
+    const start = src.indexOf(tag, i);
     if (start === -1) return out;
     // find the end of the opening tag, ignoring `>` inside braces
     let depth = 0;
@@ -118,7 +118,8 @@ describe("item 1b — the one button on the page with no accessible name", () =>
 
 describe("item 2 — People You May Know: the Add button", () => {
   const addButton = (() => {
-    const tags = buttonTags(rightSidebar).filter((t) => /sendFriendRequest\(s\.id\)/.test(t));
+    // 5 Dec 2026 (style batch 2): the Add button is now the shared <Button>, not a hand-made <button>.
+    const tags = buttonTags(rightSidebar, "<Button").filter((t) => /sendFriendRequest\(s\.id\)/.test(t));
     expect(tags.length, "the Add button moved — update this test").toBe(1);
     return tags[0];
   })();

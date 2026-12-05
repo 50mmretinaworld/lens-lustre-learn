@@ -55,8 +55,8 @@ const ProfileLeftSidebar = () => {
 
       {/* Intro */}
       {profile && (
-        <div className="border border-border bg-card/50 rounded-sm p-4 space-y-3">
-          <h3 className="text-[9px] tracking-[0.3em] uppercase text-primary" style={headingFont}>
+        <div className="border border-border bg-card/50 rounded-md p-4 space-y-3">
+          <h3 className="text-[11px] text-primary" style={headingFont}>
             Intro
           </h3>
           <ProfileIntro
@@ -75,9 +75,9 @@ const ProfileLeftSidebar = () => {
       )}
 
       {/* Certificates */}
-      <div className="border border-border bg-card/50 rounded-sm">
+      <div className="border border-border bg-card/50 rounded-md">
         <div className="px-4 py-3 border-b border-border">
-          <span className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5" style={headingFont}>
+          <span className="text-[11px] text-primary flex items-center gap-1.5" style={headingFont}>
             <Award className="h-3 w-3" />
             Certificates
           </span>
@@ -87,7 +87,7 @@ const ProfileLeftSidebar = () => {
             {certificates.map((cert) => (
               <div key={cert.id} className="px-4 py-3">
                 <p className="text-xs font-medium truncate" style={headingFont}>{cert.title}</p>
-                <span className="text-[9px] text-muted-foreground" style={bodyFont}>
+                <span className="text-[11px] text-muted-foreground" style={bodyFont}>
                   {cert.type} · {new Date(cert.issued_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
                 </span>
               </div>
@@ -99,7 +99,7 @@ const ProfileLeftSidebar = () => {
           </div>
         )}
         <div className="px-4 py-2 border-t border-border">
-          <Link to="/certificates" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+          <Link to="/certificates" className="text-[11px] text-primary hover:underline" style={headingFont}>
             View All →
           </Link>
         </div>

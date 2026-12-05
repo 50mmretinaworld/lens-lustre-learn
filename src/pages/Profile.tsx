@@ -1,4 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { panelCls } from "@/components/ui/page-kit";
 import { ownDisplayName } from "@/lib/ownDisplayName";
 import { memberPath, CLAIM_URL_PATH } from "@/lib/urlHelpers";
 import { SITE_DISPLAY_HOST } from "@/lib/env";
@@ -67,7 +69,7 @@ const Profile = () => {
   if (authLoading || loading) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="text-xs text-muted-foreground animate-pulse">
           {t("common.loading")}
         </div>
       </main>
@@ -137,12 +139,12 @@ const Profile = () => {
             />
           </div>
           {memberSince && (
-            <p className="text-[11px] text-muted-foreground mt-0.5" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
               Member since {memberSince}
             </p>
           )}
           {profile?.bio && (
-            <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">
               {profile.bio}
             </p>
           )}
@@ -167,13 +169,13 @@ const Profile = () => {
             Profile" wrapped onto two lines and made that button 66px tall while
             its neighbour stayed 44. One pixel is all it takes. */}
         <div className="px-4 pb-3 flex gap-2">
-          <Link to="/edit-profile" className="flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-muted/50 text-[13px] font-semibold transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link to="/edit-profile" className="flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-muted/50 text-[13px] font-semibold transition-colors">
             <Edit2 className="h-4 w-4 shrink-0" /> Edit Profile
           </Link>
-          <Link to={ownPath ? `${ownPath}?section=wall` : CLAIM_URL_PATH} className="flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-muted/50 text-[13px] font-semibold transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link to={ownPath ? `${ownPath}?section=wall` : CLAIM_URL_PATH} className="flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-muted/50 text-[13px] font-semibold transition-colors">
             <MessageSquare className="h-4 w-4 shrink-0" /> My Wall
           </Link>
-          <Link to="/friends" aria-label="Friends" className="grid min-h-11 min-w-11 place-items-center rounded-lg bg-muted/50 transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link to="/friends" aria-label="Friends" className="grid min-h-11 min-w-11 place-items-center rounded-lg bg-muted/50 transition-colors">
             <Users className="h-[18px] w-[18px]" />
           </Link>
           <button onClick={handleCopyUrl} aria-label="Copy profile link" className="grid min-h-11 min-w-11 place-items-center rounded-lg bg-muted/50 transition-colors">
@@ -191,8 +193,7 @@ const Profile = () => {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-1 py-2.5 text-[11px] font-medium uppercase tracking-wider text-center transition-colors relative ${activeTab === tab ? "text-primary" : "text-muted-foreground"}`}
-                style={{ fontFamily: "var(--font-heading)" }}
+                className={`flex-1 py-2.5 text-[11px] font-medium   text-center transition-colors relative ${activeTab === tab ? "text-primary" : "text-muted-foreground"}`}
               >
                 {tab === "about" ? t("profile.about") : t("profile.settings")}
                 {activeTab === tab && (
@@ -208,12 +209,12 @@ const Profile = () => {
           <div className="px-4 py-3 space-y-3">
             {/* Details card */}
             <div className="mb-4">
-              <h3 className="mb-1 text-[13px] font-semibold" style={{ fontFamily: "var(--font-heading)" }}>Details</h3>
+              <h3 className="mb-1 text-[13px] font-semibold">Details</h3>
 
               {user?.email && (
                 <div className="flex min-h-11 items-center gap-3 text-[15px] text-foreground">
                   <Mail className="h-[18px] w-[18px] flex-shrink-0 text-muted-foreground" />
-                  <span className="truncate" style={{ fontFamily: "var(--font-body)" }}>{user.email}</span>
+                  <span className="truncate">{user.email}</span>
                   <span className="ml-auto flex-shrink-0 text-[11px] text-muted-foreground/70">
                     <Lock className="h-2.5 w-2.5 inline mr-0.5" />Private
                   </span>
@@ -222,19 +223,19 @@ const Profile = () => {
               {(profile?.current_city || (profile as any)?.city) && (
                 <div className="flex min-h-11 items-center gap-3 text-[15px] text-foreground">
                   <MapPin className="h-[18px] w-[18px] flex-shrink-0 text-muted-foreground" />
-                  <span style={{ fontFamily: "var(--font-body)" }}>{[profile?.current_city || (profile as any)?.city, (profile as any)?.state, (profile as any)?.country].filter(Boolean).join(", ")}</span>
+                  <span>{[profile?.current_city || (profile as any)?.city, (profile as any)?.state, (profile as any)?.country].filter(Boolean).join(", ")}</span>
                 </div>
               )}
               {profile?.phone && (
                 <div className="flex min-h-11 items-center gap-3 text-[15px] text-foreground">
                   <Phone className="h-[18px] w-[18px] flex-shrink-0 text-muted-foreground" />
-                  <span style={{ fontFamily: "var(--font-body)" }}>{profile.phone}</span>
+                  <span>{profile.phone}</span>
                 </div>
               )}
               {profile?.portfolio_url && (
                 <div className="flex min-h-11 items-center gap-3 text-[15px] text-foreground">
                   <Globe className="h-[18px] w-[18px] flex-shrink-0 text-muted-foreground" />
-                  <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="text-primary truncate" style={{ fontFamily: "var(--font-body)" }}>
+                  <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="text-primary truncate">
                     {profile.portfolio_url.replace(/^https?:\/\//, "")}
                   </a>
                 </div>
@@ -259,10 +260,10 @@ const Profile = () => {
             {/* Interests */}
             {profile?.photography_interests && profile.photography_interests.length > 0 && (
               <div className="mb-4">
-                <h3 className="mb-1.5 text-[13px] font-semibold" style={{ fontFamily: "var(--font-heading)" }}>Photography Interests</h3>
+                <h3 className="mb-1.5 text-[13px] font-semibold">Photography Interests</h3>
                 <div className="flex flex-wrap gap-1.5">
                   {profile.photography_interests.map(interest => (
-                    <span key={interest} className="rounded-full bg-muted/40 px-3 py-1 text-[13px] text-foreground/80" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span key={interest} className="rounded-full bg-muted/40 px-3 py-1 text-[13px] text-foreground/80">
                       {interest}
                     </span>
                   ))}
@@ -275,7 +276,7 @@ const Profile = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <Share2 className="h-3 w-3 text-muted-foreground flex-shrink-0" />
-                  <span className="text-[10px] text-muted-foreground truncate" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className="text-[10px] text-muted-foreground truncate">
                     {(profile as any)?.custom_url ? `${SITE_DISPLAY_HOST}/${(profile as any).custom_url}` : "Public Profile"}
                   </span>
                 </div>
@@ -287,7 +288,6 @@ const Profile = () => {
                 <Link
                   to={ownPath ?? CLAIM_URL_PATH}
                   className="inline-flex w-fit min-h-11 -my-3 items-center text-[10px] text-primary font-medium flex-shrink-0 ml-2"
-                  style={{ fontFamily: "var(--font-heading)" }}
                 >
                   View <ExternalLink className="h-2.5 w-2.5 inline ml-0.5" />
                 </Link>
@@ -298,10 +298,10 @@ const Profile = () => {
             {!profile?.bio && !profile?.portfolio_url && (!profile?.photography_interests || profile.photography_interests.length === 0) && (
               <div className="rounded-xl bg-muted/20 p-6 text-center">
                 <Camera className="h-6 w-6 text-muted-foreground/30 mx-auto mb-2" />
-                <p className="text-xs text-muted-foreground mb-3" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-xs text-muted-foreground mb-3">
                   Complete your profile to let others know about your work.
                 </p>
-                <Link to="/edit-profile" className="inline-flex items-center gap-1.5 text-[11px] font-medium px-4 py-2 bg-primary text-primary-foreground rounded-lg" style={{ fontFamily: "var(--font-heading)" }}>
+                <Link to="/edit-profile" className="inline-flex items-center gap-1.5 text-[11px] font-medium px-4 py-2 bg-primary text-primary-foreground rounded-lg">
                   <Edit2 className="h-3 w-3" /> Complete Profile
                 </Link>
               </div>
@@ -313,24 +313,23 @@ const Profile = () => {
           <div className="px-4 py-3 space-y-3">
             {/* Email card */}
             <div className="mb-4">
-              <h3 className="mb-1.5 text-[13px] font-semibold" style={{ fontFamily: "var(--font-heading)" }}>Email Address</h3>
+              <h3 className="mb-1.5 text-[13px] font-semibold">Email Address</h3>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Mail className="h-3.5 w-3.5" />
-                <span style={{ fontFamily: "var(--font-body)" }}>{user?.email}</span>
+                <span>{user?.email}</span>
               </div>
-              <p className="text-[10px] text-muted-foreground/60 mt-1" style={{ fontFamily: "var(--font-heading)" }}>Cannot be changed</p>
+              <p className="text-[10px] text-muted-foreground/60 mt-1">Cannot be changed</p>
             </div>
             {/* Password card */}
             <div className="mb-4">
-              <h3 className="mb-1 text-[13px] font-semibold" style={{ fontFamily: "var(--font-heading)" }}>Password</h3>
-              <p className="text-[10px] text-muted-foreground mb-2.5" style={{ fontFamily: "var(--font-body)" }}>
+              <h3 className="mb-1 text-[13px] font-semibold">Password</h3>
+              <p className="text-[10px] text-muted-foreground mb-2.5">
                 We'll send a password reset link to your email.
               </p>
               <button
                 onClick={handlePasswordReset}
                 disabled={sendingReset}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-muted/50 px-4 text-[14px] font-semibold transition-colors hover:text-primary disabled:opacity-50"
-                style={{ fontFamily: "var(--font-heading)" }}
               >
                 <KeyRound className="h-3 w-3" />
                 {sendingReset ? "Sending…" : "Send Reset Link"}
@@ -374,7 +373,7 @@ const Profile = () => {
               <div className="text-center md:text-left flex-1 min-w-0">
                 <div className="flex items-center gap-4 mb-2 justify-center md:justify-start">
                   <div className="w-12 h-px bg-primary hidden md:block" />
-                  <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>Profile</span>
+                  <span className="text-[10px] text-primary">Profile</span>
                 </div>
                 <div className="mb-3">
                   <UserIdentityBlock
@@ -391,15 +390,15 @@ const Profile = () => {
                 </div>
                 <div className="space-y-2">
                   {memberSince && (
-                    <div className="flex items-center gap-2 justify-center md:justify-start text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                    <div className="flex items-center gap-2 justify-center md:justify-start text-[10px] text-muted-foreground">
                       <span>Member since {memberSince}</span>
                     </div>
                   )}
                   {user?.email && (
-                    <div className="flex items-center gap-2 justify-center md:justify-start text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                    <div className="flex items-center gap-2 justify-center md:justify-start text-[10px] text-muted-foreground">
                       <Mail className="h-3 w-3" />
                       <span>{user.email}</span>
-                      <span className="inline-flex items-center gap-1 text-[8px] tracking-[0.15em] uppercase px-2 py-0.5 border border-border text-muted-foreground/50 rounded-sm">
+                      <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 border border-border text-muted-foreground/50 rounded-md">
                         <Lock className="h-2.5 w-2.5" />Private
                       </span>
                     </div>
@@ -409,21 +408,21 @@ const Profile = () => {
             </div>
 
             <div className="flex flex-wrap gap-3 justify-center md:justify-start w-full">
-              <Link to="/edit-profile" className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 border border-border hover:border-primary hover:text-primary transition-all duration-500" style={{ fontFamily: "var(--font-heading)" }}>
-                <Edit2 className="h-3 w-3" /> Edit Profile
-              </Link>
-              <Link to={ownPath ? `${ownPath}?section=wall` : CLAIM_URL_PATH} className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 border border-border hover:border-primary hover:text-primary transition-all duration-500" style={{ fontFamily: "var(--font-heading)" }}>
-                <MessageSquare className="h-3 w-3" /> My Wall
-              </Link>
-              <Link to="/friends" className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 border border-border hover:border-primary hover:text-primary transition-all duration-500" style={{ fontFamily: "var(--font-heading)" }}>
-                <Users className="h-3 w-3" /> Friends
-              </Link>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/edit-profile"><Edit2 className="h-3 w-3" /> Edit Profile</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to={ownPath ? `${ownPath}?section=wall` : CLAIM_URL_PATH}><MessageSquare className="h-3 w-3" /> My Wall</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/friends"><Users className="h-3 w-3" /> Friends</Link>
+              </Button>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full justify-center md:justify-start">
-              <div className="flex items-center gap-2 px-4 py-2.5 bg-muted/50 border border-border rounded-sm max-w-full overflow-hidden">
+              <div className="flex items-center gap-2 px-4 py-2.5 bg-muted/50 border border-border rounded-md max-w-full overflow-hidden">
                 <Share2 className="h-3 w-3 text-muted-foreground flex-shrink-0" />
-                <span className="text-[10px] tracking-[0.1em] text-muted-foreground truncate" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-[10px] text-muted-foreground truncate">
                   {ownHandle ? `${SITE_DISPLAY_HOST}/${ownHandle}` : "Claim your name URL"}
                 </span>
                 <button onClick={handleCopyUrl} className="flex-shrink-0 p-1 hover:text-primary transition-colors duration-300" title="Copy profile URL">
@@ -449,7 +448,7 @@ const Profile = () => {
                   true: probed directly, this link is 117x44 with min-height
                   44px applied. Order restored so the control keeps its
                   identity. */}
-              <Link to={ownPath ?? CLAIM_URL_PATH} className="inline-flex items-center min-h-11 -my-3 gap-1.5 text-[10px] tracking-[0.15em] uppercase text-primary hover:underline transition-all duration-300" style={{ fontFamily: "var(--font-heading)" }}>
+              <Link to={ownPath ?? CLAIM_URL_PATH} className="inline-flex items-center min-h-11 -my-3 gap-1.5 text-[10px] text-primary hover:underline transition-all duration-300">
                 <ExternalLink className="h-3 w-3" />View Public Profile
               </Link>
             </div>
@@ -457,8 +456,8 @@ const Profile = () => {
 
           {profile?.city && (
             <motion.div initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.8 }} className="mb-12">
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-4" style={{ fontFamily: "var(--font-heading)" }}>Location</span>
-              <p className="text-sm text-muted-foreground flex items-center gap-2" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-[11px] text-muted-foreground block mb-4">Location</span>
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5" />{[profile.city, profile.state, profile.country].filter(Boolean).join(", ")}
               </p>
             </motion.div>
@@ -466,8 +465,8 @@ const Profile = () => {
 
           {profile?.phone && (
             <motion.div initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.25, duration: 0.8 }} className="mb-12">
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-4" style={{ fontFamily: "var(--font-heading)" }}>Contact</span>
-              <p className="text-sm text-muted-foreground flex items-center gap-2" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-[11px] text-muted-foreground block mb-4">Contact</span>
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
                 <Phone className="h-3.5 w-3.5" /> {profile.phone}
               </p>
             </motion.div>
@@ -475,15 +474,15 @@ const Profile = () => {
 
           {profile?.bio && (
             <motion.div initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.8 }} className="mb-12">
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-4" style={{ fontFamily: "var(--font-heading)" }}>About</span>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-xl" style={{ fontFamily: "var(--font-body)" }}>{profile.bio}</p>
+              <span className="text-[11px] text-muted-foreground block mb-4">About</span>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-xl">{profile.bio}</p>
             </motion.div>
           )}
 
           {profile?.portfolio_url && (
             <motion.div initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.8 }} className="mb-12">
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-4" style={{ fontFamily: "var(--font-heading)" }}>Portfolio</span>
-              <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-primary hover:underline transition-all duration-500" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-[11px] text-muted-foreground block mb-4">Portfolio</span>
+              <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-primary hover:underline transition-all duration-500">
                 <Globe className="h-3.5 w-3.5" />{profile.portfolio_url.replace(/^https?:\/\//, "")}<ExternalLink className="h-3 w-3 opacity-50" />
               </a>
             </motion.div>
@@ -491,10 +490,10 @@ const Profile = () => {
 
           {profile?.photography_interests && profile.photography_interests.length > 0 && (
             <motion.div initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.4, duration: 0.8 }} className="mb-12">
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-4" style={{ fontFamily: "var(--font-heading)" }}>Photography Interests</span>
+              <span className="text-[11px] text-muted-foreground block mb-4">Photography Interests</span>
               <div className="flex flex-wrap gap-2">
                 {profile.photography_interests.map((interest) => (
-                  <span key={interest} className="text-[11px] tracking-[0.1em] px-4 py-2 border border-border text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span key={interest} className="rounded-full bg-muted/40 px-3 py-1 text-[13px] text-foreground/80">
                     {interest}
                   </span>
                 ))}
@@ -502,32 +501,32 @@ const Profile = () => {
             </motion.div>
           )}
 
-          <motion.div initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.8 }} className="mb-12 border border-border p-8">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-6" style={{ fontFamily: "var(--font-heading)" }}>Account Settings</span>
+          <motion.div initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.8 }} className={`mb-12 p-8 ${panelCls}`}>
+            <span className="text-[11px] text-muted-foreground block mb-6">Account Settings</span>
             <div className="mb-6">
-              <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-2" style={{ fontFamily: "var(--font-heading)" }}>Email Address</span>
+              <span className="text-[10px] text-muted-foreground block mb-2">Email Address</span>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Mail className="h-3.5 w-3.5" />
-                <span style={{ fontFamily: "var(--font-body)" }}>{user?.email}</span>
-                <span className="text-[9px] tracking-[0.15em] uppercase px-2 py-0.5 border border-border text-muted-foreground/60 ml-2" style={{ fontFamily: "var(--font-heading)" }}>Cannot be changed</span>
+                <span>{user?.email}</span>
+                <span className="text-[11px] px-2 py-0.5 rounded-full border border-border text-muted-foreground/60 ml-2">Cannot be changed</span>
               </div>
             </div>
             <div>
-              <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-2" style={{ fontFamily: "var(--font-heading)" }}>Password</span>
-              <p className="text-xs text-muted-foreground mb-3" style={{ fontFamily: "var(--font-body)" }}>We'll send a password reset link to your email address.</p>
-              <button onClick={handlePasswordReset} disabled={sendingReset} className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 border border-border hover:border-primary hover:text-primary transition-all duration-500 disabled:opacity-50" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-muted-foreground block mb-2">Password</span>
+              <p className="text-xs text-muted-foreground mb-3">We'll send a password reset link to your email address.</p>
+              <Button variant="outline" size="sm" onClick={handlePasswordReset} disabled={sendingReset}>
                 <KeyRound className="h-3 w-3" />{sendingReset ? "Sending…" : "Send Reset Link"}
-              </button>
+              </Button>
             </div>
           </motion.div>
 
           {!profile?.bio && !profile?.portfolio_url && (!profile?.photography_interests || profile.photography_interests.length === 0) && (
-            <motion.div initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.8 }} className="border border-border p-10 text-center">
+            <motion.div initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.8 }} className={`p-10 text-center ${panelCls}`}>
               <Camera className="h-8 w-8 text-muted-foreground/30 mx-auto mb-4" />
-              <p className="text-sm text-muted-foreground mb-4" style={{ fontFamily: "var(--font-body)" }}>Your profile is looking a little empty. Add a bio, portfolio, and interests to let others know about your work.</p>
-              <Link to="/edit-profile" className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-6 py-3 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-500" style={{ fontFamily: "var(--font-heading)" }}>
-                <Edit2 className="h-3 w-3" /> Complete Your Profile
-              </Link>
+              <p className="text-sm text-muted-foreground mb-4">Your profile is looking a little empty. Add a bio, portfolio, and interests to let others know about your work.</p>
+              <Button asChild size="sm">
+                <Link to="/edit-profile"><Edit2 className="h-3 w-3" /> Complete Your Profile</Link>
+              </Button>
             </motion.div>
           )}
         </motion.div>

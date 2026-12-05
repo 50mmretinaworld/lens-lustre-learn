@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { LogIn, TrendingUp, Trophy, BookOpen, Camera } from "lucide-react";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
@@ -13,10 +14,10 @@ const AnonymousSidebarFallback = ({ type }: Props) => {
     return (
       <div className="space-y-5">
         {/* Join CTA */}
-        <div className="border border-border bg-card/50 rounded-sm">
+        <div className="border border-border bg-card/50 rounded-md">
           <div className="px-4 py-3 border-b border-border">
             <span
-              className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5"
+              className="text-[11px] text-primary flex items-center gap-1.5"
               style={headingFont}
             >
               <Camera className="h-3 w-3" />
@@ -29,13 +30,13 @@ const AnonymousSidebarFallback = ({ type }: Props) => {
             </p>
             <Link
               to="/signup"
-              className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-3 py-2 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors rounded-sm w-full justify-center"
+              className="inline-flex items-center gap-1.5 text-[11px] px-3 py-2 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors rounded-md w-full justify-center"
               style={headingFont}
             >
               <LogIn className="h-3 w-3" />
               Sign Up Free
             </Link>
-            <p className="text-[9px] text-muted-foreground text-center" style={bodyFont}>
+            <p className="text-[11px] text-muted-foreground text-center" style={bodyFont}>
               Already a member?{" "}
               <Link to="/login" className="text-primary hover:underline">
                 Log in
@@ -45,10 +46,10 @@ const AnonymousSidebarFallback = ({ type }: Props) => {
         </div>
 
         {/* Trending Tags */}
-        <div className="border border-border bg-card/50 rounded-sm">
+        <div className="border border-border bg-card/50 rounded-md">
           <div className="px-4 py-3 border-b border-border">
             <span
-              className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5"
+              className="text-[11px] text-primary flex items-center gap-1.5"
               style={headingFont}
             >
               <TrendingUp className="h-3 w-3" />
@@ -60,7 +61,7 @@ const AnonymousSidebarFallback = ({ type }: Props) => {
               {["Street", "Portrait", "Landscape", "Wildlife", "Macro", "Architecture"].map((tag) => (
                 <span
                   key={tag}
-                  className="text-[9px] tracking-[0.1em] px-2 py-1 border border-border rounded-sm text-muted-foreground"
+                  className="text-[11px] px-2 py-1 border border-border rounded-md text-muted-foreground"
                   style={bodyFont}
                 >
                   {tag}
@@ -77,10 +78,10 @@ const AnonymousSidebarFallback = ({ type }: Props) => {
   return (
     <div className="space-y-5">
       {/* Competitions Teaser */}
-      <div className="border border-border bg-card/50 rounded-sm">
+      <div className="border border-border bg-card/50 rounded-md">
         <div className="px-4 py-3 border-b border-border">
           <span
-            className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5"
+            className="text-[11px] text-primary flex items-center gap-1.5"
             style={headingFont}
           >
             <Trophy className="h-3 w-3" />
@@ -91,22 +92,20 @@ const AnonymousSidebarFallback = ({ type }: Props) => {
           <p className="text-xs text-muted-foreground leading-relaxed" style={bodyFont}>
             Enter photography competitions and win recognition for your craft.
           </p>
-          <Link
-            to="/competitions"
-            className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-3 py-2 border border-primary/40 text-primary hover:bg-primary/10 transition-colors rounded-sm w-full justify-center"
-            style={headingFont}
-          >
-            <Trophy className="h-3 w-3" />
-            Explore Competitions
-          </Link>
+          <Button asChild variant="outline" size="sm" className="w-full">
+            <Link to="/competitions">
+              <Trophy className="h-3 w-3" />
+              Explore Competitions
+            </Link>
+          </Button>
         </div>
       </div>
 
       {/* Courses Teaser */}
-      <div className="border border-border bg-card/50 rounded-sm">
+      <div className="border border-border bg-card/50 rounded-md">
         <div className="px-4 py-3 border-b border-border">
           <span
-            className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5"
+            className="text-[11px] text-primary flex items-center gap-1.5"
             style={headingFont}
           >
             <BookOpen className="h-3 w-3" />
@@ -117,25 +116,23 @@ const AnonymousSidebarFallback = ({ type }: Props) => {
           <p className="text-xs text-muted-foreground leading-relaxed" style={bodyFont}>
             Explore courses from beginner to advanced, taught by professionals.
           </p>
-          <Link
-            to="/courses"
-            className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-3 py-2 border border-primary/40 text-primary hover:bg-primary/10 transition-colors rounded-sm w-full justify-center"
-            style={headingFont}
-          >
-            <BookOpen className="h-3 w-3" />
-            Browse Courses
-          </Link>
+          <Button asChild variant="outline" size="sm" className="w-full">
+            <Link to="/courses">
+              <BookOpen className="h-3 w-3" />
+              Browse Courses
+            </Link>
+          </Button>
         </div>
       </div>
 
       {/* Login CTA */}
-      <div className="border border-dashed border-border rounded-sm p-4 text-center">
+      <div className="border border-dashed border-border rounded-md p-4 text-center">
         <p className="text-[10px] text-muted-foreground mb-2" style={bodyFont}>
           Sign in to see personalized recommendations
         </p>
         <Link
           to="/login"
-          className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline"
+          className="text-[11px] text-primary hover:underline"
           style={headingFont}
         >
           Log In →

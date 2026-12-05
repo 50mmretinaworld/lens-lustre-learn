@@ -2,6 +2,7 @@ import { useState, useRef, useMemo, useEffect } from "react";
 import { getAdminIds } from "@/lib/adminBrand";
 import AdZone from "@/components/ads/AdZone";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import ProfileLink from "@/components/ProfileLink";
 import AutoBadge from "@/components/AutoBadge";
 import { UserPlus, Users, Trophy, Clock, BookOpen, Award } from "lucide-react";
@@ -173,9 +174,9 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
 
       {/* People You May Know */}
       {sections.people_you_may_know && (
-        <div className="border border-border bg-card/50 rounded-sm">
+        <div className="border border-border bg-card/50 rounded-md">
           <div className="px-4 py-3 border-b border-border">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5" style={headingFont}>
+            <span className="text-[11px] text-primary flex items-center gap-1.5" style={headingFont}>
               <Users className="h-3 w-3" />
               {t("sidebar.peopleYouMayKnow")}
             </span>
@@ -207,17 +208,19 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
                       nameClassName="text-xs font-medium truncate hover:text-primary transition-colors"
                     />
                     {s.mutual_count > 0 && (
-                      <span className="text-[9px] text-muted-foreground" style={bodyFont}>
+                      <span className="text-[11px] text-muted-foreground" style={bodyFont}>
                         {s.mutual_count} mutual {s.mutual_count === 1 ? "friend" : "friends"}
                       </span>
                     )}
                   </div>
                   {requestedIds.has(s.id) ? (
-                    <span className="text-[8px] tracking-[0.15em] uppercase text-muted-foreground px-2 py-1 border border-border rounded-sm" style={headingFont}>
+                    <span className="text-[10px] text-muted-foreground px-2 py-1 border border-border rounded-md" style={headingFont}>
                       Sent
                     </span>
                   ) : (
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => sendFriendRequest(s.id)}
                       /*
                        * ─────────────────────────────────────────────────────
@@ -258,18 +261,17 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
                        * ─────────────────────────────────────────────────────
                        */
                       aria-label={`${t("fr.addFriend")} — ${displayName(s.full_name)}`}
-                      className="tap-44 inline-flex items-center gap-1 text-[8px] tracking-[0.15em] uppercase px-2 py-1 border border-primary/40 text-primary hover:bg-primary/10 transition-all rounded-sm"
-                      style={headingFont}
+                      className="tap-44 h-7 gap-1 px-2 text-xs text-primary"
                     >
                       <UserPlus className="h-3 w-3" /> Add
-                    </button>
+                    </Button>
                   )}
                 </div>
               ))
             )}
           </div>
           <div className="px-4 py-2 border-t border-border">
-            <Link to="/discover" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+            <Link to="/discover" className="text-[11px] text-primary hover:underline" style={headingFont}>
               See All →
             </Link>
           </div>
@@ -278,9 +280,9 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
 
       {/* Upcoming Competitions */}
       {sections.competitions && (
-        <div className="border border-border bg-card/50 rounded-sm">
+        <div className="border border-border bg-card/50 rounded-md">
           <div className="px-4 py-3 border-b border-border">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5" style={headingFont}>
+            <span className="text-[11px] text-primary flex items-center gap-1.5" style={headingFont}>
               <Trophy className="h-3 w-3" />
               Competitions
             </span>
@@ -290,15 +292,15 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
               {upcomingComps.map((comp: any) => (
                 <Link key={comp.id} to={`/competitions/${comp.slug || comp.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors">
                   {comp.cover_image_url ? (
-                    <img loading="lazy" decoding="async" src={comp.cover_image_url} alt="" className="w-10 h-10 rounded-sm object-cover shrink-0" />
+                    <img loading="lazy" decoding="async" src={comp.cover_image_url} alt="" className="w-10 h-10 rounded-md object-cover shrink-0" />
                   ) : (
-                    <div className="w-10 h-10 rounded-sm bg-primary/10 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                       <Trophy className="h-4 w-4 text-primary/50" />
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium truncate" style={headingFont}>{comp.title}</p>
-                    <span className="inline-flex items-center gap-1 text-[9px] text-muted-foreground" style={bodyFont}>
+                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground" style={bodyFont}>
                       <Clock className="h-2.5 w-2.5" />
                       {comp.phase === "submission_open"
                         ? timeUntil(comp.ends_at)
@@ -311,7 +313,7 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
                         : "Results announced"}
                     </span>
                   </div>
-                  <span className={`text-[7px] tracking-[0.15em] uppercase px-1.5 py-0.5 border rounded-sm ${
+                  <span className={`text-[10px]   px-1.5 py-0.5 border rounded-md ${
                     comp.phase === "submission_open" ? "text-green-500 border-green-500/40"
                     : comp.phase === "voting" ? "text-emerald-500 border-emerald-500/40"
                     : comp.phase === "judging" ? "text-yellow-500 border-yellow-500/40"
@@ -333,7 +335,7 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
             </div>
           )}
           <div className="px-4 py-2 border-t border-border">
-            <Link to="/competitions" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+            <Link to="/competitions" className="text-[11px] text-primary hover:underline" style={headingFont}>
               View All →
             </Link>
           </div>
@@ -342,9 +344,9 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
 
       {/* Recent Courses */}
       {sections.courses && (
-        <div className="border border-border bg-card/50 rounded-sm">
+        <div className="border border-border bg-card/50 rounded-md">
           <div className="px-4 py-3 border-b border-border">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5" style={headingFont}>
+            <span className="text-[11px] text-primary flex items-center gap-1.5" style={headingFont}>
               <BookOpen className="h-3 w-3" />
               Recent Courses
             </span>
@@ -354,18 +356,18 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
               {coursePreviews.map((course: any) => (
                 <Link key={course.id} to={`/courses/${course.slug}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors">
                   {course.cover_image_url ? (
-                    <img loading="lazy" decoding="async" src={course.cover_image_url} alt="" className="w-12 h-9 rounded-sm object-cover shrink-0" />
+                    <img loading="lazy" decoding="async" src={course.cover_image_url} alt="" className="w-12 h-9 rounded-md object-cover shrink-0" />
                   ) : (
-                    <div className="w-12 h-9 rounded-sm bg-primary/10 flex items-center justify-center shrink-0">
+                    <div className="w-12 h-9 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                       <BookOpen className="h-4 w-4 text-primary/50" />
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium truncate" style={headingFont}>{course.title}</p>
                     <div className="flex items-center gap-2">
-                      <span className="text-[9px] text-muted-foreground" style={bodyFont}>{course.difficulty}</span>
+                      <span className="text-[11px] text-muted-foreground" style={bodyFont}>{course.difficulty}</span>
                       {course.is_free && (
-                        <span className="text-[7px] tracking-[0.15em] uppercase text-green-500 border border-green-500/40 px-1 py-0.5 rounded-sm" style={headingFont}>Free</span>
+                        <span className="text-[10px] text-green-500 border border-green-500/40 px-1 py-0.5 rounded-md" style={headingFont}>Free</span>
                       )}
                     </div>
                   </div>
@@ -378,7 +380,7 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
             </div>
           )}
           <div className="px-4 py-2 border-t border-border">
-            <Link to="/courses" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+            <Link to="/courses" className="text-[11px] text-primary hover:underline" style={headingFont}>
               Browse Courses →
             </Link>
           </div>
@@ -389,9 +391,9 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
       {!user && <SidebarTopContributors />}
 
       {sections.winners && (
-        <div className="border border-border bg-card/50 rounded-sm">
+        <div className="border border-border bg-card/50 rounded-md">
           <div className="px-4 py-3 border-b border-border">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5" style={headingFont}>
+            <span className="text-[11px] text-primary flex items-center gap-1.5" style={headingFont}>
               <Award className="h-3 w-3" />
               Winners
             </span>
@@ -418,9 +420,9 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
                 <div key={w.id} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors">
                   <Link to={`/competitions`} className="shrink-0" aria-label={`${w.title || "Winning photo"} — competitions`}>
                     {w.photos?.[0] ? (
-                      <img loading="lazy" decoding="async" src={memberPhotoSrc(w.photos[0], 320) ?? undefined} alt="" className="w-10 h-10 rounded-sm object-cover shrink-0" />
+                      <img loading="lazy" decoding="async" src={memberPhotoSrc(w.photos[0], 320) ?? undefined} alt="" className="w-10 h-10 rounded-md object-cover shrink-0" />
                     ) : (
-                      <div className="w-10 h-10 rounded-sm bg-primary/10 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                         <Award className="h-4 w-4 text-primary/50" />
                       </div>
                     )}
@@ -433,7 +435,7 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
                       <ProfileLink
                         userId={w.user_id}
                         handle={w.user_custom_url}
-                        className="text-[9px] text-muted-foreground truncate hover:underline inline-block pt-[8px] -mt-[8px]"
+                        className="text-[11px] text-muted-foreground truncate hover:underline inline-block pt-[8px] -mt-[8px]"
                         style={bodyFont}
                       >
                         {displayName(w.user_name)}
@@ -442,7 +444,7 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
                     </div>
                     <Link to={`/competitions`} className="block min-w-0">
                       <p className="text-xs font-medium truncate" style={headingFont}>{w.title}</p>
-                      <span className="text-[8px] text-muted-foreground" style={bodyFont}>
+                      <span className="text-[10px] text-muted-foreground" style={bodyFont}>
                         {placementIcon(w.placement)} {w.competition_title}
                       </span>
                     </Link>
@@ -456,7 +458,7 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
             </div>
           )}
           <div className="px-4 py-2 border-t border-border">
-            <Link to="/winners" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+            <Link to="/winners" className="text-[11px] text-primary hover:underline" style={headingFont}>
               View All Winners →
             </Link>
           </div>
