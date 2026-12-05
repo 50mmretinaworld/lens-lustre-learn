@@ -7,6 +7,8 @@
 --   K2  every cron_run job has its cron.<job> job kind (else switch ON would
 --       quietly fall back to the old call)
 --   K3  no cron job runs net.http_* or reads the vault in its own command
+--   K4  (after 20261205_7710) public.cron_tasks keeps its engine-only trigger;
+--       K2/K3 also apply to its tasks
 -- Commands are never printed (old ones carried secrets) — names only.
 -- The list between the J4-ALLOW markers must equal
 -- scripts/db-j4-cron-engine-allow.json "jobs" + "outside_git" (CI R6).
@@ -18,32 +20,11 @@ DO $p$
 DECLARE
   _allow text[] := ARRAY[
 -- J4-ALLOW-BEGIN
-    'competition-fullsize-retire',
-    'emit-birthday-notifications',
-    'first-post-reminders',
     'judging-invariants-nightly',
-    'mark-expiring-post-drafts',
-    'notification-delivery-alarm',
-    'notification-stray-writer-check',
-    'notification-weekly-summary',
     'ops-monitor-tick',
-    'ops-video-alarms',
-    'p1-backfill-last-seen',
     'p26-audit-retention',
     'process-post-jobs',
-    'prune-client-errors',
-    'prune-old-notifications',
-    'purge-client-telemetry',
-    'purge-cron-history',
-    'purge-feed-signals',
-    'purge-user-block-notices',
-    'refresh-feed-scores',
-    'rollup-engagement-daily',
-    'stories-cleanup',
-    'video-housekeeping',
-    'video-orphan-sweep',
-    'video-source-housekeeping',
-    'video-source-unposted-cleanup'
+    'purge-cron-history'
 -- J4-ALLOW-END
   ];
   _fail text[] := '{}';
@@ -70,6 +51,25 @@ BEGIN
       _fail := _fail || format('K3 %s calls HTTP or reads the vault in its own command', r.jobname);
     END IF;
   END LOOP;
+  -- K4 (20261205_7710): the tasks run by process-post-jobs. The folded ones were copied once; a new
+  -- one may come in only through the engine, which the trigger enforces — so the trigger must be there.
+  IF to_regclass('public.cron_tasks') IS NOT NULL THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'cron_tasks_engine_only'
+                     AND tgrelid = 'public.cron_tasks'::regclass AND tgenabled <> 'D' AND NOT tgisinternal) THEN
+      _fail := _fail || 'K4 cron_tasks has no enabled cron_tasks_engine_only trigger'::text;
+    END IF;
+    FOR r IN EXECUTE 'SELECT task AS jobname, command FROM public.cron_tasks ORDER BY task' LOOP
+      IF btrim(r.command) = format('SELECT public.cron_run(%L);', r.jobname)
+         AND NOT EXISTS (SELECT 1 FROM public.job_kinds WHERE kind = 'cron.' || r.jobname) THEN
+        _fail := _fail || format('K2 task %s runs cron_run but has no cron.%s job kind', r.jobname, r.jobname);
+      END IF;
+      IF r.command ~* '\mnet\s*\.\s*http_(post|get)\s*\(' OR r.command ~* '\mvault\s*\.\s*decrypted_secrets\M' THEN
+        _fail := _fail || format('K3 task %s calls HTTP or reads the vault in its own command', r.jobname);
+      END IF;
+    END LOOP;
+    RAISE NOTICE 'J4 lane %: % task(s) in cron_tasks', current_setting('p32.lane', true),
+      (SELECT count(*) FROM public.cron_tasks);
+  END IF;
   RAISE NOTICE 'J4 lane %: % cron job(s) on the engine, % on the frozen list', current_setting('p32.lane', true), _eng, _old;
   IF cardinality(_fail) > 0 THEN
     FOREACH _f IN ARRAY _fail LOOP RAISE NOTICE 'J4 FAIL item: %', _f; END LOOP;
