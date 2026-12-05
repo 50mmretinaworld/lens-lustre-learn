@@ -102,8 +102,8 @@ export function PhonePreview(p: PreviewProps) {
             <span className="font-medium text-zinc-600">50mm Retina World</span>
             <span>· now</span>
             {p.sticky && (
-              <span className="inline-flex items-center gap-0.5 text-zinc-500" data-testid="push-preview-sticky" title="Sticky — Clear all leaves it">
-                <Pin className="h-3 w-3" /> sticky
+              <span className="inline-flex shrink-0 items-center text-zinc-500" data-testid="push-preview-sticky" title="Sticky — Clear all leaves it" aria-label="Sticky">
+                <Pin className="h-3 w-3" />
               </span>
             )}
             {left && (
