@@ -48,12 +48,17 @@ export interface PushDraft {
   actions: PushAction[];
   audience: PushAudience;
   reminder: PushReminder | null;
+  /** 7840 · 0 = normal push; 1–168 = sticky on Android, leaves after this many hours */
+  sticky_hours: number;
 }
 
 export const EMPTY_DRAFT: PushDraft = {
   id: null, kind: "message", name: "", title: "", body: "", image_url: "", images: [], link: "",
-  countdown_until: "", actions: [], audience: { kind: "all" }, reminder: null,
+  countdown_until: "", actions: [], audience: { kind: "all" }, reminder: null, sticky_hours: 0,
 };
+
+/** Sticky choices in the composer (hours); the server allows 1–168. */
+export const STICKY_HOURS = [6, 24, 72, 168] as const;
 
 export interface PushAudienceCount {
   matched: number;
@@ -100,6 +105,8 @@ export interface PushBroadcast {
   opened: number;
   fail_reasons: Record<string, number>;
   reminder: PushReminder | null;
+  /** 7840 · null = normal push; hours a sticky push stays */
+  sticky_hours: number | null;
   /** the message this one reminds about */
   reminder_of: number | null;
   /** which automatic message created it */
@@ -159,6 +166,7 @@ export function parseBroadcasts(rows: unknown): { items: PushBroadcast[]; total:
       delivered: num(r.delivered), failed: num(r.failed), removed: num(r.removed), opened: num(r.opened),
       fail_reasons: (r.fail_reasons && typeof r.fail_reasons === "object" ? r.fail_reasons : {}) as Record<string, number>,
       reminder: parseReminder(r.reminder),
+      sticky_hours: numOrNull(r.sticky_hours),
       reminder_of: numOrNull(r.reminder_of),
       auto_key: r.auto_key === "welcome_1" || r.auto_key === "welcome_3" || r.auto_key === "closing" ? r.auto_key : null,
     })),
@@ -189,6 +197,8 @@ export function draftFields(d: PushDraft): Record<string, unknown> {
     reminder: d.reminder && d.reminder.title.trim()
       ? { after_hours: d.reminder.after_hours, title: d.reminder.title.trim(), body: d.reminder.body }
       : null,
+    // only sent when ticked: a database without SQL 7840 ignores an absent key
+    ...(d.sticky_hours > 0 ? { sticky_hours: d.sticky_hours } : {}),
   };
 }
 
@@ -202,6 +212,7 @@ export function broadcastToDraft(b: PushBroadcast, asNew = false): PushDraft {
     // a reminder's own "not_opened" audience is the server's; a copy goes to everyone until the admin picks
     audience: b.audience.kind === "not_opened" ? { kind: "all" } : b.audience,
     reminder: b.reminder_of ? null : b.reminder,
+    sticky_hours: b.sticky_hours ?? 0,
   };
 }
 

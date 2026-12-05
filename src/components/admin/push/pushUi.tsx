@@ -4,7 +4,7 @@
  */
 import { useState } from "react";
 import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
-import { Bell, ChevronLeft, ChevronRight, Clock, Smartphone } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, Clock, Pin, Smartphone } from "lucide-react";
 import OptimizedImage from "@/components/OptimizedImage";
 import { cn } from "@/lib/utils";
 import type { PushAction, PushAudienceCount, PushStatus } from "@/hooks/admin/usePushCentre";
@@ -59,6 +59,8 @@ interface PreviewProps {
   images: string[];
   countdownUntil: string;
   actions: PushAction[];
+  /** 7840 sticky (Android only) */
+  sticky?: boolean;
 }
 
 function Carousel({ images }: { images: string[] }) {
@@ -99,6 +101,11 @@ export function PhonePreview(p: PreviewProps) {
             <Bell className="h-3 w-3 text-primary" />
             <span className="font-medium text-zinc-600">50mm Retina World</span>
             <span>· now</span>
+            {p.sticky && (
+              <span className="inline-flex shrink-0 items-center text-zinc-500" data-testid="push-preview-sticky" title="Sticky — Clear all leaves it" aria-label="Sticky">
+                <Pin className="h-3 w-3" />
+              </span>
+            )}
             {left && (
               <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary" data-testid="push-preview-countdown">
                 <Clock className="h-3 w-3" /> {left}

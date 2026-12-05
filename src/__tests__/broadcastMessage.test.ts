@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  buildBroadcastMessage, endsLine, legacyTapTarget, safeLink, LEGACY_TAP_PAGES, type BroadcastContent,
+  buildBroadcastMessage, endsLine, legacyTapTarget, safeLink, stickyHours, LEGACY_TAP_PAGES, type BroadcastContent,
 } from "../../supabase/functions/_shared/broadcastMessage";
 import { getNotifLink } from "@/lib/notificationLinks";
 import { isCommentNotificationType } from "@/lib/notificationComment";
@@ -35,6 +35,31 @@ describe("plain message — every app build in members' hands today", () => {
   it("turns the countdown into a fixed 'Ends …' line", () => {
     expect(m.notification.body).toBe(`Last chance to enter\n${endsLine(base.countdown_until as string)}`);
     expect(endsLine("2026-11-18T12:30:00Z")).toBe("Ends 18 Nov, 6:00 pm IST");
+  });
+});
+
+describe("7840 sticky push (Owner 5 Dec 2026) — Android app draws it 'ongoing'", () => {
+  const rich = (sticky_hours: unknown) =>
+    (buildBroadcastMessage({ ...base, sticky_hours: sticky_hours as number }, { token: "t", caps: ["rich"] }, { imageHosts: HOSTS, now: NOW }) as {
+      data: Record<string, string>;
+    }).data;
+  it("carries sticky=1 and the time it leaves", () => {
+    const d = rich(24);
+    expect(d.sticky).toBe("1");
+    expect(d.sticky_until).toBe(String(NOW + 24 * 3_600_000));
+  });
+  it("is a normal push when off or out of range", () => {
+    for (const v of [null, undefined, 0, 169, 1.5, "abc", -2]) {
+      expect(rich(v).sticky).toBeUndefined();
+      expect(rich(v).sticky_until).toBeUndefined();
+    }
+    expect(stickyHours("12")).toBe(12);
+  });
+  it("never reaches the plain push (Android draws that one; it cannot be sticky)", () => {
+    const plain = buildBroadcastMessage({ ...base, sticky_hours: 24 }, { token: "t" }, { imageHosts: HOSTS, now: NOW }) as {
+      data: Record<string, string>;
+    };
+    expect(plain.data.sticky).toBeUndefined();
   });
 });
 
