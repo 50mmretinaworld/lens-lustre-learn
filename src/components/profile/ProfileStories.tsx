@@ -343,7 +343,7 @@ const ProfileStories = ({ userId, isOwner }: Props) => {
                 cover={memberPhotoSrc(hl.cover_url || hl.items[0]?.image_url, 320)}
                 alt={hl.title}
                 corner={
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground text-[8px] font-bold px-1.5 py-0.5 rounded-md leading-none flex items-center gap-0.5 border-2 border-background">
+                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-md leading-none flex items-center gap-0.5 border-2 border-background">
                     <Star className="h-2 w-2" fill="currentColor" /> Pinned
                   </span>
                 }
