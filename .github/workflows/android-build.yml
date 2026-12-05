@@ -1004,6 +1004,10 @@ jobs:
       # profile photo thumbnails in the readable block (#1368), 240-px logo (#1372). "Your account" hub + Personal info,
       # one modern style batch 1 (People, My entries, Wallet, Certificates, settings, Referrals), honour popup closes
       # after Share (#1380).
+      # 2026-12-05: bumped 1.2.66 -> 1.2.67 (Owner: "now build Android App but not iOS now"). Sticky admin push
+      # (setOngoing + setTimeoutAfter in PushRichNotifier, #1454), Meta box one text box (#1427), one Confirm/Reject
+      # and Approve/Remove (central Button), push {name}, friends-only post push, style batch 2 profile + side panels
+      # (#1448), welcome chat message, C1 reply nudge + C3 say hi (#1450). iOS stays on 1.8 (no iOS build).
       - name: Set app version (monotonic versionCode from run number)
         run: |
           VC=$(( 1000 + ${{ github.run_number }} ))
@@ -1017,8 +1021,8 @@ jobs:
             exit 1
           fi
           # Version history + the versionCode rules: the comment block ABOVE this step. Kept out of this script on purpose: GitHub refuses a run step over 21,000 characters (1.2.59 run 45679260559, 25 Nov).
-          sed -i 's/versionName "1.0"/versionName "1.2.66"/' android/app/build.gradle
-          echo "versionCode=${VC} versionName=1.2.66 (1.2.65 handed to the Owner 29 Nov)"
+          sed -i 's/versionName "1.0"/versionName "1.2.67"/' android/app/build.gradle
+          echo "versionCode=${VC} versionName=1.2.67 (1.2.66 handed to the Owner 30 Nov)"
           grep -E "versionCode|versionName" android/app/build.gradle
           cat android/variables.gradle
           # S11: prove both edits landed — exactly one versionCode, the derived
