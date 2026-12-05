@@ -22,6 +22,7 @@ DECLARE
   _n    int;
   _job  jsonb;
   _r    record;
+  _push_on boolean;
 BEGIN
   IF coalesce(current_setting('p32.lane', true), '') NOT IN ('staging', 'production') THEN
     RAISE EXCEPTION 'PROBE REFUSED — p32.lane is not asserted';
@@ -32,20 +33,23 @@ BEGIN
   SELECT * INTO w FROM public.message_welcome WHERE id;
   RAISE NOTICE 'W1 welcome: enabled=% push=% sender=% (admin=%) text=% chars, saved %',
     w.enabled, w.push, w.sender_id, public.has_role(w.sender_id, 'admin'::public.app_role), char_length(w.body), w.updated_at;
-  IF NOT coalesce(w.enabled, false) THEN _fail := _fail || 'W1 welcome is OFF'; END IF;
-  IF NOT coalesce(w.push, false) THEN _fail := _fail || 'W1 welcome push is OFF'; END IF;
-  IF btrim(coalesce(w.body, '')) = '' THEN _fail := _fail || 'W1 welcome text is empty'; END IF;
-  IF w.sender_id IS NULL OR NOT public.has_role(w.sender_id, 'admin'::public.app_role) THEN _fail := _fail || 'W1 sender is not an admin'; END IF;
+  IF NOT coalesce(w.enabled, false) THEN _fail := array_append(_fail, 'W1 welcome is OFF'); END IF;
+  IF NOT coalesce(w.push, false) THEN _fail := array_append(_fail, 'W1 welcome push is OFF'); END IF;
+  IF btrim(coalesce(w.body, '')) = '' THEN _fail := array_append(_fail, 'W1 welcome text is empty'); END IF;
+  IF w.sender_id IS NULL OR NOT public.has_role(w.sender_id, 'admin'::public.app_role) THEN _fail := array_append(_fail, 'W1 sender is not an admin'); END IF;
 
   -- W2
   IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'messages_welcome_queue_insert' AND tgrelid = 'public.profiles'::regclass AND tgenabled <> 'D') THEN
-    _fail := _fail || 'W2 new-profile trigger missing or disabled';
+    _fail := array_append(_fail, 'W2 new-profile trigger missing or disabled');
   END IF;
-  IF NOT coalesce((SELECT enabled FROM public.job_kinds WHERE kind = 'message.welcome'), false) THEN _fail := _fail || 'W2 job kind message.welcome missing / disabled'; END IF;
-  IF NOT coalesce((SELECT value FROM public.system_flags WHERE key = 'job_engine'), false) THEN _fail := _fail || 'W2 job_engine is off'; END IF;
-  IF NOT coalesce((SELECT value FROM public.system_flags WHERE key = 'job_engine_push'), false) THEN _fail := _fail || 'W2 job_engine_push is off'; END IF;
+  IF NOT coalesce((SELECT enabled FROM public.job_kinds WHERE kind = 'message.welcome'), false) THEN _fail := array_append(_fail, 'W2 job kind message.welcome missing / disabled'); END IF;
+  IF NOT coalesce((SELECT value FROM public.system_flags WHERE key = 'job_engine'), false) THEN _fail := array_append(_fail, 'W2 job_engine is off'); END IF;
+  -- phone pushes through the job engine: required on production; staging may have it off (then no push job is expected)
+  _push_on := coalesce((SELECT value FROM public.system_flags WHERE key = 'job_engine_push'), false);
+  RAISE NOTICE 'W2 job_engine_push on this lane = %', _push_on;
+  IF NOT _push_on AND current_setting('p32.lane', true) = 'production' THEN _fail := array_append(_fail, 'W2 job_engine_push is off on production'); END IF;
   IF (SELECT prosrc FROM pg_proc WHERE oid = 'public.messages_welcome_queue()'::regprocedure) NOT LIKE '%job_enqueue(''message.welcome''%' THEN
-    _fail := _fail || 'W2 trigger body no longer queues message.welcome';
+    _fail := array_append(_fail, 'W2 trigger body no longer queues message.welcome');
   END IF;
 
   -- W3 (only when W1 passed: the sender must be valid)
@@ -63,20 +67,22 @@ BEGIN
                           AND (cm.folder = 'declined' OR cm.muted))
      ORDER BY p.created_at DESC LIMIT 1;
     IF _u IS NULL THEN
-      _fail := _fail || 'W3 no member to test with';
+      _fail := array_append(_fail, 'W3 no member to test with');
     ELSE
       PERFORM public.message_welcome_send(jsonb_build_object('user_id', _u));
       PERFORM public.message_welcome_send(jsonb_build_object('user_id', _u));
       SELECT count(*) INTO _n FROM public.messages m WHERE m.sender_id = w.sender_id AND m.client_msg_id = md5('welcome:' || _u::text)::uuid;
-      IF _n <> 1 THEN _fail := _fail || ('W3 expected exactly one welcome message, found ' || _n); END IF;
+      IF _n <> 1 THEN _fail := array_append(_fail, ('W3 expected exactly one welcome message, found ' || _n)); END IF;
       SELECT m.id INTO _msg FROM public.messages m WHERE m.sender_id = w.sender_id AND m.client_msg_id = md5('welcome:' || _u::text)::uuid;
-      IF _msg IS NOT NULL AND (SELECT m.body FROM public.messages m WHERE m.id = _msg) <> w.body THEN _fail := _fail || 'W3 the message text differs from the saved welcome'; END IF;
+      IF _msg IS NOT NULL AND (SELECT m.body FROM public.messages m WHERE m.id = _msg) <> w.body THEN _fail := array_append(_fail, 'W3 the message text differs from the saved welcome'); END IF;
       SELECT j.payload INTO _job FROM public.jobs j WHERE j.kind = 'push.send' AND j.idempotency_key = 'message:' || _msg::text || ':' || _u::text;
-      IF _job IS NULL THEN
-        _fail := _fail || 'W3 no push.send job queued for the welcome';
+      IF _job IS NULL AND NOT _push_on THEN
+        RAISE NOTICE 'W3 no push job (job_engine_push off on this lane) — message part checked only';
+      ELSIF _job IS NULL THEN
+        _fail := array_append(_fail, 'W3 no push.send job queued for the welcome');
       ELSE
         RAISE NOTICE 'W3 push job: title "%" body "%" data %', _job ->> 'title', left(_job ->> 'body', 80), _job -> 'data';
-        IF (_job -> 'data' ->> 'type') <> 'new_message' THEN _fail := _fail || 'W3 push does not open the chat (type <> new_message)'; END IF;
+        IF (_job -> 'data' ->> 'type') <> 'new_message' THEN _fail := array_append(_fail, 'W3 push does not open the chat (type <> new_message)'); END IF;
       END IF;
     END IF;
   END IF;
