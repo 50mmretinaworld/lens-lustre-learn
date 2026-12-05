@@ -18,7 +18,7 @@ DECLARE
   _fail text[] := '{}';
   w     public.message_welcome;
   _u    uuid;
-  _msg  uuid;
+  _msg  text;
   _n    int;
   _job  jsonb;
   _r    record;
@@ -92,8 +92,8 @@ BEGIN
       PERFORM public.message_welcome_send(jsonb_build_object('user_id', _u));
       SELECT count(*) INTO _n FROM public.messages m WHERE m.sender_id = w.sender_id AND m.client_msg_id = md5('welcome:' || _u::text)::uuid;
       IF _n <> 1 THEN _fail := array_append(_fail, ('W3 expected exactly one welcome message, found ' || _n)); END IF;
-      SELECT m.id INTO _msg FROM public.messages m WHERE m.sender_id = w.sender_id AND m.client_msg_id = md5('welcome:' || _u::text)::uuid;
-      IF _msg IS NOT NULL AND (SELECT m.body FROM public.messages m WHERE m.id = _msg) <> w.body THEN _fail := array_append(_fail, 'W3 the message text differs from the saved welcome'); END IF;
+      SELECT m.id::text INTO _msg FROM public.messages m WHERE m.sender_id = w.sender_id AND m.client_msg_id = md5('welcome:' || _u::text)::uuid;
+      IF _msg IS NOT NULL AND (SELECT m.body FROM public.messages m WHERE m.id::text = _msg) <> w.body THEN _fail := array_append(_fail, 'W3 the message text differs from the saved welcome'); END IF;
       SELECT j.payload INTO _job FROM public.jobs j WHERE j.kind = 'push.send' AND j.idempotency_key = 'message:' || _msg::text || ':' || _u::text;
       IF _job IS NULL AND NOT _push_on THEN
         RAISE NOTICE 'W3 no push job (job_engine_push off on this lane) — message part checked only';
