@@ -91,14 +91,12 @@ const FallbackAvatarPicker = ({ currentAvatarUrl, onPicked, className = "" }: Pr
   return (
     <div className={className} data-testid="fallback-avatar-picker">
       <span
-        className="text-[10px] tracking-[0.2em] uppercase text-foreground font-medium block mb-1"
-        style={{ fontFamily: "var(--font-heading)" }}
+        className="text-[10px] text-foreground font-medium block mb-1"
       >
         Or pick a stand-in picture
       </span>
       <p
         className="text-[10px] text-muted-foreground mb-3 leading-snug"
-        style={{ fontFamily: "var(--font-body)" }}
       >
         Used until you add a real photo. It does not count as your profile photo,
         so we will still ask you for one.

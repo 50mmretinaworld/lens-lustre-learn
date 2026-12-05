@@ -8,7 +8,7 @@ const ProfileSkeleton = () => (
   <main className="min-h-screen bg-background text-foreground">
     {/* Cover skeleton */}
     <section className="relative">
-      <Skeleton className="h-48 sm:h-64 md:h-72 lg:h-80 w-full rounded-none" />
+      <Skeleton className="h-48 sm:h-64 md:h-72 lg:h-80 w-full rounded-md" />
       {/* Avatar skeleton */}
       <div className="max-w-5xl mx-auto px-4 relative">
         <div className="absolute -bottom-16 left-4 sm:left-8">
@@ -29,8 +29,8 @@ const ProfileSkeleton = () => (
           </div>
         </div>
         <div className="flex gap-2">
-          <Skeleton className="h-9 w-24 rounded-sm" />
-          <Skeleton className="h-9 w-24 rounded-sm" />
+          <Skeleton className="h-9 w-24 rounded-md" />
+          <Skeleton className="h-9 w-24 rounded-md" />
         </div>
       </div>
     </div>
@@ -49,28 +49,28 @@ const ProfileSkeleton = () => (
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_280px] gap-5">
         {/* Left sidebar */}
         <div className="hidden lg:block space-y-5">
-          <div className="border border-border rounded-sm p-4 space-y-3">
+          <div className="border border-border rounded-md p-4 space-y-3">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-4 w-1/2" />
           </div>
-          <div className="border border-border rounded-sm p-4 space-y-3">
+          <div className="border border-border rounded-md p-4 space-y-3">
             <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-24 w-full rounded-sm" />
-            <Skeleton className="h-24 w-full rounded-sm" />
+            <Skeleton className="h-24 w-full rounded-md" />
+            <Skeleton className="h-24 w-full rounded-md" />
           </div>
         </div>
         {/* Center */}
         <div className="space-y-4">
-          <div className="border border-border rounded-sm p-4 space-y-3">
+          <div className="border border-border rounded-md p-4 space-y-3">
             <div className="flex items-center gap-3">
               <Skeleton className="h-10 w-10 rounded-full" />
               <Skeleton className="h-10 flex-1 rounded-full" />
             </div>
           </div>
           {[1, 2, 3].map((i) => (
-            <div key={i} className="border border-border rounded-sm p-4 space-y-3">
+            <div key={i} className="border border-border rounded-md p-4 space-y-3">
               <div className="flex items-center gap-3">
                 <Skeleton className="h-9 w-9 rounded-full" />
                 <div className="space-y-1.5 flex-1">
@@ -80,13 +80,13 @@ const ProfileSkeleton = () => (
               </div>
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-2/3" />
-              <Skeleton className="h-48 w-full rounded-sm" />
+              <Skeleton className="h-48 w-full rounded-md" />
             </div>
           ))}
         </div>
         {/* Right sidebar */}
         <div className="hidden lg:block space-y-5">
-          <div className="border border-border rounded-sm p-4 space-y-3">
+          <div className="border border-border rounded-md p-4 space-y-3">
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-3/4" />

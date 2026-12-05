@@ -13,7 +13,7 @@ const SidebarTopContributors = () => {
       <div className="p-4 rounded-lg border border-border space-y-3">
         <div className="flex items-center gap-2">
           <Trophy className="h-3.5 w-3.5 text-primary" />
-          <span className="text-xs font-medium" style={{ fontFamily: "var(--font-heading)" }}>Top Contributors</span>
+          <span className="text-xs font-medium">Top Contributors</span>
         </div>
         {[1, 2, 3].map((i) => (
           <div key={i} className="flex items-center gap-2.5">
@@ -36,7 +36,7 @@ const SidebarTopContributors = () => {
     <div className="p-4 rounded-lg border border-border space-y-3">
       <div className="flex items-center gap-2">
         <Trophy className="h-3.5 w-3.5 text-primary" />
-        <span className="text-xs font-medium" style={{ fontFamily: "var(--font-heading)" }}>Top Contributors</span>
+        <span className="text-xs font-medium">Top Contributors</span>
       </div>
 
       {contributors.slice(0, 3).map((c, i) => (
@@ -50,7 +50,7 @@ const SidebarTopContributors = () => {
             {c.avatar_url ? (
               <img referrerPolicy="no-referrer" src={c.avatar_url} alt="" className="w-full h-full object-cover" loading="lazy" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-[9px] font-medium text-muted-foreground uppercase">
+              <div className="w-full h-full flex items-center justify-center text-[11px] font-medium text-muted-foreground">
                 {c.full_name?.[0] || "?"}
               </div>
             )}
@@ -70,10 +70,10 @@ const SidebarTopContributors = () => {
               now carry the SAME two-line Option B block, and a change to one
               without the other is the drift this comment exists to prevent. */}
           <div className="shrink-0 text-right leading-tight">
-            <div className="text-[9px] text-muted-foreground tabular-nums" style={{ fontFamily: "var(--font-heading)" }}>
+            <div className="text-[11px] text-muted-foreground tabular-nums">
               ✦ {c.recent_score.toLocaleString()} <span className="text-muted-foreground/50">30d</span>
             </div>
-            <div className="text-[8px] text-muted-foreground/50 tabular-nums" style={{ fontFamily: "var(--font-heading)" }}>
+            <div className="text-[10px] text-muted-foreground/50 tabular-nums">
               Lifetime {c.contributor_score.toLocaleString()}
             </div>
           </div>

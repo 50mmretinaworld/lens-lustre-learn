@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
 import { SITE_HOST } from "@/lib/env";
 import { QrCode, Download } from "lucide-react";
 
@@ -103,25 +104,21 @@ const QRCodeCard = ({ profileUrl, displayName, avatarUrl }: Props) => {
 
   return (
     <div className="border border-border p-5 space-y-4">
-      <h3 className="text-[11px] tracking-[0.2em] uppercase text-foreground flex items-center gap-2" style={headingFont}>
+      <h3 className="text-[11px] text-foreground flex items-center gap-2" style={headingFont}>
         <QrCode className="h-3.5 w-3.5 text-primary" />
         QR Profile Card
       </h3>
       <div className="flex flex-col items-center gap-3">
         {qrDataUrl && (
-          <img loading="lazy" decoding="async" src={qrDataUrl} alt="QR Code" className="h-32 w-32 rounded-sm border border-border" />
+          <img loading="lazy" decoding="async" src={qrDataUrl} alt="QR Code" className="h-32 w-32 rounded-md border border-border" />
         )}
         <p className="text-[10px] text-muted-foreground text-center" style={bodyFont}>
           Scan to visit your profile
         </p>
-        <button
-          onClick={handleDownload}
-          className="inline-flex items-center gap-2 text-[10px] tracking-[0.15em] uppercase px-4 py-2 border border-border hover:border-primary hover:text-primary transition-all"
-          style={headingFont}
-        >
+        <Button variant="outline" size="sm" onClick={handleDownload}>
           <Download className="h-3 w-3" />
           Download Card
-        </button>
+        </Button>
       </div>
     </div>
   );

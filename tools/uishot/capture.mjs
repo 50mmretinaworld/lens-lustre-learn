@@ -1111,6 +1111,12 @@ console.log(`\n${rows.length} screenshots, ${problems} problem(s) reported.`);
  */
 const fingerprint = {};
 for (const r of rows) fingerprint[`${r.scene}--${r.viewport}`] = r.controls;
+/*
+ * 5 Dec 2026: this run's controls, saved beside the screenshots (CI uploads that folder). A recording made on a
+ * Windows PC measures different sizes from the Linux runner even on untouched screens, so a deliberate baseline
+ * update is taken from the CI run's own file, never from a local run.
+ */
+writeFileSync(join(OUT, "controls-current.json"), JSON.stringify(fingerprint, null, 1) + "\n");
 
 if (BASELINE_WRITE) {
   const merged = existsSync(BASELINE_PATH)
