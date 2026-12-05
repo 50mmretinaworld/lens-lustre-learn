@@ -28,6 +28,8 @@ export interface BroadcastContent {
   link: string | null;
   countdown_until: string | null;
   actions: Array<{ label?: unknown; link?: unknown }> | null;
+  /** 7840 · Owner 5 Dec 2026: sticky on Android (survives "Clear all", a tap removes it); leaves after this many hours. */
+  sticky_hours?: number | null;
 }
 
 export interface DataOnlyMessage {
@@ -158,11 +160,24 @@ export function buildBroadcastMessage(
     .slice(0, 2);
   if (actions.length) data.actions = JSON.stringify(actions);
   if (opts.deliveryId !== undefined && opts.deliveryId !== null) data.delivery_id = String(opts.deliveryId);
+  // 7840 sticky: the app sets the push "ongoing" (Clear all leaves it) and removes it at sticky_until.
+  // Only the app's own drawing can do this — a plain push is drawn by Android and is always clearable.
+  const stickyH = stickyHours(b.sticky_hours);
+  if (stickyH) {
+    data.sticky = "1";
+    data.sticky_until = String(now + stickyH * 3_600_000);
+  }
 
   const msg: DataOnlyMessage = { token: device.token, data, android: { priority: "high" } };
   // a countdown push is worthless after the end — FCM drops it if still undelivered
   if (hasCountdown) msg.android.ttl = `${Math.max(60, Math.floor((countdownMs - now) / 1000))}s`;
   return msg;
+}
+
+/** 1–168 whole hours, anything else = not sticky (mirrors the server rule push_sticky_check, SQL 7840). */
+export function stickyHours(v: unknown): number | null {
+  const n = typeof v === "number" ? v : typeof v === "string" && /^[0-9]{1,3}$/.test(v) ? Number(v) : NaN;
+  return Number.isInteger(n) && n >= 1 && n <= 168 ? n : null;
 }
 
 /* ── {name}: each member's own first name in the title and the message (Owner 2 Dec 2026 "go name") ──

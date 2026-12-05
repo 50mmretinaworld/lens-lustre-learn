@@ -65,6 +65,9 @@ const SHOTS = [
   ["NEW-desktop-audience-not-entered", "new", DESKTOP, async (p) => { await useTemplate(p); await p.getByTestId("push-audience-not_entered").click(); await p.waitForTimeout(800); await p.getByTestId("push-audience-competition").scrollIntoViewIfNeeded(); }, false],
   ["NEW-desktop-automatic", "new", DESKTOP, async (p) => { await p.getByTestId("push-tab-automatic").click(); await p.waitForSelector("[data-testid='push-automatic']"); await p.waitForTimeout(500); }, true],
   ["NEW-phone-automatic", "new", PHONE, async (p) => { await p.getByTestId("push-tab-automatic").click(); await p.waitForSelector("[data-testid='push-automatic']"); await p.waitForTimeout(500); }, true],
+  // 7840 (Owner 5 Dec "build"): Sticky switch, Android only
+  ["NEW-desktop-sticky", "new", DESKTOP, async (p) => { await useTemplate(p); await p.getByLabel("Sticky push").click(); await p.waitForTimeout(500); await p.getByTestId("push-sticky").scrollIntoViewIfNeeded(); }, false],
+  ["NEW-phone-sticky", "new", PHONE, async (p) => { await useTemplate(p); await p.getByLabel("Sticky push").click(); await p.waitForTimeout(500); await p.getByTestId("push-sticky").scrollIntoViewIfNeeded(); }, false],
   ["NEW-phone", "new", PHONE, useTemplate, true],
   ["NEW-phone-history", "new", PHONE, async (p) => { await p.getByTestId("push-tab-history").click(); await p.waitForTimeout(500); await p.getByTestId("push-history-row").first().click(); await p.waitForTimeout(400); }, false],
 ].filter(([name]) => WHICH === "all" || name.toLowerCase().startsWith(WHICH));
