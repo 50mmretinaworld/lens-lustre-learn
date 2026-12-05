@@ -25,7 +25,7 @@ import { useMemberNames } from "@/hooks/profile/useMemberNames";
 import { DEFAULT_MEMBER_FILTERS, useAdminMembers } from "@/hooks/admin/useAdminMembers";
 import { MemberAvatar, useMemberLabels } from "@/components/admin/users/memberUi";
 import {
-  REMINDER_HOURS, audienceLabel, usePushAudience, usePushCompetitions, usePushPlaces, usePushWrites, type PushAudience, type PushDraft, type SendResult,
+  REMINDER_HOURS, STICKY_HOURS, audienceLabel, usePushAudience, usePushCompetitions, usePushPlaces, usePushWrites, type PushAudience, type PushDraft, type SendResult,
 } from "@/hooks/admin/usePushCentre";
 import { AudiencePanel, PhonePreview } from "./pushUi";
 
@@ -56,6 +56,9 @@ export function toLocalInput(iso: string): string {
 const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : "");
 const NewAppTag = () => (
   <span className="ml-1.5 rounded-full border border-primary/30 bg-primary/10 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-primary">new app</span>
+);
+const AndroidOnlyTag = () => (
+  <span className="ml-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-px text-[10px] font-medium text-amber-700 dark:text-amber-400">Android only · next app</span>
 );
 
 function MemberPicker({ ids, onChange }: { ids: string[]; onChange: (ids: string[]) => void }) {
@@ -423,6 +426,27 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
             </div>
             <p className="mt-1 text-[10px] text-muted-foreground">Ticks on the lock screen; older app phones see a fixed "Ends …" line.</p>
           </div>
+          <div data-testid="push-sticky">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <label htmlFor="push-sticky-on" className={label}>Sticky <AndroidOnlyTag /></label>
+                <p className="text-[11px] text-muted-foreground">
+                  Stays when the member presses “Clear all”. A tap opens it and removes it. Leaves by itself after the time you pick.
+                  iPhone cannot do this — iPhones get a normal push.
+                </p>
+              </div>
+              <Switch id="push-sticky-on" checked={draft.sticky_hours > 0} aria-label="Sticky push"
+                onCheckedChange={(on) => set("sticky_hours", on ? 24 : 0)} />
+            </div>
+            {draft.sticky_hours > 0 && (
+              <Select value={String(draft.sticky_hours)} onValueChange={(h) => set("sticky_hours", Number(h))}>
+                <SelectTrigger className="mt-2 h-9 w-full text-xs sm:w-64" data-testid="push-sticky-hours" aria-label="Sticky for"><SelectValue /></SelectTrigger>
+                <SelectContent>{STICKY_HOURS.map((h) => (
+                  <SelectItem key={h} value={String(h)} className="text-xs">Remove after {h < 24 ? `${h} hours` : h === 24 ? "1 day" : `${h / 24} days`}</SelectItem>
+                ))}</SelectContent>
+              </Select>
+            )}
+          </div>
           <div>
             <p className={label}>Buttons <NewAppTag /></p>
             <div className="space-y-2">
@@ -522,7 +546,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
 
       <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
         <PhonePreview title={fillName(draft.title, myFirst)} body={fillName(draft.body, myFirst)} image={draft.image_url} images={draft.images}
-          countdownUntil={draft.countdown_until} actions={draft.actions} />
+          countdownUntil={draft.countdown_until} actions={draft.actions} sticky={draft.sticky_hours > 0} />
         <AudiencePanel count={count} loading={isFetching} />
       </aside>
 
