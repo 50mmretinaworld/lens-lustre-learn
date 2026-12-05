@@ -7,12 +7,6 @@
       "handBtn": 2,
       "tiny": 3
     },
-    "src/components/AnonymousSidebarFallback.tsx": {
-      "caps": 17,
-      "sharp": 9,
-      "handBtn": 2,
-      "tiny": 10
-    },
     "src/components/AppErrorBoundary.tsx": {
       "caps": 2,
       "sharp": 0,
@@ -96,18 +90,6 @@
       "sharp": 3,
       "handBtn": 0,
       "tiny": 1
-    },
-    "src/components/FeedLeftSidebar.tsx": {
-      "caps": 12,
-      "sharp": 8,
-      "handBtn": 0,
-      "tiny": 9
-    },
-    "src/components/FeedRightSidebar.tsx": {
-      "caps": 24,
-      "sharp": 14,
-      "handBtn": 1,
-      "tiny": 17
     },
     "src/components/FileUploadDropZone.tsx": {
       "caps": 12,
@@ -221,12 +203,6 @@
       "caps": 0,
       "sharp": 0,
       "handBtn": 1,
-      "tiny": 0
-    },
-    "src/components/ProfileSkeleton.tsx": {
-      "caps": 0,
-      "sharp": 11,
-      "handBtn": 0,
       "tiny": 0
     },
     "src/components/PublicProfileJoinWall.tsx": {
@@ -1255,54 +1231,6 @@
       "handBtn": 1,
       "tiny": 0
     },
-    "src/components/profile/FallbackAvatarPicker.tsx": {
-      "caps": 2,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 0
-    },
-    "src/components/profile/FavouriteMuteButtons.tsx": {
-      "caps": 2,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 0
-    },
-    "src/components/profile/FeaturedPhotos.tsx": {
-      "caps": 4,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 0
-    },
-    "src/components/profile/PhotoAlbums.tsx": {
-      "caps": 2,
-      "sharp": 3,
-      "handBtn": 0,
-      "tiny": 2
-    },
-    "src/components/profile/ProfileLeftSidebar.tsx": {
-      "caps": 6,
-      "sharp": 2,
-      "handBtn": 0,
-      "tiny": 4
-    },
-    "src/components/profile/ProfileStories.tsx": {
-      "caps": 0,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 1
-    },
-    "src/components/profile/QRCodeCard.tsx": {
-      "caps": 4,
-      "sharp": 1,
-      "handBtn": 1,
-      "tiny": 0
-    },
-    "src/components/sidebar/SidebarTopContributors.tsx": {
-      "caps": 1,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 3
-    },
     "src/components/stories/AddToStoryBox.tsx": {
       "caps": 0,
       "sharp": 1,
@@ -1584,18 +1512,6 @@
       "sharp": 0,
       "handBtn": 0,
       "tiny": 0
-    },
-    "src/pages/Profile.tsx": {
-      "caps": 44,
-      "sharp": 2,
-      "handBtn": 4,
-      "tiny": 8
-    },
-    "src/pages/PublicProfile.tsx": {
-      "caps": 44,
-      "sharp": 8,
-      "handBtn": 1,
-      "tiny": 23
     },
     "src/pages/ResetPassword.tsx": {
       "caps": 12,

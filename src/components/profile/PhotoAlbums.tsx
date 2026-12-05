@@ -37,7 +37,7 @@ const AlbumView = ({ album, onBack }: { album: PhotoAlbum; onBack: () => void })
             <Link
               key={photo.id}
               to={photo.post_id ? postPath(photo.post_id) : "#"}
-              className="aspect-square rounded-sm overflow-hidden hover:opacity-80 transition-opacity"
+              className="aspect-square rounded-md overflow-hidden hover:opacity-80 transition-opacity"
             >
               <img
                 src={memberPhotoSrc(photo.image_url, 320) ?? undefined}
@@ -74,9 +74,9 @@ const PhotoAlbums = ({ userId, isOwner }: PhotoAlbumsProps) => {
   };
 
   return (
-    <div className="border border-border bg-card/50 rounded-sm">
+    <div className="border border-border bg-card/50 rounded-md">
       <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5" style={headingFont}>
+        <span className="text-[11px] text-primary flex items-center gap-1.5" style={headingFont}>
           <Images className="h-3 w-3" />
           Photo Albums
         </span>
@@ -123,7 +123,7 @@ const PhotoAlbums = ({ userId, isOwner }: PhotoAlbumsProps) => {
                   <div key={album.id} className="relative group">
                     <button
                       onClick={() => setSelectedAlbum(album)}
-                      className="w-full aspect-square rounded-sm overflow-hidden border border-border hover:border-primary/50 transition-colors bg-muted"
+                      className="w-full aspect-square rounded-md overflow-hidden border border-border hover:border-primary/50 transition-colors bg-muted"
                     >
                       {album.cover_url ? (
                         <img src={album.cover_url} alt={album.name} className="w-full h-full object-cover" loading="lazy" />
@@ -133,7 +133,7 @@ const PhotoAlbums = ({ userId, isOwner }: PhotoAlbumsProps) => {
                         </div>
                       )}
                     </button>
-                    <p className="text-[9px] font-medium mt-1 truncate" style={headingFont}>{album.name}</p>
+                    <p className="text-[11px] font-medium mt-1 truncate" style={headingFont}>{album.name}</p>
                     {isOwner && album.album_type === "custom" && (
                       <button
                         onClick={() => deleteAlbum.mutate(album.id)}

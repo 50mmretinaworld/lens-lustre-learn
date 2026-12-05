@@ -83,12 +83,12 @@ const FeaturedPhotos = ({ userId, isOwner }: Props) => {
     <>
       <div className="border border-border p-5 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-[11px] tracking-[0.2em] uppercase text-foreground flex items-center gap-2" style={headingFont}>
+          <h3 className="text-[11px] text-foreground flex items-center gap-2" style={headingFont}>
             <Star className="h-3.5 w-3.5 text-primary" />
             Featured Photos
           </h3>
           {isOwner && photos.length < MAX_FEATURED && (
-            <label className="text-[10px] tracking-[0.1em] uppercase text-primary hover:underline cursor-pointer flex items-center gap-1" style={headingFont}>
+            <label className="text-[10px] text-primary hover:underline cursor-pointer flex items-center gap-1" style={headingFont}>
               <Plus className="h-3 w-3" /> Add
               <input type="file" accept="image/*" className="hidden" onChange={handleUpload} disabled={uploading} />
             </label>
