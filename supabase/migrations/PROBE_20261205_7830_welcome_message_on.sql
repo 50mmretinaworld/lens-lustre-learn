@@ -66,6 +66,25 @@ BEGIN
                         WHERE cv.direct_key = least(w.sender_id::text, p.id::text) || ':' || greatest(w.sender_id::text, p.id::text)
                           AND (cm.folder = 'declined' OR cm.muted))
      ORDER BY p.created_at DESC LIMIT 1;
+    -- staging (small test copy): no natural candidate → give one plain member the chat facility inside
+    -- this ROLLBACK transaction, the way PROBE 3600 does. Production must have a real one.
+    IF _u IS NULL AND current_setting('p32.lane', true) = 'staging' THEN
+      SELECT p.id INTO _u FROM public.profiles p JOIN auth.users u ON u.id = p.id
+       WHERE p.id <> w.sender_id AND NOT public.has_role(p.id, 'admin'::public.app_role) AND public.account_can_act(p.id)
+         AND NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.sender_id = w.sender_id AND m.client_msg_id = md5('welcome:' || p.id::text)::uuid)
+       ORDER BY p.created_at DESC LIMIT 1;
+      IF _u IS NOT NULL THEN
+        UPDATE public.message_control SET mode = 'allowed_selected' WHERE true;
+        DELETE FROM public.message_control_members WHERE true;
+        INSERT INTO public.message_control_members (user_id) VALUES (_u);
+        DELETE FROM public.user_blocks WHERE (blocker_id = w.sender_id AND blocked_id = _u) OR (blocker_id = _u AND blocked_id = w.sender_id);
+        DELETE FROM public.notification_preferences WHERE user_id = _u;
+        UPDATE public.conversation_members SET folder = 'inbox', muted = false
+         WHERE user_id = _u AND conversation_id IN (SELECT cv.id FROM public.conversations cv
+               WHERE cv.direct_key = least(w.sender_id::text, _u::text) || ':' || greatest(w.sender_id::text, _u::text));
+        RAISE NOTICE 'W3 staging: test member given the chat facility inside this rolled-back transaction';
+      END IF;
+    END IF;
     IF _u IS NULL THEN
       _fail := array_append(_fail, 'W3 no member to test with');
     ELSE
