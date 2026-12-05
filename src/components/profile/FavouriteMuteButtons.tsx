@@ -87,7 +87,7 @@ export default function FavouriteMuteButtons({ viewerId, authorId, authorName }:
   if (!enabled) return null;
   const data = loaded ? prefs : undefined;
 
-  const btn = "inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-3 py-2 border transition-all duration-300 disabled:opacity-50";
+  const btn = "inline-flex items-center gap-1.5 text-[10px]   px-3 py-2 border transition-all duration-300 disabled:opacity-50";
   return (
     <>
       <button
@@ -100,7 +100,6 @@ export default function FavouriteMuteButtons({ viewerId, authorId, authorName }:
         title={prefs.favourite ? "Remove from Favourites" : "Add to Favourites"}
         data-testid="profile-favourite-button"
         className={`${btn} ${prefs.favourite ? "border-primary bg-primary text-primary-foreground" : "border-primary/50 text-primary hover:bg-primary/10"}`}
-        style={{ fontFamily: "var(--font-heading)" }}
       >
         <Star className="h-3 w-3" fill={prefs.favourite ? "currentColor" : "none"} />
         {/* phone width: the star alone (the action row is already full) */}
@@ -112,7 +111,6 @@ export default function FavouriteMuteButtons({ viewerId, authorId, authorName }:
           onClick={unmute}
           data-testid="profile-unmute-button"
           className={`${btn} border-border text-muted-foreground hover:text-foreground`}
-          style={{ fontFamily: "var(--font-heading)" }}
         >
           <Volume2 className="h-3 w-3" /> Unmute
         </button>

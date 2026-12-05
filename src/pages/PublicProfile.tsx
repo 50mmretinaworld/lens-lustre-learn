@@ -1,4 +1,5 @@
 import { memberPhotoSrc } from "@/lib/photoProtection";
+import { Button } from "@/components/ui/button";
 import { useScreenReady } from "@/lib/screenTiming";
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -48,7 +49,7 @@ const PrivacyIndicator = ({ level }: { level: PrivacyLevel }) => {
   const cfg = PRIVACY_ICONS[level] || PRIVACY_ICONS.public;
   const Icon = cfg.icon;
   return (
-    <span className="inline-flex items-center gap-1 text-[8px] tracking-[0.15em] uppercase text-muted-foreground/60 ml-1" style={{ fontFamily: "var(--font-heading)" }}>
+    <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground/60 ml-1">
       <Icon className="h-2.5 w-2.5" />
       {cfg.label}
     </span>
@@ -144,7 +145,7 @@ const MiniCarousel = ({
               />
             ))}
           </div>
-          <div className="absolute top-3 right-3 z-10 text-[8px] tracking-[0.15em] uppercase px-2 py-1 bg-background/50 backdrop-blur-sm text-foreground/80 rounded-sm opacity-0 group-hover:opacity-100 transition-all duration-300 border border-border/20" style={{ fontFamily: "var(--font-heading)" }}>
+          <div className="absolute top-3 right-3 z-10 text-[10px] px-2 py-1 bg-background/50 backdrop-blur-sm text-foreground/80 rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 border border-border/20">
             {activeIdx + 1}/{photos.length}
           </div>
         </>
@@ -500,7 +501,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
       <main className="min-h-screen bg-background flex flex-col items-center justify-center gap-6 px-6 text-center">
         <WifiOff className="h-10 w-10 text-muted-foreground/40" />
         <p className="text-muted-foreground text-sm" style={bodyFont}>No internet. This profile isn't saved on your phone yet — it will open when you're back online.</p>
-        <Link to="/" className="text-xs tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+        <Link to="/" className="text-xs text-primary hover:underline" style={headingFont}>
           Back to Home
         </Link>
       </main>
@@ -517,7 +518,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
       <main className="min-h-screen bg-background flex flex-col items-center justify-center gap-6">
         <User className="h-12 w-12 text-muted-foreground/30" />
         <p className="text-muted-foreground text-sm" style={bodyFont}>This profile doesn't exist.</p>
-        <Link to="/" className="text-xs tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+        <Link to="/" className="text-xs text-primary hover:underline" style={headingFont}>
           Back to Home
         </Link>
       </main>
@@ -737,14 +738,12 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                   {!isOwner && !isGuest && <div className="w-[360px]"><VisitorActionRow targetUserId={userId!} displayName={displayName} /></div>}
                   {visitorMenu}
                   {isOwner && (
-                    <Link
-                      to="/edit-profile"
-                      className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.1em] font-semibold uppercase px-3 py-1.5 bg-muted hover:bg-accent text-foreground rounded-md border border-border transition-colors"
-                      style={headingFont}
-                    >
-                      <Pencil className="h-3 w-3" />
-                      Edit Profile
-                    </Link>
+                    <Button asChild variant="outline" size="sm">
+                      <Link to="/edit-profile">
+                        <Pencil className="h-3 w-3" />
+                        Edit Profile
+                      </Link>
+                    </Button>
                   )}
                   {isOwner && !isGuest && (
                     <ShareHonourButton userId={userId!} name={displayName} handle={handle || null} isOwner />
@@ -752,7 +751,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                   {isGuest && (
                     <Link
                       to="/signup"
-                      className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.1em] font-semibold uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 rounded-md transition-opacity"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 rounded-md transition-opacity"
                       style={headingFont}
                     >
                       Follow
@@ -969,7 +968,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
              * §8 — THE ACTION ROW, rebuilt.
              *
              * Owner: *"The current UI uses oversized rectangular buttons"*.
-             * They were 10px uppercase text in 44px-tall blocks — desktop
+             * They were 10px  text in 44px-tall blocks — desktop
              * proportions on a phone. This is the social-platform row from his
              * mockup: one accent primary, one secondary, the rest icon-only.
              *
@@ -1116,7 +1115,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`relative px-5 py-3.5 text-[11px] tracking-[0.15em] uppercase transition-colors duration-300 ${
+                className={`relative px-5 py-3.5 text-[11px]   transition-colors duration-300 ${
                   activeTab === tab.key
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground"
@@ -1125,7 +1124,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
               >
                 {tab.label}
                 {tab.count !== undefined && tab.count > 0 && (
-                  <span className="ml-1.5 text-[9px] text-muted-foreground">({tab.count})</span>
+                  <span className="ml-1.5 text-[11px] text-muted-foreground">({tab.count})</span>
                 )}
                 {activeTab === tab.key && (
                   <motion.div
@@ -1154,7 +1153,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
          */}
         {socialLinks.length > 0 && (
           <div className="hidden sm:block border border-border p-4 mb-6">
-            <h3 className="text-[11px] tracking-[0.2em] uppercase text-foreground mb-3" style={headingFont}>
+            <h3 className="text-[11px] text-foreground mb-3" style={headingFont}>
               Links
             </h3>
             <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -1233,15 +1232,15 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                               <div className="grid grid-cols-3 gap-3 text-center">
                                 <div>
                                   <p className="text-2xl font-light" style={displayFont}>{entries.length}</p>
-                                  <span className="text-[9px] tracking-[0.12em] uppercase text-muted-foreground" style={headingFont}>Submissions</span>
+                                  <span className="text-[11px] text-muted-foreground" style={headingFont}>Submissions</span>
                                 </div>
                                 <div>
                                   <p className="text-2xl font-light text-primary" style={displayFont}>{winners.length}</p>
-                                  <span className="text-[9px] tracking-[0.12em] uppercase text-muted-foreground" style={headingFont}>Awards</span>
+                                  <span className="text-[11px] text-muted-foreground" style={headingFont}>Awards</span>
                                 </div>
                                 <div>
                                   <p className="text-2xl font-light" style={displayFont}>{Object.keys(catCounts).length}</p>
-                                  <span className="text-[9px] tracking-[0.12em] uppercase text-muted-foreground" style={headingFont}>Competitions</span>
+                                  <span className="text-[11px] text-muted-foreground" style={headingFont}>Competitions</span>
                                 </div>
                               </div>
                             </div>
@@ -1266,7 +1265,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                                     size="sm"
                                   />
                                   {stamp.count > 1 && (
-                                    <span className="text-[9px] text-muted-foreground" style={headingFont}>×{stamp.count}</span>
+                                    <span className="text-[11px] text-muted-foreground" style={headingFont}>×{stamp.count}</span>
                                   )}
                                 </div>
                               ))}
@@ -1301,14 +1300,14 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                                 )}
                                 <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent pointer-events-none" />
                                 <div className="absolute top-2 left-2 z-10">
-                                  <span className="text-[8px] tracking-[0.15em] uppercase px-2 py-0.5 bg-primary text-primary-foreground inline-flex items-center gap-1" style={headingFont}>
+                                  <span className="text-[10px] px-2 py-0.5 bg-primary text-primary-foreground inline-flex items-center gap-1" style={headingFont}>
                                     <Trophy className="h-2.5 w-2.5" />
                                     {visiblePlacement(entry.id) || "Winner"}
                                   </span>
                                 </div>
                                 <div className="absolute bottom-0 left-0 right-0 p-3">
                                   {entry.competition && (
-                                    <span className="text-[8px] tracking-[0.15em] uppercase text-primary/70 block mb-0.5" style={headingFont}>
+                                    <span className="text-[10px] text-primary/70 block mb-0.5" style={headingFont}>
                                       {(entry.competition as any).title}
                                     </span>
                                   )}
@@ -1376,7 +1375,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                                 <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent pointer-events-none" />
                                 {isPublicWinner(hero.id) && (
                                   <div className="absolute top-4 left-4">
-                                    <span className="text-[9px] tracking-[0.2em] uppercase px-3 py-1 bg-primary text-primary-foreground inline-flex items-center gap-1.5" style={headingFont}>
+                                    <span className="text-[11px] px-3 py-1 bg-primary text-primary-foreground inline-flex items-center gap-1.5" style={headingFont}>
                                       <Award className="h-3 w-3" /> Winner
                                     </span>
                                   </div>
@@ -1386,7 +1385,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                                 </div>
                                 <div className="absolute bottom-0 left-0 right-0 p-5">
                                   {hero.competition && (
-                                    <span className="text-[9px] tracking-[0.2em] uppercase text-primary/80 block mb-1" style={headingFont}>
+                                    <span className="text-[11px] text-primary/80 block mb-1" style={headingFont}>
                                       {(hero.competition as any).title}
                                     </span>
                                   )}
@@ -1400,12 +1399,12 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                                     return (
                                       <div className="flex flex-wrap gap-2 mt-2">
                                         {heroExif?.camera && (
-                                          <span className="text-[8px] tracking-[0.1em] uppercase px-2 py-0.5 bg-background/50 backdrop-blur-sm text-foreground/70 border border-border/30 rounded-sm" style={headingFont}>
+                                          <span className="text-[10px] px-2 py-0.5 bg-background/50 backdrop-blur-sm text-foreground/70 border border-border/30 rounded-md" style={headingFont}>
                                             📷 {heroExif.camera}
                                           </span>
                                         )}
                                         {heroExif?.lens && (
-                                          <span className="text-[8px] tracking-[0.1em] uppercase px-2 py-0.5 bg-background/50 backdrop-blur-sm text-foreground/70 border border-border/30 rounded-sm" style={headingFont}>
+                                          <span className="text-[10px] px-2 py-0.5 bg-background/50 backdrop-blur-sm text-foreground/70 border border-border/30 rounded-md" style={headingFont}>
                                             🔭 {heroExif.lens}
                                           </span>
                                         )}
@@ -1439,7 +1438,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                                   <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none" />
                                   {isPublicWinner(entry.id) && (
                                     <div className="absolute top-2 left-2 z-10">
-                                      <span className="text-[8px] tracking-[0.15em] uppercase px-2 py-0.5 bg-primary text-primary-foreground inline-flex items-center gap-1" style={headingFont}>
+                                      <span className="text-[10px] px-2 py-0.5 bg-primary text-primary-foreground inline-flex items-center gap-1" style={headingFont}>
                                         <Trophy className="h-2.5 w-2.5" /> Winner
                                       </span>
                                     </div>
@@ -1449,7 +1448,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                                       {entry.title}
                                     </h3>
                                     {entry.competition && (
-                                      <span className="text-[8px] text-muted-foreground" style={headingFont}>{(entry.competition as any).title}</span>
+                                      <span className="text-[10px] text-muted-foreground" style={headingFont}>{(entry.competition as any).title}</span>
                                     )}
                                   </div>
                                 </div>
@@ -1484,12 +1483,12 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                                 )}
                                 <div className="flex items-center gap-2 mt-1.5">
                                   {article.published_at && (
-                                    <span className="text-[9px] text-muted-foreground" style={headingFont}>
+                                    <span className="text-[11px] text-muted-foreground" style={headingFont}>
                                       {new Date(article.published_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
                                     </span>
                                   )}
                                   {article.tags.slice(0, 2).map(tag => (
-                                    <span key={tag} className="text-[8px] px-1.5 py-0.5 border border-border text-muted-foreground rounded-sm" style={headingFont}>{tag}</span>
+                                    <span key={tag} className="text-[10px] px-1.5 py-0.5 border border-border text-muted-foreground rounded-md" style={headingFont}>{tag}</span>
                                   ))}
                                 </div>
                               </div>
@@ -1519,8 +1518,8 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                               <div className="p-3">
                                 <h4 className="text-sm font-medium truncate group-hover:text-primary transition-colors" style={headingFont}>{course.title}</h4>
                                 <div className="flex items-center gap-2 mt-1.5">
-                                  <span className="text-[8px] tracking-[0.1em] uppercase px-1.5 py-0.5 border border-border text-muted-foreground rounded-sm" style={headingFont}>{course.category}</span>
-                                  <span className="text-[8px] tracking-[0.1em] uppercase px-1.5 py-0.5 border border-border text-muted-foreground rounded-sm" style={headingFont}>{course.difficulty}</span>
+                                  <span className="text-[10px] px-1.5 py-0.5 border border-border text-muted-foreground rounded-md" style={headingFont}>{course.category}</span>
+                                  <span className="text-[10px] px-1.5 py-0.5 border border-border text-muted-foreground rounded-md" style={headingFont}>{course.difficulty}</span>
                                 </div>
                               </div>
                             </Link>
@@ -1535,7 +1534,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                         <h3 className="text-[13px] font-semibold text-foreground flex items-center gap-2 mb-1" style={headingFont}>
                           <MessageSquare className="h-4 w-4 text-primary" />
                           Judge Feedback
-                          <span className="text-[8px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded-sm" style={headingFont}>Only You</span>
+                          <span className="text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded-md" style={headingFont}>Only You</span>
                         </h3>
                         <div className="space-y-2">
                           {judgeFeedback.slice(0, 10).map((fb, i) => (
@@ -1546,7 +1545,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2">
                                   <h4 className="text-xs font-medium truncate" style={headingFont}>{fb.entry_title}</h4>
-                                  <span className="text-[8px] text-muted-foreground" style={headingFont}>Photo #{fb.photo_index + 1}</span>
+                                  <span className="text-[10px] text-muted-foreground" style={headingFont}>Photo #{fb.photo_index + 1}</span>
                                 </div>
                                 {fb.feedback && (
                                   <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2" style={bodyFont}>{fb.feedback}</p>
@@ -1580,7 +1579,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                     </h3>
                     {canView("pronouns") && (profile as any).pronouns && (
                       <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                        <span className="text-[10px] tracking-[0.1em] uppercase px-2.5 py-1 border border-border rounded-sm" style={headingFont}>
+                        <span className="text-[10px] px-2.5 py-1 border border-border rounded-md" style={headingFont}>
                           {(profile as any).pronouns}
                         </span>
                         {isOwner && <PrivacyIndicator level={getPrivacy(ps, "pronouns")} />}
@@ -1874,7 +1873,7 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
                 )}
                 <button
                   onClick={() => setLightboxPhoto(null)}
-                  className="mt-6 text-[10px] tracking-[0.2em] uppercase text-muted-foreground hover:text-primary transition-colors duration-300"
+                  className="mt-6 text-[10px] text-muted-foreground hover:text-primary transition-colors duration-300"
                   style={headingFont}
                 >
                   Close

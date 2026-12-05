@@ -128,9 +128,9 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
     <div className="space-y-5">
       {/* Vote & Earn */}
       {sections.vote_and_earn && (
-        <div className="border border-border bg-card/50 rounded-sm">
+        <div className="border border-border bg-card/50 rounded-md">
           <div className="px-4 py-3 border-b border-border">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5" style={headingFont}>
+            <span className="text-[11px] text-primary flex items-center gap-1.5" style={headingFont}>
               <Coins className="h-3 w-3" />
               {isNativeIOSApp() ? t("sidebar.voteIos", "Vote") : t("sidebar.voteEarn")}
             </span>
@@ -145,7 +145,7 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
                   <button
                     key={`${entry.entryId}-${entry.photoIndex}`}
                     onClick={() => setLightboxSelection({ entryId: entry.entryId, photoIndex: entry.photoIndex })}
-                    className="relative aspect-square overflow-hidden rounded-sm group"
+                    className="relative aspect-square overflow-hidden rounded-md group"
                   >
                     <img
                       src={entry.photoUrl}
@@ -162,7 +162,7 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
             )}
             <Link
               to="/competitions"
-              className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-3 py-2 bg-primary/10 text-primary hover:bg-primary/20 transition-colors rounded-sm w-full justify-center"
+              className="inline-flex items-center gap-1.5 text-[11px] px-3 py-2 bg-primary/10 text-primary hover:bg-primary/20 transition-colors rounded-md w-full justify-center"
               style={headingFont}
             >
               <Vote className="h-3 w-3" />
@@ -177,9 +177,9 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
 
       {/* Membership Anniversaries */}
       {sections.milestones && milestones.length > 0 && (
-        <div className="border border-border bg-card/50 rounded-sm">
+        <div className="border border-border bg-card/50 rounded-md">
           <div className="px-4 py-3 border-b border-border">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5" style={headingFont}>
+            <span className="text-[11px] text-primary flex items-center gap-1.5" style={headingFont}>
               <Cake className="h-3 w-3" />
               Membership Anniversaries
             </span>
@@ -203,7 +203,7 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
                     handle={handleFor(m)}
                     nameClassName="text-xs font-medium truncate hover:text-primary transition-colors"
                   />
-                  <span className="text-[9px] text-muted-foreground" style={bodyFont}>
+                  <span className="text-[11px] text-muted-foreground" style={bodyFont}>
                     🎉 {m.years} {m.years === 1 ? "year" : "years"} today!
                   </span>
                 </div>
@@ -215,9 +215,9 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
 
       {/* Latest from Journal */}
       {sections.journal && (
-        <div className="border border-border bg-card/50 rounded-sm">
+        <div className="border border-border bg-card/50 rounded-md">
           <div className="px-4 py-3 border-b border-border">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5" style={headingFont}>
+            <span className="text-[11px] text-primary flex items-center gap-1.5" style={headingFont}>
               <Newspaper className="h-3 w-3" />
               {t("sidebar.latestJournal")}
             </span>
@@ -227,16 +227,16 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
               {journalPreviews.map((article: any) => (
                 <Link key={article.id} to={`/journal/${article.slug}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors">
                   {article.cover_image_url ? (
-                    <img loading="lazy" decoding="async" src={article.cover_image_url} alt="" className="w-12 h-9 rounded-sm object-cover shrink-0" />
+                    <img loading="lazy" decoding="async" src={article.cover_image_url} alt="" className="w-12 h-9 rounded-md object-cover shrink-0" />
                   ) : (
-                    <div className="w-12 h-9 rounded-sm bg-primary/10 flex items-center justify-center shrink-0">
+                    <div className="w-12 h-9 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                       <Newspaper className="h-4 w-4 text-primary/50" />
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium line-clamp-2 leading-snug" style={headingFont}>{article.title}</p>
                     {article.published_at && (
-                      <span className="text-[9px] text-muted-foreground" style={bodyFont}>
+                      <span className="text-[11px] text-muted-foreground" style={bodyFont}>
                         {new Date(article.published_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                       </span>
                     )}
@@ -250,7 +250,7 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
             </div>
           )}
           <div className="px-4 py-2 border-t border-border">
-            <Link to="/journal" className="text-[9px] tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+            <Link to="/journal" className="text-[11px] text-primary hover:underline" style={headingFont}>
               {t("sidebar.readMore")} →
             </Link>
           </div>
@@ -259,9 +259,9 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
 
       {/* Today's Birthday */}
       {sections.todays_birthday && (
-        <div className="border border-border bg-card/50 rounded-sm">
+        <div className="border border-border bg-card/50 rounded-md">
           <div className="px-4 py-3 border-b border-border">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-primary flex items-center gap-1.5" style={headingFont}>
+            <span className="text-[11px] text-primary flex items-center gap-1.5" style={headingFont}>
               <PartyPopper className="h-3 w-3" />
               Today's Birthday
             </span>
@@ -286,7 +286,7 @@ const FeedLeftSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedLeftS
                       handle={u.custom_url}
                       nameClassName="text-xs font-medium truncate hover:text-primary transition-colors"
                     />
-                    <span className="text-[9px] text-muted-foreground" style={bodyFont}>
+                    <span className="text-[11px] text-muted-foreground" style={bodyFont}>
                       🎂 Happy Birthday!
                     </span>
                   </div>
