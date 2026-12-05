@@ -76,8 +76,9 @@ BEGIN
     _fail := array_append(_fail, 'N1 nudged under 3 h');
   END IF;
 
-  -- N2 5 h old: one nudge, right title, opens the chat
-  UPDATE public.messages SET created_at = now() - interval '5 hours' WHERE id = _m1;
+  -- N2 10 h old: one nudge, right title, opens the chat
+  -- (timeline the test simulates: m1 −10 h · nudge −7 h · b reads −6 h · m2 −4 h · b replies −3.5 h)
+  UPDATE public.messages SET created_at = now() - interval '10 hours' WHERE id = _m1;
   PERFORM public.chat_reply_nudge_run('{}'::jsonb);
   SELECT * INTO _j FROM public.jobs WHERE kind = 'push.send' AND idempotency_key = 'nudge:' || _m1 || ':' || _b;
   IF NOT FOUND THEN
@@ -98,6 +99,8 @@ BEGIN
   PERFORM public.chat_reply_nudge_run('{}'::jsonb);
   SELECT count(*) INTO _cnt FROM public.chat_reply_nudges WHERE conversation_id = _conv AND user_id = _b;
   IF _cnt <> 1 THEN _fail := array_append(_fail, 'N3 nudged ' || _cnt || ' times'); END IF;
+  -- the nudge row carries this transaction's now(); place it where it would really be (m1 + 3 h)
+  UPDATE public.chat_reply_nudges SET created_at = now() - interval '7 hours' WHERE conversation_id = _conv AND user_id = _b;
 
   -- N4 another unread message in the same stretch: no second nudge
   INSERT INTO public.messages (conversation_id, sender_id, kind, body, client_msg_id, created_at)
@@ -107,8 +110,8 @@ BEGIN
     _fail := array_append(_fail, 'N4 nudged twice in one unread stretch');
   END IF;
 
-  -- b read the chat between the two messages → a new stretch. Each blocker alone must stop it:
-  UPDATE public.conversation_members SET last_read_at = now() - interval '4 hours 30 minutes'
+  -- b read the chat after the nudge, before m2 → a new stretch. Each blocker alone must stop it:
+  UPDATE public.conversation_members SET last_read_at = now() - interval '6 hours'
    WHERE conversation_id = _conv AND user_id = _b;
   -- N5 muted
   UPDATE public.conversation_members SET muted = true WHERE conversation_id = _conv AND user_id = _b;
