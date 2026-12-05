@@ -42,6 +42,7 @@ import org.json.JSONObject;
  *   images               JSON ["https://…", …] — up to 5 slides
  *   countdown_until      end time, ms since 1970
  *   actions              JSON [{"label":"Enter now","link":"/…"}, …] — up to 2
+ *   sticky, sticky_until "1" + ms since 1970 — ongoing (Clear all leaves it), gone at sticky_until
  *   broadcast_id         one notification per broadcast (a re-send replaces it)
  *   delivery_id          receipt id; sent back as ?pn=<id> so "opened" is counted
  *
@@ -160,7 +161,18 @@ final class PushRichNotifier {
             .setCategory(NotificationCompat.CATEGORY_PROMO)
             .setContentIntent(open(ctx, d, d.get("link"), 0));
         if (colorRes != 0) b.setColor(ctx.getColor(colorRes));
+        // 7840 sticky (Owner 5 Dec 2026): "Clear all" leaves it; a tap still removes it (auto-cancel),
+        // Android 14+ also lets a swipe remove it. It always leaves by itself at sticky_until.
+        if (isSticky(d)) {
+            b.setOngoing(true);
+            b.setTimeoutAfter(parseLong(d.get("sticky_until")) - System.currentTimeMillis());
+        }
         return b;
+    }
+
+    /** sticky=1 with an end time still ahead — never sticky without an end. */
+    private static boolean isSticky(Map<String, String> d) {
+        return "1".equals(d.get("sticky")) && parseLong(d.get("sticky_until")) > System.currentTimeMillis() + 5000;
     }
 
     private static NotificationCompat.Builder rich(Context ctx, Map<String, String> d, String title) throws Exception {
@@ -172,8 +184,10 @@ final class PushRichNotifier {
 
         // 7 · live countdown: the header clock ticks down, and the push leaves at the end
         if (countdown) {
+            long leave = end - now;
+            if (isSticky(d)) leave = Math.min(leave, parseLong(d.get("sticky_until")) - now);   // whichever ends first
             b.setWhen(end).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
-                .setTimeoutAfter(end - now);
+                .setTimeoutAfter(leave);
         }
 
         // 8 · buttons
