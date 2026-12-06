@@ -12,6 +12,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { queryKeys } from "@/lib/queryKeys";
+import { pushColour } from "@/lib/notifications/pushColour";
 
 export type PushAudience =
   | { kind: "all" }
@@ -50,11 +51,14 @@ export interface PushDraft {
   reminder: PushReminder | null;
   /** 7840 · 0 = normal push; 1–168 = sticky on Android, leaves after this many hours */
   sticky_hours: number;
+  /** 7850 · headline / message colour, "#rrggbb" or "" (normal colour) */
+  title_color: string;
+  body_color: string;
 }
 
 export const EMPTY_DRAFT: PushDraft = {
   id: null, kind: "message", name: "", title: "", body: "", image_url: "", images: [], link: "",
-  countdown_until: "", actions: [], audience: { kind: "all" }, reminder: null, sticky_hours: 0,
+  countdown_until: "", actions: [], audience: { kind: "all" }, reminder: null, sticky_hours: 0, title_color: "", body_color: "",
 };
 
 /** Sticky choices in the composer (hours); the server allows 1–168. */
@@ -107,6 +111,9 @@ export interface PushBroadcast {
   reminder: PushReminder | null;
   /** 7840 · null = normal push; hours a sticky push stays */
   sticky_hours: number | null;
+  /** 7850 · "#rrggbb" or null */
+  title_color: string | null;
+  body_color: string | null;
   /** the message this one reminds about */
   reminder_of: number | null;
   /** which automatic message created it */
@@ -167,6 +174,8 @@ export function parseBroadcasts(rows: unknown): { items: PushBroadcast[]; total:
       fail_reasons: (r.fail_reasons && typeof r.fail_reasons === "object" ? r.fail_reasons : {}) as Record<string, number>,
       reminder: parseReminder(r.reminder),
       sticky_hours: numOrNull(r.sticky_hours),
+      title_color: pushColour(r.title_color),
+      body_color: pushColour(r.body_color),
       reminder_of: numOrNull(r.reminder_of),
       auto_key: r.auto_key === "welcome_1" || r.auto_key === "welcome_3" || r.auto_key === "closing" ? r.auto_key : null,
     })),
@@ -199,6 +208,9 @@ export function draftFields(d: PushDraft): Record<string, unknown> {
       : null,
     // only sent when ticked: a database without SQL 7840 ignores an absent key
     ...(d.sticky_hours > 0 ? { sticky_hours: d.sticky_hours } : {}),
+    // 7850: only sent when picked — a database without SQL 7850 ignores an absent key
+    ...(pushColour(d.title_color) ? { title_color: pushColour(d.title_color) } : {}),
+    ...(pushColour(d.body_color) ? { body_color: pushColour(d.body_color) } : {}),
   };
 }
 
@@ -213,6 +225,7 @@ export function broadcastToDraft(b: PushBroadcast, asNew = false): PushDraft {
     audience: b.audience.kind === "not_opened" ? { kind: "all" } : b.audience,
     reminder: b.reminder_of ? null : b.reminder,
     sticky_hours: b.sticky_hours ?? 0,
+    title_color: b.title_color ?? "", body_color: b.body_color ?? "",
   };
 }
 

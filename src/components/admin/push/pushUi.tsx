@@ -7,6 +7,7 @@ import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
 import { Bell, ChevronLeft, ChevronRight, Clock, Pin, Smartphone } from "lucide-react";
 import OptimizedImage from "@/components/OptimizedImage";
 import { cn } from "@/lib/utils";
+import { PUSH_CARD_BG, hasPushColour, pushColour } from "@/lib/notifications/pushColour";
 import type { PushAction, PushAudienceCount, PushStatus } from "@/hooks/admin/usePushCentre";
 
 export const PUSH_STATUS: Record<PushStatus | "stuck", { label: string; cls: string }> = {
@@ -61,6 +62,9 @@ interface PreviewProps {
   actions: PushAction[];
   /** 7840 sticky (Android only) */
   sticky?: boolean;
+  /** 7850 colours ("#rrggbb" or "") */
+  titleColor?: string;
+  bodyColor?: string;
 }
 
 function Carousel({ images }: { images: string[] }) {
@@ -112,8 +116,8 @@ export function PhonePreview(p: PreviewProps) {
               </span>
             )}
           </div>
-          <p className="mt-1 truncate text-[13px] font-semibold">{p.title || "Title goes here"}</p>
-          <p className="line-clamp-3 whitespace-pre-line text-[12px] text-zinc-600">{p.body || "Your message will appear here."}</p>
+          <p className="mt-1 truncate text-[13px] font-semibold" style={pushColour(p.titleColor) ? { color: pushColour(p.titleColor)! } : undefined}>{p.title || "Title goes here"}</p>
+          <p className="line-clamp-3 whitespace-pre-line text-[12px] text-zinc-600" style={pushColour(p.bodyColor) ? { color: pushColour(p.bodyColor)! } : undefined}>{p.body || "Your message will appear here."}</p>
           {pictures.length > 0 && <Carousel images={pictures} />}
           {actions.length > 0 && (
             <div className="mt-2 flex gap-4 border-t border-zinc-200 pt-2">
