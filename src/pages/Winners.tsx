@@ -129,7 +129,7 @@ const Winners = () => {
         <motion.div initial="hidden" animate="visible">
           <motion.div variants={fadeUp} custom={0} className="flex items-center gap-4 mb-2">
             <div className="w-12 h-px bg-yellow-500" />
-            <span className="text-[10px] tracking-[0.3em] uppercase text-yellow-500" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-yellow-500">
               {t("win.hallOfFame")}
             </span>
           </motion.div>
@@ -137,7 +137,6 @@ const Winners = () => {
             variants={fadeUp}
             custom={1}
             className="text-xl md:text-6xl font-light tracking-tight mb-2 md:mb-4 px-2 md:px-0"
-            style={{ fontFamily: "var(--font-display)" }}
           >
             {t("win.competition")} <em className="italic text-yellow-500 drop-shadow-[0_0_12px_hsl(45_100%_50%/0.4)]">{t("win.winners")}</em>
           </motion.h1>
@@ -145,7 +144,6 @@ const Winners = () => {
             variants={fadeUp}
             custom={2}
             className="text-xs md:text-sm text-muted-foreground max-w-lg mb-6 md:mb-16 px-2 md:px-0"
-            style={{ fontFamily: "var(--font-body)" }}
           >
             {t("win.celebrating")}
           </motion.p>
@@ -153,15 +151,14 @@ const Winners = () => {
 
         {loading || (candidates.length > 0 && gated.isLoading) ? (
           <div
-            className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse py-20 text-center"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-xs text-muted-foreground animate-pulse py-20 text-center"
           >
             Loading winners...
           </div>
         ) : winners.length === 0 ? (
           <div className="text-center py-20">
             <Trophy className="h-10 w-10 text-muted-foreground/30 mx-auto mb-4" />
-            <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-sm text-muted-foreground">
               {t("win.noWinners")}
             </p>
           </div>
@@ -182,19 +179,18 @@ const Winners = () => {
                 <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4 flex-wrap">
                   <div className="flex items-center gap-1.5 px-3 py-1.5 bg-yellow-500/10 rounded-full">
                     <Trophy className="h-3.5 w-3.5 text-yellow-500" />
-                    <span className="text-[9px] tracking-[0.15em] uppercase text-yellow-500 font-bold" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.status.winner")}</span>
+                    <span className="text-[11px] text-yellow-500 font-bold">{t("dash.status.winner")}</span>
                   </div>
                   <Link
                     to={`/competitions/${winner.competition.slug || winner.competition.id}`}
-                    className="text-[10px] tracking-[0.2em] uppercase text-primary hover:underline"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="text-[10px] text-primary hover:underline"
                   >
                     {winner.competition.title}
                   </Link>
-                  <span className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className="text-[10px] text-muted-foreground">
                     • {winner.competition.category}
                   </span>
-                  <span className="text-[10px] text-muted-foreground ml-auto" style={{ fontFamily: "var(--font-body)" }}>
+                  <span className="text-[10px] text-muted-foreground ml-auto">
                     {new Date(winner.competition.ends_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                   </span>
                 </div>
@@ -231,12 +227,11 @@ const Winners = () => {
                   <div>
                     <h2
                       className="text-lg md:text-3xl font-light tracking-tight mb-1 md:mb-2"
-                      style={{ fontFamily: "var(--font-display)" }}
                     >
                       {winner.title}
                     </h2>
                     {winner.description && (
-                      <p className="text-sm text-muted-foreground max-w-xl leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                      <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
                         {winner.description}
                       </p>
                     )}
@@ -259,7 +254,7 @@ const Winners = () => {
                       userId={winner.user_id}
                       name={winner.profile?.full_name}
                       handle={winner.profile?.custom_url}
-                      nameClassName="text-xs tracking-[0.1em] uppercase text-muted-foreground hover:text-primary hover:underline transition-colors"
+                      nameClassName="text-xs   text-muted-foreground hover:text-primary hover:underline transition-colors"
                     />
                   </div>
                 </div>
