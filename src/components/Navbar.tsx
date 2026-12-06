@@ -99,7 +99,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
      so when their widths add up to more than the bar the gap between them is 0 and they collide —
      live already did that for signed-in members at 1024–1100, staging with Magazine up to 1280.
      One rule for every item the admin menu ever holds:
-       · below 1280 (lg) the wordmark text and the small link icons step aside (logo stays);
+       · below 1280 (xl) the wordmark text and the small link icons step aside (logo stays);
        · the space between links grows with the screen (12 → 20 → 32 px from 1400);
        · the bar keeps at least 16 px between the groups. */
   const NAV_ICON = "hidden xl:block h-3 w-3";
