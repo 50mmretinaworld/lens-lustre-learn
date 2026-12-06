@@ -7,7 +7,7 @@ import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
 import { Bell, ChevronLeft, ChevronRight, Clock, Pin, Smartphone } from "lucide-react";
 import OptimizedImage from "@/components/OptimizedImage";
 import { cn } from "@/lib/utils";
-import { PUSH_CARD_BG, hasPushColour, pushColour } from "@/lib/notifications/pushColour";
+import { pushColour } from "@/lib/notifications/pushColour";
 import type { PushAction, PushAudienceCount, PushStatus } from "@/hooks/admin/usePushCentre";
 
 export const PUSH_STATUS: Record<PushStatus | "stuck", { label: string; cls: string }> = {

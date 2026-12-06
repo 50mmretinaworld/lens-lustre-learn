@@ -6,6 +6,7 @@
 --   C3  claim of a push to ONE member writes exactly one bell row for that member:
 --       type admin_push, broadcast_id set, email_sent true (no e-mail), and no push queued for it
 --   C4  that member's bell returns the row with title_color, body_color and link
+--   C4b so does the history list (get_my_notifications_grouped), as its own line; members keep EXECUTE
 --   C5  only the three checked triggers sit on user_notifications; anon cannot call the colour rule
 -- ═══════════════════════════════════════════════════════════════════════════
 BEGIN;
@@ -94,6 +95,17 @@ BEGIN
     _fail := array_append(_fail, 'C4 the member''s bell does not show the push');
   ELSIF _r.title_color IS DISTINCT FROM '#22c55e' OR _r.body_color IS DISTINCT FROM '#facc15' OR _r.link IS DISTINCT FROM '/competitions' THEN
     _fail := array_append(_fail, 'C4 bell colours / link wrong');
+  END IF;
+  -- C4b the history list (what the bell panel + /notifications draw with the centre on)
+  _r := NULL;
+  SELECT * INTO _r FROM public.get_my_notifications_grouped(100, NULL) g WHERE g.type = 'admin_push' AND g.title = 'Probe 7850 {name}';
+  IF _r IS NULL THEN
+    _fail := array_append(_fail, 'C4b the member''s history list does not show the push');
+  ELSIF _r.title_color IS DISTINCT FROM '#22c55e' OR _r.body_color IS DISTINCT FROM '#facc15' OR _r.link IS DISTINCT FROM '/competitions' OR _r.event_count <> 1 THEN
+    _fail := array_append(_fail, 'C4b history colours / link / own line wrong');
+  END IF;
+  IF NOT has_function_privilege('authenticated', 'public.get_my_notifications_grouped(integer,timestamp with time zone)', 'EXECUTE') THEN
+    _fail := array_append(_fail, 'C4b members lost EXECUTE on the history list');
   END IF;
 
   -- C5

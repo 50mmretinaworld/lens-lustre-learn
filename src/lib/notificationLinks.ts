@@ -1,6 +1,7 @@
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { isWalletNotificationType } from "@/lib/native/iosReview";
 import { postPath } from "@/lib/posts/postPath";
+import { safeAppLink } from "@/lib/notifications/broadcastTap";
 /**
  * Single source of truth for "where does this notification take me?".
  *
@@ -29,6 +30,8 @@ export type NotifLinkInput = {
    * not shipping a UUID, and it is recoverable in one tap.
    */
   handle?: string | null;
+  /** 7850 · an admin push's own address (push_broadcasts.link). Opened only when it is inside this site. */
+  link?: string | null;
 };
 
 export function getNotifLink(notif: NotifLinkInput): string {
@@ -126,6 +129,11 @@ export function getNotifLink(notif: NotifLinkInput): string {
     // One tap opens that chat; without an id, the message list. Before this it fell to /dashboard.
     case "new_message":
       return notif.reference_id ? `/messages/${notif.reference_id}` : "/messages";
+    // 7850 (Owner 6 Dec 2026): an admin push in the bell opens the address the admin gave it —
+    // only an address inside this site (safeAppLink, the same rule as the phone tap). No address:
+    // the notifications page, where the whole message can be read.
+    case "admin_push":
+      return safeAppLink(notif.link) ?? "/notifications";
     default:
       return "/dashboard";
   }

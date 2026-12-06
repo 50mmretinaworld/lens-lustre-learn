@@ -55,6 +55,7 @@ export function useNotificationActions(handles: Map<string, string>) {
       type: group.type,
       reference_id: group.reference_id,
       handle: handles.get(group.reference_id || ""),
+      link: group.link, // 7850: an admin push opens its own address
     }), { state: notificationEntryState(group.type) });
   };
 

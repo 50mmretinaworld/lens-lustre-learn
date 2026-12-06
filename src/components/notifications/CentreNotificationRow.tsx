@@ -31,6 +31,7 @@ import type { NotificationGroup } from "@/lib/notificationText";
 import type { CommentPreview } from "@/hooks/notifications/useCommentPreviews";
 import type { FeedVideo } from "@/lib/video/postVideoRead";
 import MemberText from "@/components/MemberText";
+import AdminPushText from "@/components/notifications/AdminPushText";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -267,7 +268,12 @@ export default function CentreNotificationRow({
             {/* The accessible name IS the visible text (WCAG 2.5.3); the
                 unread state is spoken first, the dot is decoration. */}
             {unread && <span className="sr-only">{t("notifications.unread", "Unread")}, </span>}
-            {described.hasActor ? (
+            {group.type === "admin_push" ? (
+              // 7850 · an admin push: headline + message in the admin's colours (one piece, AdminPushText)
+              <span className="block mb-0.5">
+                <AdminPushText title={group.title} message={group.message} titleColor={group.title_color} bodyColor={group.body_color} />
+              </span>
+            ) : described.hasActor ? (
               <>
                 <ActorPhrase subject={subject} plain /> {described.action}
                 {commentPreview && (
