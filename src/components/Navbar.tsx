@@ -96,6 +96,17 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
     (item) => item.show_in_nav && isVisible(item.visibility, user, isAdmin)
   );
 
+  /* THE DESKTOP BAR NEVER RUNS OUT OF ROOM (Owner, 6 Dec 2026: with Magazine added, "50mm Retina World"
+     touched "Competitions" and "Premium Members" touched the light/dark button at 1280).
+     Measured before the fix: the three groups (logo | links | actions) are spread by `justify-between`,
+     so when their widths add up to more than the bar the gap between them is 0 and they collide —
+     live already did that for signed-in members at 1024–1100, staging with Magazine up to 1280.
+     One rule for every item the admin menu ever holds:
+       · below 1280 (xl) the wordmark text and the small link icons step aside (logo stays);
+       · the space between links grows with the screen (12 → 20 → 32 px from 1400);
+       · the bar keeps at least 16 px between the groups. */
+  const NAV_ICON = "hidden xl:block h-3 w-3";
+
   // Fallback while loading
   const fallbackLinks = [
     { to: "/competitions", label: "Competitions" },
@@ -136,11 +147,11 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
           key={item.id}
           to={item.path}
           end={item.path === "/"}
-          className="hover:opacity-60 transition-opacity duration-500 flex items-center gap-1.5"
+          className="hover:opacity-60 transition-opacity duration-500 flex items-center gap-1.5 whitespace-nowrap"
           activeClassName="text-primary"
           {...linkProps}
         >
-          {item.icon && <DynIcon name={item.icon} className="h-3 w-3" />}
+          {item.icon && <DynIcon name={item.icon} className={NAV_ICON} />}
           {navLabel(item.label)}
         </NavLink>
       );
@@ -157,9 +168,9 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
         <button
           type="button"
           onClick={() => setOpenMegaId(openMegaId === item.id ? null : item.id)}
-          className={`hover:opacity-60 transition-opacity duration-500 flex items-center gap-1.5 ${isActive ? "text-primary" : ""}`}
+          className={`hover:opacity-60 transition-opacity duration-500 flex items-center gap-1.5 whitespace-nowrap ${isActive ? "text-primary" : ""}`}
         >
-          {item.icon && <DynIcon name={item.icon} className="h-3 w-3" />}
+          {item.icon && <DynIcon name={item.icon} className={NAV_ICON} />}
           {navLabel(item.label)}
           <ChevronDown className={`h-2.5 w-2.5 transition-transform duration-300 ${openMegaId === item.id ? "rotate-180" : ""}`} />
         </button>
@@ -261,7 +272,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
             absolutely-centred "50mm Retina World" sat half above the screen on
             every page (Owner, 10 Nov 2026, phone screenshots). Measured in the
             harness: 4px / title top −10px before, 48px / title inside after. */}
-        <div className="container mx-auto px-3 py-0.5 md:py-5 max-lg:min-h-12 flex items-center justify-between relative">
+        <div className="container mx-auto px-3 py-0.5 md:py-5 max-lg:min-h-12 flex items-center justify-between lg:gap-4 relative">
           {/* ── THE LEFT-HAND GROUP: logo, then "+ Create" ──
               ⚠ THESE TWO MUST STAY IN ONE WRAPPER. The bar is
               `justify-between`, and on the app the <Link> below collapses to
@@ -286,7 +297,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
             />
             {!transparent && (
               <span
-                className="hidden lg:inline-block text-[11px] md:text-sm font-semibold tracking-[0.2em] uppercase"
+                className="hidden xl:inline-block whitespace-nowrap text-[11px] md:text-sm font-semibold tracking-[0.2em] uppercase"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 50mm Retina World
@@ -415,7 +426,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
 
           {/* Desktop links */}
           <div
-            className="hidden lg:flex items-center gap-5 xl:gap-8 text-xs tracking-[0.15em] uppercase flex-shrink-0"
+            className="hidden lg:flex items-center gap-3 xl:gap-5 min-[1400px]:gap-8 text-xs tracking-[0.15em] uppercase flex-shrink-0"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             {loading
