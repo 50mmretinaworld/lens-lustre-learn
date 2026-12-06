@@ -5,7 +5,8 @@ import ProfileLink from "@/components/ProfileLink";
 import FriendRequestButtons from "@/components/social/FriendRequestButtons";
 import PhotoTagButtons from "@/components/social/PhotoTagButtons";
 import { createPortal } from "react-dom";
-import { Bell, UserPlus, Gift, X, HelpCircle, MessageCircle, Heart, Award, Trophy, Eye, Vote, Users, Camera, BookOpen, GraduationCap, Star, Cake, Newspaper, Tag } from "lucide-react";
+import { Bell, UserPlus, Gift, X, HelpCircle, MessageCircle, Heart, Award, Trophy, Eye, Vote, Users, Camera, BookOpen, GraduationCap, Star, Cake, Newspaper, Tag, Megaphone } from "lucide-react";
+import AdminPushText from "@/components/notifications/AdminPushText";
 import { toast } from "@/hooks/core/use-toast";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -71,6 +72,8 @@ const NOTIF_ICON: Record<string, typeof Heart> = {
   // "🎉 Today is <name>'s Birthday". Without an entry here the row falls back to
   // the generic Bell, which is what every undecided type has always looked like.
   birthday: Cake,
+  // 7850 · an admin push (Owner 6 Dec 2026: every admin push also lands in the bell).
+  admin_push: Megaphone,
 };
 
 const NOTIF_CATEGORY: Record<string, string> = {
@@ -106,6 +109,7 @@ const NOTIF_CATEGORY: Record<string, string> = {
   tagged_post_comment: "Photo Tags",
   ad_comment_reply: "Replies",
   birthday: "Birthdays",
+  admin_push: "From 50mm Retina World",
 };
 
 
@@ -601,9 +605,16 @@ const NotificationBell = () => {
                                 {/* `line-clamp-2`, not `truncate`: this column is
                                     about 200px wide and a one-line clip cut names
                                     mid-word ("Partha Dalal started following y…"). */}
-                                <Link to={link} state={notificationEntryState(group.type)} onClick={() => dismissUserGroup(group)} className="text-xs hover:text-primary transition-colors block line-clamp-2" style={bodyFont}>
-                                  {described.text}
-                                </Link>
+                                {group.type === "admin_push" ? (
+                                  // 7850 · an admin push in its colours — the same piece as the centre rows
+                                  <Link to={link} state={notificationEntryState(group.type)} onClick={() => dismissUserGroup(group)} className="text-xs block" style={bodyFont}>
+                                    <AdminPushText compact title={group.title} message={group.message} titleColor={group.title_color} bodyColor={group.body_color} />
+                                  </Link>
+                                ) : (
+                                  <Link to={link} state={notificationEntryState(group.type)} onClick={() => dismissUserGroup(group)} className="text-xs hover:text-primary transition-colors block line-clamp-2" style={bodyFont}>
+                                    {described.text}
+                                  </Link>
+                                )}
                                 <span className="text-[9px] text-muted-foreground" style={headingFont}>{timeAgoFn(group.latest_at)}</span>
                                 {group.type === "post_tag" && (
                                   // Approve / Remove under the words (Owner 5 Dec) — the one piece, like Confirm / Reject

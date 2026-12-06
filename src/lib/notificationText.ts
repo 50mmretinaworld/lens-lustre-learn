@@ -41,6 +41,14 @@ export interface NotificationGroup {
   title: string;
   message: string;
   latest_at: string;
+  /**
+   * 7850 · only on an admin push (type 'admin_push'): its headline / message colour
+   * ('#rrggbb' or null) and the address a tap opens. Optional: from the server
+   * once 7850 is applied; absent on older rows and fixtures.
+   */
+  title_color?: string | null;
+  body_color?: string | null;
+  link?: string | null;
 }
 
 export type BucketKey = "new" | "last30" | "earlier";
