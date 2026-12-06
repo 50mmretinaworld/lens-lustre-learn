@@ -507,6 +507,11 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
 
   // @all / @followers sample bell rows (?mentionall=1, Owner plan 2026-11-12).
   get_my_notifications_grouped: () => [
+    // 7850 (?adminpush=1): two admin pushes in the bell — one in the admin's colours, one plain.
+    ...(typeof location !== "undefined" && location.search.includes("adminpush=1") ? [
+      { group_key: "admin_push|ap1", type: "admin_push", notification_ids: ["ap1"], actor_ids: [], actor_names: [], actor_usernames: [], actor_avatars: [], actor_count: 0, event_count: 1, unread_count: 1, reference_id: null, thumbnail_url: null, title: "Hi {name}, last 24 hours!", message: "Spring Light closes tomorrow at midnight. Enter your best frame now.", latest_at: "2026-09-05T09:40:00.000Z", title_color: "#22c55e", body_color: "#facc15", link: "/competitions" },
+      { group_key: "admin_push|ap2", type: "admin_push", notification_ids: ["ap2"], actor_ids: [], actor_names: [], actor_usernames: [], actor_avatars: [], actor_count: 0, event_count: 1, unread_count: 0, reference_id: null, thumbnail_url: null, title: "New course: Street at night", message: "Six short lessons, free for members this week.", latest_at: "2026-09-04T18:00:00.000Z", title_color: null, body_color: null, link: "/courses" },
+    ] : []),
     ...(typeof location !== "undefined" && location.search.includes("mentionall=1") ? [
       { group_key: "g-mention-all", type: "mention_all", notification_ids: ["nm1"], actor_ids: [profiles[1].id], actor_names: [profiles[1].full_name], actor_usernames: [profiles[1].custom_url], actor_avatars: [profiles[1].avatar_url ?? ""], actor_count: 1, event_count: 1, unread_count: 1, reference_id: "p1", thumbnail_url: null, title: "", message: "mentioned everyone.", latest_at: "2026-09-05T09:30:00.000Z", actor_known: [true] },
       { group_key: "g-mention-followers", type: "mention_followers", notification_ids: ["nm2"], actor_ids: [profiles[2].id], actor_names: [profiles[2].full_name], actor_usernames: [profiles[2].custom_url], actor_avatars: [profiles[2].avatar_url ?? ""], actor_count: 1, event_count: 1, unread_count: 1, reference_id: "p1", thumbnail_url: null, title: "", message: "mentioned their followers.", latest_at: "2026-09-05T09:20:00.000Z", actor_known: [true] },
