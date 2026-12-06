@@ -16,6 +16,7 @@
  *   • is_ai_advisory  → forced FALSE (no detector runs at submit; trigger blocker fix)
  */
 import { Link, useParams, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import {
   Upload, X, Loader2, ImagePlus, Camera, ShieldCheck,
   Ban, Clock, Trophy, ChevronDown, FileWarning, CheckCircle2, Sparkles, MessageSquarePlus,
@@ -356,7 +357,7 @@ const CompetitionSubmit = () => {
   if (authLoading || loading || rolesLoading || walletLoading) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={HEAD}>{t("common.loading")}</div>
+        <div className="text-xs text-muted-foreground animate-pulse" style={HEAD}>{t("common.loading")}</div>
       </main>
     );
   }
@@ -374,20 +375,16 @@ const CompetitionSubmit = () => {
         <div className="container mx-auto py-10 md:py-20 max-w-2xl">
           <div className="flex items-center gap-4 mb-2">
             <div className="w-12 h-px bg-primary" />
-            <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={HEAD}>{t("csub.submitEntry")}</span>
+            <span className="text-[10px] text-primary" style={HEAD}>{t("csub.submitEntry")}</span>
           </div>
           <h1 className="text-xl md:text-4xl font-light tracking-tight mb-8" style={DISPLAY}>{compTitle}</h1>
-          <div className="border-2 border-destructive/30 bg-destructive/5 p-6 md:p-10 text-center space-y-4">
+          <div className="rounded-xl border-2 border-destructive/30 bg-destructive/5 p-6 md:p-10 text-center space-y-4">
             <PhaseIcon className="h-10 w-10 text-destructive/60 mx-auto" />
             <p className="text-sm font-medium text-destructive" style={HEAD}>{phaseMessage}</p>
             <p className="text-xs text-muted-foreground" style={BODY}>{t("csub.cannotSubmitNow")}</p>
-            <Link
-              to={`/competitions/${slugOrId}`}
-              className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 border border-border hover:border-primary hover:text-primary transition-all duration-500 mt-2"
-              style={HEAD}
-            >
-              {t("csub.backToComp")}
-            </Link>
+            <Button asChild variant="outline" size="sm" className="mt-2">
+              <Link to={`/competitions/${slugOrId}`}>{t("csub.backToComp")}</Link>
+            </Button>
           </div>
         </div>
       </main>
@@ -400,15 +397,11 @@ const CompetitionSubmit = () => {
       <main className="min-h-screen bg-background text-foreground">
         <div className="container mx-auto py-10 md:py-20 max-w-2xl">
           <h1 className="text-xl md:text-4xl font-light tracking-tight mb-8" style={DISPLAY}>{compTitle}</h1>
-          <div className="border border-border bg-muted/30 p-6 md:p-10 text-center space-y-4">
+          <div className="rounded-xl border border-border bg-muted/30 p-6 md:p-10 text-center space-y-4">
             <p className="text-sm font-medium" style={HEAD}>This competition isn’t available in the iOS app.</p>
-            <Link
-              to="/competitions"
-              className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 border border-border hover:border-primary hover:text-primary transition-all duration-500 mt-2"
-              style={HEAD}
-            >
-              {t("csub.backToComp")}
-            </Link>
+            <Button asChild variant="outline" size="sm" className="mt-2">
+              <Link to="/competitions">{t("csub.backToComp")}</Link>
+            </Button>
           </div>
         </div>
       </main>
@@ -422,7 +415,7 @@ const CompetitionSubmit = () => {
       <div className="container mx-auto py-3 md:py-20 max-w-2xl">
         <div className="flex items-center gap-4 mb-2">
           <div className="w-12 h-px bg-primary" />
-          <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={HEAD}>{t("csub.submitEntry")}</span>
+          <span className="text-[10px] text-primary" style={HEAD}>{t("csub.submitEntry")}</span>
         </div>
         <h1 className="text-xl md:text-4xl font-light tracking-tight mb-2" style={DISPLAY}>{compTitle}</h1>
         <p className="text-[11px] text-muted-foreground mb-6 md:mb-12" style={BODY}>
@@ -432,7 +425,7 @@ const CompetitionSubmit = () => {
         <form onSubmit={handleSubmit} className="space-y-6 md:space-y-8">
           {/* Photos — per-photo accordion (the entire form is now per-photo) */}
           <div>
-            <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-3" style={HEAD}>
+            <label className="block text-[10px] text-muted-foreground mb-3" style={HEAD}>
               {t("csub.photosLabel")} * ({photos.length}/{maxPhotos}) — {t("csub.oneCardPerImage")}
             </label>
 
@@ -452,7 +445,7 @@ const CompetitionSubmit = () => {
                       />
                       <div className="flex-1 min-w-0 flex flex-col">
                         <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={HEAD}>
+                          <span className="text-[10px] text-muted-foreground" style={HEAD}>
                             {t("csub.photo")} {i + 1}
                           </span>
                           <button
@@ -498,7 +491,7 @@ const CompetitionSubmit = () => {
                         <button
                           type="button"
                           onClick={() => updatePhoto(i, { expanded: !photo.expanded })}
-                          className="mt-auto self-start inline-flex items-center gap-1 text-[10px] tracking-[0.2em] uppercase text-primary hover:opacity-70 transition-opacity"
+                          className="mt-auto self-start inline-flex items-center gap-1 text-[10px] text-primary hover:opacity-70 transition-opacity"
                           style={HEAD}
                         >
                           <ChevronDown className={`h-3 w-3 transition-transform ${photo.expanded ? "rotate-180" : ""}`} />
@@ -512,7 +505,7 @@ const CompetitionSubmit = () => {
                       <div className="border-t border-border p-4 space-y-4 bg-muted/10">
                         {/* Photo title — REQUIRED */}
                         <div>
-                          <label className="block text-[9px] tracking-[0.15em] uppercase text-muted-foreground mb-1" style={HEAD}>
+                          <label className="block text-[11px] text-muted-foreground mb-1" style={HEAD}>
                             {t("csub.photoTitle")}
                           </label>
                           <input
@@ -525,7 +518,7 @@ const CompetitionSubmit = () => {
                             placeholder={t("csub.phNamePhoto")}
                             style={BODY}
                           />
-                          <p className="text-[9px] text-muted-foreground mt-1" style={BODY}>
+                          <p className="text-[11px] text-muted-foreground mt-1" style={BODY}>
                             {photo.title.length}/120
                           </p>
                         </div>
@@ -542,7 +535,7 @@ const CompetitionSubmit = () => {
                               })}
                               className="h-3.5 w-3.5 accent-primary"
                             />
-                            <span className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={HEAD}>
+                            <span className="text-[10px] text-muted-foreground" style={HEAD}>
                               {t("csub.addDescription")}
                             </span>
                           </label>
@@ -557,7 +550,7 @@ const CompetitionSubmit = () => {
                                 placeholder={t("csub.phStory")}
                                 style={BODY}
                               />
-                              <p className="text-[9px] text-muted-foreground mt-1" style={BODY}>
+                              <p className="text-[11px] text-muted-foreground mt-1" style={BODY}>
                                 {photo.description.length}/500
                               </p>
                             </div>
@@ -578,7 +571,7 @@ const CompetitionSubmit = () => {
                                 <Sparkles className="h-3 w-3 text-purple-400" />
                                 {t("csub.isAiImage")}
                               </span>
-                              <span className="text-[9px] text-muted-foreground" style={BODY}>
+                              <span className="text-[11px] text-muted-foreground" style={BODY}>
                                 {t("csub.isAiHint")}
                               </span>
                             </span>
@@ -593,7 +586,7 @@ const CompetitionSubmit = () => {
                         {/* EXIF section */}
                         <div className="flex items-center gap-2 pt-2">
                           <Camera className="h-3.5 w-3.5 text-primary" />
-                          <span className="text-[10px] tracking-[0.2em] uppercase text-primary" style={HEAD}>{t("csub.exifMetadata")}</span>
+                          <span className="text-[10px] text-primary" style={HEAD}>{t("csub.exifMetadata")}</span>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3">
@@ -643,7 +636,7 @@ const CompetitionSubmit = () => {
                   ) : (
                     <>
                       <ImagePlus className="h-5 w-5 text-muted-foreground" />
-                      <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={HEAD}>{t("csub.addPhoto")}</span>
+                      <span className="text-[10px] text-muted-foreground" style={HEAD}>{t("csub.addPhoto")}</span>
                     </>
                   )}
                 </button>
@@ -706,7 +699,7 @@ const CompetitionSubmit = () => {
                 (entryFee > 0 && balance < entryFee) ||
                 (!aiImagesAllowed && anyAiSelected)
               }
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-primary text-primary-foreground text-xs tracking-[0.2em] uppercase hover:opacity-90 transition-opacity duration-500 disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-8 py-3.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500 disabled:opacity-50"
               style={HEAD}
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
@@ -731,7 +724,7 @@ function ExifField({
 }) {
   return (
     <div>
-      <label className="block text-[9px] tracking-[0.15em] uppercase text-muted-foreground mb-1" style={HEAD}>{label}</label>
+      <label className="block text-[11px] text-muted-foreground mb-1" style={HEAD}>{label}</label>
       <input
         type={type}
         value={value}

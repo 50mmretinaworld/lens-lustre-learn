@@ -184,7 +184,7 @@ const VotingLightbox = ({ entries, startIndex, onClose, onVoted, onPhotoChange }
             src={current.photo_url}
             alt={current.title}
             wrapperClassName="max-w-full max-h-full"
-            className="max-w-full max-h-full object-contain rounded-sm"
+            className="max-w-full max-h-full object-contain rounded-md"
           />
 
           {!isLast && (

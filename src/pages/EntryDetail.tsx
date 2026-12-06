@@ -213,7 +213,7 @@ const EntryDetail = () => {
   if (loading) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <span className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={headingFont}>Loading…</span>
+        <span className="text-xs text-muted-foreground animate-pulse" style={headingFont}>Loading…</span>
       </main>
     );
   }
@@ -260,7 +260,7 @@ const EntryDetail = () => {
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
 
-        <div className="border border-border rounded-xl md:rounded-none overflow-hidden">
+        <div className="border border-border rounded-xl md:rounded-md overflow-hidden">
           {/* Header */}
           <div className="p-3 pb-2">
             <div className="flex items-center gap-2.5 mb-2">
@@ -292,7 +292,7 @@ const EntryDetail = () => {
             )}
 
             {placementCfg && (
-              <div className={`inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full border text-[10px] tracking-[0.1em] uppercase ${placementCfg.className}`} style={headingFont}>
+              <div className={`inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full border text-[10px]   ${placementCfg.className}`} style={headingFont}>
                 <span>{placementCfg.emoji}</span> {placementCfg.label}
               </div>
             )}

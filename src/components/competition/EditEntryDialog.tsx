@@ -403,7 +403,7 @@ function ExifInput({
 }) {
   return (
     <div className="space-y-1">
-      <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</Label>
+      <Label className="text-[10px] text-muted-foreground">{label}</Label>
       <Input
         type={type}
         value={value}
