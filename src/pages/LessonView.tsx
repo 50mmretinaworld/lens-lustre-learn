@@ -172,7 +172,7 @@ const LessonView = () => {
       return modules.map((mod: any) => (
         <div key={mod.id}>
           <div
-            className="px-4 py-2.5 text-[9px] tracking-[0.2em] uppercase text-muted-foreground border-b border-border bg-muted/20"
+            className="px-4 py-2.5 text-[11px] text-muted-foreground border-b border-border bg-muted/20"
             style={headingFont}
           >
             {mod.title}
@@ -210,7 +210,7 @@ const LessonView = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-[9px] tracking-[0.1em] uppercase gap-2"
+                    className="text-[11px] gap-2"
                     style={headingFont}
                   >
                     <List className="h-3.5 w-3.5" /> Curriculum
@@ -220,7 +220,7 @@ const LessonView = () => {
                   <div className="p-4 border-b border-border">
                     <Link
                       to={`/courses/${slug}`}
-                      className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground hover:text-primary transition-colors"
+                      className="text-[11px] text-muted-foreground hover:text-primary transition-colors"
                       style={headingFont}
                     >
                       {course.title}
@@ -264,7 +264,7 @@ const LessonView = () => {
             {/* Text content */}
             <div className="max-w-4xl mx-auto px-6 md:px-8 py-8 md:py-12">
               <span
-                className="text-[10px] tracking-[0.2em] uppercase text-primary block mb-4"
+                className="text-[10px] text-primary block mb-4"
                 style={headingFont}
               >
                 Lesson {currentIndex + 1} of {lessons.length}
@@ -295,7 +295,7 @@ const LessonView = () => {
                   <Button
                     onClick={toggleComplete}
                     variant={isCompleted ? "default" : "outline"}
-                    className={`text-xs tracking-[0.1em] uppercase ${
+                    className={`text-xs   ${
                       isCompleted ? "bg-primary text-primary-foreground" : ""
                     }`}
                     style={headingFont}
@@ -315,7 +315,7 @@ const LessonView = () => {
                 {prevLesson ? (
                   <button
                     onClick={() => navigate(`/courses/${slug}/lessons/${prevLesson.id}`)}
-                    className="flex items-center gap-2 text-xs tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors"
+                    className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
                     style={headingFont}
                   >
                     <ArrowLeft className="h-3.5 w-3.5" /> Previous
@@ -329,7 +329,7 @@ const LessonView = () => {
                       nextLessonUnlocked && navigate(`/courses/${slug}/lessons/${nextLesson.id}`)
                     }
                     disabled={!nextLessonUnlocked}
-                    className={`flex items-center gap-2 text-xs tracking-[0.15em] uppercase transition-colors ${
+                    className={`flex items-center gap-2 text-xs   transition-colors ${
                       nextLessonUnlocked
                         ? "text-muted-foreground hover:text-foreground"
                         : "text-muted-foreground/40 cursor-not-allowed"
@@ -341,7 +341,7 @@ const LessonView = () => {
                 ) : (
                   <Link
                     to={`/courses/${slug}`}
-                    className="text-xs tracking-[0.15em] uppercase text-primary hover:opacity-80 transition-opacity"
+                    className="text-xs text-primary hover:opacity-80 transition-opacity"
                     style={headingFont}
                   >
                     Back to Course
@@ -357,19 +357,19 @@ const LessonView = () => {
           <div className="p-4 border-b border-border shrink-0">
             <Link
               to={`/courses/${slug}`}
-              className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground hover:text-primary transition-colors block mb-3"
+              className="text-[11px] text-muted-foreground hover:text-primary transition-colors block mb-3"
               style={headingFont}
             >
               {course.title}
             </Link>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={headingFont}>
+              <span className="text-[10px] text-muted-foreground" style={headingFont}>
                 {progressPercent}% complete
               </span>
               {continueLessonId && continueLessonId !== lessonId && (
                 <button
                   onClick={() => navigate(`/courses/${slug}/lessons/${continueLessonId}`)}
-                  className="text-[9px] tracking-[0.15em] uppercase text-primary hover:text-primary/80 transition-colors"
+                  className="text-[11px] text-primary hover:text-primary/80 transition-colors"
                   style={headingFont}
                 >
                   Continue →

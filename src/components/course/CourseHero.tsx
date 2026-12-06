@@ -62,14 +62,14 @@ const CourseHero = ({
           {/* Category + Difficulty */}
           <div className="flex items-center gap-2 mb-3">
             <span
-              className="text-[10px] tracking-[0.2em] uppercase text-primary"
+              className="text-[10px] text-primary"
               style={headingFont}
             >
               {category}
             </span>
             <span className="text-white/30">·</span>
             <span
-              className={`text-[10px] tracking-[0.2em] uppercase ${
+              className={`text-[10px]   ${
                 difficulty === "Beginner"
                   ? "text-primary"
                   : difficulty === "Intermediate"
@@ -137,7 +137,7 @@ const CourseHero = ({
               userId={authorId}
               name={authorName || "Unknown"}
               handle={authorHandle}
-              nameClassName="tracking-[0.1em] uppercase text-white/80 hover:text-primary hover:underline transition-colors"
+              nameClassName="  text-white/80 hover:text-primary hover:underline transition-colors"
             />
             <span className="flex items-center gap-1">
               <BookOpen className="h-3 w-3" />

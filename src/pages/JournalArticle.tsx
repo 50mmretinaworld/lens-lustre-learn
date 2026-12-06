@@ -15,6 +15,8 @@ import UserIdentityBlock from "@/components/UserIdentityBlock";
 import AutoBadge from "@/components/AutoBadge";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { useT } from "@/i18n/I18nContext";
+import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
 
 interface Article {
   id: string;
@@ -77,10 +79,9 @@ const AuthorCard = ({
 
   if (variant === "sidebar") {
     return (
-      <div className="border border-border rounded-sm p-5 bg-card/40">
+      <div className="border border-border rounded-md p-5 bg-card/40">
         <span
-          className="text-[9px] tracking-[0.25em] uppercase text-primary block mb-4"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="text-[11px] text-primary block mb-4"
         >
           {t("jart.aboutAuthor")}
         </span>
@@ -100,27 +101,24 @@ const AuthorCard = ({
           <div className="min-w-0">
             {/* Name + the member's badge from the ONE badge rule (Owner 28 Nov: About the Author had no badge) */}
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate"
-                style={{ fontFamily: "var(--font-display)" }}>
+              <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">
                 {author?.full_name || "Unknown"}
               </span>
               {authorId && <AutoBadge userId={authorId} />}
             </div>
-            <div className="text-[11px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <div className="text-[11px] text-muted-foreground">
               {date}
             </div>
           </div>
         </ProfileLink>
         {author?.bio && (
-          <p className="text-xs text-muted-foreground leading-relaxed mb-4 line-clamp-4"
-            style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-xs text-muted-foreground leading-relaxed mb-4 line-clamp-4">
             {author.bio}
           </p>
         )}
         <ProfileLink
           userId={authorId} handle={authorHandle}
-          className="inline-flex items-center gap-1 text-[11px] tracking-[0.15em] uppercase text-primary hover:gap-2 transition-all"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-1 text-[11px] text-primary hover:gap-2 transition-all"
         >
           {t("dash.qa.viewProfile")} <ArrowRight className="h-3 w-3" />
         </ProfileLink>
@@ -147,23 +145,20 @@ const AuthorCard = ({
       </ProfileLink>
       <div className="flex-1 min-w-0">
         <span
-          className="text-[9px] tracking-[0.25em] uppercase text-primary block mb-1"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="text-[11px] text-primary block mb-1"
         >
           {t("jart.writtenBy")}
         </span>
         <ProfileLink userId={authorId} handle={authorHandle} className="block">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="text-base font-medium text-foreground hover:text-primary transition-colors"
-              style={{ fontFamily: "var(--font-display)" }}>
+            <span className="text-base font-medium text-foreground hover:text-primary transition-colors">
               {author?.full_name || "Unknown"}
             </span>
             {authorId && <AutoBadge userId={authorId} />}
           </div>
         </ProfileLink>
         {author?.bio && (
-          <p className="text-sm text-muted-foreground leading-relaxed mt-1.5 line-clamp-3"
-            style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-muted-foreground leading-relaxed mt-1.5 line-clamp-3">
             {author.bio}
           </p>
         )}
@@ -367,8 +362,7 @@ const JournalArticle = () => {
                     <Link
                       key={tag}
                       to={`/journal?tag=${encodeURIComponent(tag)}`}
-                      className="text-[10px] tracking-[0.2em] uppercase text-primary hover:text-primary/80 hover:underline underline-offset-4 flex items-center gap-1 transition-colors"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="text-[10px] text-primary hover:text-primary/80 hover:underline underline-offset-4 flex items-center gap-1 transition-colors"
                     >
                       <Tag className="h-3 w-3" />
                       {tag}
@@ -379,7 +373,6 @@ const JournalArticle = () => {
 
               <h1
                 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight mb-6 leading-[1.05]"
-                style={{ fontFamily: "var(--font-display)" }}
               >
                 {article.title}
               </h1>
@@ -388,7 +381,6 @@ const JournalArticle = () => {
               {article.excerpt && (
                 <p
                   className="text-lg md:text-2xl text-muted-foreground leading-relaxed mb-8 italic font-light"
-                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   {article.excerpt}
                 </p>
@@ -397,17 +389,16 @@ const JournalArticle = () => {
               {/* Meta row */}
               <div
                 className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground mb-6 pb-6 border-b border-border"
-                style={{ fontFamily: "var(--font-heading)" }}
               >
                 <span className="inline-flex items-center">
                   <UserIdentityBlock
                     userId={article.author_id}
                     name={author?.full_name || "Unknown"}
                     handle={(author as { custom_url?: string | null } | null)?.custom_url}
-                    nameClassName="tracking-[0.1em] uppercase hover:text-primary hover:underline transition-colors"
+                    nameClassName="  hover:text-primary hover:underline transition-colors"
                   />
                 </span>
-                <span className="flex items-center gap-1 tracking-[0.1em]">
+                <span className="flex items-center gap-1">
                   <Clock className="h-3 w-3" />
                   {new Date(publishedAt).toLocaleDateString("en-US", {
                     month: "long",
@@ -415,26 +406,17 @@ const JournalArticle = () => {
                     year: "numeric",
                   })}
                 </span>
-                <span className="tracking-[0.1em] text-muted-foreground/70">{readingTimeMin} {t("jart.minRead")}</span>
+                <span className="text-muted-foreground/70">{readingTimeMin} {t("jart.minRead")}</span>
 
                 <div className="flex items-center gap-2 ml-auto">
-                  <button
-                    onClick={handleShare}
-                    className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground border border-border px-3 py-1.5 rounded-sm transition-colors"
-                    title="Share"
-                  >
+                  <Button variant="outline" size="sm" onClick={handleShare} className="h-8 gap-1.5 px-3 text-xs text-muted-foreground" title="Share">
                     {copied ? <Check className="h-3 w-3" /> : <Share2 className="h-3 w-3" />}
                     {t("jart.share")}
-                  </button>
-                  <button
-                    onClick={handleDownloadPdf}
-                    disabled={generatingPdf}
-                    className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground border border-border px-3 py-1.5 rounded-sm transition-colors disabled:opacity-50"
-                    title="Download PDF"
-                  >
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={generatingPdf} className="h-8 gap-1.5 px-3 text-xs text-muted-foreground" title="Download PDF">
                     <Download className="h-3 w-3" />
                     {generatingPdf ? "…" : "PDF"}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -460,8 +442,7 @@ const JournalArticle = () => {
                   <div className="flex items-center gap-4 mb-8">
                     <div className="w-12 h-px bg-primary" />
                     <span
-                      className="text-[10px] tracking-[0.3em] uppercase text-primary"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="text-[10px] text-primary"
                     >
                       Photo Gallery
                     </span>
@@ -472,7 +453,7 @@ const JournalArticle = () => {
                         key={i}
                         src={url}
                         alt={`${article.title} gallery photo ${i + 1}`}
-                        className="w-full object-cover break-inside-avoid cursor-pointer hover:brightness-75 transition-all duration-500 rounded-sm"
+                        className="w-full object-cover break-inside-avoid cursor-pointer hover:brightness-75 transition-all duration-500 rounded-md"
                         loading="lazy"
                         onClick={() => setLightboxImg(url)}
                       />
@@ -488,8 +469,7 @@ const JournalArticle = () => {
                   <div className="flex items-center gap-4 mb-6">
                     <div className="w-12 h-px bg-primary" />
                     <span
-                      className="text-[10px] tracking-[0.3em] uppercase text-primary"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="text-[10px] text-primary"
                     >
                       {t("jart.otherArticles")}
                     </span>
@@ -499,7 +479,7 @@ const JournalArticle = () => {
                       <Link
                         key={o.id}
                         to={`/journal/${o.slug}`}
-                        className="group border border-border rounded-sm overflow-hidden bg-card/40 hover:border-primary/50 transition-colors"
+                        className="group border border-border rounded-md overflow-hidden bg-card/40 hover:border-primary/50 transition-colors"
                       >
                         {o.cover_image_url && (
                           <img
@@ -512,13 +492,11 @@ const JournalArticle = () => {
                         <div className="p-3">
                           <h4
                             className="text-sm leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2"
-                            style={{ fontFamily: "var(--font-display)" }}
                           >
                             {o.title}
                           </h4>
                           <span
-                            className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground/70 mt-1.5 block"
-                            style={{ fontFamily: "var(--font-heading)" }}
+                            className="text-[10px] text-muted-foreground/70 mt-1.5 block"
                           >
                             {new Date(o.published_at || o.created_at).toLocaleDateString("en-US", {
                               month: "short",
@@ -549,10 +527,9 @@ const JournalArticle = () => {
                 variant="sidebar"
               />
               {article.tags.length > 0 && (
-                <div className="border border-border rounded-sm p-5 bg-card/40">
+                <div className="border border-border rounded-md p-5 bg-card/40">
                   <span
-                    className="text-[9px] tracking-[0.25em] uppercase text-primary block mb-3"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="text-[11px] text-primary block mb-3"
                   >
                     {t("jart.topics")}
                   </span>
@@ -561,8 +538,7 @@ const JournalArticle = () => {
                       <Link
                         key={tag}
                         to={`/journal?tag=${encodeURIComponent(tag)}`}
-                        className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground hover:text-primary hover:border-primary border border-border px-2 py-1 rounded-sm transition-colors"
-                        style={{ fontFamily: "var(--font-heading)" }}
+                        className={chipCls(false)}
                       >
                         {tag}
                       </Link>
@@ -572,18 +548,16 @@ const JournalArticle = () => {
               )}
 
               {others.length > 0 && (
-                <div className="border border-border rounded-sm p-5 bg-card/40">
+                <div className="border border-border rounded-md p-5 bg-card/40">
                   <div className="flex items-center justify-between mb-4">
                     <span
-                      className="text-[9px] tracking-[0.25em] uppercase text-primary"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="text-[11px] text-primary"
                     >
                       {t("jart.otherArticles")}
                     </span>
                     <Link
                       to="/journal"
-                      className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground hover:text-primary inline-flex items-center gap-1"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="text-[10px] text-muted-foreground hover:text-primary inline-flex items-center gap-1"
                     >
                       All <ArrowRight className="h-2.5 w-2.5" />
                     </Link>
@@ -600,21 +574,19 @@ const JournalArticle = () => {
                               src={o.cover_image_url}
                               alt={o.title}
                               loading="lazy"
-                              className="h-14 w-14 shrink-0 object-cover rounded-sm border border-border group-hover:brightness-110 transition"
+                              className="h-14 w-14 shrink-0 object-cover rounded-md border border-border group-hover:brightness-110 transition"
                             />
                           ) : (
-                            <div className="h-14 w-14 shrink-0 rounded-sm bg-muted border border-border" />
+                            <div className="h-14 w-14 shrink-0 rounded-md bg-muted border border-border" />
                           )}
                           <div className="min-w-0 flex-1">
                             <h4
                               className="text-[13px] leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2"
-                              style={{ fontFamily: "var(--font-display)" }}
                             >
                               {o.title}
                             </h4>
                             <span
-                              className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground/70 mt-1 block"
-                              style={{ fontFamily: "var(--font-heading)" }}
+                              className="text-[10px] text-muted-foreground/70 mt-1 block"
                             >
                               {new Date(o.published_at || o.created_at).toLocaleDateString("en-US", {
                                 month: "short",

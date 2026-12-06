@@ -14,6 +14,7 @@ import { profilesPublic } from "@/lib/profilesPublic";
 import { generateArticlePdf } from "@/lib/generateArticlePdf";
 import { htmlToPlainText } from "@/lib/htmlSanitizer";
 import { toast } from "@/hooks/core/use-toast";
+import { Button } from "@/components/ui/button";
 
 interface FeaturedArtistData {
   id: string;
@@ -68,8 +69,7 @@ function ArtistSpotlight({
       }
     >
       <span
-        className="text-[10px] tracking-[0.35em] uppercase text-primary flex items-center gap-2 mb-5"
-        style={{ fontFamily: "var(--font-heading)" }}
+        className="text-[10px] text-primary flex items-center gap-2 mb-5"
       >
         <Palette className="h-3 w-3" />
         Artist Spotlight
@@ -102,7 +102,6 @@ function ArtistSpotlight({
             <ProfileLink userId={author.id!} handle={author.handle} className="block group">
               <h3
                 className="text-2xl font-light tracking-tight text-foreground group-hover:text-primary transition-colors leading-tight"
-                style={{ fontFamily: "var(--font-display)" }}
               >
                 {author.name}
                 <AutoBadge userId={author.id} only="verified" />
@@ -111,7 +110,6 @@ function ArtistSpotlight({
           ) : (
             <h3
               className="text-2xl font-light tracking-tight text-foreground leading-tight"
-              style={{ fontFamily: "var(--font-display)" }}
             >
               {author.name}
             </h3>
@@ -120,7 +118,6 @@ function ArtistSpotlight({
           {author.bio && (
             <p
               className="text-sm text-muted-foreground leading-relaxed mt-3 line-clamp-6"
-              style={{ fontFamily: "var(--font-body)" }}
             >
               {author.bio}
             </p>
@@ -130,8 +127,7 @@ function ArtistSpotlight({
             {author.id && (
               <ProfileLink
                 userId={author.id!} handle={author.handle}
-                className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase text-primary hover:gap-2.5 transition-all"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="inline-flex items-center gap-1.5 text-[10px] text-primary hover:gap-2.5 transition-all"
               >
                 View Profile <ArrowRight className="h-3 w-3" />
               </ProfileLink>
@@ -141,8 +137,7 @@ function ArtistSpotlight({
                 href={author.portfolio}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase text-muted-foreground hover:text-primary transition-colors"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="inline-flex items-center gap-1.5 text-[10px] text-muted-foreground hover:text-primary transition-colors"
               >
                 See Portfolio <ExternalLink className="h-3 w-3" />
               </a>
@@ -154,8 +149,7 @@ function ArtistSpotlight({
       {galleryThumbs.length > 0 && (
         <div className={layout === "rail" ? "mt-8" : "mt-6"}>
           <span
-            className="text-[9px] tracking-[0.25em] uppercase text-muted-foreground block mb-3"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[11px] text-muted-foreground block mb-3"
           >
             From this story
           </span>
@@ -165,7 +159,7 @@ function ArtistSpotlight({
                 key={i}
                 type="button"
                 onClick={() => onThumbClick(url)}
-                className="aspect-square overflow-hidden rounded-sm border border-border hover:border-primary/60 transition-colors"
+                className="aspect-square overflow-hidden rounded-md border border-border hover:border-primary/60 transition-colors"
               >
                 <img
                   src={url}
@@ -377,8 +371,7 @@ const FeaturedArtistPage = () => {
               <div className="flex items-center gap-3 mb-5">
                 <Palette className="h-4 w-4 text-primary" />
                 <span
-                  className="text-[10px] tracking-[0.35em] uppercase text-primary"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="text-[10px] text-primary"
                 >
                   Featured Artist
                 </span>
@@ -390,8 +383,7 @@ const FeaturedArtistPage = () => {
                   {article.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-1"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="text-[10px] text-muted-foreground flex items-center gap-1"
                     >
                       <Tag className="h-3 w-3" />
                       {tag}
@@ -402,7 +394,6 @@ const FeaturedArtistPage = () => {
 
               <h1
                 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight mb-6 leading-[1.05]"
-                style={{ fontFamily: "var(--font-display)" }}
               >
                 {article.title}
               </h1>
@@ -411,7 +402,6 @@ const FeaturedArtistPage = () => {
               {article.excerpt && (
                 <p
                   className="text-lg md:text-2xl text-muted-foreground leading-relaxed mb-8 italic font-light"
-                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   {article.excerpt}
                 </p>
@@ -420,7 +410,6 @@ const FeaturedArtistPage = () => {
               {/* Meta row */}
               <div
                 className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground mb-8 pb-6 border-b border-border"
-                style={{ fontFamily: "var(--font-heading)" }}
               >
                 <span className="inline-flex items-center">
                   {author.id ? (
@@ -428,13 +417,13 @@ const FeaturedArtistPage = () => {
                       userId={author.id}
                       name={author.name}
                       handle={author.handle}
-                      nameClassName="tracking-[0.1em] uppercase hover:text-primary hover:underline transition-colors"
+                      nameClassName="  hover:text-primary hover:underline transition-colors"
                     />
                   ) : (
-                    <span className="tracking-[0.1em] uppercase">{author.name}</span>
+                    <span >{author.name}</span>
                   )}
                 </span>
-                <span className="flex items-center gap-1 tracking-[0.1em]">
+                <span className="flex items-center gap-1">
                   <Clock className="h-3 w-3" />
                   {new Date(publishedAt).toLocaleDateString("en-US", {
                     month: "long",
@@ -444,23 +433,14 @@ const FeaturedArtistPage = () => {
                 </span>
 
                 <div className="flex items-center gap-2 ml-auto">
-                  <button
-                    onClick={handleShare}
-                    className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground border border-border px-3 py-1.5 rounded-sm transition-colors"
-                    title="Share"
-                  >
+                  <Button variant="outline" size="sm" onClick={handleShare} className="h-8 gap-1.5 px-3 text-xs text-muted-foreground" title="Share">
                     {copied ? <Check className="h-3 w-3" /> : <Share2 className="h-3 w-3" />}
                     Share
-                  </button>
-                  <button
-                    onClick={handleDownloadPdf}
-                    disabled={generatingPdf}
-                    className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground border border-border px-3 py-1.5 rounded-sm transition-colors disabled:opacity-50"
-                    title="Download PDF"
-                  >
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={generatingPdf} className="h-8 gap-1.5 px-3 text-xs text-muted-foreground" title="Download PDF">
                     <Download className="h-3 w-3" />
                     {generatingPdf ? "…" : "PDF"}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -477,21 +457,7 @@ const FeaturedArtistPage = () => {
               {/* Body — rich HTML from the admin editor.
                   Legacy `[img:url]` markers are converted to <img> first. */}
               <div
-                className="featured-article-body text-foreground/85
-                  [&_p]:text-[17px] md:[&_p]:text-[19px] [&_p]:leading-[1.8] [&_p]:mb-6
-                  [&_h1]:text-3xl [&_h1]:md:text-4xl [&_h1]:font-light [&_h1]:tracking-tight [&_h1]:mt-12 [&_h1]:mb-5
-                  [&_h2]:text-2xl [&_h2]:md:text-3xl [&_h2]:font-light [&_h2]:tracking-tight [&_h2]:mt-10 [&_h2]:mb-4
-                  [&_h3]:text-xl [&_h3]:font-medium [&_h3]:mt-8 [&_h3]:mb-3
-                  [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-6 [&_ul]:space-y-2
-                  [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-6 [&_ol]:space-y-2
-                  [&_li]:text-[17px] md:[&_li]:text-[19px] [&_li]:leading-[1.7]
-                  [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2
-                  [&_strong]:text-foreground [&_strong]:font-semibold
-                  [&_em]:italic
-                  [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-5 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_blockquote]:my-6
-                  [&_img]:w-full [&_img]:rounded-sm [&_img]:my-8 [&_img]:cursor-pointer
-                  [&_hr]:my-8 [&_hr]:border-border"
-                style={{ fontFamily: "var(--font-body)" }}
+                className="featured-article-body text-foreground/85 [&_p]:text-[17px] md:[&_p]:text-[19px] [&_p]:leading-[1.8] [&_p]:mb-6 [&_h1]:text-3xl [&_h1]:md:text-4xl [&_h1]:font-light [&_h1]:tracking-tight [&_h1]:mt-12 [&_h1]:mb-5 [&_h2]:text-2xl [&_h2]:md:text-3xl [&_h2]:font-light [&_h2]:tracking-tight [&_h2]:mt-10 [&_h2]:mb-4 [&_h3]:text-xl [&_h3]:font-medium [&_h3]:mt-8 [&_h3]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-6 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-6 [&_ol]:space-y-2 [&_li]:text-[17px] md:[&_li]:text-[19px] [&_li]:leading-[1.7] [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_strong]:text-foreground [&_strong]:font-semibold [&_em]:italic [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-5 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_blockquote]:my-6 [&_img]:w-full [&_img]:rounded-md [&_img]:my-8 [&_img]:cursor-pointer [&_hr]:my-8 [&_hr]:border-border"
                 onClick={(e) => {
                   const t = e.target as HTMLElement;
                   if (t.tagName === "IMG") {
@@ -515,8 +481,7 @@ const FeaturedArtistPage = () => {
                   <div className="flex items-center gap-4 mb-8">
                     <div className="w-12 h-px bg-primary" />
                     <span
-                      className="text-[10px] tracking-[0.3em] uppercase text-primary"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="text-[10px] text-primary"
                     >
                       Gallery
                     </span>
@@ -527,7 +492,7 @@ const FeaturedArtistPage = () => {
                         key={i}
                         src={url}
                         alt={`Gallery photo ${i + 1}`}
-                        className="w-full object-cover break-inside-avoid cursor-pointer hover:brightness-75 transition-all duration-500 rounded-sm"
+                        className="w-full object-cover break-inside-avoid cursor-pointer hover:brightness-75 transition-all duration-500 rounded-md"
                         loading="lazy"
                         onClick={() => setLightboxImg(url)}
                       />

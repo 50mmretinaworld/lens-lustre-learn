@@ -9,6 +9,7 @@ import { useIsAdmin } from "@/hooks/core/useIsAdmin";
 import UserIdentityBlock from "@/components/UserIdentityBlock";
 import CoverImage from "@/components/CoverImage";
 import FilterChipRow from "@/components/FilterChipRow";
+import { Chip } from "@/components/ui/page-kit";
 import { useCourses, CourseListItem } from "@/hooks/content/useCourses";
 import { useT } from "@/i18n/I18nContext";
 
@@ -43,21 +44,21 @@ const Courses = () => {
         <motion.div initial={{ opacity: 1, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}>
           <div className="flex items-center gap-4 mb-4">
             <div className="w-12 h-px bg-primary" />
-            <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>{t("courses.eyebrow")}</span>
+            <span className="text-[10px] text-primary">{t("courses.eyebrow")}</span>
           </div>
-          <h1 className="text-2xl md:text-7xl font-light tracking-tight mb-3 md:mb-6" style={{ fontFamily: "var(--font-display)" }}>
+          <h1 className="text-2xl md:text-7xl font-light tracking-tight mb-3 md:mb-6">
             Photography <em className="italic">Courses</em>
           </h1>
-          <p className="text-xs md:text-sm text-muted-foreground max-w-lg leading-relaxed mb-6 md:mb-12" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-xs md:text-sm text-muted-foreground max-w-lg leading-relaxed mb-6 md:mb-12">
             {t("courses.subtitle")}
           </p>
         </motion.div>
 
         {categories.length > 0 && (
           <FilterChipRow className="mb-6 md:mb-12">
-            <button onClick={() => setSelectedCategory(null)} className={`text-[10px] tracking-[0.15em] uppercase px-3 md:px-4 py-1.5 md:py-2 border rounded-full md:rounded-none transition-all duration-300 whitespace-nowrap ${!selectedCategory ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30"}`} style={{ fontFamily: "var(--font-heading)" }}>{t("comp.filterAll")}</button>
+            <Chip on={!selectedCategory} onClick={() => setSelectedCategory(null)} className="whitespace-nowrap md:px-3 md:py-1.5">{t("comp.filterAll")}</Chip>
             {categories.map((cat) => (
-              <button key={cat} onClick={() => setSelectedCategory(cat)} className={`text-[10px] tracking-[0.15em] uppercase px-3 md:px-4 py-1.5 md:py-2 border rounded-full md:rounded-none transition-all duration-300 whitespace-nowrap ${selectedCategory === cat ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30"}`} style={{ fontFamily: "var(--font-heading)" }}>{cat}</button>
+              <Chip key={cat} on={selectedCategory === cat} onClick={() => setSelectedCategory(cat)} className="whitespace-nowrap md:px-3 md:py-1.5">{cat}</Chip>
             ))}
           </FilterChipRow>
         )}
@@ -75,7 +76,7 @@ const Courses = () => {
         ) : filtered.length === 0 ? (
           <div className="text-center py-24">
             <GraduationCap className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
-            <p className="text-muted-foreground text-sm" style={{ fontFamily: "var(--font-body)" }}>{t("courses.empty")}</p>
+            <p className="text-muted-foreground text-sm">{t("courses.empty")}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 pb-6 md:pb-10">
@@ -93,17 +94,17 @@ const Courses = () => {
                     )}
                     <div className="absolute top-3 right-3 flex flex-col items-end gap-1">
                       {course.is_featured && (
-                        <span className="text-[8px] tracking-[0.15em] uppercase px-2.5 py-1 bg-yellow-500 text-yellow-950 font-semibold" style={{ fontFamily: "var(--font-heading)" }}>★ {t("common.featured")}</span>
+                        <span className="text-[10px] px-2.5 py-1 bg-yellow-500 text-yellow-950 font-semibold">★ {t("common.featured")}</span>
                       )}
                       {course.labels?.map((label) => (
-                        <span key={label} className={`text-[8px] tracking-[0.1em] uppercase px-2.5 py-1 font-semibold ${
+                        <span key={label} className={`text-[10px]   px-2.5 py-1 font-semibold ${
                           // F-D3-11: destructive/destructive-foreground was 3.43:1 at 8px; red-700/white is 6.47:1.
                           label === "Few Seats Left" ? "bg-red-700 text-white" :
                           label === "Filling Up 1st" ? "bg-accent text-accent-foreground" :
                           label === "Early Bird Offer" ? "bg-primary text-primary-foreground" :
                           label === "Most Demand" ? "bg-secondary text-secondary-foreground" :
                           "bg-primary text-primary-foreground"
-                        }`} style={{ fontFamily: "var(--font-heading)" }}>{label}</span>
+                        }`}>{label}</span>
                       ))}
                     </div>
                   </div>
@@ -111,14 +112,14 @@ const Courses = () => {
                   {/* Card body */}
                   <div className="p-4 space-y-2.5">
                     <div className="flex items-center gap-3">
-                      <span className={`text-[9px] tracking-[0.2em] uppercase px-2 py-0.5 border ${difficultyColor(course.difficulty)}`} style={{ fontFamily: "var(--font-heading)" }}>{course.difficulty}</span>
-                      <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{course.category}</span>
+                      <span className={`text-[11px]   px-2 py-0.5 border ${difficultyColor(course.difficulty)}`}>{course.difficulty}</span>
+                      <span className="text-[11px] text-muted-foreground">{course.category}</span>
                     </div>
 
-                    <h2 className="text-lg md:text-xl font-semibold leading-snug group-hover:text-primary transition-colors duration-500" style={{ fontFamily: "var(--font-display)" }}>{course.title}</h2>
+                    <h2 className="text-lg md:text-xl font-semibold leading-snug group-hover:text-primary transition-colors duration-500">{course.title}</h2>
 
                     {course.description && (
-                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2" style={{ fontFamily: "var(--font-body)" }}>{course.description}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{course.description}</p>
                     )}
 
                     {/* Rating row */}
@@ -137,14 +138,14 @@ const Courses = () => {
                         </div>
                       )}
                       {(course.admin_students ?? 0) > 0 && (
-                        <span className="flex items-center gap-1 text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                        <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
                           <Users className="h-3 w-3" /> {course.admin_students.toLocaleString()}
                         </span>
                       )}
                     </div>
 
                     {/* Meta row */}
-                    <div className="flex items-center gap-4 text-[10px] text-muted-foreground pt-1 border-t border-border" style={{ fontFamily: "var(--font-heading)" }}>
+                    <div className="flex items-center gap-4 text-[10px] text-muted-foreground pt-1 border-t border-border">
                       <div className="min-w-0">
                         <UserIdentityBlock
                           userId={course.author_id || ""}

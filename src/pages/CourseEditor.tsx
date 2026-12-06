@@ -21,9 +21,11 @@ import EmailRichTextToolbar from "@/components/admin/EmailRichTextToolbar";
 import ImageCropModal from "@/components/admin/ImageCropModal";
 import CourseModuleManager from "@/components/admin/CourseModuleManager";
 import CourseTrustSettings from "@/components/admin/CourseTrustSettings";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
-const labelClass = "block text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5";
-const inputClass = "w-full h-9 border border-input bg-background px-3 text-sm rounded-sm focus:ring-1 focus:ring-ring";
+const labelClass = "block text-[10px]   text-muted-foreground mb-1.5";
+const inputClass = "w-full h-9 border border-input bg-background px-3 text-sm rounded-md focus:ring-1 focus:ring-ring";
 
 // ========== Image Viewer with Zoom/Pan ==========
 function ImageViewer({ src, label, onUpload, onRemove, uploading }: {
@@ -64,9 +66,9 @@ function ImageViewer({ src, label, onUpload, onRemove, uploading }: {
 
   return (
     <div className="space-y-2">
-      <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>{label}</label>
+      <label className={labelClass}>{label}</label>
       {src ? (
-        <div className="border border-border rounded-sm overflow-hidden">
+        <div className="border border-border rounded-md overflow-hidden">
           <div
             className="relative h-48 bg-muted/20 overflow-hidden select-none"
             style={{ cursor: zoom > 1 ? (dragging ? "grabbing" : "grab") : "default" }}
@@ -90,25 +92,25 @@ function ImageViewer({ src, label, onUpload, onRemove, uploading }: {
             />
           </div>
           <div className="flex items-center gap-1 px-2 py-1.5 border-t border-border bg-card/50">
-            <button type="button" onClick={handleZoomOut} className="p-1 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Zoom Out">
+            <button type="button" onClick={handleZoomOut} className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Zoom Out">
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
-            <span className="text-[9px] text-muted-foreground w-10 text-center font-mono">{Math.round(zoom * 100)}%</span>
-            <button type="button" onClick={handleZoomIn} className="p-1 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Zoom In">
+            <span className="text-[11px] text-muted-foreground w-10 text-center font-mono">{Math.round(zoom * 100)}%</span>
+            <button type="button" onClick={handleZoomIn} className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Zoom In">
               <ZoomIn className="h-3.5 w-3.5" />
             </button>
             {zoom > 1 && (
-              <span className="text-[8px] text-muted-foreground/50 flex items-center gap-0.5 ml-1">
+              <span className="text-[10px] text-muted-foreground/50 flex items-center gap-0.5 ml-1">
                 <Move className="h-2.5 w-2.5" /> drag to pan
               </span>
             )}
-            <button type="button" onClick={handleReset} className="p-1 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors ml-auto" title="Reset View">
+            <button type="button" onClick={handleReset} className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors ml-auto" title="Reset View">
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={onUpload} disabled={uploading} className="p-1 rounded-sm text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" title="Replace Image">
+            <button type="button" onClick={onUpload} disabled={uploading} className="p-1 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" title="Replace Image">
               <Upload className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={onRemove} className="p-1 rounded-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors" title="Remove Image">
+            <button type="button" onClick={onRemove} className="p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors" title="Remove Image">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -118,14 +120,14 @@ function ImageViewer({ src, label, onUpload, onRemove, uploading }: {
           type="button"
           onClick={onUpload}
           disabled={uploading}
-          className="w-full h-32 border-2 border-dashed border-border rounded-sm flex flex-col items-center justify-center gap-2 text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors"
+          className="w-full h-32 border-2 border-dashed border-border rounded-md flex flex-col items-center justify-center gap-2 text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors"
         >
           {uploading ? (
             <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           ) : (
             <ImageIcon className="h-6 w-6" />
           )}
-          <span className="text-[9px] tracking-[0.15em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px]">
             {uploading ? "Uploading…" : "Click to upload"}
           </span>
         </button>
@@ -146,9 +148,9 @@ function LivePreview({ title, description, coverUrl, category, difficulty, isFre
   lessons: LessonDraft[];
 }) {
   return (
-    <div className="border border-border rounded-sm overflow-hidden bg-background">
+    <div className="border border-border rounded-md overflow-hidden bg-background">
       <div className="px-3 py-2 border-b border-border bg-card/50">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px] text-primary">
           Live Preview
         </span>
       </div>
@@ -162,25 +164,24 @@ function LivePreview({ title, description, coverUrl, category, difficulty, isFre
         <div className="p-5 space-y-4">
           {/* Meta badges */}
           <div className="flex flex-wrap gap-2">
-            <span className="text-[9px] tracking-[0.2em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-primary">
               {category}
             </span>
-            <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-muted-foreground">
               · {difficulty}
             </span>
-            <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-muted-foreground">
               · {isFree ? "Free" : formatUSDFixed(Number(price))}
             </span>
           </div>
 
-          <h2 className="text-2xl font-light tracking-tight leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-2xl font-light tracking-tight leading-tight">
             {title || "Untitled Course"}
           </h2>
 
           {description && (
             <div
               className="prose-sm max-w-none text-foreground/85"
-              style={{ fontFamily: "var(--font-body)" }}
               dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(description || '<p class="text-muted-foreground text-xs">Description will appear here…</p>') }}
             />
           )}
@@ -188,18 +189,17 @@ function LivePreview({ title, description, coverUrl, category, difficulty, isFre
           {/* Lessons preview */}
           {lessons.length > 0 && (
             <div className="space-y-2 pt-2 border-t border-border">
-              <span className="text-[9px] tracking-[0.2em] uppercase text-primary block" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[11px] text-primary block">
                 {lessons.length} Lesson{lessons.length !== 1 ? "s" : ""}
               </span>
               {lessons.map((l, i) => (
                 <div key={i} className="flex items-start gap-2 py-1.5">
                   <span className="text-[10px] text-primary font-mono mt-0.5">{String(i + 1).padStart(2, "0")}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>{l.title || `Lesson ${i + 1}`}</p>
+                    <p className="text-xs font-medium truncate">{l.title || `Lesson ${i + 1}`}</p>
                     {l.content && (
                       <div
                         className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2"
-                        style={{ fontFamily: "var(--font-body)" }}
                         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(l.content.slice(0, 200)) }}
                       />
                     )}
@@ -508,17 +508,14 @@ const CourseEditor = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowPreview(!showPreview)}
-              className={`text-[9px] tracking-[0.15em] uppercase px-3 py-1.5 border rounded-sm transition-colors ${
-                showPreview ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground"
-              }`}
-              style={{ fontFamily: "var(--font-heading)" }}
+              className={chipCls(showPreview)}
             >
               <Eye className="h-3 w-3 inline mr-1" /> Preview
             </button>
-            <Button variant="outline" size="sm" onClick={() => handleSave("draft")} disabled={saving} className="text-xs tracking-[0.1em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+            <Button variant="outline" size="sm" onClick={() => handleSave("draft")} disabled={saving} className="text-xs">
               <Save className="h-3.5 w-3.5 mr-1.5" /> Save Draft
             </Button>
-            <Button size="sm" onClick={() => handleSave("published")} disabled={saving} className="text-xs tracking-[0.1em] uppercase bg-primary text-primary-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <Button size="sm" onClick={() => handleSave("published")} disabled={saving} className="text-xs bg-primary text-primary-foreground">
               {saving && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
               Publish
             </Button>
@@ -541,14 +538,14 @@ const CourseEditor = () => {
 
             {/* Title */}
             <div>
-              <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Title *</label>
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Course title…" className="text-2xl font-light bg-transparent border-none px-0 focus-visible:ring-0" style={{ fontFamily: "var(--font-display)" }} maxLength={200} />
+              <label className={labelClass}>Title *</label>
+              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Course title…" className="text-2xl font-light bg-transparent border-none px-0 focus-visible:ring-0" maxLength={200} />
             </div>
 
             {/* Description - Rich Text Editor */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Description</label>
+                <label className={labelClass}>Description</label>
                 <button
                   type="button"
                   onClick={() => {
@@ -557,10 +554,7 @@ const CourseEditor = () => {
                     }
                     setDescEditorMode(descEditorMode === "visual" ? "html" : "visual");
                   }}
-                  className={`text-[9px] tracking-[0.15em] uppercase px-2.5 py-1 border rounded-sm transition-colors ${
-                    descEditorMode === "html" ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground"
-                  }`}
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className={chipCls(descEditorMode === "html")}
                 >
                   {descEditorMode === "visual" ? "HTML" : "Visual"}
                 </button>
@@ -574,7 +568,6 @@ const CourseEditor = () => {
                     suppressContentEditableWarning
                     onInput={handleDescEditorInput}
                     className="min-h-[150px] border border-border border-t-0 rounded-b-sm bg-background px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring prose-sm max-w-none"
-                    style={{ fontFamily: "var(--font-body)" }}
                   />
                 </div>
               ) : (
@@ -582,7 +575,7 @@ const CourseEditor = () => {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={8}
-                  className="w-full border border-input bg-background px-3 py-2 text-sm rounded-sm focus:ring-1 focus:ring-ring font-mono"
+                  className="w-full border border-input bg-background px-3 py-2 text-sm rounded-md focus:ring-1 focus:ring-ring font-mono"
                   placeholder="<p>Write your HTML content here...</p>"
                 />
               )}
@@ -591,27 +584,27 @@ const CourseEditor = () => {
             {/* Meta */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Category</label>
+                <label className={labelClass}>Category</label>
                 <input value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Difficulty</label>
-                <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)} className="w-full bg-transparent border-b border-border py-2 text-sm outline-none" style={{ fontFamily: "var(--font-body)" }}>
+                <label className={labelClass}>Difficulty</label>
+                <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)} className="w-full bg-transparent border-b border-border py-2 text-sm outline-none">
                   <option value="Beginner">Beginner</option>
                   <option value="Intermediate">Intermediate</option>
                   <option value="Advanced">Advanced</option>
                 </select>
               </div>
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Pricing</label>
-                <select value={isFree ? "free" : "paid"} onChange={(e) => setIsFree(e.target.value === "free")} className="w-full bg-transparent border-b border-border py-2 text-sm outline-none" style={{ fontFamily: "var(--font-body)" }}>
+                <label className={labelClass}>Pricing</label>
+                <select value={isFree ? "free" : "paid"} onChange={(e) => setIsFree(e.target.value === "free")} className="w-full bg-transparent border-b border-border py-2 text-sm outline-none">
                   <option value="free">Free</option>
                   <option value="paid">Paid</option>
                 </select>
               </div>
               {!isFree && (
                 <div>
-                  <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Price ($)</label>
+                  <label className={labelClass}>Price ($)</label>
                   <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} className={inputClass} />
                 </div>
               )}
@@ -635,8 +628,8 @@ const CourseEditor = () => {
             {/* Lessons grouped by module */}
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>Lessons ({lessons.length})</label>
-                <button onClick={() => addLesson(null)} className="inline-flex items-center gap-1.5 text-xs tracking-wide uppercase text-primary hover:opacity-80 transition-opacity" style={{ fontFamily: "var(--font-heading)" }}>
+                <label className="text-[10px] text-muted-foreground">Lessons ({lessons.length})</label>
+                <button onClick={() => addLesson(null)} className="inline-flex items-center gap-1.5 text-xs text-primary hover:opacity-80 transition-opacity">
                   <Plus className="h-3.5 w-3.5" /> Add Lesson
                 </button>
               </div>
@@ -663,7 +656,7 @@ const CourseEditor = () => {
                     {/* Module header */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className={`text-sm font-medium ${group.moduleId === null ? "text-xs uppercase tracking-wide text-muted-foreground" : ""}`} style={{ fontFamily: "var(--font-heading)" }}>
+                        <span className={`text-sm font-medium ${group.moduleId === null ? "text-xs   text-muted-foreground" : ""}`}>
                           {group.moduleTitle}
                         </span>
                         <span className="text-xs text-muted-foreground">
@@ -672,8 +665,7 @@ const CourseEditor = () => {
                       </div>
                       <button
                         onClick={() => addLesson(group.moduleId)}
-                        className="text-xs uppercase tracking-wide text-primary hover:opacity-80 transition-opacity inline-flex items-center gap-1"
-                        style={{ fontFamily: "var(--font-heading)" }}
+                        className="text-xs text-primary hover:opacity-80 transition-opacity inline-flex items-center gap-1"
                       >
                         <Plus className="h-3 w-3" /> Add Lesson
                       </button>
@@ -697,8 +689,7 @@ const CourseEditor = () => {
                               <select
                                 value={lesson.module_id || ""}
                                 onChange={(e) => updateLesson(i, "module_id", e.target.value || null as any)}
-                                className="h-8 border border-input bg-background px-2 text-xs rounded-sm focus:ring-1 focus:ring-ring min-w-[120px]"
-                                style={{ fontFamily: "var(--font-body)" }}
+                                className="h-8 border border-input bg-background px-2 text-xs rounded-md focus:ring-1 focus:ring-ring min-w-[120px]"
                               >
                                 <option value="">General</option>
                                 {modules.map((m) => (
@@ -715,10 +706,7 @@ const CourseEditor = () => {
                                   setLessonEditorMode("visual");
                                 }
                               }}
-                              className={`text-[9px] tracking-[0.15em] uppercase px-2 py-1 border rounded-sm transition-colors shrink-0 ${
-                                activeLessonEditor === i ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground"
-                              }`}
-                              style={{ fontFamily: "var(--font-heading)" }}
+                              className={cn(chipCls(activeLessonEditor === i), "shrink-0")}
                             >
                               {activeLessonEditor === i ? "Collapse" : "Expand"}
                             </button>
@@ -744,15 +732,13 @@ const CourseEditor = () => {
                                 <div className="flex items-center gap-2">
                                   <button
                                     onClick={() => setLessonEditorMode("visual")}
-                                    className={`text-[9px] tracking-[0.1em] uppercase px-2 py-0.5 rounded-sm transition-colors ${lessonEditorMode === "visual" ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
-                                    style={{ fontFamily: "var(--font-heading)" }}
+                                    className={`text-[11px]   px-2 py-0.5 rounded-md transition-colors ${lessonEditorMode === "visual" ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
                                   >
                                     Visual
                                   </button>
                                   <button
                                     onClick={() => setLessonEditorMode("html")}
-                                    className={`text-[9px] tracking-[0.1em] uppercase px-2 py-0.5 rounded-sm transition-colors ${lessonEditorMode === "html" ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
-                                    style={{ fontFamily: "var(--font-heading)" }}
+                                    className={`text-[11px]   px-2 py-0.5 rounded-md transition-colors ${lessonEditorMode === "html" ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
                                   >
                                     HTML
                                   </button>
@@ -764,22 +750,21 @@ const CourseEditor = () => {
                                       ref={lessonEditorRef}
                                       contentEditable
                                       onInput={handleLessonEditorInput}
-                                      className="min-h-[180px] border border-border rounded-sm p-3 text-sm bg-background prose prose-sm max-w-none focus:outline-none focus:ring-1 focus:ring-ring"
-                                      style={{ fontFamily: "var(--font-body)" }}
+                                      className="min-h-[180px] border border-border rounded-md p-3 text-sm bg-background prose prose-sm max-w-none focus:outline-none focus:ring-1 focus:ring-ring"
                                     />
                                   </>
                                 ) : (
                                   <textarea
                                     value={lesson.content}
                                     onChange={(e) => updateLesson(i, "content", e.target.value)}
-                                    className="w-full min-h-[180px] border border-border rounded-sm p-3 text-xs font-mono bg-muted/30 focus:outline-none focus:ring-1 focus:ring-ring"
+                                    className="w-full min-h-[180px] border border-border rounded-md p-3 text-xs font-mono bg-muted/30 focus:outline-none focus:ring-1 focus:ring-ring"
                                   />
                                 )}
                               </div>
 
                               {/* Video URL */}
                               <div>
-                                <label className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>Video URL</label>
+                                <label className="text-[11px] text-muted-foreground block mb-1">Video URL</label>
                                 <Input value={lesson.video_url} onChange={(e) => updateLesson(i, "video_url", e.target.value)} placeholder="https://youtube.com/embed/..." className="bg-transparent text-xs" />
                               </div>
                             </div>
@@ -793,8 +778,8 @@ const CourseEditor = () => {
 
               {lessons.length === 0 && (
                 <div className="rounded-xl border-2 border-dashed border-border p-10 text-center">
-                  <p className="text-xs text-muted-foreground mb-3" style={{ fontFamily: "var(--font-body)" }}>No lessons yet. Add your first lesson to get started.</p>
-                  <button onClick={() => addLesson(null)} className="inline-flex items-center gap-1.5 text-xs tracking-wide uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+                  <p className="text-xs text-muted-foreground mb-3">No lessons yet. Add your first lesson to get started.</p>
+                  <button onClick={() => addLesson(null)} className="inline-flex items-center gap-1.5 text-xs text-primary">
                     <Plus className="h-3.5 w-3.5" /> Add Lesson
                   </button>
                 </div>
