@@ -66,7 +66,7 @@ const CourseSidebar = ({
             <Button
               onClick={onEnroll}
               disabled={enrolling}
-              className="w-full text-xs tracking-[0.15em] uppercase py-6 text-base"
+              className="w-full text-xs py-6 text-base"
               style={headingFont}
             >
               <GraduationCap className="h-4 w-4 mr-2" />
@@ -88,7 +88,7 @@ const CourseSidebar = ({
               onClick={() =>
                 nextLesson && navigate(`/courses/${course.slug}/lessons/${nextLesson.id}`)
               }
-              className="w-full text-xs tracking-[0.15em] uppercase py-6 text-base"
+              className="w-full text-xs py-6 text-base"
               style={headingFont}
             >
               <Play className="h-4 w-4 mr-2" />
@@ -107,7 +107,7 @@ const CourseSidebar = ({
         {enrolled && lessons.length > 0 && (
           <div className="mb-5 pb-5 border-b border-border">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>
+              <span className="text-[11px] text-muted-foreground" style={headingFont}>
                 {t("crs.progress")}
               </span>
               <span className="text-xs text-primary" style={headingFont}>
@@ -130,7 +130,7 @@ const CourseSidebar = ({
                 {hasCertificate ? (
                   <Link
                     to="/certificates"
-                    className="flex items-center gap-2 text-xs tracking-[0.1em] uppercase text-primary hover:opacity-80 transition-opacity"
+                    className="flex items-center gap-2 text-xs text-primary hover:opacity-80 transition-opacity"
                     style={headingFont}
                   >
                     <Award className="h-3.5 w-3.5" /> {t("crs.viewCertificate")}
@@ -139,7 +139,7 @@ const CourseSidebar = ({
                   <button
                     onClick={onClaimCertificate}
                     disabled={issuingCert}
-                    className="flex items-center gap-2 text-xs tracking-[0.1em] uppercase px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 rounded-md w-full justify-center"
+                    className="flex items-center gap-2 text-xs px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 rounded-md w-full justify-center"
                     style={headingFont}
                   >
                     <Award className="h-3.5 w-3.5" />

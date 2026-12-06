@@ -33,7 +33,7 @@ const Stats = ({ views, readTimeMin }: { views?: number | null; readTimeMin?: nu
       </span>
     )}
     {readTimeMin && (
-      <span className="text-[9px] text-muted-foreground">{readTimeMin} min read</span>
+      <span className="text-[11px] text-muted-foreground">{readTimeMin} min read</span>
     )}
   </>
 );

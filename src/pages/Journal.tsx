@@ -8,6 +8,7 @@ import { ArrowRight, Clock, Tag, PenLine } from "lucide-react";
 import EngagementFooter from "@/components/EngagementFooter";
 import CoverImage from "@/components/CoverImage";
 import FilterChipRow from "@/components/FilterChipRow";
+import { Chip } from "@/components/ui/page-kit";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/core/useAuth";
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
@@ -62,14 +63,14 @@ const Journal = () => {
         >
           <div className="flex items-center gap-4 mb-4">
             <div className="w-12 h-px bg-primary" />
-            <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-primary">
               {t("journal.eyebrow")}
             </span>
           </div>
-          <h1 className="text-2xl md:text-7xl font-light tracking-tight mb-3 md:mb-6" style={{ fontFamily: "var(--font-display)" }}>
+          <h1 className="text-2xl md:text-7xl font-light tracking-tight mb-3 md:mb-6">
             Stories & <em className="italic">Insights</em>
           </h1>
-          <p className="text-xs md:text-sm text-muted-foreground max-w-lg leading-relaxed mb-6 md:mb-12" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-xs md:text-sm text-muted-foreground max-w-lg leading-relaxed mb-6 md:mb-12">
             {t("journal.subtitle")}
           </p>
         </motion.div>
@@ -77,30 +78,13 @@ const Journal = () => {
         {/* Tag filters */}
         {allTags.length > 0 && (
           <FilterChipRow className="mb-6 md:mb-12">
-            <button
-              onClick={() => setSelectedTag(null)}
-              className={`text-[10px] tracking-[0.15em] uppercase px-3 md:px-4 py-1.5 md:py-2 border rounded-full md:rounded-none transition-all duration-300 whitespace-nowrap ${
-                !selectedTag
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30"
-              }`}
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
+            <Chip on={!selectedTag} onClick={() => setSelectedTag(null)} className="whitespace-nowrap md:px-3 md:py-1.5">
               All
-            </button>
+            </Chip>
             {allTags.map((tag) => (
-              <button
-                key={tag}
-                onClick={() => setSelectedTag(tag)}
-                className={`text-[10px] tracking-[0.15em] uppercase px-3 md:px-4 py-1.5 md:py-2 border rounded-full md:rounded-none transition-all duration-300 whitespace-nowrap ${
-                  selectedTag === tag
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30"
-                }`}
-                style={{ fontFamily: "var(--font-heading)" }}
-              >
+              <Chip key={tag} on={selectedTag === tag} onClick={() => setSelectedTag(tag)} className="whitespace-nowrap md:px-3 md:py-1.5">
                 {tag}
-              </button>
+              </Chip>
             ))}
           </FilterChipRow>
         )}
@@ -116,7 +100,7 @@ const Journal = () => {
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-24">
-            <p className="text-muted-foreground text-sm" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-muted-foreground text-sm">
               {t("journal.empty")}
             </p>
           </div>
@@ -142,12 +126,11 @@ const Journal = () => {
                               src={hero.cover_image_url}
                               alt={hero.title}
                               priority
-                              className="w-full h-48 md:h-[26rem] object-cover transition-transform duration-[1.5s] group-hover:scale-[1.03] rounded-xl md:rounded-none"
+                              className="w-full h-48 md:h-[26rem] object-cover transition-transform duration-[1.5s] group-hover:scale-[1.03] rounded-xl md:rounded-md"
                             />
                             <div className="absolute top-4 left-4">
                               <span
-                                className="text-[9px] tracking-[0.25em] uppercase px-3 py-1.5 bg-primary text-primary-foreground"
-                                style={{ fontFamily: "var(--font-heading)" }}
+                                className="text-[11px] px-3 py-1.5 bg-primary text-primary-foreground"
                               >
                                 {t("common.featured")}
                               </span>
@@ -160,8 +143,7 @@ const Journal = () => {
                               {hero.tags.slice(0, 3).map((tag) => (
                                 <span
                                   key={tag}
-                                  className="text-[9px] tracking-[0.2em] uppercase text-primary"
-                                  style={{ fontFamily: "var(--font-heading)" }}
+                                  className="text-[11px] text-primary"
                                 >
                                   {tag}
                                 </span>
@@ -170,19 +152,17 @@ const Journal = () => {
                           )}
                           <h2
                             className="text-xl md:text-5xl font-light mb-3 md:mb-4 group-hover:text-primary transition-colors duration-500 leading-tight"
-                            style={{ fontFamily: "var(--font-display)" }}
                           >
                             {hero.title}
                           </h2>
                           {hero.excerpt && (
                             <p
                               className="text-sm text-muted-foreground leading-relaxed mb-6 line-clamp-3"
-                              style={{ fontFamily: "var(--font-body)" }}
                             >
                               {hero.excerpt}
                             </p>
                           )}
-                          <div className="flex items-center gap-4 text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                          <div className="flex items-center gap-4 text-[10px] text-muted-foreground">
                             <ProfileLink userId={hero.author_id} handle={hero.profiles?.custom_url} className="hover:text-primary hover:underline transition-colors">{hero.profiles?.full_name || "Unknown"}</ProfileLink>
                             {hero.author_id && <AutoBadge userId={hero.author_id} only="verified" />}
                             <span className="flex items-center gap-1">
@@ -197,7 +177,7 @@ const Journal = () => {
                                 joins the author · date row: one baseline, one left edge. */}
                             <EngagementFooter inline wordCount={200} />
                           </div>
-                          <div className="mt-6 flex items-center gap-2 text-xs tracking-[0.15em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+                          <div className="mt-6 flex items-center gap-2 text-xs text-primary">
                             Read Article <ArrowRight className="h-3.5 w-3.5" />
                           </div>
                         </div>
@@ -209,7 +189,7 @@ const Journal = () => {
                   {rest.length > 0 && (
                     <div className="flex items-center gap-4 mb-6 md:mb-12">
                       <div className="w-12 h-px bg-border" />
-                      <span className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-[10px] text-muted-foreground">
                         {t("journal.moreStories")}
                       </span>
                       <div className="flex-1 h-px bg-border" />
@@ -228,7 +208,7 @@ const Journal = () => {
                         >
                           <Link to={`/journal/${article.slug}`} className="group block">
                             {article.cover_image_url && (
-                              <div className="relative overflow-hidden mb-3 md:mb-4 rounded-xl md:rounded-none">
+                              <div className="relative overflow-hidden mb-3 md:mb-4 rounded-xl md:rounded-md">
                                 <CoverImage
                                   src={article.cover_image_url}
                                   alt={article.title}
@@ -242,8 +222,7 @@ const Journal = () => {
                                 {article.tags.slice(0, 2).map((tag) => (
                                   <span
                                     key={tag}
-                                    className="text-[9px] tracking-[0.2em] uppercase text-primary"
-                                    style={{ fontFamily: "var(--font-heading)" }}
+                                    className="text-[11px] text-primary"
                                   >
                                     {tag}
                                   </span>
@@ -252,16 +231,15 @@ const Journal = () => {
                             )}
                             <h2
                               className="text-xl md:text-2xl font-light mb-2 group-hover:text-primary transition-colors duration-500"
-                              style={{ fontFamily: "var(--font-display)" }}
                             >
                               {article.title}
                             </h2>
                             {article.excerpt && (
-                              <p className="text-xs text-muted-foreground leading-relaxed mb-3 line-clamp-2" style={{ fontFamily: "var(--font-body)" }}>
+                              <p className="text-xs text-muted-foreground leading-relaxed mb-3 line-clamp-2">
                                 {article.excerpt}
                               </p>
                             )}
-                            <div className="flex items-center gap-4 text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                            <div className="flex items-center gap-4 text-[10px] text-muted-foreground">
                               <ProfileLink userId={article.author_id} handle={article.profiles?.custom_url} className="hover:text-primary hover:underline transition-colors">{article.profiles?.full_name || "Unknown"}</ProfileLink>
                               {article.author_id && <AutoBadge userId={article.author_id} only="verified" />}
                               <span className="flex items-center gap-1">

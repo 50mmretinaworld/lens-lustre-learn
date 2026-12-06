@@ -34,7 +34,7 @@ const GalleryMasonry = memo(({ works, onImageClick, optimizeUrl }: Props) => {
       {works.map((work, i) => (
         <div
           key={work.id || `${work.src}-${i}`}
-          className={`group relative overflow-hidden rounded-sm cursor-pointer bg-muted break-inside-avoid ${aspectRatios[i]}`}
+          className={`group relative overflow-hidden rounded-md cursor-pointer bg-muted break-inside-avoid ${aspectRatios[i]}`}
           onClick={() => onImageClick(i)}
         >
           <GalleryImage
@@ -48,14 +48,14 @@ const GalleryMasonry = memo(({ works, onImageClick, optimizeUrl }: Props) => {
             optimizeUrl={optimizeUrl}
           />
           <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-background/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-400 z-10">
-            <p className="text-[8px] tracking-[0.2em] uppercase text-primary" style={headingFont}>{work.category}</p>
-            <p className="text-[11px] font-light text-foreground truncate" style={{ fontFamily: "var(--font-body)" }}>{work.title}</p>
+            <p className="text-[10px] text-primary" style={headingFont}>{work.category}</p>
+            <p className="text-[11px] font-light text-foreground truncate">{work.title}</p>
           </div>
           {work.is_trending && (
-            <span className="absolute top-1 left-1 text-[7px] tracking-[0.15em] uppercase px-1 py-0.5 bg-primary text-primary-foreground rounded-sm z-10" style={headingFont}>🔥</span>
+            <span className="absolute top-1 left-1 text-[10px] px-1 py-0.5 bg-primary text-primary-foreground rounded-md z-10" style={headingFont}>🔥</span>
           )}
           {(work.view_count || 0) > 0 && (
-            <span className="absolute bottom-1 right-1 inline-flex items-center gap-0.5 text-[7px] px-1 py-0.5 bg-background/70 backdrop-blur-sm text-foreground/80 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity z-10">
+            <span className="absolute bottom-1 right-1 inline-flex items-center gap-0.5 text-[10px] px-1 py-0.5 bg-background/70 backdrop-blur-sm text-foreground/80 rounded-md opacity-0 group-hover:opacity-100 transition-opacity z-10">
               <Eye className="h-2.5 w-2.5" /> {(work.view_count || 0).toLocaleString()}
             </span>
           )}
