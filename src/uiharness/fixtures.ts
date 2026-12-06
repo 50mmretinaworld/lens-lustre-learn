@@ -405,6 +405,10 @@ export const profilesPublicData = profiles.map((p, i) => ({
  */
 export const siteSettings: Array<{ key: string; value: unknown; updated_at?: string; updated_by?: string | null }> = [
   { key: "video_conversion", value: "device", updated_at: "2026-10-12T12:40:49.000Z", updated_by: null },
+  // 7850 pictures (?adminpush=1): the notification centre on, as on live since N8.
+  ...(typeof location !== "undefined" && location.search.includes("adminpush=1")
+    ? [{ key: "notif_centre_ui", value: "on" as unknown, updated_at: "2026-12-06T00:00:00.000Z", updated_by: null }]
+    : []),
 ];
 
 /**
