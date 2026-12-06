@@ -79,7 +79,7 @@ function ColourPicker({ id, label, value, onChange }: { id: string; label: strin
             className={cn("tap-44 flex h-7 w-7 items-center justify-center rounded-full border-2",
               current === c.value ? "border-primary ring-2 ring-primary/30" : "border-border")}
             style={{ backgroundColor: c.value || "transparent" }}>
-            {!c.value && <span className="text-[9px] font-semibold text-muted-foreground">Aa</span>}
+            {!c.value && <span className="text-[10px] font-semibold text-muted-foreground">Aa</span>}
           </button>
         ))}
         <label className="ml-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
@@ -592,7 +592,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
           countdownUntil={draft.countdown_until} actions={draft.actions} sticky={draft.sticky_hours > 0}
           titleColor={draft.title_color} bodyColor={draft.body_color} />
         <div className="rounded-xl border border-border bg-card p-2.5" data-testid="push-bell-preview">
-          <p className="mb-1.5 flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground"><Bell className="h-3 w-3" /> In the bell</p>
+          <p className="mb-1.5 flex items-center gap-1 text-xs text-muted-foreground"><Bell className="h-3 w-3" /> In the bell</p>
           <div className="flex items-start gap-2.5 text-xs">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10"><Megaphone className="h-4 w-4 text-primary" /></span>
             <div className="min-w-0 flex-1">
