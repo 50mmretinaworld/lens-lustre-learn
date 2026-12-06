@@ -12,7 +12,8 @@ import {
  */
 // 1500 built it; 7500 (reminder, new audiences, automatic messages) replaces some functions — the LAST definition counts.
 // 7840 (sticky) re-creates the list with sticky_hours; its save change is a splice (the save's last CREATE stays 7500's).
-const SQL = ["20261116_1500_push_centre.sql", "20261202_7500_push_reminder_audiences_auto.sql", "20261205_7840_push_sticky.sql"]
+// 7850 (colours) re-creates the list again with title_color, body_color; its save change is a splice too.
+const SQL = ["20261116_1500_push_centre.sql", "20261202_7500_push_reminder_audiences_auto.sql", "20261205_7840_push_sticky.sql", "20261206_7850_push_colour_bell.sql"]
   .map((f) => readFileSync(join(process.cwd(), "supabase/migrations", f), "utf8")).join("\n");
 const HOOK = readFileSync(join(process.cwd(), "src/hooks/admin/usePushCentre.ts"), "utf8");
 const EDGE = readFileSync(join(process.cwd(), "supabase/functions/send-broadcast-push/index.ts"), "utf8");
@@ -83,7 +84,7 @@ describe("page ↔ SQL (20261116_1500)", () => {
       id: 7, kind: "message", status: "sent", stuck: true, images: ["https://x/1.webp"], actions: [{ label: "Go", link: "/feed" }],
       audience: { kind: "all" }, audience_members: 9, reached_members: 8, devices: 7, delivered: 6, failed: 1, removed: 1,
       opened: 3, fail_reasons: { "404 UNREGISTERED": 1 }, total_count: 41,
-      reminder: { after_hours: 24, title: "R", body: "" }, reminder_of: 4, auto_key: "closing", sticky_hours: 24,
+      reminder: { after_hours: 24, title: "R", body: "" }, reminder_of: 4, auto_key: "closing", sticky_hours: 24, title_color: "#22c55e", body_color: null,
     });
     const { items, total } = parseBroadcasts([row]);
     expect(total).toBe(41);

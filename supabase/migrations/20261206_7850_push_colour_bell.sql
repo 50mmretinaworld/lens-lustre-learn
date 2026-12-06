@@ -21,6 +21,11 @@
 --                                              sent by send-broadcast-push; without this line the
 --                                              old rules' ELSE true would push it a SECOND time.
 --   get_my_unread_notifications_grouped        + title_color, body_color, link (from the broadcast).
+--   get_my_notifications_grouped               the same three (the HISTORY list: with notif_centre_ui
+--                                              on — live is "on" for everyone, read 6 Dec — the bell
+--                                              panel AND /notifications draw from this one).
+--                                              Its EXECUTE grants are read before the DROP and given
+--                                              back exactly, so who may call it does not change.
 -- 'admin_push' is deliberately NOT in notification_types: the centre gate passes it unchanged.
 -- Test pushes (admin's own phone) never claim, so they never reach any bell.
 --
@@ -43,6 +48,7 @@ DECLARE
   _claim text := pg_get_functiondef('public.push_broadcast_claim(bigint)'::regprocedure);
   _push  text := pg_get_functiondef('public.push_on_notification()'::regprocedure);
   _bell  text := pg_get_functiondef('public.get_my_unread_notifications_grouped(integer,text[])'::regprocedure);
+  _hist  text := pg_get_functiondef('public.get_my_notifications_grouped(integer,timestamp with time zone)'::regprocedure);
   _a     text;
   _bad   text[] := '{}';
 BEGIN
@@ -85,6 +91,15 @@ BEGIN
                             'LEFT JOIN public.posts p ON p.id = l.reference_id'] LOOP
     IF (length(_bell) - length(replace(_bell, _a, ''))) / length(_a) <> 1 THEN
       RAISE EXCEPTION '7850-PRE-008: anchor "%" is not exactly once in get_my_unread_notifications_grouped', _a;
+    END IF;
+  END LOOP;
+  FOREACH _a IN ARRAY ARRAY['latest_at timestamp with time zone)',
+                            'n.is_read, n.created_at,',
+                            'SELECT DISTINCT ON (m.gkey) m.gkey, m.title, m.message, m.reference_id',
+                            'l.title, l.message, g.latest_at',
+                            'LEFT JOIN public.posts p ON p.id = l.reference_id'] LOOP
+    IF (length(_hist) - length(replace(_hist, _a, ''))) / length(_a) <> 1 THEN
+      RAISE EXCEPTION '7850-PRE-009: anchor "%" is not exactly once in get_my_notifications_grouped', _a;
     END IF;
   END LOOP;
 END
@@ -240,6 +255,46 @@ $patch$;
 REVOKE ALL ON FUNCTION public.get_my_unread_notifications_grouped(integer, text[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.get_my_unread_notifications_grouped(integer, text[]) TO authenticated;
 
+-- 8. the history list returns them too (DROP + CREATE; grants and comment given back exactly)
+DO $patch$
+DECLARE
+  _sig constant text := 'public.get_my_notifications_grouped(integer, timestamp with time zone)';
+  _def  text := pg_get_functiondef('public.get_my_notifications_grouped(integer,timestamp with time zone)'::regprocedure);
+  _cmt  text := obj_description('public.get_my_notifications_grouped(integer,timestamp with time zone)'::regprocedure, 'pg_proc');
+  _who  text[];
+  _g    text;
+BEGIN
+  SELECT array_agg(CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(r.rolname) END)
+    INTO _who
+    FROM pg_proc p
+    CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+    LEFT JOIN pg_roles r ON r.oid = a.grantee
+   WHERE p.oid = 'public.get_my_notifications_grouped(integer,timestamp with time zone)'::regprocedure
+     AND a.privilege_type = 'EXECUTE';
+  _def := replace(_def, 'latest_at timestamp with time zone)',
+                        'latest_at timestamp with time zone, title_color text, body_color text, link text)');
+  _def := replace(_def, 'n.is_read, n.created_at,', 'n.is_read, n.created_at, n.broadcast_id,');
+  _def := replace(_def, 'SELECT DISTINCT ON (m.gkey) m.gkey, m.title, m.message, m.reference_id',
+                        'SELECT DISTINCT ON (m.gkey) m.gkey, m.title, m.message, m.reference_id, m.broadcast_id');
+  _def := replace(_def, 'l.title, l.message, g.latest_at',
+                        'l.title, l.message, g.latest_at,
+       pb.title_color, pb.body_color, pb.link  -- 7850');
+  _def := replace(_def, 'LEFT JOIN public.posts p ON p.id = l.reference_id',
+                        'LEFT JOIN public.posts p ON p.id = l.reference_id
+  LEFT JOIN public.push_broadcasts pb ON pb.id = l.broadcast_id');
+  DROP FUNCTION public.get_my_notifications_grouped(integer, timestamp with time zone);
+  EXECUTE _def;
+  EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', _sig);
+  FOREACH _g IN ARRAY coalesce(_who, '{}') LOOP
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %s', _sig, _g);
+  END LOOP;
+  IF _cmt IS NOT NULL THEN
+    EXECUTE format('COMMENT ON FUNCTION %s IS %L', _sig, _cmt);
+  END IF;
+  RAISE NOTICE '7850 history list: EXECUTE given back to %', _who;
+END
+$patch$;
+
 DO $post$
 BEGIN
   IF pg_get_functiondef('public.admin_push_broadcast_save(bigint,jsonb)'::regprocedure) NOT LIKE '%body_color = public.push_colour_check%' THEN
@@ -253,6 +308,9 @@ BEGIN
   END IF;
   IF pg_get_functiondef('public.get_my_unread_notifications_grouped(integer,text[])'::regprocedure) NOT LIKE '%pb.title_color%' THEN
     RAISE EXCEPTION '7850-POST-004: bell did not take the colours';
+  END IF;
+  IF pg_get_functiondef('public.get_my_notifications_grouped(integer,timestamp with time zone)'::regprocedure) NOT LIKE '%pb.title_color%' THEN
+    RAISE EXCEPTION '7850-POST-005: history list did not take the colours';
   END IF;
   RAISE NOTICE '7850 % applied: push colours + admin push in the bell', current_setting('p32.lane', true);
 END

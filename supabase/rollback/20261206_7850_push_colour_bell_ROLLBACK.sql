@@ -81,6 +81,45 @@ BEGIN
   END IF;
 END
 $rb$;
+
+-- the history list (grants and comment given back exactly, as on the way in)
+DO $rb$
+DECLARE
+  _sig constant text := 'public.get_my_notifications_grouped(integer, timestamp with time zone)';
+  _def  text := pg_get_functiondef('public.get_my_notifications_grouped(integer,timestamp with time zone)'::regprocedure);
+  _cmt  text := obj_description('public.get_my_notifications_grouped(integer,timestamp with time zone)'::regprocedure, 'pg_proc');
+  _who  text[];
+  _g    text;
+BEGIN
+  SELECT array_agg(CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(r.rolname) END)
+    INTO _who
+    FROM pg_proc p
+    CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+    LEFT JOIN pg_roles r ON r.oid = a.grantee
+   WHERE p.oid = 'public.get_my_notifications_grouped(integer,timestamp with time zone)'::regprocedure
+     AND a.privilege_type = 'EXECUTE';
+  _def := replace(_def, 'latest_at timestamp with time zone, title_color text, body_color text, link text)',
+                        'latest_at timestamp with time zone)');
+  _def := replace(_def, 'n.created_at, n.broadcast_id,', 'n.created_at,');
+  _def := replace(_def, 'm.reference_id, m.broadcast_id', 'm.reference_id');
+  _def := replace(_def, 'g.latest_at,
+       pb.title_color, pb.body_color, pb.link  -- 7850', 'g.latest_at');
+  _def := replace(_def, '
+  LEFT JOIN public.push_broadcasts pb ON pb.id = l.broadcast_id', '');
+  IF _def LIKE '%broadcast_id%' OR _def LIKE '%title_color%' THEN
+    RAISE EXCEPTION '7850-RB-005: history list still mentions 7850 after the reverse splice — nothing applied';
+  END IF;
+  DROP FUNCTION public.get_my_notifications_grouped(integer, timestamp with time zone);
+  EXECUTE _def;
+  EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', _sig);
+  FOREACH _g IN ARRAY coalesce(_who, '{}') LOOP
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %s', _sig, _g);
+  END LOOP;
+  IF _cmt IS NOT NULL THEN
+    EXECUTE format('COMMENT ON FUNCTION %s IS %L', _sig, _cmt);
+  END IF;
+END
+$rb$;
 REVOKE ALL ON FUNCTION public.admin_push_broadcast_save(bigint, jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_push_broadcast_save(bigint, jsonb) TO authenticated;
 REVOKE ALL ON FUNCTION public.push_on_notification() FROM PUBLIC, anon, authenticated;
