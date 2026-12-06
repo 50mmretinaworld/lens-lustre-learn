@@ -1,4 +1,5 @@
 import { Link, useParams, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { Calendar, Clock, Trophy, Heart, Upload, Users, Star, Camera, Award, PartyPopper, Medal, Scale } from "lucide-react";
 import PhaseBanner from "@/components/PhaseBanner";
@@ -167,7 +168,7 @@ const CompetitionDetail = () => {
   if (loading) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={{ fontFamily: "var(--font-heading)" }}>{t("common.loading")}</div>
+        <div className="text-xs text-muted-foreground animate-pulse">{t("common.loading")}</div>
       </main>
     );
   }
@@ -176,8 +177,8 @@ const CompetitionDetail = () => {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-light mb-4" style={{ fontFamily: "var(--font-display)" }}>{t("cdet.notFound")}</h1>
-          <Link to="/competitions" className="text-xs text-primary tracking-[0.15em] uppercase hover:underline" style={{ fontFamily: "var(--font-heading)" }}>{t("dash.browseCompetitions")}</Link>
+          <h1 className="text-2xl font-light mb-4">{t("cdet.notFound")}</h1>
+          <Link to="/competitions" className="text-xs text-primary hover:underline">{t("dash.browseCompetitions")}</Link>
         </div>
       </main>
     );
@@ -218,12 +219,12 @@ const CompetitionDetail = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 container mx-auto pb-4 md:pb-10">
           <div className="flex items-center gap-3 mb-3">
-            <span className="text-[9px] tracking-[0.2em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>{competition.category}</span>
-            <span className={`text-[9px] tracking-[0.2em] uppercase px-3 py-1 border ${phaseStatusColors[competition.phase] || ""}`} style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-primary">{competition.category}</span>
+            <span className={`text-[11px]   px-3 py-1 border ${phaseStatusColors[competition.phase] || ""}`}>
               {t("phase." + competition.phase, phaseDisplayLabels[competition.phase] || competition.phase)}
             </span>
           </div>
-          <h1 className="text-xl md:text-5xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+          <h1 className="text-xl md:text-5xl font-light tracking-tight">
             {competition.title}
           </h1>
         </div>
@@ -243,10 +244,10 @@ const CompetitionDetail = () => {
           <div className="flex items-center gap-4 px-5 py-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400">
             <Scale className="h-6 w-6 shrink-0 animate-pulse" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+              <p className="text-sm font-semibold">
                 {t("cdet.judgingGoingOn")}
               </p>
-              <p className="text-xs opacity-80" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-xs opacity-80">
                 {t("cdet.judgingGoingOnDesc")}
               </p>
             </div>
@@ -267,8 +268,8 @@ const CompetitionDetail = () => {
           <div>
             {competition.description && (
               <div className="mb-4 md:mb-12">
-                <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-2 md:mb-3" style={{ fontFamily: "var(--font-heading)" }}>{t("cdet.about")}</span>
-                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line" style={{ fontFamily: "var(--font-body)" }}>
+                <span className="text-[11px] text-muted-foreground block mb-2 md:mb-3">{t("cdet.about")}</span>
+                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
                   {competition.description}
                 </p>
               </div>
@@ -277,27 +278,26 @@ const CompetitionDetail = () => {
             {/* Entries — One card per photo */}
             <div>
               <div className="flex items-center justify-between mb-6">
-                <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-[11px] text-muted-foreground">
                   {t("cdet.submissions")} ({photoItems.length})
                 </span>
                 <div className="flex items-center gap-3">
                   {competition.phase === "voting" && photoItems.length > 0 && (
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => setShowVotingLightbox(true)}
-                      className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 border border-primary text-primary hover:bg-primary/10 transition-colors duration-500"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="border-primary text-primary hover:bg-primary/10 hover:text-primary"
                     >
                       <Heart className="h-3 w-3" /> {t("cdet.quickVote")}
-                    </button>
+                    </Button>
                   )}
                   {canSubmit && (
-                    <Link
-                      to={`/competitions/${slugOrId}/submit`}
-                      className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-500"
-                      style={{ fontFamily: "var(--font-heading)" }}
-                    >
-                      <Upload className="h-3 w-3" /> {t("cdet.submitEntry")}
-                    </Link>
+                    <Button asChild size="sm">
+                      <Link to={`/competitions/${slugOrId}/submit`}>
+                        <Upload className="h-3 w-3" /> {t("cdet.submitEntry")}
+                      </Link>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -305,10 +305,10 @@ const CompetitionDetail = () => {
               {photoItems.length === 0 ? (
                 <motion.div initial={{ opacity: 1, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-center py-20 border border-dashed border-border rounded-xl">
                   <Camera className="h-10 w-10 text-muted-foreground/15 mx-auto mb-4" />
-                  <p className="text-sm font-medium text-muted-foreground mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+                  <p className="text-sm font-medium text-muted-foreground mb-1">
                     {t("cdet.noSubmissions")}
                   </p>
-                  <p className="text-xs text-muted-foreground/60 mb-4" style={{ fontFamily: "var(--font-body)" }}>
+                  <p className="text-xs text-muted-foreground/60 mb-4">
                     {t("cdet.beFirst")}
                   </p>
                   {canSubmit && (
@@ -360,12 +360,12 @@ const CompetitionDetail = () => {
 
           {/* Sidebar */}
           <div className="lg:col-span-1 space-y-6">
-            <div className="border border-border p-4 md:p-6 space-y-4 md:space-y-5 rounded-xl md:rounded-none">
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block" style={{ fontFamily: "var(--font-heading)" }}>{t("cdet.details")}</span>
+            <div className="border border-border p-4 md:p-6 space-y-4 md:space-y-5 rounded-xl md:rounded-md">
+              <span className="text-[11px] text-muted-foreground block">{t("cdet.details")}</span>
 
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <Calendar className="h-3.5 w-3.5 text-primary" />
-                <div style={{ fontFamily: "var(--font-body)" }}>
+                <div>
                   <div>{t("cdet.opens")} {new Date(competition.starts_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</div>
                   <div>{t("cdet.closes")} {new Date(competition.ends_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</div>
                 </div>
@@ -374,7 +374,7 @@ const CompetitionDetail = () => {
               {competition.entry_fee > 0 && !isNativeIOSApp() && (
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <Clock className="h-3.5 w-3.5 text-primary" />
-                  <span style={{ fontFamily: "var(--font-body)" }}>{t("cdet.entryFee")} ${competition.entry_fee}</span>
+                  <span>{t("cdet.entryFee")} ${competition.entry_fee}</span>
                 </div>
               )}
 
@@ -382,19 +382,19 @@ const CompetitionDetail = () => {
               {competition.prize_info && !(isNativeIOSApp() && hasMoneyText(competition.prize_info)) && (
                 <div className="flex items-start gap-3 text-xs text-muted-foreground">
                   <Trophy className="h-3.5 w-3.5 text-primary mt-0.5" />
-                  <span style={{ fontFamily: "var(--font-body)" }}>{competition.prize_info}</span>
+                  <span>{competition.prize_info}</span>
                 </div>
               )}
 
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <Users className="h-3.5 w-3.5 text-primary" />
-                <span style={{ fontFamily: "var(--font-body)" }}>{t("cdet.maxPhotos")} {competition.max_photos_per_entry}</span>
+                <span>{t("cdet.maxPhotos")} {competition.max_photos_per_entry}</span>
               </div>
 
               {/* AI Policy */}
               <div className={`flex items-start gap-3 text-xs ${competition.ai_images_allowed ? 'text-muted-foreground' : 'text-orange-600 dark:text-orange-400'}`}>
                 <span className="text-base mt-[-2px]">{competition.ai_images_allowed ? '✅' : '🚫'}</span>
-                <span style={{ fontFamily: "var(--font-body)" }}>
+                <span>
                   {competition.ai_images_allowed
                     ? t("cdet.aiAllowed")
                     : t("cdet.aiNotAllowed")
@@ -411,8 +411,7 @@ const CompetitionDetail = () => {
             {canSubmit && (
               <Link
                 to={`/competitions/${slugOrId}/submit`}
-                className="block w-full text-center py-3.5 bg-primary text-primary-foreground text-xs tracking-[0.2em] uppercase hover:opacity-90 transition-opacity duration-500"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="block w-full text-center py-3.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500"
               >
                 {t("cdet.submitYourEntry")}
               </Link>
@@ -421,8 +420,7 @@ const CompetitionDetail = () => {
             {competition.phase === "submission_open" && !user && (
               <Link
                 to="/login"
-                className="block w-full text-center py-3.5 border border-primary text-primary text-xs tracking-[0.2em] uppercase hover:bg-primary hover:text-primary-foreground transition-all duration-500"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="block w-full text-center py-3.5 border border-primary text-primary text-xs hover:bg-primary hover:text-primary-foreground transition-all duration-500"
               >
                 {t("cdet.loginToSubmit")}
               </Link>

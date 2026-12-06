@@ -4,6 +4,7 @@ import { fadeUp } from "@/lib/motionVariants";
 import PageSEO from "@/components/PageSEO";
 import CoverImage from "@/components/CoverImage";
 import FilterChipRow from "@/components/FilterChipRow";
+import { Chip } from "@/components/ui/page-kit";
 import { Calendar, Trophy, Clock, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
@@ -40,12 +41,12 @@ const Competitions = () => {
 <motion.div initial="hidden" animate="visible">
           <motion.div variants={fadeUp} custom={0} className="flex items-center gap-4 mb-2">
             <div className="w-12 h-px bg-primary" />
-            <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>{t("nav.compete")}</span>
+            <span className="text-[10px] text-primary">{t("nav.compete")}</span>
           </motion.div>
-          <motion.h1 variants={fadeUp} custom={1} className="text-xl md:text-6xl font-light tracking-tight mb-2 md:mb-4 px-2 md:px-0" style={{ fontFamily: "var(--font-display)" }}>
+          <motion.h1 variants={fadeUp} custom={1} className="text-xl md:text-6xl font-light tracking-tight mb-2 md:mb-4 px-2 md:px-0">
             Photography <em className="italic text-primary">Competitions</em>
           </motion.h1>
-          <motion.p variants={fadeUp} custom={2} className="text-xs md:text-sm text-muted-foreground max-w-lg mb-4 md:mb-12 px-2 md:px-0" style={{ fontFamily: "var(--font-body)" }}>
+          <motion.p variants={fadeUp} custom={2} className="text-xs md:text-sm text-muted-foreground max-w-lg mb-4 md:mb-12 px-2 md:px-0">
             {t("comp.subtitle")}
           </motion.p>
 
@@ -53,16 +54,9 @@ const Competitions = () => {
           <motion.div variants={fadeUp} custom={3}>
           <FilterChipRow className="mb-4 md:mb-12 px-2 md:px-0">
             {(["all", "submission_open", "voting", "judging", "result"] as PhaseFilter[]).map((s) => (
-                <button
-                key={s}
-                onClick={() => { setFilter(s); }}
-                className={`text-[10px] tracking-[0.2em] uppercase px-3 md:px-4 py-1.5 md:py-2 border rounded-full md:rounded-none transition-all duration-500 whitespace-nowrap ${
-                  filter === s ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-foreground/50"
-                }`}
-                style={{ fontFamily: "var(--font-heading)" }}
-              >
+              <Chip key={s} on={filter === s} onClick={() => { setFilter(s); }} className="whitespace-nowrap md:px-3 md:py-1.5">
                 {filterLabels[s]}
-              </button>
+              </Chip>
             ))}
           </FilterChipRow>
           </motion.div>
@@ -70,13 +64,13 @@ const Competitions = () => {
 
         {/* Grid */}
         {loading ? (
-          <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse py-20 text-center" style={{ fontFamily: "var(--font-heading)" }}>
+          <div className="text-xs text-muted-foreground animate-pulse py-20 text-center">
             {t("comp.loading")}
           </div>
         ) : competitions.length === 0 ? (
           <div className="text-center py-20">
             <Trophy className="h-10 w-10 text-muted-foreground/30 mx-auto mb-4" />
-            <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-sm text-muted-foreground">
               {t("comp.empty")}
             </p>
           </div>
@@ -123,22 +117,22 @@ const Competitions = () => {
 
                     {/* Content that slides up on hover / when expanded */}
                     <div className="absolute inset-0 flex flex-col justify-end p-8 md:p-12 translate-y-full group-hover:translate-y-0 group-data-[expanded=true]:translate-y-0 transition-transform duration-500 ease-out">
-                      <span className="text-sm tracking-[0.2em] uppercase text-primary block mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-sm text-primary block mb-3">
                         {comp.category}
                       </span>
-                      <h2 className="text-3xl md:text-5xl font-light tracking-tight text-foreground mb-3" style={{ fontFamily: "var(--font-display)" }}>
+                      <h2 className="text-3xl md:text-5xl font-light tracking-tight text-foreground mb-3">
                         {comp.title}
                       </h2>
                       <div className="w-16 md:w-20 h-px bg-primary mb-4" />
                       {comp.description && (
-                        <p className="text-base md:text-lg text-muted-foreground/80 leading-relaxed line-clamp-2 mb-4" style={{ fontFamily: "var(--font-body)" }}>
+                        <p className="text-base md:text-lg text-muted-foreground/80 leading-relaxed line-clamp-2 mb-4">
                           {comp.description}
                         </p>
                       )}
                       <div className="space-y-2 mb-3">
                         <div className="flex items-center gap-3">
                           <Calendar className="h-5 w-5 text-primary" />
-                          <span className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                          <span className="text-sm text-muted-foreground">
                             <span className="text-muted-foreground/60">Submissions:</span>{" "}
                             {new Date(comp.starts_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} — {new Date(comp.ends_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                           </span>
@@ -146,14 +140,14 @@ const Competitions = () => {
                         {comp.voting_ends_at && (
                           <div className="flex items-center gap-3">
                             <Clock className="h-5 w-5 text-primary/70" />
-                            <span className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                            <span className="text-sm text-muted-foreground">
                               <span className="text-muted-foreground/60">Voting:</span>{" "}
                               {new Date(comp.ends_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} — {new Date(comp.voting_ends_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                             </span>
                           </div>
                         )}
                       </div>
-                      <span className="inline-flex items-center gap-2 text-sm tracking-[0.2em] uppercase text-primary mt-2" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="inline-flex items-center gap-2 text-sm text-primary mt-2">
                         {t("comp.viewDetails")}
                         <ArrowRight className="h-5 w-5 group-hover:translate-x-1 group-data-[expanded=true]:translate-x-1 transition-transform duration-500" />
                       </span>
@@ -161,14 +155,14 @@ const Competitions = () => {
 
                     {/* Status badge - always visible */}
                     <div className="absolute top-4 left-4">
-                      <span className={`text-sm tracking-[0.2em] uppercase px-4 py-2 border bg-background/80 backdrop-blur-sm rounded-full ${phaseStatusColors[comp.phase] || ""}`} style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className={`text-sm   px-4 py-2 border bg-background/80 backdrop-blur-sm rounded-full ${phaseStatusColors[comp.phase] || ""}`}>
                         {t("phase." + comp.phase, phaseDisplayLabels[comp.phase] || comp.phase)}
                       </span>
                     </div>
 
                     {/* Tap hint - mobile only, hidden when expanded */}
                     <div className="absolute top-4 right-4 md:hidden group-data-[expanded=true]:opacity-0 transition-opacity duration-300">
-                      <span className="text-[10px] tracking-[0.2em] uppercase px-3 py-1.5 border border-primary/40 bg-background/80 backdrop-blur-sm rounded-full text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-[10px] px-3 py-1.5 border border-primary/40 bg-background/80 backdrop-blur-sm rounded-full text-primary">
                         {t("comp.tapInfo")}
                       </span>
                     </div>
@@ -183,11 +177,11 @@ const Competitions = () => {
                   {comp.prize_info && !(isNativeIOSApp() && hasMoneyText(comp.prize_info)) && (
                     <div className="px-8 md:px-12 py-6 md:py-8 border-t border-border bg-gradient-to-r from-primary/5 via-transparent to-primary/5">
                       <div className="flex items-center gap-3">
-                        <span className="text-xs tracking-[0.3em] uppercase text-primary/70 font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+                        <span className="text-xs text-primary/70 font-semibold">
                           🏆 Grand Prize
                         </span>
                         <div className="flex-1 h-px bg-gradient-to-r from-primary/20 to-transparent" />
-                        <span className="text-lg md:text-xl font-bold text-primary tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+                        <span className="text-lg md:text-xl font-bold text-primary tracking-tight">
                           {comp.prize_info}
                         </span>
                       </div>
