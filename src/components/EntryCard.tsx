@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/core/use-toast";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import EntryTagStamps from "@/components/EntryTagStamps";
@@ -188,7 +191,6 @@ const EntryCard: React.FC<EntryCardProps> = ({
           ? "border-orange-500/40 bg-orange-500/10 text-orange-500"
           : "border-border text-muted-foreground/40 italic"
       }`}
-      style={{ fontFamily: "var(--font-heading)" }}
     >
       {showVerificationRequired && <AlertTriangle className="h-3 w-3" />}
       {showVerificationRequired ? participantStageLabel("needs_verification") : "Under Review"}
@@ -272,16 +274,16 @@ const EntryCard: React.FC<EntryCardProps> = ({
               is a UI-only badge with no canonical contract entry. */}
           {(() => {
             const PLACEMENT_VISUAL: Record<string, { icon: string; classes: string; sizeClasses: string }> = {
-              winner:             { icon: "🏆", classes: "bg-gradient-to-r from-yellow-500 to-amber-500 text-background shadow-lg shadow-yellow-500/40 animate-pulse",         sizeClasses: "top-2.5 left-2.5 text-[10px] tracking-[0.2em] font-bold px-4 py-2 rounded-md" },
-              "1st_runner_up":    { icon: "🥈", classes: "bg-gradient-to-r from-[hsl(0_0%_62%)] to-[hsl(0_0%_75%)] text-background shadow-md",                                  sizeClasses: "top-2 left-2 text-[9px] tracking-[0.2em] font-semibold px-3 py-1.5 rounded-sm" },
-              "2nd_runner_up":    { icon: "🥉", classes: "bg-gradient-to-r from-amber-700 to-amber-600 text-background shadow-md",                                              sizeClasses: "top-2 left-2 text-[9px] tracking-[0.2em] font-semibold px-3 py-1.5 rounded-sm" },
-              honorary_mention:   { icon: "🎖", classes: "bg-gradient-to-r from-teal-600 to-teal-500 text-white shadow-md",                                                    sizeClasses: "top-2 left-2 text-[9px] tracking-[0.2em] font-semibold px-3 py-1.5 rounded-sm" },
-              special_jury:       { icon: "⚖️", classes: "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-md",                                                sizeClasses: "top-2 left-2 text-[9px] tracking-[0.2em] font-semibold px-3 py-1.5 rounded-sm" },
-              top_50:             { icon: "🌟", classes: "bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white shadow-md",                                                  sizeClasses: "top-2 left-2 text-[9px] tracking-[0.2em] font-semibold px-3 py-1.5 rounded-sm" },
-              top_100:            { icon: "✨", classes: "bg-gradient-to-r from-violet-600 to-purple-500 text-white shadow-md",                                                 sizeClasses: "top-2 left-2 text-[9px] tracking-[0.2em] font-semibold px-3 py-1.5 rounded-sm" },
-              finalist:           { icon: "⭐", classes: "bg-gradient-to-r from-purple-600 to-purple-500 text-white shadow-md",                                                 sizeClasses: "top-2 left-2 text-[9px] tracking-[0.2em] font-semibold px-3 py-1.5 rounded-sm" },
-              qualified_final:    { icon: "⭐", classes: "bg-gradient-to-r from-purple-600 to-purple-500 text-white shadow-md",                                                 sizeClasses: "top-2 left-2 text-[9px] tracking-[0.2em] font-semibold px-3 py-1.5 rounded-sm" },
-              most_viewed:        { icon: "👁", classes: "bg-primary/90 text-primary-foreground shadow-md",                                                                    sizeClasses: "top-2 left-2 text-[9px] tracking-[0.2em] px-3 py-1.5 rounded-sm" },
+              winner:             { icon: "🏆", classes: "bg-gradient-to-r from-yellow-500 to-amber-500 text-background shadow-lg shadow-yellow-500/40 animate-pulse",         sizeClasses: "top-2.5 left-2.5 text-[10px]  font-bold px-4 py-2 rounded-md" },
+              "1st_runner_up":    { icon: "🥈", classes: "bg-gradient-to-r from-[hsl(0_0%_62%)] to-[hsl(0_0%_75%)] text-background shadow-md",                                  sizeClasses: "top-2 left-2 text-[11px]  font-semibold px-3 py-1.5 rounded-md" },
+              "2nd_runner_up":    { icon: "🥉", classes: "bg-gradient-to-r from-amber-700 to-amber-600 text-background shadow-md",                                              sizeClasses: "top-2 left-2 text-[11px]  font-semibold px-3 py-1.5 rounded-md" },
+              honorary_mention:   { icon: "🎖", classes: "bg-gradient-to-r from-teal-600 to-teal-500 text-white shadow-md",                                                    sizeClasses: "top-2 left-2 text-[11px]  font-semibold px-3 py-1.5 rounded-md" },
+              special_jury:       { icon: "⚖️", classes: "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-md",                                                sizeClasses: "top-2 left-2 text-[11px]  font-semibold px-3 py-1.5 rounded-md" },
+              top_50:             { icon: "🌟", classes: "bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white shadow-md",                                                  sizeClasses: "top-2 left-2 text-[11px]  font-semibold px-3 py-1.5 rounded-md" },
+              top_100:            { icon: "✨", classes: "bg-gradient-to-r from-violet-600 to-purple-500 text-white shadow-md",                                                 sizeClasses: "top-2 left-2 text-[11px]  font-semibold px-3 py-1.5 rounded-md" },
+              finalist:           { icon: "⭐", classes: "bg-gradient-to-r from-purple-600 to-purple-500 text-white shadow-md",                                                 sizeClasses: "top-2 left-2 text-[11px]  font-semibold px-3 py-1.5 rounded-md" },
+              qualified_final:    { icon: "⭐", classes: "bg-gradient-to-r from-purple-600 to-purple-500 text-white shadow-md",                                                 sizeClasses: "top-2 left-2 text-[11px]  font-semibold px-3 py-1.5 rounded-md" },
+              most_viewed:        { icon: "👁", classes: "bg-primary/90 text-primary-foreground shadow-md",                                                                    sizeClasses: "top-2 left-2 text-[11px]  px-3 py-1.5 rounded-md" },
             };
             if (!effectivePlacement) return null;
             const visual = PLACEMENT_VISUAL[effectivePlacement];
@@ -290,8 +292,7 @@ const EntryCard: React.FC<EntryCardProps> = ({
             const label = PARTICIPANT_PLACEMENT_LABELS[effectivePlacement] ?? (effectivePlacement === "most_viewed" ? "Most Viewed" : effectivePlacement);
             return (
               <span
-                className={`absolute uppercase ${visual.sizeClasses} ${visual.classes}`}
-                style={{ fontFamily: "var(--font-heading)" }}
+                className={`absolute  ${visual.sizeClasses} ${visual.classes}`}
               >
                 {visual.icon} {label}
               </span>
@@ -332,8 +333,7 @@ const EntryCard: React.FC<EntryCardProps> = ({
             const label = participantStageLabel(perPhotoStatus);
             return (
               <span
-                className={`absolute top-2.5 left-2.5 text-[8px] tracking-[0.15em] uppercase px-3 py-1.5 ${visual.classes} backdrop-blur-sm rounded-md font-semibold shadow-sm`}
-                style={{ fontFamily: "var(--font-heading)" }}
+                className={`absolute top-2.5 left-2.5 text-[10px]   px-3 py-1.5 ${visual.classes} backdrop-blur-sm rounded-md font-semibold shadow-sm`}
               >
                 {visual.icon} {label}
               </span>
@@ -341,7 +341,7 @@ const EntryCard: React.FC<EntryCardProps> = ({
           })()}
           {/* "Your Entry" indicator during judging */}
           {isJudging && isOwn && (
-            <span className="absolute top-2 right-2 text-[8px] tracking-[0.15em] uppercase px-2.5 py-1 bg-primary/80 text-primary-foreground backdrop-blur-sm rounded-sm" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="absolute top-2 right-2 text-[10px] px-2.5 py-1 bg-primary/80 text-primary-foreground backdrop-blur-sm rounded-md">
               Your Entry
             </span>
           )}
@@ -352,17 +352,17 @@ const EntryCard: React.FC<EntryCardProps> = ({
       <div className="block md:hidden">
         {/* Line 1: Title | By Author | Vote */}
         <div className="flex items-center gap-2 px-3 pt-2.5 pb-1">
-          <h4 className="text-xs font-semibold tracking-tight truncate flex-1 min-w-0" style={{ fontFamily: "var(--font-display)" }}>
+          <h4 className="text-xs font-semibold tracking-tight truncate flex-1 min-w-0">
             {activePhotoTitle}
           </h4>
           {competitionPhase !== "judging" && (
             <div className="inline-flex items-center gap-1 shrink-0 min-w-0 max-w-[120px]">
-              <span className="text-[9px] text-muted-foreground shrink-0">by</span>
+              <span className="text-[11px] text-muted-foreground shrink-0">by</span>
               <UserIdentityBlock
                 userId={entry.user_id}
                 name={entry.profiles?.full_name || "Anonymous"}
                 handle={entry.profiles?.custom_url}
-                nameClassName="text-[9px] truncate hover:text-primary hover:underline transition-colors [font-family:var(--font-body)]"
+                nameClassName="text-[11px] truncate hover:text-primary hover:underline transition-colors [font-family:var(--font-body)]"
               />
             </div>
           )}
@@ -370,12 +370,8 @@ const EntryCard: React.FC<EntryCardProps> = ({
             <button
               onClick={handleVote}
               disabled={isVoting}
-              className={`inline-flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-md border shrink-0 transition-all duration-300 active:scale-95 disabled:opacity-50 ${
-                photoUserVoted
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border text-muted-foreground"
-              }`}
-              style={{ fontFamily: "var(--font-heading)" }}
+              aria-pressed={photoUserVoted}
+              className={cn(chipCls(photoUserVoted), "shrink-0 active:scale-95 disabled:opacity-50")}
             >
               <Heart className={`h-3 w-3 ${photoUserVoted ? "fill-primary" : ""}`} />
               {photoVoteCount}
@@ -383,12 +379,12 @@ const EntryCard: React.FC<EntryCardProps> = ({
           )}
           {competitionPhase === "judging" && judgingStatusChip}
           {competitionPhase === "voting" && isOwn && (
-            <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-md border border-border text-muted-foreground/50 shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-md border border-border text-muted-foreground/50 shrink-0">
               <Heart className="h-3 w-3" /> {photoVoteCount}
             </span>
           )}
           {competitionPhase === "result" && (
-            <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-1 border border-border text-muted-foreground rounded-md shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-1 border border-border text-muted-foreground rounded-md shrink-0">
               <Heart className="h-3 w-3" /> {photoVoteCount}
             </span>
           )}
@@ -399,12 +395,12 @@ const EntryCard: React.FC<EntryCardProps> = ({
             individual image, not the photographer. Only the description and
             author attribution are suppressed during judging. */}
         {competitionPhase !== "judging" && activePhotoDescription && (
-          <p className="text-[11px] text-muted-foreground line-clamp-2 px-3 pb-1.5 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] text-muted-foreground line-clamp-2 px-3 pb-1.5 leading-relaxed">
             {activePhotoDescription}
           </p>
         )}
         {competitionPhase === "judging" && (
-          <p className="text-[9px] text-muted-foreground/60 italic px-3 pb-1.5" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] text-muted-foreground/60 italic px-3 pb-1.5">
             Photographer hidden during judging · per-photo title shown above
           </p>
         )}
@@ -419,8 +415,7 @@ const EntryCard: React.FC<EntryCardProps> = ({
           <button
             onClick={handlePOTD}
             disabled={isMarkingPOTD}
-            className="w-full inline-flex items-center justify-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-3 py-2 border-t border-yellow-500/30 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-500/10 transition-all duration-300"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="w-full inline-flex items-center justify-center gap-1.5 text-[11px] px-3 py-2 border-t border-yellow-500/30 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-500/10 transition-all duration-300"
           >
             <Star className="h-3 w-3" /> The Curated Wall
           </button>
@@ -437,15 +432,15 @@ const EntryCard: React.FC<EntryCardProps> = ({
       <div className="hidden md:block px-3.5 py-3">
         {/* Line 1: Title + Author + Vote/Status */}
         <div className="flex items-center gap-2">
-          <h4 className="text-xs font-semibold tracking-tight truncate flex-1 min-w-0" style={{ fontFamily: "var(--font-display)" }}>{activePhotoTitle}</h4>
+          <h4 className="text-xs font-semibold tracking-tight truncate flex-1 min-w-0">{activePhotoTitle}</h4>
           {competitionPhase !== "judging" && (
             <div className="inline-flex items-center gap-1 shrink-0 min-w-0 max-w-[140px]">
-              <span className="text-[9px] text-muted-foreground shrink-0">by</span>
+              <span className="text-[11px] text-muted-foreground shrink-0">by</span>
               <UserIdentityBlock
                 userId={entry.user_id}
                 name={entry.profiles?.full_name || "Anonymous"}
                 handle={entry.profiles?.custom_url}
-                nameClassName="text-[9px] truncate hover:text-primary hover:underline transition-colors [font-family:var(--font-body)]"
+                nameClassName="text-[11px] truncate hover:text-primary hover:underline transition-colors [font-family:var(--font-body)]"
               />
             </div>
           )}
@@ -453,24 +448,20 @@ const EntryCard: React.FC<EntryCardProps> = ({
             <button
               onClick={handleVote}
               disabled={isVoting}
-              className={`inline-flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-md border shrink-0 transition-all duration-300 active:scale-95 disabled:opacity-50 ${
-                photoUserVoted
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border text-muted-foreground hover:border-primary hover:text-primary"
-              }`}
-              style={{ fontFamily: "var(--font-heading)" }}
+              aria-pressed={photoUserVoted}
+              className={cn(chipCls(photoUserVoted), "shrink-0 active:scale-95 disabled:opacity-50")}
             >
               <Heart className={`h-3 w-3 ${photoUserVoted ? "fill-primary" : ""} ${isVoting ? "animate-pulse" : ""}`} />
               {photoVoteCount}
             </button>
           )}
           {competitionPhase === "voting" && isOwn && (
-            <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-md border border-border text-muted-foreground/50 shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-md border border-border text-muted-foreground/50 shrink-0">
               <Heart className="h-3 w-3" /> {photoVoteCount}
             </span>
           )}
           {competitionPhase === "result" && (
-            <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-1 border border-border text-muted-foreground rounded-md shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-1 border border-border text-muted-foreground rounded-md shrink-0">
               <Heart className="h-3 w-3" /> {photoVoteCount}
             </span>
           )}
@@ -481,12 +472,12 @@ const EntryCard: React.FC<EntryCardProps> = ({
             U-03: Per-photo title (above) always renders. Only description +
             author attribution are suppressed during judging. */}
         {competitionPhase !== "judging" && activePhotoDescription && (
-          <p className="text-[11px] text-muted-foreground line-clamp-1 mt-1 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] text-muted-foreground line-clamp-1 mt-1 leading-relaxed">
             {activePhotoDescription}
           </p>
         )}
         {competitionPhase === "judging" && (
-          <p className="text-[9px] text-muted-foreground/60 italic mt-1" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] text-muted-foreground/60 italic mt-1">
             Photographer hidden during judging · per-photo title shown above
           </p>
         )}
@@ -494,14 +485,15 @@ const EntryCard: React.FC<EntryCardProps> = ({
         {/* View Photo / Copy Photo actions removed per request */}
         {!hideEngagement && <EngagementFooter views={(entry as any).view_count ?? null} className="px-0 border-t border-border/50 pt-2" />}
         {competitionPhase === "result" && isAdmin && entry.photos.length > 0 && (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={handlePOTD}
             disabled={isMarkingPOTD}
-            className="mt-2 w-full inline-flex items-center justify-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-3 py-2 border border-yellow-500/30 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-500/10 transition-all duration-300"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="mt-2 w-full border-yellow-500/30 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-500/10 hover:text-yellow-600"
           >
             <Star className="h-3 w-3" /> The Curated Wall
-          </button>
+          </Button>
         )}
         {competitionPhase === "result" && (
           <div className="border-t border-border/50 pt-2 mt-2">

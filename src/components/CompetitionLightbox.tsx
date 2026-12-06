@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Heart, AlertTriangle, Copy } from "lucide-react";
 import ImageEngagement from "@/components/ImageEngagement";
+import { Button } from "@/components/ui/button";
 import PhaseWatermark from "@/components/competition/PhaseWatermark";
 import ZoomableImage from "@/components/media/ZoomableImage";
 import { toast } from "@/hooks/core/use-toast";
@@ -143,8 +144,7 @@ const CompetitionLightbox = memo(({
           {/* Counter */}
           <div className="absolute top-5 left-5 z-20">
             <span
-              className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground bg-muted/60 px-3 py-1.5 rounded-full"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="text-[10px] text-muted-foreground bg-muted/60 px-3 py-1.5 rounded-full"
             >
               {currentIndex + 1} / {images.length}
             </span>
@@ -238,7 +238,6 @@ const CompetitionLightbox = memo(({
                   <div className="mt-4 text-center w-full max-w-lg">
                     <h3
                       className="text-lg md:text-xl font-light text-foreground truncate"
-                      style={{ fontFamily: "var(--font-display)" }}
                     >
                       {current.entryTitle}
                     </h3>
@@ -262,8 +261,7 @@ const CompetitionLightbox = memo(({
                        * untouched.
                        */
                       <p
-                        className="text-[10px] text-muted-foreground mt-0.5 tracking-wide"
-                        style={{ fontFamily: "var(--font-body)" }}
+                        className="text-[10px] text-muted-foreground mt-0.5"
                       >
                         by{" "}
                         <ProfileLink
@@ -277,12 +275,12 @@ const CompetitionLightbox = memo(({
                       </p>
                     )}
                     {current.competitionTitle && (
-                      <p className="text-[10px] text-muted-foreground/70 mt-1" style={{ fontFamily: "var(--font-body)" }}>
+                      <p className="text-[10px] text-muted-foreground/70 mt-1">
                         {current.competitionTitle}
                       </p>
                     )}
                     {current.totalPhotos > 1 && (
-                      <span className="text-[9px] text-muted-foreground/60 mt-0.5 block" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-[11px] text-muted-foreground/60 mt-0.5 block">
                         Photo {current.photoIndex + 1} of {current.totalPhotos}
                       </span>
                     )}
@@ -299,8 +297,7 @@ const CompetitionLightbox = memo(({
                        * the whitespace below. Still 44px; the answer was
                        * direction, not size.
                        */
-                      className="inline-flex items-center tap-44-down gap-1.5 mt-2 text-[10px] tracking-[0.1em] uppercase text-muted-foreground hover:text-primary transition-colors"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="inline-flex items-center tap-44-down gap-1.5 mt-2 text-[10px] text-muted-foreground hover:text-primary transition-colors"
                     >
                       <Copy className="h-3 w-3" /> Copy Photo Link
                     </button>
@@ -308,25 +305,23 @@ const CompetitionLightbox = memo(({
                     {/* Big Vote Button — only for open status */}
                     {competitionPhase === "voting" && (
                       <div className="mt-4 relative">
-                        <button
+                        <Button
+                          size="lg"
+                          variant={current.userVoted ? "default" : "outline"}
+                          aria-pressed={current.userVoted}
                           onClick={handleVoteClick}
-                          className={`group inline-flex items-center gap-3 px-8 py-3 rounded-full text-sm font-semibold tracking-wide transition-all duration-300 ${
-                            current.userVoted
-                              ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/10"
-                              : "bg-muted hover:bg-primary hover:text-primary-foreground text-foreground border border-border hover:border-primary hover:shadow-lg hover:shadow-primary/20"
-                          }`}
-                          style={{ fontFamily: "var(--font-heading)" }}
+                          className="group gap-3 rounded-full px-8 font-semibold"
                         >
                           <Heart
                             className={`h-5 w-5 transition-transform duration-300 group-hover:scale-110 ${
                               current.userVoted ? "fill-current" : ""
                             }`}
                           />
-                          <span className="tracking-[0.15em] uppercase text-xs">
+                          <span className="text-xs">
                             {current.userVoted ? "Voted" : "Vote"}
                           </span>
                           <span className="text-xs opacity-70">{current.voteCount}</span>
-                        </button>
+                        </Button>
 
                         {/* Unvote warning */}
                         <AnimatePresence>
@@ -350,14 +345,12 @@ const CompetitionLightbox = memo(({
                                     </div>
                                     <div className="flex-1 min-w-0">
                                       <p
-                                        className="text-[11px] tracking-[0.18em] uppercase text-foreground"
-                                        style={{ fontFamily: "var(--font-heading)" }}
+                                        className="text-[11px] text-foreground"
                                       >
                                         {isNativeIOSApp() ? "Remove vote" : "Unvote Penalty"}
                                       </p>
                                       <p
                                         className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground"
-                                        style={{ fontFamily: "var(--font-body)" }}
                                       >
                                         {isNativeIOSApp()
                                           ? "Your vote for this photo will be removed."
@@ -366,20 +359,12 @@ const CompetitionLightbox = memo(({
                                     </div>
                                   </div>
                                   <div className="mt-4 flex items-center gap-2">
-                                    <button
-                                      onClick={() => setShowUnvoteWarning(false)}
-                                      className="flex-1 text-[10px] tracking-[0.15em] uppercase px-3 py-2 rounded-lg border border-border/70 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all"
-                                      style={{ fontFamily: "var(--font-heading)" }}
-                                    >
+                                    <Button variant="outline" size="sm" onClick={() => setShowUnvoteWarning(false)} className="flex-1">
                                       Keep Vote
-                                    </button>
-                                    <button
-                                      onClick={confirmUnvote}
-                                      className="flex-1 text-[10px] tracking-[0.15em] uppercase px-3 py-2 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-[0_4px_14px_-2px_hsl(var(--destructive)/0.5)] transition-all"
-                                      style={{ fontFamily: "var(--font-heading)" }}
-                                    >
+                                    </Button>
+                                    <Button variant="destructive" size="sm" onClick={confirmUnvote} className="flex-1">
                                       Remove Vote
-                                    </button>
+                                    </Button>
                                   </div>
                                 </div>
                               </div>
@@ -392,9 +377,9 @@ const CompetitionLightbox = memo(({
 
                     {/* Show vote count (read-only) for closed status */}
                     {competitionPhase === "result" && (
-                      <div className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-muted text-muted-foreground text-xs" style={{ fontFamily: "var(--font-heading)" }}>
+                      <div className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-muted text-muted-foreground text-xs">
                         <Heart className="h-4 w-4" />
-                        <span className="tracking-[0.1em] uppercase">{current.voteCount} votes</span>
+                        <span >{current.voteCount} votes</span>
                       </div>
                     )}
                   </div>
@@ -407,8 +392,7 @@ const CompetitionLightbox = memo(({
               <div className="w-full lg:w-[360px] xl:w-[400px] border-t lg:border-t-0 lg:border-l border-border bg-card/50 flex flex-col max-h-[35vh] lg:max-h-full overflow-hidden">
                 <div className="p-4 border-b border-border/50 shrink-0">
                   <span
-                    className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="text-[11px] text-muted-foreground"
                   >
                     Reactions & Comments
                   </span>
