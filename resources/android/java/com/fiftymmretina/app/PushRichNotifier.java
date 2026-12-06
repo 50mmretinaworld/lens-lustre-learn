@@ -17,6 +17,9 @@ import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.View;
 import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
@@ -43,6 +46,7 @@ import org.json.JSONObject;
  *   countdown_until      end time, ms since 1970
  *   actions              JSON [{"label":"Enter now","link":"/…"}, …] — up to 2
  *   sticky, sticky_until "1" + ms since 1970 — ongoing (Clear all leaves it), gone at sticky_until
+ *   title_color, body_color "#rrggbb" — 7850 (Owner 6 Dec 2026): headline / message in that colour
  *   broadcast_id         one notification per broadcast (a re-send replaces it)
  *   delivery_id          receipt id; sent back as ?pn=<id> so "opened" is counted
  *
@@ -153,9 +157,9 @@ final class PushRichNotifier {
         int colorRes = ctx.getResources().getIdentifier("notification_accent", "color", ctx.getPackageName());
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(icon != 0 ? icon : ctx.getApplicationInfo().icon)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+            .setContentTitle(tint(title, d.get("title_color")))
+            .setContentText(tint(body, d.get("body_color")))
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(tint(body, d.get("body_color"))))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_PROMO)
@@ -168,6 +172,18 @@ final class PushRichNotifier {
             b.setTimeoutAfter(parseLong(d.get("sticky_until")) - System.currentTimeMillis());
         }
         return b;
+    }
+
+    /**
+     * 7850 · the text in the admin's colour. Only "#rrggbb" (the same rule as the site and the
+     * server); anything else, or no colour, leaves the text in the phone's own colour.
+     */
+    static CharSequence tint(String text, String hex) {
+        if (text == null || text.isEmpty() || hex == null || !hex.matches("^#[0-9a-fA-F]{6}$")) return text;
+        SpannableString s = new SpannableString(text);
+        s.setSpan(new ForegroundColorSpan(0xFF000000 | Integer.parseInt(hex.substring(1), 16)),
+            0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
     }
 
     /** sticky=1 with an end time still ahead — never sticky without an end. */
@@ -224,8 +240,8 @@ final class PushRichNotifier {
         if (countdown || pictures.size() > 1) {
             // one expanded layout: text, a large ticking clock, the slides
             RemoteViews big = new RemoteViews(ctx.getPackageName(), R.layout.push_rich_big);
-            big.setTextViewText(R.id.push_title, title);
-            big.setTextViewText(R.id.push_body, body);
+            big.setTextViewText(R.id.push_title, tint(title, d.get("title_color")));
+            big.setTextViewText(R.id.push_body, tint(body, d.get("body_color")));
             big.setViewVisibility(R.id.push_body, body.isEmpty() ? View.GONE : View.VISIBLE);
             if (countdown) {
                 big.setViewVisibility(R.id.push_timer_box, View.VISIBLE);
@@ -244,7 +260,7 @@ final class PushRichNotifier {
             b.setStyle(new NotificationCompat.DecoratedCustomViewStyle()).setCustomBigContentView(big);
         } else if (pictures.size() == 1) {
             b.setStyle(new NotificationCompat.BigPictureStyle()
-                .bigPicture(pictures.get(0)).bigLargeIcon((Bitmap) null).setSummaryText(body));
+                .bigPicture(pictures.get(0)).bigLargeIcon((Bitmap) null).setSummaryText(tint(body, d.get("body_color"))));
         }
         return b;
     }
