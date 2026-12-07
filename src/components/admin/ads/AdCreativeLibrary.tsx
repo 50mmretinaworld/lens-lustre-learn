@@ -36,6 +36,7 @@ import { AdLinkInput } from "./AdLinkInput";
 import { useFeatureAllowed } from "@/hooks/core/useFeatureAllowed";
 import { createVideoAdCreative } from "@/lib/ads/videoAdCreate";
 import { coverFromVideoAt } from "@/lib/video/cover";
+import { Button } from "@/components/ui/button";
 
 interface Row {
   id: string;
@@ -62,7 +63,7 @@ interface Row {
 const hFont = { fontFamily: "var(--font-heading)" };
 const bFont = { fontFamily: "var(--font-body)" };
 const input =
-  "w-full bg-background border border-border rounded-sm px-2.5 py-1.5 text-[11px] text-foreground focus:outline-none focus:border-primary";
+  "w-full bg-background border border-border rounded-md px-2.5 py-1.5 text-[11px] text-foreground focus:outline-none focus:border-primary";
 
 const AdCreativeLibrary = ({ zone }: { zone: AdZoneId }) => {
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -346,7 +347,7 @@ const AdCreativeLibrary = ({ zone }: { zone: AdZoneId }) => {
   const activeCount = rows?.filter((r) => r.is_active).length ?? 0;
 
   return (
-    <div className="border border-primary/25 bg-primary/5 rounded-sm p-3 space-y-3">
+    <div className="border border-primary/25 bg-primary/5 rounded-md p-3 space-y-3">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <p className="text-[11px] font-semibold text-foreground" style={hFont}>Picture library — add as many ads as you like</p>
@@ -368,31 +369,31 @@ const AdCreativeLibrary = ({ zone }: { zone: AdZoneId }) => {
       )}
 
       <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={onFiles} />
-      <button
+      <Button variant="outline" size="sm"
         type="button"
         onClick={() => fileRef.current?.click()}
         disabled={!!uploading || tableMissing}
-        className="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-primary/40 text-[11px] text-foreground hover:bg-primary/10 disabled:opacity-50"
+        className="h-8 gap-2 border-primary/40 text-foreground text-xs"
         style={hFont}
       >
         {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
         {uploading ? `Uploading ${uploading.done} of ${uploading.total}…` : "Add pictures (choose many at once)"}
-      </button>
+      </Button>
 
       {zone === "story-card" && videoAdsAllowed && (
         <>
           <input ref={videoRef} type="file" accept="video/*" className="hidden" onChange={onVideo} data-testid="ad-library-video-input" />
-          <button
+          <Button variant="outline" size="sm"
             type="button"
             onClick={() => videoRef.current?.click()}
             disabled={makingVideoAd || !!uploading || tableMissing || rows === null}
-            className="ml-2 inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-primary/40 text-[11px] text-foreground hover:bg-primary/10 disabled:opacity-50"
+            className="h-8 ml-2 gap-2 border-primary/40 text-foreground text-xs"
             style={hFont}
             data-testid="ad-library-add-video"
           >
             {makingVideoAd ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Film className="h-3.5 w-3.5" />}
             {makingVideoAd ? "Adding the video ad…" : "Add a video ad"}
-          </button>
+          </Button>
         </>
       )}
 
@@ -405,8 +406,8 @@ const AdCreativeLibrary = ({ zone }: { zone: AdZoneId }) => {
       {!!rows?.length && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {rows.map((r, i) => (
-            <div key={r.id} className={`flex gap-2.5 p-2 rounded-sm border ${r.is_active ? "border-border bg-background" : "border-border/50 bg-muted/20 opacity-60"}`}>
-              <img src={r.image_url} alt={r.alt_text || "Ad"} className="h-16 w-16 object-cover rounded-sm border border-border shrink-0 bg-muted/20" />
+            <div key={r.id} className={`flex gap-2.5 p-2 rounded-md border ${r.is_active ? "border-border bg-background" : "border-border/50 bg-muted/20 opacity-60"}`}>
+              <img src={r.image_url} alt={r.alt_text || "Ad"} className="h-16 w-16 object-cover rounded-md border border-border shrink-0 bg-muted/20" />
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex items-center gap-2">
                   {/* Exactly where THIS picture lands in the feed, generated

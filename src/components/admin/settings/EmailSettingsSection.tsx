@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import type { SmtpSettings, LogEntry, SettingsSectionProps } from "./SettingsTypes";
 import { defaultSmtp, inputClass, labelClass } from "./SettingsTypes";
 import type { EmailProvider } from "./SettingsTypes";
+import { Button } from "@/components/ui/button";
 
 function LogIcon({ status }: { status: LogEntry["status"] }) {
   switch (status) {
@@ -109,15 +110,15 @@ export default function EmailSettingsSection({ user, smtp, setSmtp }: Props) {
   };
 
   return (
-    <div className="border border-border rounded-sm overflow-hidden">
+    <div className="border border-border rounded-md overflow-hidden">
       <div className="flex items-center gap-3 px-6 py-4 border-b border-border bg-card/50">
         <Mail className="h-4 w-4 text-primary" />
-        <h3 className="text-sm font-medium tracking-wide uppercase" style={{ fontFamily: "var(--font-heading)" }}>Email Provider Settings</h3>
+        <h3 className="text-sm font-medium">Email Provider Settings</h3>
       </div>
       <div className="p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Email Provider</label>
+            <label className={labelClass}>Email Provider</label>
             <select className={inputClass} value={smtp.provider} onChange={(e) => setSmtp({ ...smtp, provider: e.target.value as EmailProvider })}>
               <option value="brevo">Brevo (Sendinblue)</option>
               <option value="resend">Resend</option>
@@ -128,11 +129,11 @@ export default function EmailSettingsSection({ user, smtp, setSmtp }: Props) {
           {smtp.provider !== "smtp" && (
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className={labelClass + " mb-0"} style={{ fontFamily: "var(--font-heading)" }}>
+                <label className={labelClass + " mb-0"}>
                   {smtp.provider === "brevo" ? "Brevo" : smtp.provider === "resend" ? "Resend" : "SendGrid"} API Key
                 </label>
                 {apiKeyStatus && (
-                  <span className={`inline-flex items-center gap-1 text-[9px] tracking-wider uppercase px-2 py-0.5 rounded-sm ${apiKeyStatus.valid ? "bg-green-500/10 text-green-600" : "bg-destructive/10 text-destructive"}`} style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className={`inline-flex items-center gap-1 text-[11px]   px-2 py-0.5 rounded-md ${apiKeyStatus.valid ? "bg-green-500/10 text-green-600" : "bg-destructive/10 text-destructive"}`}>
                     {apiKeyStatus.valid ? <ShieldCheck className="h-2.5 w-2.5" /> : <ShieldX className="h-2.5 w-2.5" />}
                     {apiKeyStatus.valid ? "Verified" : "Invalid"}
                   </span>
@@ -145,44 +146,43 @@ export default function EmailSettingsSection({ user, smtp, setSmtp }: Props) {
                     {showSmtpPass ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   </button>
                 </div>
-                <button onClick={verifyApiKey} disabled={verifyingKey || !smtp.api_key}
-                  className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-3 py-2.5 border border-border bg-muted/30 text-foreground hover:bg-muted/60 transition-colors disabled:opacity-40 shrink-0 rounded-sm"
-                  style={{ fontFamily: "var(--font-heading)" }}>
+                <Button variant="outline" onClick={verifyApiKey} disabled={verifyingKey || !smtp.api_key}
+                  className="gap-1.5 bg-muted/30 text-foreground shrink-0 text-sm">
                   {verifyingKey ? <Loader2 className="h-3 w-3 animate-spin" /> : <ShieldQuestion className="h-3 w-3" />}
                   Verify
-                </button>
+                </Button>
               </div>
               {apiKeyStatus && (
-                <p className={`text-[10px] mt-1.5 ${apiKeyStatus.valid ? "text-green-600" : "text-destructive"}`} style={{ fontFamily: "var(--font-body)" }}>
+                <p className={`text-[10px] mt-1.5 ${apiKeyStatus.valid ? "text-green-600" : "text-destructive"}`}>
                   {apiKeyStatus.message}
                 </p>
               )}
             </div>
           )}
           <div>
-            <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>From Email</label>
+            <label className={labelClass}>From Email</label>
             <input className={inputClass} placeholder="noreply@50mmretina.com" value={smtp.from_email} onChange={(e) => setSmtp({ ...smtp, from_email: e.target.value })} />
           </div>
           <div>
-            <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>From Name</label>
+            <label className={labelClass}>From Name</label>
             <input className={inputClass} placeholder="50mm Retina" value={smtp.from_name} onChange={(e) => setSmtp({ ...smtp, from_name: e.target.value })} />
           </div>
           {smtp.provider === "smtp" && (
             <>
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>SMTP Host</label>
+                <label className={labelClass}>SMTP Host</label>
                 <input className={inputClass} placeholder="smtp.gmail.com" value={smtp.host} onChange={(e) => setSmtp({ ...smtp, host: e.target.value })} />
               </div>
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Port</label>
+                <label className={labelClass}>Port</label>
                 <input className={inputClass} placeholder="587" value={smtp.port} onChange={(e) => setSmtp({ ...smtp, port: e.target.value })} />
               </div>
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Username / Email</label>
+                <label className={labelClass}>Username / Email</label>
                 <input className={inputClass} placeholder="noreply@example.com" value={smtp.username} onChange={(e) => setSmtp({ ...smtp, username: e.target.value })} />
               </div>
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Password</label>
+                <label className={labelClass}>Password</label>
                 <div className="relative">
                   <input className={inputClass + " pr-10"} type={showSmtpPass ? "text" : "password"} placeholder="••••••••" value={smtp.password} onChange={(e) => setSmtp({ ...smtp, password: e.target.value })} />
                   <button onClick={() => setShowSmtpPass(!showSmtpPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
@@ -191,7 +191,7 @@ export default function EmailSettingsSection({ user, smtp, setSmtp }: Props) {
                 </div>
               </div>
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Encryption</label>
+                <label className={labelClass}>Encryption</label>
                 <select className={inputClass} value={smtp.encryption} onChange={(e) => setSmtp({ ...smtp, encryption: e.target.value as SmtpSettings["encryption"] })}>
                   <option value="tls">TLS</option>
                   <option value="ssl">SSL</option>
@@ -202,48 +202,46 @@ export default function EmailSettingsSection({ user, smtp, setSmtp }: Props) {
           )}
         </div>
         {smtp.provider !== "smtp" && (
-          <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[10px] text-muted-foreground">
             {smtp.provider === "brevo" && "Get your API key from Brevo Dashboard → SMTP & API → API Keys"}
             {smtp.provider === "resend" && "Get your API key from resend.com/api-keys"}
             {smtp.provider === "sendgrid" && "Get your API key from SendGrid → Settings → API Keys"}
           </p>
         )}
         {smtp.provider === "smtp" && (
-          <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[10px] text-muted-foreground">
             ⚠️ Custom SMTP uses configuration validation only. For actual email delivery, use Brevo, Resend, or SendGrid.
           </p>
         )}
         <div className="flex items-center gap-3 pt-2">
-          <button onClick={saveSmtp} disabled={savingSmtp}
-            className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase px-5 py-2.5 border border-primary bg-primary/10 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
-            style={{ fontFamily: "var(--font-heading)" }}>
+          <Button variant="outline" onClick={saveSmtp} disabled={savingSmtp}
+            className="gap-2 border-primary bg-primary/10 text-primary text-sm hover:text-primary">
             {savingSmtp ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
             Save SMTP Settings
-          </button>
+          </Button>
         </div>
 
         {/* Test SMTP Section */}
         <div className="border-t border-border pt-5 mt-5">
           <div className="flex items-center gap-2 mb-3">
             <TestTube className="h-3.5 w-3.5 text-primary" />
-            <span className="text-[10px] tracking-[0.2em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>Test SMTP Connection</span>
+            <span className="text-[10px] text-primary">Test SMTP Connection</span>
           </div>
-          <p className="text-[11px] text-muted-foreground mb-3" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] text-muted-foreground mb-3">
             Run a diagnostic test on your SMTP configuration. Full log report will be generated.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <input type="email" value={testEmail} onChange={(e) => { setTestEmail(e.target.value); setTestResult(null); setTestLogs([]); setShowLogs(false); }}
-              placeholder="Enter test email address" className={inputClass + " sm:max-w-xs"} style={{ fontFamily: "var(--font-body)" }} />
+              placeholder="Enter test email address" className={inputClass + " sm:max-w-xs"} />
             <button onClick={testSmtp} disabled={testingSmtp || !testEmail.trim()}
-              className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 shrink-0"
-              style={{ fontFamily: "var(--font-heading)" }}>
+              className="inline-flex items-center gap-2 text-[10px] px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 shrink-0">
               {testingSmtp ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
               Send Test Email
             </button>
           </div>
 
           {testResult && (
-            <div className={`mt-3 flex items-start gap-2 px-4 py-3 border rounded-sm text-xs ${testResult.success ? "border-primary/40 bg-primary/5 text-primary" : "border-destructive/40 bg-destructive/5 text-destructive"}`} style={{ fontFamily: "var(--font-body)" }}>
+            <div className={`mt-3 flex items-start gap-2 px-4 py-3 border rounded-md text-xs ${testResult.success ? "border-primary/40 bg-primary/5 text-primary" : "border-destructive/40 bg-destructive/5 text-destructive"}`}>
               {testResult.success ? <CheckCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" /> : <XCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />}
               <span>{testResult.message}</span>
             </div>
@@ -251,17 +249,16 @@ export default function EmailSettingsSection({ user, smtp, setSmtp }: Props) {
 
           {testLogs.length > 0 && (
             <div className="mt-3">
-              <button onClick={() => setShowLogs(!showLogs)}
-                className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase px-4 py-2 border border-border bg-muted/30 text-foreground hover:bg-muted/60 transition-colors"
-                style={{ fontFamily: "var(--font-heading)" }}>
+              <Button variant="outline" size="sm" onClick={() => setShowLogs(!showLogs)}
+                className="h-8 gap-2 bg-muted/30 text-foreground text-xs">
                 {showLogs ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                 {showLogs ? "Hide" : "Show"} Log Report ({testLogs.length} entries)
-              </button>
+              </Button>
 
               {showLogs && (
-                <div className="mt-2 border border-border rounded-sm overflow-hidden bg-card">
+                <div className="mt-2 border border-border rounded-md overflow-hidden bg-card">
                   <div className="px-4 py-2 border-b border-border bg-muted/30 flex items-center justify-between">
-                    <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>SMTP Test Log Report</span>
+                    <span className="text-[10px] text-muted-foreground">SMTP Test Log Report</span>
                     <span className="text-[10px] text-muted-foreground font-mono">
                       {testLogs.filter(l => l.status === "ok").length} ok · {testLogs.filter(l => l.status === "warn").length} warn · {testLogs.filter(l => l.status === "error").length} error
                     </span>
@@ -273,17 +270,17 @@ export default function EmailSettingsSection({ user, smtp, setSmtp }: Props) {
                           <LogIcon status={entry.status} />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-0.5">
-                              <span className="font-medium text-foreground" style={{ fontFamily: "var(--font-heading)" }}>{entry.step}</span>
-                              <span className={`text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm ${
+                              <span className="font-medium text-foreground">{entry.step}</span>
+                              <span className={`text-[11px]   px-1.5 py-0.5 rounded-md ${
                                 entry.status === "ok" ? "bg-green-500/10 text-green-600" :
                                 entry.status === "error" ? "bg-destructive/10 text-destructive" :
                                 entry.status === "warn" ? "bg-yellow-500/10 text-yellow-600" :
                                 "bg-muted text-muted-foreground"
-                              }`} style={{ fontFamily: "var(--font-heading)" }}>{entry.status}</span>
+                              }`}>{entry.status}</span>
                             </div>
-                            <p className="text-muted-foreground break-all leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>{entry.detail}</p>
+                            <p className="text-muted-foreground break-all leading-relaxed">{entry.detail}</p>
                           </div>
-                          <span className="text-[9px] text-muted-foreground/60 font-mono shrink-0 hidden sm:block">
+                          <span className="text-[11px] text-muted-foreground/60 font-mono shrink-0 hidden sm:block">
                             {new Date(entry.timestamp).toLocaleTimeString()}
                           </span>
                         </div>

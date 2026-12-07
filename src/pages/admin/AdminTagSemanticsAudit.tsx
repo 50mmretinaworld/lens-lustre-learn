@@ -158,11 +158,11 @@ const AdminTagSemanticsAudit = () => {
       <header>
         <div className="flex items-center gap-3 mb-1">
           <div className="w-8 h-px bg-primary" />
-          <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={f}>
+          <span className="text-[10px] text-primary" style={f}>
             Diagnostic
           </span>
         </div>
-        <h1 className="text-2xl md:text-3xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+        <h1 className="text-2xl md:text-3xl font-light tracking-tight">
           Tag Semantics <em className="italic text-primary">Audit</em>
         </h1>
         <p className="text-xs text-muted-foreground mt-2 max-w-2xl" style={fb}>
@@ -205,7 +205,7 @@ const AdminTagSemanticsAudit = () => {
         {(Object.keys(familyCounts) as TagFamily[]).map((fam) => (
           <div
             key={fam}
-            className={`px-3 py-1.5 border text-[10px] tracking-[0.15em] uppercase ${FAMILY_STYLE[fam].cls}`}
+            className={`px-3 py-1.5 border text-[10px]   ${FAMILY_STYLE[fam].cls}`}
             style={f}
           >
             {FAMILY_STYLE[fam].label} · {familyCounts[fam]}
@@ -226,7 +226,7 @@ const AdminTagSemanticsAudit = () => {
       {/* Table */}
       <div className="border border-border overflow-x-auto">
         <table className="w-full text-xs" style={fb}>
-          <thead className="bg-muted/40 text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={f}>
+          <thead className="bg-muted/40 text-[11px] text-muted-foreground" style={f}>
             <tr>
               <th className="text-left px-3 py-2">Label</th>
               <th className="text-left px-3 py-2">Round</th>
@@ -264,7 +264,7 @@ const AdminTagSemanticsAudit = () => {
                   <td className="px-3 py-2">
                     <div className="font-medium">{tag.label}</div>
                     {tag.is_system && (
-                      <div className="text-[8px] tracking-[0.2em] uppercase text-primary/70 mt-0.5" style={f}>
+                      <div className="text-[10px] text-primary/70 mt-0.5" style={f}>
                         System
                       </div>
                     )}
@@ -276,17 +276,17 @@ const AdminTagSemanticsAudit = () => {
                   </td>
                   <td className="px-3 py-2">
                     {tag.is_visible === false ? (
-                      <span className="inline-block px-2 py-1 border border-border bg-muted/40 text-muted-foreground text-[9px] tracking-[0.15em] uppercase" style={f}>
+                      <span className="inline-block px-2 py-1 border border-border bg-muted/40 text-muted-foreground text-[11px]" style={f}>
                         Hidden
                       </span>
                     ) : (
-                      <span className="inline-block px-2 py-1 border border-primary/30 bg-primary/5 text-primary text-[9px] tracking-[0.15em] uppercase" style={f}>
+                      <span className="inline-block px-2 py-1 border border-primary/30 bg-primary/5 text-primary text-[11px]" style={f}>
                         Visible
                       </span>
                     )}
                   </td>
                   <td className="px-3 py-2">
-                    <span className={`inline-block px-2 py-1 border text-[9px] tracking-[0.15em] uppercase ${style.cls}`} style={f}>
+                    <span className={`inline-block px-2 py-1 border text-[11px]   ${style.cls}`} style={f}>
                       {style.label}
                     </span>
                   </td>
@@ -300,18 +300,18 @@ const AdminTagSemanticsAudit = () => {
                       </span>
                     )}
                     {isOrphan && !countsError && (
-                      <div className="text-[8px] tracking-[0.2em] uppercase text-destructive/80 mt-0.5" style={f}>
+                      <div className="text-[10px] text-destructive/80 mt-0.5" style={f}>
                         Orphan
                       </div>
                     )}
                   </td>
                   <td className="px-3 py-2">
                     {handlerMapped ? (
-                      <span className="inline-block px-2 py-1 border border-primary/30 bg-primary/5 text-primary text-[9px] tracking-[0.15em] uppercase" style={f}>
+                      <span className="inline-block px-2 py-1 border border-primary/30 bg-primary/5 text-primary text-[11px]" style={f}>
                         Mapped
                       </span>
                     ) : (
-                      <span className="inline-block px-2 py-1 border border-destructive/50 bg-destructive/10 text-destructive text-[9px] tracking-[0.15em] uppercase" style={f}>
+                      <span className="inline-block px-2 py-1 border border-destructive/50 bg-destructive/10 text-destructive text-[11px]" style={f}>
                         Unmapped
                       </span>
                     )}

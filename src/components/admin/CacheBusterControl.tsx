@@ -15,6 +15,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { RefreshCw, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 type Value = { enabled: boolean; version: number };
 const DEFAULT: Value = { enabled: false, version: 1 };
@@ -75,20 +76,18 @@ export default function CacheBusterControl() {
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h3
           className="text-sm font-semibold text-foreground flex items-center gap-2"
-          style={{ fontFamily: "var(--font-heading)" }}
         >
           <Zap className="h-3.5 w-3.5" />
           Cache-Buster (Dev / Test)
         </h3>
-        <button
+        <Button variant="outline" size="sm"
           onClick={load}
           disabled={loading || saving}
-          className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 border border-border text-foreground hover:bg-muted disabled:opacity-50"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="h-8 gap-1.5 text-foreground text-xs"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
           Refresh
-        </button>
+        </Button>
       </div>
 
       <p className="text-[11px] text-muted-foreground mb-4 leading-relaxed">
@@ -107,7 +106,7 @@ export default function CacheBusterControl() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="border border-border rounded p-3 bg-background/50">
-          <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground mb-2">
+          <div className="text-[10px] text-muted-foreground mb-2">
             Status
           </div>
           <div className="flex items-center justify-between">
@@ -121,12 +120,11 @@ export default function CacheBusterControl() {
             <button
               onClick={toggleEnabled}
               disabled={saving || loading}
-              className={`text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 disabled:opacity-50 ${
+              className={`text-[10px]   px-3 py-1.5 disabled:opacity-50 ${
                 value.enabled
                   ? "bg-muted text-foreground hover:bg-muted/70"
                   : "bg-primary text-primary-foreground hover:opacity-90"
               }`}
-              style={{ fontFamily: "var(--font-heading)" }}
             >
               {value.enabled ? "Disable" : "Enable"}
             </button>
@@ -134,7 +132,7 @@ export default function CacheBusterControl() {
         </div>
 
         <div className="border border-border rounded p-3 bg-background/50">
-          <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground mb-2">
+          <div className="text-[10px] text-muted-foreground mb-2">
             Current Version
           </div>
           <div className="flex items-center justify-between">
@@ -144,8 +142,7 @@ export default function CacheBusterControl() {
             <button
               onClick={bumpVersion}
               disabled={saving || loading}
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
             >
               <Zap className="h-3 w-3" />
               Bump Version Now

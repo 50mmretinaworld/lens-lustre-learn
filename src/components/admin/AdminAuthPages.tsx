@@ -9,6 +9,7 @@ import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import type { AuthPageConfig, AuthPageSettings } from "@/hooks/core/useAuthPageSettings";
 import { DEFAULT_AUTH_SETTINGS } from "@/hooks/core/useAuthPageSettings";
+import { Button } from "@/components/ui/button";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 
@@ -28,7 +29,7 @@ function PageConfigEditor({
   return (
     <div className="space-y-5">
       {/* Background image note */}
-      <div className="border border-border/50 rounded-sm p-3 bg-muted/10">
+      <div className="border border-border/50 rounded-md p-3 bg-muted/10">
         <p className="text-[10px] text-muted-foreground" style={headingFont}>
           Background images are managed in <span className="text-primary">Content → On-Page Images</span> section.
         </p>
@@ -37,7 +38,7 @@ function PageConfigEditor({
       {/* Heading Text */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1.5" style={headingFont}>
+          <label className="text-[10px] text-muted-foreground block mb-1.5" style={headingFont}>
             Heading Text
           </label>
           <input
@@ -48,7 +49,7 @@ function PageConfigEditor({
           />
         </div>
         <div>
-          <label className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1.5" style={headingFont}>
+          <label className="text-[10px] text-muted-foreground block mb-1.5" style={headingFont}>
             Accent Text <span className="normal-case text-primary">(italic)</span>
           </label>
           <input
@@ -62,7 +63,7 @@ function PageConfigEditor({
 
       {/* Subtitle */}
       <div>
-        <label className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1.5" style={headingFont}>
+        <label className="text-[10px] text-muted-foreground block mb-1.5" style={headingFont}>
           Subtitle
         </label>
         <input
@@ -74,16 +75,16 @@ function PageConfigEditor({
       </div>
 
       {/* Logo Settings */}
-      <div className="border border-border/50 rounded-sm p-4 space-y-4 bg-muted/10">
+      <div className="border border-border/50 rounded-md p-4 space-y-4 bg-muted/10">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>
+          <span className="text-[10px] text-muted-foreground" style={headingFont}>
             Show Logo
           </span>
           <Switch checked={config.show_logo} onCheckedChange={(v) => update({ show_logo: v })} />
         </div>
         {config.show_logo && (
           <div>
-            <label className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-2" style={headingFont}>
+            <label className="text-[10px] text-muted-foreground block mb-2" style={headingFont}>
               Logo Size: <span className="text-primary">{config.logo_size}px</span>
             </label>
             <Slider
@@ -98,8 +99,8 @@ function PageConfigEditor({
       </div>
 
       {/* OAuth Toggles */}
-      <div className="border border-border/50 rounded-sm p-4 space-y-3 bg-muted/10">
-        <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block" style={headingFont}>
+      <div className="border border-border/50 rounded-md p-4 space-y-3 bg-muted/10">
+        <span className="text-[10px] text-muted-foreground block" style={headingFont}>
           Sign-in Methods
         </span>
         <div className="flex items-center justify-between">
@@ -109,9 +110,9 @@ function PageConfigEditor({
       </div>
 
       {/* Preview */}
-      <div className="border border-border/50 rounded-sm overflow-hidden bg-muted/10">
+      <div className="border border-border/50 rounded-md overflow-hidden bg-muted/10">
         <div className="px-4 py-2 border-b border-border/50">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>
+          <span className="text-[11px] text-muted-foreground" style={headingFont}>
             <Eye className="h-3 w-3 inline mr-1.5" />Live Preview
           </span>
         </div>
@@ -135,10 +136,10 @@ function PageConfigEditor({
             <p className="text-xs font-light">
               {config.heading} <em className="text-primary italic">{config.heading_accent}</em>
             </p>
-            <p className="text-[8px] text-muted-foreground mt-0.5">{config.subtitle}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">{config.subtitle}</p>
             <div className="mt-2 space-y-1 w-full max-w-[120px]">
               {config.show_google && (
-                <div className="text-[7px] bg-foreground text-background py-1 rounded-sm text-center">Google</div>
+                <div className="text-[10px] bg-foreground text-background py-1 rounded-md text-center">Google</div>
               )}
             </div>
           </div>
@@ -200,7 +201,7 @@ export default function AdminAuthPages({ user }: { user: any }) {
     <div className="space-y-6">
       <div>
         <h3
-          className="text-[11px] tracking-[0.2em] uppercase text-foreground mb-1"
+          className="text-[11px] text-foreground mb-1"
           style={headingFont}
         >
           Login & Signup Pages
@@ -212,10 +213,10 @@ export default function AdminAuthPages({ user }: { user: any }) {
 
       <Tabs defaultValue="login" className="w-full">
         <TabsList className="bg-muted/30 border border-border/50 p-0.5">
-          <TabsTrigger value="login" className="text-[10px] tracking-[0.15em] uppercase" style={headingFont}>
+          <TabsTrigger value="login" className="text-[10px]" style={headingFont}>
             Login Page
           </TabsTrigger>
-          <TabsTrigger value="signup" className="text-[10px] tracking-[0.15em] uppercase" style={headingFont}>
+          <TabsTrigger value="signup" className="text-[10px]" style={headingFont}>
             Signup Page
           </TabsTrigger>
         </TabsList>
@@ -238,15 +239,15 @@ export default function AdminAuthPages({ user }: { user: any }) {
       </Tabs>
 
       <div className="flex items-center gap-3 pt-2">
-        <button
+        <Button variant="outline"
           onClick={save}
           disabled={saving}
-          className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase px-5 py-2.5 border border-primary bg-primary/10 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
+          className="gap-2 border-primary bg-primary/10 text-primary text-sm hover:text-primary"
           style={headingFont}
         >
           {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
           Save Auth Pages
-        </button>
+        </Button>
       </div>
     </div>
   );

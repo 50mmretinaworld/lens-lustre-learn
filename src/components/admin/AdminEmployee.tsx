@@ -14,6 +14,7 @@ import QRCode from "qrcode";
 import {
   Plus, Pencil, Trash2, Loader2, QrCode, Search, ExternalLink, BadgeCheck, UserX,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const SITE_URL = SITE_DISPLAY_ORIGIN;
 const verificationUrl = (idNumber: string) =>
@@ -428,12 +429,12 @@ export default function AdminEmployee() {
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-2">
-              <button
+              <Button variant="outline"
                 onClick={() => setFormOpen(false)}
-                className="rounded-md border px-4 py-2 text-sm hover:bg-muted"
+                className="text-sm"
               >
                 Cancel
-              </button>
+              </Button>
               <button
                 onClick={save}
                 disabled={saving || uploading}

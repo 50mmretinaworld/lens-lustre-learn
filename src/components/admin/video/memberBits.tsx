@@ -11,7 +11,7 @@ export function MemberAvatar({ m, size }: { m: { full_name: string | null; usern
   return (
     <Avatar className={size === "chip" ? "h-6 w-6" : "h-8 w-8"} data-testid="member-avatar-wrap">
       {m.avatar_url ? <AvatarImage src={m.avatar_url} alt="" /> : null}
-      <AvatarFallback className={size === "chip" ? "text-[9px]" : "text-xs"}>{memberInitials(m)}</AvatarFallback>
+      <AvatarFallback className={size === "chip" ? "text-[11px]" : "text-xs"}>{memberInitials(m)}</AvatarFallback>
     </Avatar>
   );
 }

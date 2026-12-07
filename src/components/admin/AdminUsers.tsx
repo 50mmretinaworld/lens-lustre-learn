@@ -18,6 +18,8 @@ import { invalidateRoleCache } from "@/components/AutoRole";
 import { useT } from "@/i18n/I18nContext";
 import AutoBadge from "@/components/AutoBadge";
 import MemberName from "@/components/MemberName";
+import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
 
 const ROLE_LABELS: Record<string, string> = {
   user: "User",
@@ -630,23 +632,21 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
     <div className="space-y-4">
       {/* Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <div className="flex items-center border border-border rounded-sm overflow-hidden shrink-0">
+        <div className="flex items-center border border-border rounded-md overflow-hidden shrink-0">
           <button
             onClick={() => setSearchBy("email")}
-            className={`px-3 py-2 text-[10px] tracking-wider uppercase transition-colors ${searchBy === "email" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            style={{ fontFamily: "var(--font-heading)" }}
+            className={`px-3 py-2 text-[10px]   transition-colors ${searchBy === "email" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             <Mail className="h-3 w-3" />
           </button>
           <button
             onClick={() => setSearchBy("name")}
-            className={`px-3 py-2 text-[10px] tracking-wider uppercase transition-colors ${searchBy === "name" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            style={{ fontFamily: "var(--font-heading)" }}
+            className={`px-3 py-2 text-[10px]   transition-colors ${searchBy === "name" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             <User className="h-3 w-3" />
           </button>
         </div>
-        <div className="flex-1 flex items-center gap-2 border border-border rounded-sm px-3">
+        <div className="flex-1 flex items-center gap-2 border border-border rounded-md px-3">
           <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <input
             value={searchQuery}
@@ -654,34 +654,28 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
             onKeyDown={(e) => e.key === "Enter" && fetchUsers(searchQuery.trim())}
             placeholder={searchBy === "email" ? t("au.phSearchEmail") : t("fr.searchByName")}
             className="flex-1 bg-transparent outline-none py-2 text-sm min-w-0"
-            style={{ fontFamily: "var(--font-body)" }}
           />
         </div>
         <div className="flex gap-2">
           <button onClick={() => fetchUsers(searchQuery.trim())} disabled={loading}
-            className="flex-1 sm:flex-none px-4 py-2 text-[10px] tracking-[0.15em] uppercase bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 rounded-sm"
-            style={{ fontFamily: "var(--font-heading)" }}>
+            className="flex-1 sm:flex-none px-4 py-2 text-[10px] bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 rounded-md">
             {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("common.search")}
           </button>
-          <button onClick={() => fetchUsers("", searchBy)} disabled={loading}
-            className="flex-1 sm:flex-none px-4 py-2 text-[10px] tracking-[0.15em] uppercase border border-border hover:border-primary transition-colors rounded-sm"
-            style={{ fontFamily: "var(--font-heading)" }}>
+          <Button variant="outline" size="sm" onClick={() => fetchUsers("", searchBy)} disabled={loading}
+            className="h-8 flex-1 sm:flex-none hover:border-primary text-xs">
             {t("dash.status.all")}
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Role Filter */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px] text-muted-foreground shrink-0">
           <Shield className="h-3 w-3 inline mr-1" />{t("au.filterByRole")}
         </span>
         <button
           onClick={() => { setRoleFilter(""); fetchUsers(searchQuery.trim(), searchBy, badgeFilter, ""); }}
-          className={`px-2.5 py-1 text-[9px] tracking-wider uppercase border rounded-sm transition-all ${
-            !roleFilter ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary hover:text-primary"
-          }`}
-          style={{ fontFamily: "var(--font-heading)" }}
+          className={chipCls(!roleFilter)}
         >
           {t("dash.status.all")}
         </button>
@@ -693,10 +687,9 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
               setRoleFilter(newFilter);
               fetchUsers(searchQuery.trim(), searchBy, badgeFilter, newFilter);
             }}
-            className={`px-2.5 py-1 text-[9px] tracking-wider uppercase border rounded-sm transition-all ${
+            className={`px-2.5 py-1 text-[11px]   border rounded-md transition-all ${
               roleFilter === r ? `${getRolePillClass(r)} font-medium` : "border-border text-muted-foreground hover:border-primary hover:text-primary"
             }`}
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             {getRoleIcon(r)} {getRoleLabel(r)}
           </button>
@@ -705,15 +698,12 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
 
       {/* Badge Filter */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px] text-muted-foreground shrink-0">
           <Award className="h-3 w-3 inline mr-1" />{t("au.filterByBadge")}
         </span>
         <button
           onClick={() => { setBadgeFilter(""); fetchUsers(searchQuery.trim(), searchBy, "", roleFilter); }}
-          className={`px-2.5 py-1 text-[9px] tracking-wider uppercase border rounded-sm transition-all ${
-            !badgeFilter ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary hover:text-primary"
-          }`}
-          style={{ fontFamily: "var(--font-heading)" }}
+          className={chipCls(!badgeFilter)}
         >
           {t("dash.status.all")}
         </button>
@@ -725,10 +715,9 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
               setBadgeFilter(newFilter);
               fetchUsers(searchQuery.trim(), searchBy, newFilter, roleFilter);
             }}
-            className={`px-2.5 py-1 text-[9px] tracking-wider uppercase border rounded-sm transition-all ${
+            className={`px-2.5 py-1 text-[11px]   border rounded-md transition-all ${
               badgeFilter === b ? `${getBadgeClass(b)} font-medium` : "border-border text-muted-foreground hover:border-primary hover:text-primary"
             }`}
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             {getBadgeIcon(b)} {getBadgeLabel(b)}
           </button>
@@ -740,7 +729,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
           Hidden on a lane where 20261103_0101 is not applied yet. */}
       {platformAvailable && (
         <div className="flex items-center gap-2 flex-wrap" data-testid="platform-filter">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground shrink-0">
             <Smartphone className="h-3 w-3 inline mr-1" />{t("au.filterByPlatform", "Filter by platform")}
           </span>
           {PLATFORM_TABS.map((p) => {
@@ -754,10 +743,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                   setPlatformFilter(p.key);
                   fetchUsers(searchQuery.trim(), searchBy, badgeFilter, roleFilter, { platform: p.key });
                 }}
-                className={`px-2.5 py-1 text-[9px] tracking-wider uppercase border rounded-sm transition-all ${
-                  platformFilter === p.key ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary hover:text-primary"
-                }`}
-                style={{ fontFamily: "var(--font-heading)" }}
+                className={chipCls(platformFilter === p.key)}
               >
                 {t(p.i18n, p.label)}{count !== null ? ` (${count.toLocaleString()})` : ""}
               </button>
@@ -768,16 +754,15 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
 
       {/* Bulk Action Bar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 border border-primary/30 bg-primary/5 p-3 rounded-sm">
-          <span className="text-[10px] tracking-[0.15em] uppercase text-primary font-medium shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="flex items-center gap-3 border border-primary/30 bg-primary/5 p-3 rounded-md">
+          <span className="text-[10px] text-primary font-medium shrink-0">
             <CheckSquare className="h-3.5 w-3.5 inline mr-1" />
             {selectedIds.size} {t("au.selected")}
           </span>
           <select
             value={bulkRole}
             onChange={(e) => setBulkRole(e.target.value)}
-            className="bg-transparent border border-border rounded-sm px-2 py-1.5 text-xs outline-none focus:border-primary"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="bg-transparent border border-border rounded-md px-2 py-1.5 text-xs outline-none focus:border-primary"
           >
             <option value="">{t("au.selectRole")}</option>
             {ALL_ROLES.filter((r) => r !== "user").map((r) => (
@@ -785,20 +770,17 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
             ))}
           </select>
           <button onClick={bulkAssignRole} disabled={!bulkRole || bulkLoading}
-            className="px-3 py-1.5 text-[10px] tracking-wider uppercase bg-primary text-primary-foreground hover:opacity-90 rounded-sm disabled:opacity-50 flex items-center gap-1"
-            style={{ fontFamily: "var(--font-heading)" }}>
+            className="px-3 py-1.5 text-[10px] bg-primary text-primary-foreground hover:opacity-90 rounded-md disabled:opacity-50 flex items-center gap-1">
             {bulkLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
             {t("au.assign")}
           </button>
-          <button onClick={bulkRemoveRole} disabled={!bulkRole || bulkRole === "user" || bulkLoading}
-            className="px-3 py-1.5 text-[10px] tracking-wider uppercase border border-destructive/40 text-destructive hover:bg-destructive/10 rounded-sm disabled:opacity-50 flex items-center gap-1"
-            style={{ fontFamily: "var(--font-heading)" }}>
+          <Button variant="outline" size="sm" onClick={bulkRemoveRole} disabled={!bulkRole || bulkRole === "user" || bulkLoading}
+            className="h-8 border-destructive/40 text-destructive hover:bg-destructive/10 gap-1 text-xs hover:text-destructive">
             {bulkLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <X className="h-3 w-3" />}
             {t("fr.remove")}
-          </button>
+          </Button>
           <button onClick={() => setSelectedIds(new Set())}
-            className="ml-auto text-[10px] text-muted-foreground hover:text-foreground transition-colors"
-            style={{ fontFamily: "var(--font-heading)" }}>
+            className="ml-auto text-[10px] text-muted-foreground hover:text-foreground transition-colors">
             {t("ast.clear")}
           </button>
         </div>
@@ -806,9 +788,9 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
 
       {/* Suspend Modal */}
       {suspendTarget && (
-        <div className="border border-destructive/40 bg-destructive/5 p-4 rounded-sm space-y-3">
+        <div className="border border-destructive/40 bg-destructive/5 p-4 rounded-md space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-destructive font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-destructive font-medium">
               {t("au.suspendLabel")} <MemberName userId={suspendTarget.id} name={suspendTarget.full_name || suspendTarget.email} />
             </span>
             <button onClick={() => setSuspendTarget(null)} className="text-muted-foreground hover:text-foreground"><XCircle className="h-4 w-4" /></button>
@@ -822,15 +804,14 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
             </label>
             {suspendType === "temporary" && (
               <input type="number" value={suspendDays} onChange={(e) => setSuspendDays(e.target.value)} min="1"
-                className="w-20 bg-transparent border border-border rounded-sm px-2 py-1 text-xs outline-none focus:border-primary" placeholder={t("au.phDays")} />
+                className="w-20 bg-transparent border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-primary" placeholder={t("au.phDays")} />
             )}
           </div>
           <div className="flex items-center gap-2">
             <input value={suspendReason} onChange={(e) => setSuspendReason(e.target.value)} placeholder={t("au.phReason")}
-              className="flex-1 bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary" />
+              className="flex-1 bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             <button onClick={suspendUser}
-              className="px-4 py-1.5 text-[10px] tracking-wider uppercase bg-destructive text-destructive-foreground hover:opacity-90 rounded-sm"
-              style={{ fontFamily: "var(--font-heading)" }}>
+              className="px-4 py-1.5 text-[10px] bg-destructive text-destructive-foreground hover:opacity-90 rounded-md">
               {t("common.confirm")}
             </button>
           </div>
@@ -839,21 +820,20 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
 
       {/* Edit Modal */}
       {editTarget && (
-        <div className="border border-border p-4 rounded-sm space-y-3">
+        <div className="border border-border p-4 rounded-md space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-primary font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-primary font-medium">
               {t("au.editLabel")} <MemberName userId={editTarget.id} name={editTarget.full_name || editTarget.email} />
             </span>
             <button onClick={() => setEditTarget(null)} className="text-muted-foreground hover:text-foreground"><XCircle className="h-4 w-4" /></button>
           </div>
           <div className="flex items-center gap-3">
             <input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder={t("auth.fullName")}
-              className="flex-1 bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary" />
+              className="flex-1 bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             <input value={editBio} onChange={(e) => setEditBio(e.target.value)} placeholder={t("ep.bio")}
-              className="flex-1 bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary" />
+              className="flex-1 bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             <button onClick={saveEdit}
-              className="px-4 py-1.5 text-[10px] tracking-wider uppercase bg-primary text-primary-foreground hover:opacity-90 rounded-sm"
-              style={{ fontFamily: "var(--font-heading)" }}>
+              className="px-4 py-1.5 text-[10px] bg-primary text-primary-foreground hover:opacity-90 rounded-md">
               {t("common.save")}
             </button>
           </div>
@@ -862,9 +842,9 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
 
       {/* Role Management Panel */}
       {roleTarget && (
-        <div className="border border-primary/30 bg-primary/5 p-4 rounded-sm space-y-4">
+        <div className="border border-primary/30 bg-primary/5 p-4 rounded-md space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-primary font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-primary font-medium">
               <Shield className="h-3.5 w-3.5 inline mr-1.5" />
               {t("au.manageRoles")} {roleTarget.full_name || roleTarget.email}
             </span>
@@ -877,7 +857,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
               return (
                 <div
                   key={role}
-                  className={`flex items-center gap-3 p-3 border rounded-sm transition-all ${
+                  className={`flex items-center gap-3 p-3 border rounded-md transition-all ${
                     has ? pillClass : "border-dashed border-muted-foreground/20 hover:border-primary/40"
                   }`}
                 >
@@ -885,10 +865,10 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                     <span className="text-lg leading-none">{getRoleIcon(role) || "👤"}</span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold truncate" style={{ fontFamily: "var(--font-heading)" }}>
+                    <p className="text-xs font-semibold truncate">
                       {getRoleLabel(role)}
                     </p>
-                    <p className="text-[9px] text-muted-foreground">
+                    <p className="text-[11px] text-muted-foreground">
                       {has ? "✓ Assigned" : "Not assigned"}
                     </p>
                   </div>
@@ -903,7 +883,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                       }
                     }}
                     disabled={actionLoading === roleTarget.id || (role === "user" && has)}
-                    className={`shrink-0 p-1.5 rounded-sm transition-all ${
+                    className={`shrink-0 p-1.5 rounded-md transition-all ${
                       has ? "bg-destructive/10 text-destructive hover:bg-destructive/20" : "bg-primary/10 text-primary hover:bg-primary/20"
                     } disabled:opacity-30`}
                     title={has ? `Remove ${getRoleLabel(role)}` : `Add ${getRoleLabel(role)}`}
@@ -922,9 +902,9 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
 
       {/* Badge Management Panel */}
       {badgeTarget && (
-        <div className="border border-amber-500/30 bg-amber-500/5 p-4 rounded-sm space-y-4">
+        <div className="border border-amber-500/30 bg-amber-500/5 p-4 rounded-md space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-amber-600 font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-amber-600 font-medium">
               <Award className="h-3.5 w-3.5 inline mr-1.5" />
               Manage Badges: {badgeTarget.full_name || badgeTarget.email}
             </span>
@@ -936,7 +916,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
               return (
                 <div
                   key={badge}
-                  className={`flex items-center gap-3 p-3 border rounded-sm transition-all ${
+                  className={`flex items-center gap-3 p-3 border rounded-md transition-all ${
                     has ? getBadgeClass(badge) : "border-dashed border-muted-foreground/20 hover:border-amber-500/40"
                   }`}
                 >
@@ -945,10 +925,10 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                     <div className={`w-6 h-1.5 rounded-full ${getBadgeRibbonClass(badge)}`} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold truncate" style={{ fontFamily: "var(--font-heading)" }}>
+                    <p className="text-xs font-semibold truncate">
                       {getBadgeLabel(badge)}
                     </p>
-                    <p className="text-[9px] text-muted-foreground">
+                    <p className="text-[11px] text-muted-foreground">
                       {has ? "✓ Assigned" : "Not assigned"}
                     </p>
                   </div>
@@ -958,7 +938,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                       else assignBadge(badgeTarget.id, badge);
                     }}
                     disabled={actionLoading === badgeTarget.id}
-                    className={`shrink-0 p-1.5 rounded-sm transition-all ${
+                    className={`shrink-0 p-1.5 rounded-md transition-all ${
                       has ? "bg-destructive/10 text-destructive hover:bg-destructive/20" : "bg-amber-500/10 text-amber-600 hover:bg-amber-500/20"
                     } disabled:opacity-30`}
                     title={has ? `Remove ${getBadgeLabel(badge)}` : `Add ${getBadgeLabel(badge)}`}
@@ -978,13 +958,13 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
       {/* User List */}
       {users.length > 0 && (
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[9px] tracking-[0.3em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-2">
             <button onClick={selectAll} className="hover:text-primary transition-colors" title="Select all">
               {selectedIds.size === users.length && users.length > 0 ? <CheckSquare className="h-3.5 w-3.5" /> : <Square className="h-3.5 w-3.5" />}
             </button>
             {users.length} user{users.length !== 1 ? "s" : ""} {badgeFilter ? `with ${getBadgeLabel(badgeFilter)} badge` : "found"}
           </div>
-          <div className="border border-border rounded-sm overflow-hidden divide-y divide-border">
+          <div className="border border-border rounded-md overflow-hidden divide-y divide-border">
             {users.map((u) => (
               <div key={u.id} data-member-id={u.id} className={`px-3 py-2.5 hover:bg-muted/30 transition-colors group ${u.is_suspended ? "opacity-60 bg-destructive/5" : ""} ${selectedIds.has(u.id) ? "bg-primary/5" : ""}`}>
                 <div className="flex items-start gap-2.5">
@@ -1004,13 +984,12 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                   {/* Name + Email */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>
+                      <span className="text-sm font-medium truncate">
                         {u.full_name || "No Name"}
                       </span>
                       <AutoBadge userId={u.id} only="verified" />
                       {u.is_suspended && (
-                        <span className="text-[8px] px-1.5 py-0.5 bg-destructive/10 text-destructive border border-destructive/30 rounded-sm uppercase tracking-wider shrink-0"
-                          style={{ fontFamily: "var(--font-heading)" }}>
+                        <span className="text-[10px] px-1.5 py-0.5 bg-destructive/10 text-destructive border border-destructive/30 rounded-md shrink-0">
                           {u.suspended_until ? `Until ${new Date(u.suspended_until).toLocaleDateString()}` : "Permanent"}
                         </span>
                       )}
@@ -1034,7 +1013,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                         </span>
                       )}
                       {u.last_platform ? (
-                        <span className="text-[8px] px-1.5 py-0.5 border border-border rounded-sm uppercase tracking-wider text-muted-foreground shrink-0 flex items-center gap-1">
+                        <span className="text-[10px] px-1.5 py-0.5 border border-border rounded-md text-muted-foreground shrink-0 flex items-center gap-1">
                           {u.last_platform === "app" ? <Smartphone className="h-2.5 w-2.5" /> : <Globe className="h-2.5 w-2.5" />}
                           {u.last_platform === "app" ? "App" : "Website"}
                         </span>
@@ -1046,7 +1025,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                            fill it from, so it says so — never a guessed App
                            or Website. */
                         <span
-                          className="text-[8px] px-1.5 py-0.5 border border-border/60 rounded-sm uppercase tracking-wider text-muted-foreground/50 shrink-0"
+                          className="text-[10px] px-1.5 py-0.5 border border-border/60 rounded-md text-muted-foreground/50 shrink-0"
                           title="No app or website session recorded for this member yet"
                           data-testid="platform-unknown"
                         >
@@ -1058,12 +1037,12 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                     {/* Roles + Badges */}
                     <div className="flex gap-1 flex-wrap mt-1.5">
                       {u.badges.map((b) => (
-                        <span key={b} className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider ${getBadgeClass(b)}`}>
+                        <span key={b} className={`text-[10px] px-1.5 py-0.5 border rounded-md   ${getBadgeClass(b)}`}>
                           {getBadgeIcon(b)} {getBadgeLabel(b)}
                         </span>
                       ))}
                       {u.roles.map((r) => (
-                        <span key={r} className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider ${getRolePillClass(r)}`}>
+                        <span key={r} className={`text-[10px] px-1.5 py-0.5 border rounded-md   ${getRolePillClass(r)}`}>
                           {getRoleIcon(r)} {getRoleLabel(r)}
                         </span>
                       ))}
@@ -1071,10 +1050,10 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
 
                     {/* Actions */}
                     <div className="flex items-center gap-0.5 mt-2 md:mt-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => setRoleTarget(u)} className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10" title="Manage Roles" disabled={actionLoading === u.id}>
+                      <button onClick={() => setRoleTarget(u)} className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10" title="Manage Roles" disabled={actionLoading === u.id}>
                         <Shield className="h-3.5 w-3.5" />
                       </button>
-                      <button onClick={() => setBadgeTarget(u)} className="p-1.5 hover:text-amber-600 transition-colors rounded-sm hover:bg-amber-500/10" title="Manage Badges" disabled={actionLoading === u.id}>
+                      <button onClick={() => setBadgeTarget(u)} className="p-1.5 hover:text-amber-600 transition-colors rounded-md hover:bg-amber-500/10" title="Manage Badges" disabled={actionLoading === u.id}>
                         <Award className="h-3.5 w-3.5" />
                       </button>
                       {/*
@@ -1087,23 +1066,23 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                         nothing to open.
                       */}
                       {memberPath(handles.get(u.id)) && (
-                        <a href={memberPath(handles.get(u.id))!} target="_blank" rel="noopener noreferrer" className="p-1.5 hover:text-blue-600 transition-colors rounded-sm hover:bg-blue-500/10" title="View Profile">
+                        <a href={memberPath(handles.get(u.id))!} target="_blank" rel="noopener noreferrer" className="p-1.5 hover:text-blue-600 transition-colors rounded-md hover:bg-blue-500/10" title="View Profile">
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       )}
-                      <button onClick={() => { setEditTarget(u); setEditName(u.full_name || ""); setEditBio(u.bio || ""); }} className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10" title="Edit" disabled={actionLoading === u.id}>
+                      <button onClick={() => { setEditTarget(u); setEditName(u.full_name || ""); setEditBio(u.bio || ""); }} className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10" title="Edit" disabled={actionLoading === u.id}>
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
                       {u.is_suspended ? (
-                        <button onClick={() => revokeSuspension(u.id)} className="flex items-center gap-1 px-2 py-1 text-[9px] tracking-wider uppercase bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors rounded-sm" title="Revoke Suspension" disabled={actionLoading === u.id}>
+                        <Button variant="outline" size="sm" onClick={() => revokeSuspension(u.id)} className="h-8 gap-1 bg-primary/10 text-primary border-primary/30 text-xs hover:text-primary" title="Revoke Suspension" disabled={actionLoading === u.id}>
                           <ShieldCheck className="h-3.5 w-3.5" /> Revoke
-                        </button>
+                        </Button>
                       ) : (
-                        <button onClick={() => setSuspendTarget(u)} className="flex items-center gap-1 px-2 py-1 text-[9px] tracking-wider uppercase hover:bg-destructive/10 hover:text-destructive transition-colors rounded-sm" title="Suspend" disabled={actionLoading === u.id}>
+                        <button onClick={() => setSuspendTarget(u)} className="flex items-center gap-1 px-2 py-1 text-[11px] hover:bg-destructive/10 hover:text-destructive transition-colors rounded-md" title="Suspend" disabled={actionLoading === u.id}>
                           <Ban className="h-3.5 w-3.5" /> Suspend
                         </button>
                       )}
-                      <button onClick={() => deleteUser(u)} className="p-1.5 hover:text-destructive transition-colors rounded-sm hover:bg-destructive/10" title="Delete" disabled={actionLoading === u.id}>
+                      <button onClick={() => deleteUser(u)} className="p-1.5 hover:text-destructive transition-colors rounded-md hover:bg-destructive/10" title="Delete" disabled={actionLoading === u.id}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -1136,36 +1115,36 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
 
         return (
           <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-border">
-            <p className="text-[10px] tracking-wider uppercase text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-[10px] text-muted-foreground">
               Page {page + 1} of {pageCount} — {totalCount.toLocaleString()} members
             </p>
             <div className="flex items-center gap-1">
-              <button onClick={() => goTo(page - 1)} disabled={page === 0 || loading}
-                className="px-2 py-1 text-[10px] tracking-wider uppercase border border-border rounded-sm hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              <Button variant="outline" size="sm" onClick={() => goTo(page - 1)} disabled={page === 0 || loading}
+                className="h-8 text-xs">
                 Prev
-              </button>
+              </Button>
               {numbers[0] > 0 && (
                 <>
-                  <button onClick={() => goTo(0)} className="px-2 py-1 text-[10px] border border-border rounded-sm hover:bg-primary/10 transition-colors">1</button>
+                  <Button variant="outline" size="sm" onClick={() => goTo(0)} className="h-8 text-xs">1</Button>
                   {numbers[0] > 1 && <span className="px-1 text-[10px] text-muted-foreground">…</span>}
                 </>
               )}
               {numbers.map((p) => (
                 <button key={p} onClick={() => goTo(p)} disabled={loading}
-                  className={`px-2 py-1 text-[10px] border rounded-sm transition-colors ${p === page ? "bg-primary/15 border-primary/40 text-primary font-medium" : "border-border hover:bg-primary/10"}`}>
+                  className={chipCls(p === page)}>
                   {p + 1}
                 </button>
               ))}
               {numbers[numbers.length - 1] < pageCount - 1 && (
                 <>
                   {numbers[numbers.length - 1] < pageCount - 2 && <span className="px-1 text-[10px] text-muted-foreground">…</span>}
-                  <button onClick={() => goTo(pageCount - 1)} className="px-2 py-1 text-[10px] border border-border rounded-sm hover:bg-primary/10 transition-colors">{pageCount}</button>
+                  <Button variant="outline" size="sm" onClick={() => goTo(pageCount - 1)} className="h-8 text-xs">{pageCount}</Button>
                 </>
               )}
-              <button onClick={() => goTo(page + 1)} disabled={page >= pageCount - 1 || loading}
-                className="px-2 py-1 text-[10px] tracking-wider uppercase border border-border rounded-sm hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              <Button variant="outline" size="sm" onClick={() => goTo(page + 1)} disabled={page >= pageCount - 1 || loading}
+                className="h-8 text-xs">
                 Next
-              </button>
+              </Button>
             </div>
           </div>
         );
@@ -1173,15 +1152,15 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
 
       {/* One page, but say how many there are — silence is what caused this bug. */}
       {users.length > 0 && totalCount > 0 && totalCount <= USERS_PAGE_SIZE && (
-        <p className="text-[10px] tracking-wider uppercase text-muted-foreground mt-4 pt-3 border-t border-border" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-[10px] text-muted-foreground mt-4 pt-3 border-t border-border">
           {totalCount.toLocaleString()} member{totalCount === 1 ? "" : "s"}
         </p>
       )}
 
       {users.length === 0 && !loading && (
-        <div className="text-center py-12 border border-dashed border-border rounded-sm">
+        <div className="text-center py-12 border border-dashed border-border rounded-md">
           <Search className="h-5 w-5 text-muted-foreground mx-auto mb-2" />
-          <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>Search by email or name, or click "All" to browse.</p>
+          <p className="text-xs text-muted-foreground">Search by email or name, or click "All" to browse.</p>
         </div>
       )}
       <ConfirmDialog {...dialogProps} />

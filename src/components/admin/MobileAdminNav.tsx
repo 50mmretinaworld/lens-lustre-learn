@@ -95,7 +95,7 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
           {/* Center: Title / Breadcrumb */}
           <div className="flex-1 min-w-0">
             {showMenu ? (
-              <h1 className="text-base font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+              <h1 className="text-base font-semibold">
                 {t("msheet.admin")} {t("adm.panel")}
               </h1>
             ) : (
@@ -103,12 +103,11 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
                 <button
                   onClick={handleBackToMenu}
                   className="text-xs text-muted-foreground hover:text-primary transition-colors"
-                  style={{ fontFamily: "var(--font-heading)" }}
                 >
                   {t("msheet.admin")}
                 </button>
                 <ChevronRight className="h-3 w-3 text-muted-foreground/40 shrink-0" />
-                <span className="text-xs text-primary font-medium truncate" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-xs text-primary font-medium truncate">
                   {currentItem ? t("adm.nav." + currentItem.key, currentItem.label) : null}
                 </span>
               </div>
@@ -127,7 +126,7 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
           <div className="relative shrink-0">
             <Bell className="h-5 w-5 text-muted-foreground" />
             {unresolvedTicketCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-destructive text-destructive-foreground text-[8px] font-bold rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-0.5">
+              <span className="absolute -top-1.5 -right-1.5 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-0.5">
                 {unresolvedTicketCount}
               </span>
             )}
@@ -153,7 +152,6 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
                     onChange={e => setSearchQuery(e.target.value)}
                     placeholder={t("adm.searchSections")}
                     className="w-full pl-9 pr-3 py-2.5 text-sm bg-muted/30 border border-border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary/40"
-                    style={{ fontFamily: "var(--font-body)" }}
                   />
                 </div>
                 {searchQuery.trim() && (
@@ -166,7 +164,7 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
                       >
                         <item.Icon className="h-4 w-4 text-muted-foreground shrink-0" />
                         <span className="text-sm text-foreground">{t("adm.nav." + item.key, item.label)}</span>
-                        <span className="ml-auto text-[9px] text-muted-foreground/40 uppercase tracking-wider">{gl(item.group)}</span>
+                        <span className="ml-auto text-[11px] text-muted-foreground/40">{gl(item.group)}</span>
                       </button>
                     )) : (
                       <p className="text-center text-sm text-muted-foreground py-6">{t("adm.noSections")}</p>
@@ -188,8 +186,8 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
               { label: t("adm.stat.tickets"), value: stats.tickets, color: stats.tickets > 0 ? "text-destructive" : "text-primary" },
             ].map((stat, i) => (
               <div key={stat.label} className={`flex-1 text-center py-2 ${i > 0 ? "border-l border-border/50" : ""}`}>
-                <div className={`text-sm font-semibold ${stat.color}`} style={{ fontFamily: "var(--font-heading)" }}>{stat.value}</div>
-                <div className="text-[7px] tracking-[0.15em] uppercase text-muted-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>{stat.label}</div>
+                <div className={`text-sm font-semibold ${stat.color}`}>{stat.value}</div>
+                <div className="text-[10px] text-muted-foreground/60">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -203,8 +201,7 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
             {tabGroups.map(group => (
               <div key={group.label}>
                 <h4
-                  className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground/50 px-1 mb-2"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="text-[10px] text-muted-foreground/50 px-1 mb-2"
                 >
                   {gl(group.label)}
                 </h4>
@@ -223,13 +220,12 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
                       >
                         <Icon className="h-6 w-6" />
                         <span
-                          className="text-[9px] tracking-wider uppercase text-center leading-tight"
-                          style={{ fontFamily: "var(--font-heading)" }}
+                          className="text-[11px] text-center leading-tight"
                         >
                           {t("adm.nav." + key, label)}
                         </span>
                         {key === "support_tickets" && unresolvedTicketCount > 0 && (
-                          <span className="absolute top-1.5 right-1.5 bg-destructive text-destructive-foreground text-[7px] font-bold rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-0.5">
+                          <span className="absolute top-1.5 right-1.5 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-0.5">
                             {unresolvedTicketCount}
                           </span>
                         )}
@@ -246,7 +242,7 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
               className="w-full flex items-center gap-3 p-4 rounded-xl border border-border/30 bg-card/50 text-muted-foreground hover:text-primary hover:border-primary/30 transition-all active:scale-[0.98]"
             >
               <Home className="h-5 w-5" />
-              <span className="text-sm" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-sm">
                 Back to Site
               </span>
             </button>

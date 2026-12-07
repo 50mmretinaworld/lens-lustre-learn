@@ -96,7 +96,7 @@ const cacheDurations: { value: string; label: string }[] = [
 
 const headingFont = { fontFamily: "var(--font-heading)" } as const;
 const bodyFont = { fontFamily: "var(--font-body)" } as const;
-const labelClass = "block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2";
+const labelClass = "block text-[10px]   text-muted-foreground mb-2";
 const inputClass = "w-full bg-transparent border-b border-border focus:border-primary outline-none py-2.5 text-sm transition-colors duration-500";
 
 /**
@@ -206,23 +206,23 @@ export default function AdminPerformance({ user }: { user: User | null }) {
     <div>
       <div className="flex items-center gap-3 mb-8">
         <Zap className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-light" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="text-lg font-light">
           Performance <em className="italic text-primary">Optimization</em>
         </h2>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="bg-card border border-border mb-8">
-          <TabsTrigger value="lazyload" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="lazyload" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <Image className="h-3.5 w-3.5 mr-1.5" /> Lazy Load
           </TabsTrigger>
-          <TabsTrigger value="minify" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="minify" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <FileCode className="h-3.5 w-3.5 mr-1.5" /> Minify Assets
           </TabsTrigger>
-          <TabsTrigger value="cache" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="cache" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <Database className="h-3.5 w-3.5 mr-1.5" /> Cache Controls
           </TabsTrigger>
-          <TabsTrigger value="cdn" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="cdn" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <Globe2 className="h-3.5 w-3.5 mr-1.5" /> CDN Toggle
           </TabsTrigger>
         </TabsList>
@@ -256,7 +256,7 @@ export default function AdminPerformance({ user }: { user: User | null }) {
             </div>
 
             <div className="px-4 pt-4">
-              <button onClick={() => saveSetting("perf_lazyload", lazyLoad)} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+              <button onClick={() => saveSetting("perf_lazyload", lazyLoad)} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Lazy Load Settings
               </button>
             </div>
@@ -295,7 +295,7 @@ export default function AdminPerformance({ user }: { user: User | null }) {
             </div>
 
             <div className="px-4 pt-4">
-              <button onClick={() => saveSetting("perf_minify", minify)} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+              <button onClick={() => saveSetting("perf_minify", minify)} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Minify Settings
               </button>
             </div>
@@ -342,7 +342,7 @@ export default function AdminPerformance({ user }: { user: User | null }) {
               <Toggle checked={cache.cache_busting_enabled} onChange={() => setCache((p) => ({ ...p, cache_busting_enabled: !p.cache_busting_enabled }))} label="Cache Busting" description="Append hash to file names to invalidate cache on deploy" />
             </div>
 
-            <button onClick={() => saveSetting("perf_cache", cache)} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50 mt-2" style={headingFont}>
+            <button onClick={() => saveSetting("perf_cache", cache)} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50 mt-2" style={headingFont}>
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Cache Settings
             </button>
           </div>
@@ -392,12 +392,12 @@ export default function AdminPerformance({ user }: { user: User | null }) {
               </div>
             )}
 
-            <button onClick={() => saveSetting("perf_cdn", cdn)} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50 mt-2" style={headingFont}>
+            <button onClick={() => saveSetting("perf_cdn", cdn)} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50 mt-2" style={headingFont}>
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save CDN Settings
             </button>
           </div>
 
-          <div className="border border-border/50 rounded-sm px-5 py-4 bg-muted/20 mt-4">
+          <div className="border border-border/50 rounded-md px-5 py-4 bg-muted/20 mt-4">
             <p className="text-[11px] text-muted-foreground leading-relaxed" style={bodyFont}>
               <strong className="text-foreground">Note:</strong> CDN configuration requires DNS setup with your domain provider. After enabling, point your domain's CNAME to the CDN provider's endpoint. Changes may take up to 24 hours to fully propagate.
             </p>

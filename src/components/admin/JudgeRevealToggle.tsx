@@ -6,6 +6,8 @@ import { Eye, EyeOff, ShieldAlert } from "lucide-react";
 import { useJudgeReveal, setJudgeReveal } from "@/lib/judgeAnonymizer";
 import { useUserRoles } from "@/hooks/profile/useUserRoles";
 import { useAuth } from "@/hooks/core/useAuth";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const JudgeRevealToggle = () => {
   const { user } = useAuth();
@@ -15,15 +17,10 @@ const JudgeRevealToggle = () => {
   if (!hasRole("admin")) return null;
 
   return (
-    <button
+    <Button variant="outline" size="sm"
       type="button"
       onClick={() => setJudgeReveal(!reveal, user?.id)}
-      className={`inline-flex items-center gap-1.5 px-2 py-1 border text-[9px] tracking-[0.15em] uppercase transition-colors ${
-        reveal
-          ? "border-destructive/40 bg-destructive/5 text-destructive hover:bg-destructive/10"
-          : "border-border bg-transparent text-muted-foreground hover:border-primary/40 hover:text-primary"
-      }`}
-      style={{ fontFamily: "var(--font-heading)" }}
+      className={cn("h-7 gap-1.5 px-2 text-xs", reveal ? "border-destructive/40 bg-destructive/5 text-destructive hover:bg-destructive/10 hover:text-destructive" : "text-muted-foreground hover:border-primary/40 hover:text-primary")}
       title={reveal ? "Identities visible — click to anonymize" : "Identities anonymized — click to reveal (audited)"}
     >
       {reveal ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
@@ -34,7 +31,7 @@ const JudgeRevealToggle = () => {
       ) : (
         <span>Anonymized</span>
       )}
-    </button>
+    </Button>
   );
 };
 

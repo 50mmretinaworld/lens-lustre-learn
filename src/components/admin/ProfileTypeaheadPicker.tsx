@@ -78,14 +78,13 @@ export default function ProfileTypeaheadPicker({ value, onChange, label = "Link 
   return (
     <div className="relative">
       <label
-        className="block text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5"
-        style={{ fontFamily: "var(--font-heading)" }}
+        className="block text-[10px] text-muted-foreground mb-1.5"
       >
         {label}
       </label>
 
       {selected ? (
-        <div className="flex items-center gap-3 border border-primary/40 bg-primary/5 rounded-sm px-3 py-2">
+        <div className="flex items-center gap-3 border border-primary/40 bg-primary/5 rounded-md px-3 py-2">
           {selected.avatar_url ? (
             <img referrerPolicy="no-referrer" src={selected.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" />
           ) : (
@@ -94,7 +93,7 @@ export default function ProfileTypeaheadPicker({ value, onChange, label = "Link 
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1 text-sm" style={{ fontFamily: "var(--font-body)" }}>
+            <div className="flex items-center gap-1 text-sm">
               <span className="truncate">{selected.full_name || "Unnamed"}</span>
               <AutoBadge userId={selected.id} only="verified" />
             </div>
@@ -112,10 +111,10 @@ export default function ProfileTypeaheadPicker({ value, onChange, label = "Link 
             onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
             onFocus={() => setOpen(true)}
             placeholder="Search by name or email…"
-            className="w-full h-9 border border-input bg-background pl-8 pr-3 text-sm rounded-sm focus:ring-1 focus:ring-ring"
+            className="w-full h-9 border border-input bg-background pl-8 pr-3 text-sm rounded-md focus:ring-1 focus:ring-ring"
           />
           {open && (results.length > 0 || loading || query.length >= 2) && (
-            <div className="absolute z-20 top-full left-0 right-0 mt-1 border border-border bg-popover rounded-sm shadow-lg max-h-72 overflow-y-auto">
+            <div className="absolute z-20 top-full left-0 right-0 mt-1 border border-border bg-popover rounded-md shadow-lg max-h-72 overflow-y-auto">
               {loading && <div className="px-3 py-2 text-xs text-muted-foreground">Searching…</div>}
               {!loading && results.length === 0 && query.length >= 2 && (
                 <div className="px-3 py-2 text-xs text-muted-foreground">No profiles match "{query}"</div>

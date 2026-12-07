@@ -5,6 +5,7 @@ import { Loader2, Save, LayoutDashboard } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import type { User } from "@supabase/supabase-js";
 import type { Json } from "@/integrations/supabase/types";
+import { Button } from "@/components/ui/button";
 
 const headingFont = { fontFamily: "var(--font-heading)" } as const;
 const bodyFont = { fontFamily: "var(--font-body)" } as const;
@@ -78,10 +79,10 @@ export default function SidebarSectionsPanel({ user }: Props) {
 
   return (
     <>
-      <div className="border border-border rounded-sm mt-8">
+      <div className="border border-border rounded-md mt-8">
         <div className="px-5 py-4 border-b border-border flex items-center gap-2">
           <LayoutDashboard className="h-4 w-4 text-primary" />
-          <h3 className="text-xs tracking-[0.15em] uppercase font-semibold" style={headingFont}>Right column sections</h3>
+          <h3 className="text-xs font-semibold" style={headingFont}>Right column sections</h3>
         </div>
         <div className="p-5 space-y-4">
           <p className="text-[11px] text-muted-foreground leading-relaxed" style={bodyFont}>
@@ -96,10 +97,10 @@ export default function SidebarSectionsPanel({ user }: Props) {
         </div>
       </div>
 
-      <div className="border border-border rounded-sm mt-6">
+      <div className="border border-border rounded-md mt-6">
         <div className="px-5 py-4 border-b border-border flex items-center gap-2">
           <LayoutDashboard className="h-4 w-4 text-primary" />
-          <h3 className="text-xs tracking-[0.15em] uppercase font-semibold" style={headingFont}>Left column sections</h3>
+          <h3 className="text-xs font-semibold" style={headingFont}>Left column sections</h3>
         </div>
         <div className="p-5 space-y-4">
           <p className="text-[11px] text-muted-foreground leading-relaxed" style={bodyFont}>
@@ -115,12 +116,12 @@ export default function SidebarSectionsPanel({ user }: Props) {
       </div>
 
       <div className="flex items-center gap-3 mt-4">
-        <button onClick={saveSidebarSections} disabled={savingSidebar}
-          className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase px-5 py-2.5 border border-primary bg-primary/10 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
+        <Button variant="outline" onClick={saveSidebarSections} disabled={savingSidebar}
+          className="gap-2 border-primary bg-primary/10 text-primary text-sm hover:text-primary"
           style={headingFont}>
           {savingSidebar ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
           Save Sidebar Settings
-        </button>
+        </Button>
       </div>
     </>
   );

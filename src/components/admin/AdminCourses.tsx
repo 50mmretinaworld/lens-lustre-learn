@@ -8,6 +8,8 @@ import AutoBadge from "@/components/AutoBadge";
 import { toast } from "@/hooks/core/use-toast";
 import { Plus, Pencil, Trash2, Eye, BookOpen, Star, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const LABEL_OPTIONS = ["Filling Up 1st", "Few Seats Left", "Early Bird Offer", "Most Demand"] as const;
 
@@ -141,24 +143,23 @@ const AdminCourses = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px] text-muted-foreground">
           {courses.length} course{courses.length !== 1 ? "s" : ""}
         </span>
         <button onClick={() => navigate("/courses/new")}
-          className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-sm"
-          style={{ fontFamily: "var(--font-heading)" }}>
+          className="inline-flex items-center gap-1.5 text-[10px] px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-md">
           <Plus className="h-3 w-3" /> New Course
         </button>
       </div>
 
       {courses.length > 0 ? (
-        <div className="border border-border rounded-sm overflow-hidden divide-y divide-border">
+        <div className="border border-border rounded-md overflow-hidden divide-y divide-border">
           {courses.map((c) => (
             <div key={c.id} className="px-3 py-3 hover:bg-muted/30 transition-colors group">
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => toggleFeatured(c.id, c.is_featured)}
-                  className={`p-1 rounded-sm transition-colors shrink-0 ${c.is_featured ? "text-yellow-500" : "text-muted-foreground/30 hover:text-yellow-500/60"}`}
+                  className={`p-1 rounded-md transition-colors shrink-0 ${c.is_featured ? "text-yellow-500" : "text-muted-foreground/30 hover:text-yellow-500/60"}`}
                   title={c.is_featured ? "Remove from featured" : "Mark as featured"}
                 >
                   <Star className="h-4 w-4" fill={c.is_featured ? "currentColor" : "none"} />
@@ -166,15 +167,15 @@ const AdminCourses = () => {
                 <BookOpen className="h-4 w-4 text-muted-foreground shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>{c.title}</span>
-                    <span className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider shrink-0 ${statusStyle(c.status)}`}>
+                    <span className="text-sm font-medium truncate">{c.title}</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 border rounded-md   shrink-0 ${statusStyle(c.status)}`}>
                       {c.status}
                     </span>
                     {c.is_featured && (
-                      <span className="text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider shrink-0 bg-yellow-500/15 text-yellow-500 border-yellow-500/30">Featured</span>
+                      <span className="text-[10px] px-1.5 py-0.5 border rounded-md shrink-0 bg-yellow-500/15 text-yellow-500 border-yellow-500/30">Featured</span>
                     )}
                     {c.labels.map((label) => (
-                      <span key={label} className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider shrink-0 ${labelColor(label)}`}>{label}</span>
+                      <span key={label} className={`text-[10px] px-1.5 py-0.5 border rounded-md   shrink-0 ${labelColor(label)}`}>{label}</span>
                     ))}
                   </div>
                   <div className="flex items-center gap-3 mt-0.5 text-[10px] text-muted-foreground">
@@ -193,19 +194,18 @@ const AdminCourses = () => {
                 </div>
                 <div className="flex items-center gap-1">
                   <select value={c.status} onChange={(e) => updateStatus(c.id, e.target.value)}
-                    className="text-[9px] tracking-wider uppercase px-2 py-1 border border-border bg-transparent outline-none cursor-pointer rounded-sm"
-                    style={{ fontFamily: "var(--font-heading)" }}>
+                    className="text-[11px] px-2 py-1 border border-border bg-transparent outline-none cursor-pointer rounded-md">
                     <option value="draft">Draft</option>
                     <option value="published">Published</option>
                     <option value="archived">Archived</option>
                   </select>
                 </div>
                 <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button onClick={() => navigate(`/courses/${c.slug}`)} className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10" title="View"><Eye className="h-3.5 w-3.5" /></button>
-                  <button onClick={() => navigate(`/courses/edit/${c.id}`)} className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10" title="Edit"><Pencil className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => navigate(`/courses/${c.slug}`)} className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10" title="View"><Eye className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => navigate(`/courses/edit/${c.id}`)} className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10" title="Edit"><Pencil className="h-3.5 w-3.5" /></button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <button className="p-1.5 hover:text-destructive transition-colors rounded-sm hover:bg-destructive/10" title="Archive"><Trash2 className="h-3.5 w-3.5" /></button>
+                      <button className="p-1.5 hover:text-destructive transition-colors rounded-md hover:bg-destructive/10" title="Archive"><Trash2 className="h-3.5 w-3.5" /></button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
@@ -226,10 +226,7 @@ const AdminCourses = () => {
                   <button
                     key={label}
                     onClick={() => toggleLabel(c.id, label, c.labels)}
-                    className={`text-[8px] tracking-[0.1em] uppercase px-2 py-1 border rounded-sm transition-all ${
-                      c.labels.includes(label) ? labelColor(label) : "border-border/50 text-muted-foreground/40 hover:text-muted-foreground hover:border-border"
-                    }`}
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className={cn(chipCls(c.labels.includes(label)), c.labels.includes(label) && labelColor(label))}
                   >
                     {label}
                   </button>
@@ -239,7 +236,7 @@ const AdminCourses = () => {
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 border border-dashed border-border rounded-sm">
+        <div className="text-center py-12 border border-dashed border-border rounded-md">
           <BookOpen className="h-5 w-5 text-muted-foreground mx-auto mb-2" />
           <p className="text-xs text-muted-foreground">No courses yet</p>
         </div>

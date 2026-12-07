@@ -17,6 +17,9 @@ import {
 import type { User } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
+import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const FILE = "src/components/admin/AdminGallery.tsx";
 
@@ -461,9 +464,9 @@ const AdminGallery = ({ user }: { user: User | null }) => {
   return (
     <div className="space-y-4">
       {/* Layout Selector */}
-      <div className="border border-border rounded-sm p-3">
+      <div className="border border-border rounded-md p-3">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={headingFont}>
+          <span className="text-[11px] text-muted-foreground" style={headingFont}>
             Home page layout {layoutSaving && <Loader2 className="inline h-3 w-3 animate-spin ml-1" />}
           </span>
         </div>
@@ -475,15 +478,15 @@ const AdminGallery = ({ user }: { user: User | null }) => {
               <button
                 key={opt.value}
                 onClick={() => saveLayout(opt.value)}
-                className={`flex flex-col items-center gap-1.5 p-3 border rounded-sm transition-all ${
+                className={`flex flex-col items-center gap-1.5 p-3 border rounded-md transition-all ${
                   isActive
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"
                 }`}
               >
                 <Icon className="h-5 w-5" />
-                <span className="text-[9px] tracking-[0.15em] uppercase" style={headingFont}>{opt.label}</span>
-                <span className="text-[8px] text-muted-foreground" style={bodyFont}>{opt.desc}</span>
+                <span className="text-[11px]" style={headingFont}>{opt.label}</span>
+                <span className="text-[10px] text-muted-foreground" style={bodyFont}>{opt.desc}</span>
               </button>
             );
           })}
@@ -494,31 +497,31 @@ const AdminGallery = ({ user }: { user: User | null }) => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={headingFont}>
+            <span className="text-[11px] text-muted-foreground" style={headingFont}>
               {images.length} total · {activeCount}/{MAX_ACTIVE} active
             </span>
             {activeCount >= MAX_ACTIVE && (
-              <span className="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 bg-destructive/10 text-destructive border border-destructive/20 rounded-sm">
+              <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 bg-destructive/10 text-destructive border border-destructive/20 rounded-md">
                 <AlertTriangle className="h-3 w-3" /> Limit reached
               </span>
             )}
             {missingThumbCount > 0 && (
-              <button
+              <Button variant="outline" size="sm"
                 onClick={generateMissingThumbnails}
                 disabled={generatingThumbs}
-                className="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 bg-amber-500/10 text-amber-600 border border-amber-500/20 rounded-sm hover:bg-amber-500/20 transition-colors"
+                className="h-8 gap-1 bg-amber-500/10 text-amber-600 border-amber-500/20 hover:bg-amber-500/20 text-xs hover:text-amber-600"
                 style={headingFont}
               >
                 {generatingThumbs ? <Loader2 className="h-3 w-3 animate-spin" /> : <ImageIcon className="h-3 w-3" />}
                 {generatingThumbs ? "Generating…" : `${missingThumbCount} missing thumbnails — Generate`}
-              </button>
+              </Button>
             )}
           </div>
           <p className="text-[10px] text-muted-foreground mt-1" style={bodyFont}>
             3-tier optimization: Thumbnail (grid) · Display WebP (lightbox) · Original JPEG (download). New uploads auto-generate all tiers.
           </p>
         </div>
-        <label className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity cursor-pointer shrink-0" style={headingFont}>
+        <label className="inline-flex items-center gap-2 text-xs px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity cursor-pointer shrink-0" style={headingFont}>
           {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
           Upload Images
           <input type="file" multiple accept="image/*" className="hidden" onChange={(e) => e.target.files && handleUpload(e.target.files)} disabled={uploading} />
@@ -527,8 +530,8 @@ const AdminGallery = ({ user }: { user: User | null }) => {
 
       {/* Upload progress */}
       {Object.keys(uploadProgress).length > 0 && (
-        <div className="border border-border rounded-sm p-4 space-y-2">
-          <p className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={headingFont}>
+        <div className="border border-border rounded-md p-4 space-y-2">
+          <p className="text-[11px] text-muted-foreground mb-2" style={headingFont}>
             Uploading {Object.values(uploadProgress).filter((p) => p.status === "done").length} / {Object.keys(uploadProgress).length}
           </p>
           {Object.entries(uploadProgress).map(([key, item]) => (
@@ -542,7 +545,7 @@ const AdminGallery = ({ user }: { user: User | null }) => {
                   style={{ width: `${item.progress}%` }}
                 />
               </div>
-              <span className={`text-[9px] w-10 text-right tabular-nums ${item.status === "error" ? "text-destructive" : item.status === "done" ? "text-emerald-500" : "text-muted-foreground"}`} style={headingFont}>
+              <span className={`text-[11px] w-10 text-right tabular-nums ${item.status === "error" ? "text-destructive" : item.status === "done" ? "text-emerald-500" : "text-muted-foreground"}`} style={headingFont}>
                 {item.status === "error" ? "ERR" : `${item.progress}%`}
               </span>
             </div>
@@ -552,18 +555,18 @@ const AdminGallery = ({ user }: { user: User | null }) => {
 
       {/* Bulk actions */}
       {selected.size > 0 && (
-        <div className="flex items-center gap-3 px-4 py-2.5 bg-primary/5 border border-primary/20 rounded-sm">
+        <div className="flex items-center gap-3 px-4 py-2.5 bg-primary/5 border border-primary/20 rounded-md">
           <span className="text-[10px] text-primary" style={headingFont}>{selected.size} selected</span>
-          <button onClick={bulkActivate} className="text-[9px] tracking-[0.1em] uppercase px-3 py-1 border border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground transition-colors" style={headingFont}>
+          <Button variant="outline" size="sm" onClick={bulkActivate} className="h-8 border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground text-xs" style={headingFont}>
             Activate
-          </button>
-          <button onClick={bulkDeactivate} className="text-[9px] tracking-[0.1em] uppercase px-3 py-1 border border-muted-foreground/30 text-muted-foreground hover:bg-muted transition-colors" style={headingFont}>
+          </Button>
+          <Button variant="outline" size="sm" onClick={bulkDeactivate} className="h-8 border-muted-foreground/30 text-muted-foreground text-xs" style={headingFont}>
             Deactivate
-          </button>
-          <button onClick={bulkDelete} className="text-[9px] tracking-[0.1em] uppercase px-3 py-1 border border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-colors" style={headingFont}>
+          </Button>
+          <Button variant="outline" size="sm" onClick={bulkDelete} className="h-8 border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs" style={headingFont}>
             Delete
-          </button>
-          <button onClick={() => setSelected(new Set())} className="ml-auto text-[9px] text-muted-foreground hover:text-foreground" style={headingFont}>
+          </Button>
+          <button onClick={() => setSelected(new Set())} className="ml-auto text-[11px] text-muted-foreground hover:text-foreground" style={headingFont}>
             Clear
           </button>
         </div>
@@ -573,9 +576,9 @@ const AdminGallery = ({ user }: { user: User | null }) => {
       {images.length > 0 ? (
         <>
           {/* Desktop table view - hidden on mobile */}
-          <div className="hidden md:block border border-border rounded-sm divide-y divide-border">
+          <div className="hidden md:block border border-border rounded-md divide-y divide-border">
             {/* Header row */}
-            <div className="flex items-center gap-3 px-3 py-2 bg-muted/30 text-[8px] tracking-[0.2em] uppercase text-muted-foreground select-none" style={headingFont}>
+            <div className="flex items-center gap-3 px-3 py-2 bg-muted/30 text-[10px] text-muted-foreground select-none" style={headingFont}>
               <button onClick={toggleAll} className="shrink-0 p-0.5">
                 {selected.size === images.length ? <CheckSquare className="h-3.5 w-3.5 text-primary" /> : <Square className="h-3.5 w-3.5" />}
               </button>
@@ -608,10 +611,10 @@ const AdminGallery = ({ user }: { user: User | null }) => {
                     {selected.has(img.id) ? <CheckSquare className="h-3.5 w-3.5 text-primary" /> : <Square className="h-3.5 w-3.5 text-muted-foreground" />}
                   </button>
                   <span className="w-8 shrink-0 text-center text-[10px] text-muted-foreground tabular-nums" style={bodyFont}>{index + 1}</span>
-                  <div className="w-12 h-12 shrink-0 rounded-sm overflow-hidden bg-muted relative">
+                  <div className="w-12 h-12 shrink-0 rounded-md overflow-hidden bg-muted relative">
                     <img src={img.thumbnail_url || optimizeAdminThumbnailUrl(memberPhotoSrc(img.image_url, 600) ?? "")} alt={img.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                     {!img.thumbnail_url && (
-                      <span className="absolute bottom-0 right-0 bg-amber-500/80 text-[6px] text-white px-0.5 leading-tight" title="No optimized thumbnail">!</span>
+                      <span className="absolute bottom-0 right-0 bg-amber-500/80 text-[10px] text-white px-0.5 leading-tight" title="No optimized thumbnail">!</span>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -632,7 +635,7 @@ const AdminGallery = ({ user }: { user: User | null }) => {
                           value={editForm.category}
                           onChange={(e) => setEditForm((f) => ({ ...f, category: e.target.value }))}
                           placeholder="Type or pick"
-                          className="bg-transparent border border-border rounded-sm text-[10px] px-1 py-0.5 outline-none w-full"
+                          className="bg-transparent border border-border rounded-md text-[10px] px-1 py-0.5 outline-none w-full"
                           style={bodyFont}
                           aria-label="Category — type a custom name or pick an existing one"
                         />
@@ -641,43 +644,43 @@ const AdminGallery = ({ user }: { user: User | null }) => {
                         </datalist>
                       </>
                     ) : (
-                      <span className="text-[9px] px-1.5 py-0.5 border border-border rounded-sm" style={headingFont}>{img.category}</span>
+                      <span className="text-[11px] px-1.5 py-0.5 border border-border rounded-md" style={headingFont}>{img.category}</span>
                     )}
                   </div>
                   <div className="w-20 shrink-0 hidden lg:block">
-                    <button onClick={() => toggleVisibility(img.id, img.is_visible)} className={`text-[9px] px-1.5 py-0.5 rounded-sm border cursor-pointer transition-colors ${effectivelyActive ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" : "bg-muted text-muted-foreground border-border"}`} style={headingFont}>
+                    <Button variant="outline" size="sm" onClick={() => toggleVisibility(img.id, img.is_visible)} className={cn("h-6 px-2 text-xs", effectivelyActive ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 hover:text-emerald-600" : "bg-muted text-muted-foreground")} style={headingFont}>
                       {effectivelyActive ? "Active" : img.is_visible ? "Scheduled" : "Draft"}
-                    </button>
+                    </Button>
                   </div>
                   <div className="w-28 shrink-0 hidden lg:block">
                     {isEditing ? (
                       <div className="space-y-1">
-                        <input type="datetime-local" value={editForm.active_from} onChange={(e) => setEditForm((f) => ({ ...f, active_from: e.target.value }))} className="bg-transparent border border-border rounded-sm text-[9px] px-1 py-0.5 outline-none w-full" />
-                        <input type="datetime-local" value={editForm.active_until} onChange={(e) => setEditForm((f) => ({ ...f, active_until: e.target.value }))} className="bg-transparent border border-border rounded-sm text-[9px] px-1 py-0.5 outline-none w-full" />
+                        <input type="datetime-local" value={editForm.active_from} onChange={(e) => setEditForm((f) => ({ ...f, active_from: e.target.value }))} className="bg-transparent border border-border rounded-md text-[11px] px-1 py-0.5 outline-none w-full" />
+                        <input type="datetime-local" value={editForm.active_until} onChange={(e) => setEditForm((f) => ({ ...f, active_until: e.target.value }))} className="bg-transparent border border-border rounded-md text-[11px] px-1 py-0.5 outline-none w-full" />
                       </div>
                     ) : (
-                      <div className="text-[9px] text-muted-foreground" style={bodyFont}>
+                      <div className="text-[11px] text-muted-foreground" style={bodyFont}>
                         {img.active_from ? new Date(img.active_from).toLocaleDateString() : "—"}{" → "}{img.active_until ? new Date(img.active_until).toLocaleDateString() : "∞"}
                       </div>
                     )}
                   </div>
                   <div className="w-20 shrink-0">
-                    <span className="text-[9px] text-muted-foreground" style={bodyFont}>{new Date(img.created_at).toLocaleDateString()}</span>
+                    <span className="text-[11px] text-muted-foreground" style={bodyFont}>{new Date(img.created_at).toLocaleDateString()}</span>
                   </div>
                   <div className="w-28 shrink-0 flex items-center justify-end gap-1">
                     {isEditing ? (
                       <>
-                        <button onClick={saveEdit} className="p-1.5 text-emerald-500 hover:bg-emerald-500/10 rounded-sm"><Check className="h-3.5 w-3.5" /></button>
-                        <button onClick={() => setEditingId(null)} className="p-1.5 text-muted-foreground hover:bg-muted rounded-sm"><X className="h-3.5 w-3.5" /></button>
+                        <button onClick={saveEdit} className="p-1.5 text-emerald-500 hover:bg-emerald-500/10 rounded-md"><Check className="h-3.5 w-3.5" /></button>
+                        <button onClick={() => setEditingId(null)} className="p-1.5 text-muted-foreground hover:bg-muted rounded-md"><X className="h-3.5 w-3.5" /></button>
                       </>
                     ) : (
                       <>
-                        <button onClick={() => reAnalyzeImage(img)} className="p-1.5 text-amber-500 hover:bg-amber-500/10 rounded-sm" title="Re-analyze with AI"><Sparkles className="h-3.5 w-3.5" /></button>
-                        <button onClick={() => startEdit(img)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-sm"><Pencil className="h-3.5 w-3.5" /></button>
-                        <button onClick={() => toggleVisibility(img.id, img.is_visible)} className={`p-1.5 rounded-sm ${img.is_visible ? "text-primary hover:bg-primary/10" : "text-muted-foreground hover:bg-muted"}`}>
+                        <button onClick={() => reAnalyzeImage(img)} className="p-1.5 text-amber-500 hover:bg-amber-500/10 rounded-md" title="Re-analyze with AI"><Sparkles className="h-3.5 w-3.5" /></button>
+                        <button onClick={() => startEdit(img)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md"><Pencil className="h-3.5 w-3.5" /></button>
+                        <button onClick={() => toggleVisibility(img.id, img.is_visible)} className={`p-1.5 rounded-md ${img.is_visible ? "text-primary hover:bg-primary/10" : "text-muted-foreground hover:bg-muted"}`}>
                           {img.is_visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                         </button>
-                        <button onClick={() => deleteImage(img.id, img.image_url)} className="p-1.5 text-destructive hover:bg-destructive/10 rounded-sm"><Trash2 className="h-3.5 w-3.5" /></button>
+                        <button onClick={() => deleteImage(img.id, img.image_url)} className="p-1.5 text-destructive hover:bg-destructive/10 rounded-md"><Trash2 className="h-3.5 w-3.5" /></button>
                       </>
                     )}
                   </div>
@@ -690,13 +693,13 @@ const AdminGallery = ({ user }: { user: User | null }) => {
           <div className="md:hidden space-y-2">
             {/* Mobile sort & select controls */}
             <div className="flex items-center justify-between px-1">
-              <button onClick={toggleAll} className="flex items-center gap-1.5 text-[9px] tracking-wider uppercase text-muted-foreground" style={headingFont}>
+              <button onClick={toggleAll} className="flex items-center gap-1.5 text-[11px] text-muted-foreground" style={headingFont}>
                 {selected.size === images.length ? <CheckSquare className="h-3.5 w-3.5 text-primary" /> : <Square className="h-3.5 w-3.5" />}
                 {selected.size > 0 ? `${selected.size} selected` : "Select all"}
               </button>
               <div className="flex items-center gap-1">
                 {(["title", "created_at", "category"] as const).map(col => (
-                  <button key={col} onClick={() => handleSort(col)} className={`text-[8px] tracking-wider uppercase px-2 py-1 border rounded-sm transition-colors ${sortCol === col ? "border-primary text-primary" : "border-border text-muted-foreground"}`} style={headingFont}>
+                  <button key={col} onClick={() => handleSort(col)} className={chipCls(sortCol === col)} style={headingFont}>
                     {col === "created_at" ? "Date" : col}
                     {sortCol === col && (sortDir === "asc" ? <ArrowUp className="h-2.5 w-2.5 inline ml-0.5" /> : <ArrowDown className="h-2.5 w-2.5 inline ml-0.5" />)}
                   </button>
@@ -709,17 +712,17 @@ const AdminGallery = ({ user }: { user: User | null }) => {
               const effectivelyActive = img.is_visible && schedActive;
 
               return (
-                <div key={img.id} className={`border border-border rounded-sm p-3 transition-colors ${!img.is_visible ? "opacity-60" : ""} ${selected.has(img.id) ? "border-primary bg-primary/5" : ""}`}>
+                <div key={img.id} className={`border border-border rounded-md p-3 transition-colors ${!img.is_visible ? "opacity-60" : ""} ${selected.has(img.id) ? "border-primary bg-primary/5" : ""}`}>
                   <div className="flex gap-3">
                     {/* Checkbox + Thumbnail */}
                     <div className="flex flex-col items-center gap-2">
                       <button onClick={() => toggleSelect(img.id)} className="p-0.5">
                         {selected.has(img.id) ? <CheckSquare className="h-4 w-4 text-primary" /> : <Square className="h-4 w-4 text-muted-foreground" />}
                       </button>
-                      <div className="w-16 h-16 rounded-sm overflow-hidden bg-muted shrink-0 relative">
+                      <div className="w-16 h-16 rounded-md overflow-hidden bg-muted shrink-0 relative">
                         <img src={img.thumbnail_url || optimizeAdminThumbnailUrl(memberPhotoSrc(img.image_url, 600) ?? "")} alt={img.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                         {!img.thumbnail_url && (
-                          <span className="absolute bottom-0 right-0 bg-amber-500/80 text-[6px] text-white px-0.5 leading-tight" title="No thumbnail">!</span>
+                          <span className="absolute bottom-0 right-0 bg-amber-500/80 text-[10px] text-white px-0.5 leading-tight" title="No thumbnail">!</span>
                         )}
                       </div>
                     </div>
@@ -730,12 +733,12 @@ const AdminGallery = ({ user }: { user: User | null }) => {
                         <div className="min-w-0">
                           <p className="text-xs font-medium truncate" style={bodyFont}>{img.title}</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className="text-[8px] px-1.5 py-0.5 border border-border rounded-sm" style={headingFont}>{img.category}</span>
-                            <button onClick={() => toggleVisibility(img.id, img.is_visible)} className={`text-[8px] px-1.5 py-0.5 rounded-sm border transition-colors ${effectivelyActive ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" : "bg-muted text-muted-foreground border-border"}`} style={headingFont}>
+                            <span className="text-[10px] px-1.5 py-0.5 border border-border rounded-md" style={headingFont}>{img.category}</span>
+                            <Button variant="outline" size="sm" onClick={() => toggleVisibility(img.id, img.is_visible)} className={cn("h-6 px-2 text-xs", effectivelyActive ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 hover:text-emerald-600" : "bg-muted text-muted-foreground")} style={headingFont}>
                               {effectivelyActive ? "Active" : img.is_visible ? "Scheduled" : "Draft"}
-                            </button>
+                            </Button>
                           </div>
-                          <p className="text-[9px] text-muted-foreground mt-1" style={bodyFont}>
+                          <p className="text-[11px] text-muted-foreground mt-1" style={bodyFont}>
                             #{index + 1} · {new Date(img.created_at).toLocaleDateString()}
                           </p>
                         </div>
@@ -743,12 +746,12 @@ const AdminGallery = ({ user }: { user: User | null }) => {
 
                       {/* Actions */}
                       <div className="flex items-center gap-1 mt-2">
-                        <button onClick={() => reAnalyzeImage(img)} className="p-1.5 text-amber-500 hover:bg-amber-500/10 rounded-sm"><Sparkles className="h-3.5 w-3.5" /></button>
-                        <button onClick={() => startEdit(img)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-sm"><Pencil className="h-3.5 w-3.5" /></button>
-                        <button onClick={() => toggleVisibility(img.id, img.is_visible)} className={`p-1.5 rounded-sm ${img.is_visible ? "text-primary hover:bg-primary/10" : "text-muted-foreground hover:bg-muted"}`}>
+                        <button onClick={() => reAnalyzeImage(img)} className="p-1.5 text-amber-500 hover:bg-amber-500/10 rounded-md"><Sparkles className="h-3.5 w-3.5" /></button>
+                        <button onClick={() => startEdit(img)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md"><Pencil className="h-3.5 w-3.5" /></button>
+                        <button onClick={() => toggleVisibility(img.id, img.is_visible)} className={`p-1.5 rounded-md ${img.is_visible ? "text-primary hover:bg-primary/10" : "text-muted-foreground hover:bg-muted"}`}>
                           {img.is_visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                         </button>
-                        <button onClick={() => deleteImage(img.id, img.image_url)} className="p-1.5 text-destructive hover:bg-destructive/10 rounded-sm"><Trash2 className="h-3.5 w-3.5" /></button>
+                        <button onClick={() => deleteImage(img.id, img.image_url)} className="p-1.5 text-destructive hover:bg-destructive/10 rounded-md"><Trash2 className="h-3.5 w-3.5" /></button>
                       </div>
                     </div>
                   </div>
@@ -758,7 +761,7 @@ const AdminGallery = ({ user }: { user: User | null }) => {
           </div>
         </>
       ) : (
-        <div className="text-center py-16 border border-dashed border-border rounded-sm">
+        <div className="text-center py-16 border border-dashed border-border rounded-md">
           <ImageIcon className="h-10 w-10 text-muted-foreground/30 mx-auto mb-4" />
           <p className="text-sm text-muted-foreground" style={bodyFont}>No gallery images yet. Upload your first batch above.</p>
           <p className="text-[10px] text-muted-foreground/60 mt-2" style={bodyFont}>

@@ -139,7 +139,7 @@ export default function AdminVideoFeature({ feature }: { feature: FeatureKey }) 
   };
 
   const card = "rounded-lg border border-border bg-card p-4";
-  const label = "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
+  const label = "text-[11px] font-semibold   text-muted-foreground";
 
   return (
     <div className="mx-auto max-w-5xl space-y-4" data-testid={`feature-${feature}`}>
@@ -266,7 +266,7 @@ export default function AdminVideoFeature({ feature }: { feature: FeatureKey }) 
       </div>
 
       <details className={card}>
-        <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-muted-foreground">History ({s.history.length})</summary>
+        <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">History ({s.history.length})</summary>
         {s.history.length === 0 ? <p className="mt-2 text-xs text-muted-foreground">Nothing yet.</p> : (
           <ol className="mt-3 space-y-1.5 border-l border-border pl-3 text-xs">
             {s.history.map((h, i) => (

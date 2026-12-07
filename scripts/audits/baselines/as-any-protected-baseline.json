@@ -771,14 +771,14 @@
     },
     {
       "file": "src/components/admin/AdminVoteRewards.tsx",
-      "line": 75,
+      "line": 77,
       "excerpt": "value: newConfig as any,",
       "subsystem": "admin-ui",
       "severity_sprint_0a": "MEDIUM"
     },
     {
       "file": "src/components/admin/AdminVoteRewards.tsx",
-      "line": 90,
+      "line": 92,
       "excerpt": "value: updated as any,",
       "subsystem": "admin-ui",
       "severity_sprint_0a": "MEDIUM"

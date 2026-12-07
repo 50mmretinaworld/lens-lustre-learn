@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import type { User } from "@supabase/supabase-js";
+import { Button } from "@/components/ui/button";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 
@@ -203,21 +204,21 @@ const AdminKeywordBlocklist = ({ user }: Props) => {
           { label: "Hate", value: stats.hate },
           { label: "Custom", value: stats.custom },
         ].map(s => (
-          <div key={s.label} className="border border-border p-3 rounded-sm text-center">
+          <div key={s.label} className="border border-border p-3 rounded-md text-center">
             <p className="text-lg font-bold text-foreground" style={headingFont}>{s.value}</p>
-            <p className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={headingFont}>{s.label}</p>
+            <p className="text-[11px] text-muted-foreground" style={headingFont}>{s.label}</p>
           </div>
         ))}
       </div>
 
       {/* Add keyword form */}
-      <div className="border border-border p-4 rounded-sm space-y-3">
+      <div className="border border-border p-4 rounded-md space-y-3">
         <div className="flex items-center gap-2 mb-2">
           <Shield className="h-3.5 w-3.5 text-primary" />
-          <span className="text-[10px] tracking-[0.15em] uppercase text-foreground" style={headingFont}>Add Keyword</span>
+          <span className="text-[10px] text-foreground" style={headingFont}>Add Keyword</span>
           <button
             onClick={() => setShowBulk(!showBulk)}
-            className="ml-auto text-[9px] tracking-[0.1em] uppercase text-primary hover:underline"
+            className="ml-auto text-[11px] text-primary hover:underline"
             style={headingFont}
           >
             {showBulk ? "Single" : "Bulk Add"}
@@ -228,14 +229,14 @@ const AdminKeywordBlocklist = ({ user }: Props) => {
           <select
             value={newCategory}
             onChange={e => setNewCategory(e.target.value)}
-            className="bg-transparent border border-border rounded-sm px-2 py-1.5 text-xs"
+            className="bg-transparent border border-border rounded-md px-2 py-1.5 text-xs"
           >
             {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
           <select
             value={newSeverity}
             onChange={e => setNewSeverity(e.target.value)}
-            className="bg-transparent border border-border rounded-sm px-2 py-1.5 text-xs"
+            className="bg-transparent border border-border rounded-md px-2 py-1.5 text-xs"
           >
             {SEVERITIES.map(s => <option key={s.value} value={s.value}>{s.label} — {s.desc}</option>)}
           </select>
@@ -247,18 +248,17 @@ const AdminKeywordBlocklist = ({ user }: Props) => {
               value={bulkInput}
               onChange={e => setBulkInput(e.target.value)}
               placeholder="Enter keywords separated by commas or new lines…"
-              className="w-full bg-transparent border border-border rounded-sm px-3 py-2 text-xs min-h-[80px] resize-y"
-              style={{ fontFamily: "var(--font-body)" }}
+              className="w-full bg-transparent border border-border rounded-md px-3 py-2 text-xs min-h-[80px] resize-y"
             />
-            <button
+            <Button variant="outline" size="sm"
               onClick={addBulkKeywords}
               disabled={saving || !bulkInput.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[9px] tracking-[0.15em] uppercase border border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-sm transition-all disabled:opacity-50"
+              className="h-8 gap-1.5 border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs"
               style={headingFont}
             >
               {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
               Add All
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="flex gap-2">
@@ -267,18 +267,17 @@ const AdminKeywordBlocklist = ({ user }: Props) => {
               onChange={e => setNewKeyword(e.target.value)}
               placeholder="Enter keyword…"
               className="flex-1 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm transition-colors"
-              style={{ fontFamily: "var(--font-body)" }}
               onKeyDown={e => e.key === "Enter" && addKeyword()}
             />
-            <button
+            <Button variant="outline" size="sm"
               onClick={addKeyword}
               disabled={saving || !newKeyword.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[9px] tracking-[0.15em] uppercase border border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-sm transition-all disabled:opacity-50"
+              className="h-8 gap-1.5 border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs"
               style={headingFont}
             >
               {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
               Add
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -290,7 +289,7 @@ const AdminKeywordBlocklist = ({ user }: Props) => {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search keywords…"
-          className="w-full bg-transparent border border-border rounded-sm pl-9 pr-3 py-2 text-xs"
+          className="w-full bg-transparent border border-border rounded-md pl-9 pr-3 py-2 text-xs"
         />
       </div>
 
@@ -308,7 +307,7 @@ const AdminKeywordBlocklist = ({ user }: Props) => {
           <div className="flex items-center gap-3">
             <button
               onClick={toggleAll}
-              className="inline-flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
               style={headingFont}
             >
               {filtered.every(k => selected.has(k.id))
@@ -319,20 +318,20 @@ const AdminKeywordBlocklist = ({ user }: Props) => {
           </div>
 
           {selected.size > 0 && (
-            <div className="flex items-center gap-3 px-4 py-2.5 bg-muted/50 border border-border rounded-sm">
-              <span className="text-[10px] tracking-wider uppercase text-muted-foreground" style={headingFont}>
+            <div className="flex items-center gap-3 px-4 py-2.5 bg-muted/50 border border-border rounded-md">
+              <span className="text-[10px] text-muted-foreground" style={headingFont}>
                 {selected.size} selected
               </span>
-              <button
+              <Button variant="outline" size="sm"
                 onClick={deleteBulk}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                 style={headingFont}
               >
                 <Trash2 className="h-2.5 w-2.5" /> Delete Selected
-              </button>
+              </Button>
               <button
                 onClick={() => setSelected(new Set())}
-                className="text-[9px] text-muted-foreground hover:text-foreground transition-colors"
+                className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                 style={headingFont}
               >
                 Clear
@@ -340,7 +339,7 @@ const AdminKeywordBlocklist = ({ user }: Props) => {
             </div>
           )}
 
-          <div className="border border-border rounded-sm divide-y divide-border">
+          <div className="border border-border rounded-md divide-y divide-border">
             {filtered.map(k => (
               <div key={k.id} className={`px-4 py-3 flex items-center gap-3 ${selected.has(k.id) ? "bg-primary/5" : ""}`}>
                 <Checkbox
@@ -358,7 +357,7 @@ const AdminKeywordBlocklist = ({ user }: Props) => {
                 <span className={`text-sm font-mono ${k.is_active ? "text-foreground" : "text-muted-foreground line-through"}`}>
                   {k.keyword}
                 </span>
-                <span className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider ${
+                <span className={`text-[10px] px-1.5 py-0.5 border rounded-md   ${
                   k.category === "profanity" ? "border-destructive/40 text-destructive"
                   : k.category === "hate" ? "border-orange-500/40 text-orange-500"
                   : k.category === "spam" ? "border-yellow-500/40 text-yellow-600"
@@ -366,12 +365,12 @@ const AdminKeywordBlocklist = ({ user }: Props) => {
                 }`} style={headingFont}>
                   {k.category}
                 </span>
-                <span className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider ${
+                <span className={`text-[10px] px-1.5 py-0.5 border rounded-md   ${
                   k.severity === "auto_hide" ? "border-destructive/30 text-destructive" : "border-primary/30 text-primary"
                 }`} style={headingFont}>
                   {k.severity === "auto_hide" ? "block" : "review"}
                 </span>
-                <span className="text-[9px] text-muted-foreground ml-auto hidden sm:inline">
+                <span className="text-[11px] text-muted-foreground ml-auto hidden sm:inline">
                   {new Date(k.created_at).toLocaleDateString()}
                 </span>
                 <button

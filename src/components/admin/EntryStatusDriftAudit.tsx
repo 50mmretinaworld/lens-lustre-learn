@@ -68,7 +68,6 @@ const EntryStatusDriftAudit = () => {
       <div className="flex items-center justify-between">
         <h3
           className="text-sm font-semibold text-foreground flex items-center gap-2"
-          style={{ fontFamily: "var(--font-heading)" }}
         >
           <GitCompareArrows className="h-3.5 w-3.5" />
           Entry Status Drift (Phase B1.7 — stored vs derived)
@@ -76,17 +75,16 @@ const EntryStatusDriftAudit = () => {
         <button
           onClick={fetchDrift}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
           {loading ? "Scanning…" : rows === null ? "Run Scan" : "Refresh"}
         </button>
       </div>
 
-      <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
-        Compares <code className="text-[9px]">competition_entries.status</code> vs{" "}
-        <code className="text-[9px]">entry_public_status.public_status</code> (SOW canonical).
+      <p className="text-[10px] text-muted-foreground">
+        Compares <code className="text-[11px]">competition_entries.status</code> vs{" "}
+        <code className="text-[11px]">entry_public_status.public_status</code> (SOW canonical).
         The pre-publish privacy gate is excluded from DRIFT.
       </p>
 
@@ -101,10 +99,9 @@ const EntryStatusDriftAudit = () => {
       {summary !== null && !error && (
         <>
           <div
-            className={`flex items-center gap-2 text-[10px] tracking-[0.1em] uppercase ${
+            className={`flex items-center gap-2 text-[10px]   ${
               total === 0 ? "text-green-500" : "text-yellow-500"
             }`}
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             {total === 0 ? (
               <>
@@ -136,8 +133,7 @@ const EntryStatusDriftAudit = () => {
                   }`}
                 >
                   <div
-                    className="text-[9px] tracking-[0.1em] uppercase text-muted-foreground"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="text-[11px] text-muted-foreground"
                   >
                     {b.label}
                   </div>
@@ -176,10 +172,10 @@ const EntryStatusDriftAudit = () => {
                 <tbody className="divide-y divide-border">
                   {rows.map((r) => (
                     <tr key={r.entry_id} className="hover:bg-muted/40">
-                      <td className="p-2 font-mono text-[9px]" title={r.entry_id}>
+                      <td className="p-2 font-mono text-[11px]" title={r.entry_id}>
                         {r.entry_id.slice(0, 8)}
                       </td>
-                      <td className="p-2 font-mono text-[9px]" title={r.competition_id}>
+                      <td className="p-2 font-mono text-[11px]" title={r.competition_id}>
                         {r.competition_id.slice(0, 8)}
                       </td>
                       <td className="p-2 text-yellow-500">{r.stored_status}</td>
@@ -188,7 +184,7 @@ const EntryStatusDriftAudit = () => {
                       <td className="p-2">{r.derived_placement ?? "—"}</td>
                       <td className="p-2">{r.progression_decision ?? "—"}</td>
                       <td className="p-2 text-center">{r.current_round ?? "—"}</td>
-                      <td className="p-2 text-[9px] tracking-[0.1em] uppercase text-muted-foreground">
+                      <td className="p-2 text-[11px] text-muted-foreground">
                         {r.drift_kind}
                       </td>
                     </tr>
@@ -201,7 +197,7 @@ const EntryStatusDriftAudit = () => {
       )}
 
       {summary === null && !loading && !error && (
-        <p className="text-xs text-muted-foreground italic" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-xs text-muted-foreground italic">
           Click "Run Scan" to compare stored vs derived entry status across all competitions.
         </p>
       )}

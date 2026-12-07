@@ -18,6 +18,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Bell, History, Loader2, Search, Send } from "lucide-react";
 import MemberName from "@/components/MemberName";
+import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 type Mode = "off" | "me" | "members" | "everyone";
 interface SwitchRow { key: string; label: string; mode: Mode; members: number }
@@ -82,7 +85,7 @@ export default function AdminNotificationCentre() {
   return (
     <div className="space-y-8">
       <header>
-        <h2 className="text-lg font-semibold flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+        <h2 className="text-lg font-semibold flex items-center gap-2">
           <Bell className="h-4 w-4" aria-hidden="true" /> Notification Centre
         </h2>
         <p className="text-xs text-muted-foreground mt-1">
@@ -147,7 +150,7 @@ function SwitchItem({ row, busy, onSet }: { row: SwitchRow; busy: boolean; onSet
             disabled={busy || (m === "members" && !valid) || (m === row.mode && m !== "members")}
             aria-pressed={row.mode === m}
             onClick={() => onSet(row.key, m, m === "members" ? parsed : undefined)}
-            className={`px-3 py-1.5 tap-44 rounded-md border text-xs ${row.mode === m ? "bg-primary text-primary-foreground border-primary" : "border-border"} disabled:opacity-50`}
+            className={cn(chipCls(row.mode === m), "tap-44 disabled:opacity-50")}
           >
             {MODE_LABEL[m]}
           </button>
@@ -287,14 +290,14 @@ function TypeRowView({ r, open, onToggle, onChanged, onError, onNotice }: {
                   className="px-3 py-1.5 tap-44 rounded-md bg-primary text-primary-foreground text-xs disabled:opacity-50">
                   Save wording
                 </button>
-                <button type="button" onClick={() => void sendTest()}
-                  className="px-3 py-1.5 tap-44 rounded-md border border-border text-xs inline-flex items-center gap-1">
+                <Button variant="outline" size="sm" type="button" onClick={() => void sendTest()}
+                  className="h-8 tap-44 gap-1 text-xs">
                   <Send className="h-3 w-3" aria-hidden="true" /> Send a test to me
-                </button>
-                <button type="button" onClick={() => void loadHistory()}
-                  className="px-3 py-1.5 tap-44 rounded-md border border-border text-xs inline-flex items-center gap-1">
+                </Button>
+                <Button variant="outline" size="sm" type="button" onClick={() => void loadHistory()}
+                  className="h-8 tap-44 gap-1 text-xs">
                   <History className="h-3 w-3" aria-hidden="true" /> Change history
-                </button>
+                </Button>
               </div>
               <p className="text-xs text-muted-foreground">
                 7 days: written {r.rows_7d}; centre sent {r.centre_sent_7d}, skipped {r.centre_skipped_7d}.
@@ -337,10 +340,10 @@ function MemberLookup() {
           <input value={id} onChange={(e) => setId(e.target.value)}
             className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground" />
         </label>
-        <button type="button" disabled={!valid} onClick={() => void look()}
-          className="px-3 py-1.5 tap-44 rounded-md border border-border text-xs inline-flex items-center gap-1 disabled:opacity-50">
+        <Button variant="outline" size="sm" type="button" disabled={!valid} onClick={() => void look()}
+          className="h-8 tap-44 gap-1 text-xs">
           <Search className="h-3 w-3" aria-hidden="true" /> Look up
-        </button>
+        </Button>
       </div>
       {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
       {result && <pre className="text-xs whitespace-pre-wrap rounded-md border border-border p-2">{JSON.stringify(result, null, 2)}</pre>}
@@ -429,13 +432,13 @@ function AnnounceBox() {
         </button>
         {confirming && (
           <>
-            <button type="button" onClick={() => void send()}
-              className="rounded-md border border-destructive px-3 py-1.5 text-destructive">
+            <Button variant="outline" size="sm" type="button" onClick={() => void send()}
+              className="h-8 border-destructive text-destructive text-xs hover:text-destructive">
               Yes, send to everyone
-            </button>
-            <button type="button" onClick={() => setConfirming(false)} className="rounded-md border border-border px-3 py-1.5">
+            </Button>
+            <Button variant="outline" size="sm" type="button" onClick={() => setConfirming(false)} className="h-8 text-xs">
               Cancel
-            </button>
+            </Button>
           </>
         )}
         {sending && <Loader2 className="h-4 w-4 animate-spin" aria-label="Sending" />}

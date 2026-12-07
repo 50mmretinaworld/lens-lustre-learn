@@ -6,6 +6,7 @@ import { Loader2, Download, Trash2, Archive, Search, Calendar, Filter } from "lu
 import { toast } from "@/hooks/core/use-toast";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
+import { Button } from "@/components/ui/button";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -198,23 +199,23 @@ const AdminActivityLogs = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <span className="text-[9px] tracking-[0.3em] uppercase text-primary block mb-1" style={headingFont}>
+          <span className="text-[11px] text-primary block mb-1" style={headingFont}>
             Activity Logs
           </span>
           <p className="text-xs text-muted-foreground" style={bodyFont}>
             Full user activity tracking — auth, navigation, and content actions
           </p>
         </div>
-        <button onClick={exportCSV} className="inline-flex items-center gap-2 px-4 py-2 border border-border text-[10px] tracking-[0.15em] uppercase hover:border-primary/50 transition-all" style={headingFont}>
+        <Button variant="outline" size="sm" onClick={exportCSV} className="h-8 gap-2 hover:border-primary/50 text-xs" style={headingFont}>
           <Download className="h-3.5 w-3.5" /> Export CSV
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="border border-border p-4 space-y-3">
         <div className="flex flex-wrap gap-3 items-end">
           <div className="flex-1 min-w-[200px]">
-            <label className="block text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5" style={headingFont}>Search</label>
+            <label className="block text-[11px] text-muted-foreground mb-1.5" style={headingFont}>Search</label>
             <div className="flex gap-2">
               <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search actions..."
                 className="flex-1 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" style={bodyFont}
@@ -223,19 +224,19 @@ const AdminActivityLogs = () => {
             </div>
           </div>
           <div>
-            <label className="block text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5" style={headingFont}>Category</label>
+            <label className="block text-[11px] text-muted-foreground mb-1.5" style={headingFont}>Category</label>
             <select value={category} onChange={(e) => setCategory(e.target.value)}
               className="bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" style={bodyFont}>
               {CATEGORIES.map((c) => <option key={c} value={c}>{c === "all" ? "All Categories" : c}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5" style={headingFont}>From</label>
+            <label className="block text-[11px] text-muted-foreground mb-1.5" style={headingFont}>From</label>
             <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
               className="bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" style={bodyFont} />
           </div>
           <div>
-            <label className="block text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5" style={headingFont}>To</label>
+            <label className="block text-[11px] text-muted-foreground mb-1.5" style={headingFont}>To</label>
             <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}
               className="bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" style={bodyFont} />
           </div>
@@ -248,28 +249,28 @@ const AdminActivityLogs = () => {
 
       {/* Retention / Archive / Delete Controls */}
       <div className="border border-border p-4 space-y-3">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block" style={headingFont}>
+        <span className="text-[11px] text-muted-foreground block" style={headingFont}>
           <Filter className="h-3 w-3 inline mr-1.5" />Retention Management
         </span>
         <div className="flex flex-wrap gap-2">
           {RETENTION_PRESETS.map((p) => (
             <div key={p.label} className="flex gap-1">
-              <button onClick={() => archiveByPeriod(p.days)} disabled={processing}
-                className="inline-flex items-center gap-1 px-3 py-1.5 border border-border text-[9px] tracking-[0.1em] uppercase hover:border-primary/50 transition-all disabled:opacity-50" style={headingFont}>
+              <Button variant="outline" size="sm" onClick={() => archiveByPeriod(p.days)} disabled={processing}
+                className="h-8 gap-1 hover:border-primary/50 text-xs" style={headingFont}>
                 <Archive className="h-3 w-3" /> Archive older than {p.label}
-              </button>
-              <button onClick={() => deleteByPeriod(p.days)} disabled={processing}
-                className="inline-flex items-center gap-1 px-3 py-1.5 border border-destructive/30 text-[9px] tracking-[0.1em] uppercase text-destructive hover:border-destructive transition-all disabled:opacity-50" style={headingFont}>
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => deleteByPeriod(p.days)} disabled={processing}
+                className="h-8 gap-1 border-destructive/30 text-destructive hover:border-destructive text-xs hover:text-destructive" style={headingFont}>
                 <Trash2 className="h-3 w-3" /> Delete older than {p.label}
-              </button>
+              </Button>
             </div>
           ))}
         </div>
         {dateFrom && dateTo && (
-          <button onClick={deleteCustomRange} disabled={processing}
-            className="inline-flex items-center gap-1.5 px-4 py-2 border border-destructive/30 text-[10px] tracking-[0.1em] uppercase text-destructive hover:border-destructive transition-all disabled:opacity-50" style={headingFont}>
+          <Button variant="outline" size="sm" onClick={deleteCustomRange} disabled={processing}
+            className="h-8 gap-1.5 border-destructive/30 text-destructive hover:border-destructive text-xs hover:text-destructive" style={headingFont}>
             <Calendar className="h-3.5 w-3.5" /> Delete Custom Range ({dateFrom} to {dateTo})
-          </button>
+          </Button>
         )}
       </div>
 
@@ -278,7 +279,7 @@ const AdminActivityLogs = () => {
         <div className="flex items-center gap-3 p-3 border border-primary/30 bg-primary/5">
           <span className="text-xs text-primary" style={headingFont}>{selectedIds.size} selected</span>
           <button onClick={deleteSelected} disabled={processing}
-            className="inline-flex items-center gap-1 text-[10px] tracking-[0.1em] uppercase text-destructive hover:opacity-70" style={headingFont}>
+            className="inline-flex items-center gap-1 text-[10px] text-destructive hover:opacity-70" style={headingFont}>
             <Trash2 className="h-3.5 w-3.5" /> Delete Selected
           </button>
         </div>
@@ -297,7 +298,7 @@ const AdminActivityLogs = () => {
         <>
           <div className="border border-border divide-y divide-border text-xs">
             {/* Header row */}
-            <div className="flex items-center gap-3 px-4 py-3 bg-muted/30 text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>
+            <div className="flex items-center gap-3 px-4 py-3 bg-muted/30 text-[11px] text-muted-foreground" style={headingFont}>
               <input type="checkbox" checked={selectedIds.size === logs.length && logs.length > 0} onChange={selectAll} className="accent-primary" />
               <span className="w-36">Date</span>
               <span className="w-32">User</span>
@@ -317,7 +318,7 @@ const AdminActivityLogs = () => {
                   <AutoBadge userId={log.user_id} only="verified" />
                 </span>
                 <span className="w-24 shrink-0">
-                  <span className={`text-[8px] tracking-[0.15em] uppercase px-2 py-0.5 border ${categoryColor(log.action_category)}`} style={headingFont}>
+                  <span className={`text-[10px]   px-2 py-0.5 border ${categoryColor(log.action_category)}`} style={headingFont}>
                     {log.action_category}
                   </span>
                 </span>
@@ -329,10 +330,10 @@ const AdminActivityLogs = () => {
           </div>
           {hasMore && (
             <div className="text-center pt-4">
-              <button onClick={() => { setPage((p) => p + 1); fetchLogs(false); }}
-                className="px-6 py-2 border border-border text-[10px] tracking-[0.15em] uppercase hover:border-primary/50 transition-all" style={headingFont}>
+              <Button variant="outline" size="sm" onClick={() => { setPage((p) => p + 1); fetchLogs(false); }}
+                className="h-8 hover:border-primary/50 text-xs" style={headingFont}>
                 {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin inline" /> : "Load More"}
-              </button>
+              </Button>
             </div>
           )}
         </>

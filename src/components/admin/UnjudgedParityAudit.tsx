@@ -28,7 +28,7 @@ interface ParityRow {
 const inputCls =
   "w-full bg-secondary-foreground border border-border/50 px-2 py-1.5 text-[11px] text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60";
 const labelCls =
-  "block text-[9px] tracking-[0.15em] uppercase text-muted-foreground/70 mb-1";
+  "block text-[11px]   text-muted-foreground/70 mb-1";
 
 const UnjudgedParityAudit = () => {
   const [judgeId, setJudgeId] = useState("");
@@ -72,7 +72,6 @@ const UnjudgedParityAudit = () => {
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h3
           className="text-sm font-semibold text-foreground flex items-center gap-2"
-          style={{ fontFamily: "var(--font-heading)" }}
         >
           <Tag className="h-3.5 w-3.5 text-primary" />
           J-03 Unjudged Parity Check (single judge · tag-only)
@@ -80,8 +79,7 @@ const UnjudgedParityAudit = () => {
         <button
           onClick={run}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
           {loading ? "Checking…" : "Run Check"}
@@ -90,7 +88,7 @@ const UnjudgedParityAudit = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
         <div>
-          <label className={labelCls} style={{ fontFamily: "var(--font-heading)" }}>
+          <label className={labelCls}>
             Judge ID (uuid)
           </label>
           <input
@@ -101,7 +99,7 @@ const UnjudgedParityAudit = () => {
           />
         </div>
         <div>
-          <label className={labelCls} style={{ fontFamily: "var(--font-heading)" }}>
+          <label className={labelCls}>
             Competition ID (uuid)
           </label>
           <input
@@ -112,7 +110,7 @@ const UnjudgedParityAudit = () => {
           />
         </div>
         <div>
-          <label className={labelCls} style={{ fontFamily: "var(--font-heading)" }}>
+          <label className={labelCls}>
             Round (1–4)
           </label>
           <input
@@ -135,10 +133,9 @@ const UnjudgedParityAudit = () => {
       {row && (
         <div className="space-y-3">
           <div
-            className={`flex items-center gap-2 text-[10px] tracking-[0.1em] uppercase ${
+            className={`flex items-center gap-2 text-[10px]   ${
               ok ? "text-green-500" : "text-destructive"
             }`}
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             {ok ? (
               <>
@@ -168,8 +165,7 @@ const UnjudgedParityAudit = () => {
           {!ok && row.drift_photos?.length > 0 && (
             <div className="border border-destructive/30 bg-destructive/5 p-3">
               <p
-                className="text-[9px] tracking-[0.15em] uppercase text-destructive mb-2"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="text-[11px] text-destructive mb-2"
               >
                 Untagged photos ({row.drift_photos.length})
               </p>
@@ -212,8 +208,7 @@ const Stat = ({
     }`}
   >
     <div
-      className="text-[8px] tracking-[0.15em] uppercase text-muted-foreground/70"
-      style={{ fontFamily: "var(--font-heading)" }}
+      className="text-[10px] text-muted-foreground/70"
     >
       {label}
     </div>

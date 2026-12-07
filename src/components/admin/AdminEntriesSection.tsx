@@ -120,12 +120,12 @@ const AdminEntriesSection = ({ entries, onTogglePhotoRejected, pendingKey }: Pro
     <div>
       <div className="flex items-center gap-3 mb-1">
         <div className="w-8 h-px bg-primary" />
-        <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>{t("ae.moderation")}</span>
+        <span className="text-[10px] text-primary">{t("ae.moderation")}</span>
       </div>
-      <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+      <span className="text-[11px] text-muted-foreground block mb-1">
         {filtered.length} / {entries.length} · {t("adm.nav.entries")}
       </span>
-      <p className="text-[10px] text-muted-foreground mb-4" style={{ fontFamily: "var(--font-body)" }}>
+      <p className="text-[10px] text-muted-foreground mb-4">
         {t("ae.hoverHint")}
       </p>
 
@@ -138,7 +138,6 @@ const AdminEntriesSection = ({ entries, onTogglePhotoRejected, pendingKey }: Pro
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t("ae.phSearch")}
           className="w-full bg-transparent border border-border focus:border-primary outline-none pl-9 pr-8 py-2.5 text-sm transition-colors duration-300"
-          style={{ fontFamily: "var(--font-body)" }}
         />
         {searchQuery && (
           <button onClick={() => setSearchQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
@@ -153,7 +152,7 @@ const AdminEntriesSection = ({ entries, onTogglePhotoRejected, pendingKey }: Pro
           <thead>
             <tr className="border-b border-border">
               {[t("ae.thEntry"), t("win.competition"), t("ae.thPhotographer"), t("ae.thPhotos"), t("ref.status")].map((h) => (
-                <th key={h} className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-muted-foreground font-normal" style={{ fontFamily: "var(--font-heading)" }}>{h}</th>
+                <th key={h} className="px-4 py-3 text-[11px] text-muted-foreground font-normal">{h}</th>
               ))}
             </tr>
           </thead>
@@ -166,7 +165,7 @@ const AdminEntriesSection = ({ entries, onTogglePhotoRejected, pendingKey }: Pro
               );
               return (
                 <tr key={entry.id} className="hover:bg-muted/30 transition-colors duration-300 align-top">
-                  <td className="px-4 py-3 text-sm" style={{ fontFamily: "var(--font-body)" }}>{entry.title}</td>
+                  <td className="px-4 py-3 text-sm">{entry.title}</td>
                   <td className="px-4 py-3 text-[10px] text-muted-foreground">{entry.competition_title}</td>
                   <td className="px-4 py-3 text-[11px] text-muted-foreground">{entry.profiles?.full_name || "Unknown"}</td>
                   <td className="px-4 py-3">
@@ -176,13 +175,13 @@ const AdminEntriesSection = ({ entries, onTogglePhotoRejected, pendingKey }: Pro
                       ))}
                     </div>
                     {rejectedCount > 0 && (
-                      <p className="text-[9px] text-destructive mt-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+                      <p className="text-[11px] text-destructive mt-1.5">
                         {rejectedCount}/{total} {t("ae.rejectedWord")}
                       </p>
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`text-[9px] tracking-[0.2em] uppercase px-2.5 py-1 border ${entry.status === "rejected" ? "text-destructive border-destructive" : "text-muted-foreground border-border"}`} style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className={`text-[11px]   px-2.5 py-1 border ${entry.status === "rejected" ? "text-destructive border-destructive" : "text-muted-foreground border-border"}`}>
                       {t("dash.status." + entry.status, entry.status)}
                     </span>
                   </td>
@@ -205,14 +204,14 @@ const AdminEntriesSection = ({ entries, onTogglePhotoRejected, pendingKey }: Pro
             0,
           );
           return (
-            <div key={entry.id} className="border border-border rounded-sm p-3 space-y-2">
+            <div key={entry.id} className="border border-border rounded-md p-3 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>{entry.title}</p>
+                  <p className="text-sm font-medium truncate">{entry.title}</p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">{entry.competition_title}</p>
                   <p className="text-[10px] text-muted-foreground">{entry.profiles?.full_name || "Unknown"}</p>
                 </div>
-                <span className={`text-[9px] tracking-[0.15em] uppercase px-2 py-0.5 border shrink-0 ${entry.status === "rejected" ? "text-destructive border-destructive" : "text-muted-foreground border-border"}`} style={{ fontFamily: "var(--font-heading)" }}>
+                <span className={`text-[11px]   px-2 py-0.5 border shrink-0 ${entry.status === "rejected" ? "text-destructive border-destructive" : "text-muted-foreground border-border"}`}>
                   {t("dash.status." + entry.status, entry.status)}
                 </span>
               </div>
@@ -222,7 +221,7 @@ const AdminEntriesSection = ({ entries, onTogglePhotoRejected, pendingKey }: Pro
                 ))}
               </div>
               {rejectedCount > 0 && (
-                <p className="text-[9px] text-destructive" style={{ fontFamily: "var(--font-heading)" }}>
+                <p className="text-[11px] text-destructive">
                   {rejectedCount}/{total} {t("ae.rejectedWord")}
                 </p>
               )}
@@ -230,7 +229,7 @@ const AdminEntriesSection = ({ entries, onTogglePhotoRejected, pendingKey }: Pro
           );
         })}
         {filtered.length === 0 && (
-          <div className="text-center py-10 border border-dashed border-border rounded-sm">
+          <div className="text-center py-10 border border-dashed border-border rounded-md">
             <p className="text-sm text-muted-foreground">{searchQuery ? t("ae.noMatch") : t("dash.noEntriesYet")}</p>
           </div>
         )}
@@ -241,14 +240,14 @@ const AdminEntriesSection = ({ entries, onTogglePhotoRejected, pendingKey }: Pro
         <div className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center" onClick={closePreview}>
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
             <div className="flex items-center gap-3">
-              <span className="text-[10px] tracking-[0.2em] uppercase text-white/60" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-white/60">
                 {previewIndex + 1} / {previewEntry.photos.length}
               </span>
-              <span className="text-xs text-white/80 truncate max-w-[200px] md:max-w-md" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-xs text-white/80 truncate max-w-[200px] md:max-w-md">
                 {previewEntry.title}
               </span>
               {isPhotoRejected(previewEntry.photo_meta, previewIndex) && (
-                <span className="text-[9px] tracking-[0.2em] uppercase text-destructive border border-destructive px-2 py-0.5">{t("dash.status.rejected")}</span>
+                <span className="text-[11px] text-destructive border border-destructive px-2 py-0.5">{t("dash.status.rejected")}</span>
               )}
             </div>
             <button onClick={closePreview} className="p-2 text-white/70 hover:text-white transition-colors">
@@ -270,10 +269,10 @@ const AdminEntriesSection = ({ entries, onTogglePhotoRejected, pendingKey }: Pro
               />
             )}
             {previewEntry.photos.length > 1 && previewIndex > 0 && (
-              <button onClick={() => setPreviewIndex((i) => i - 1)} className="absolute left-2 top-1/2 -translate-y-1/2 p-2 bg-black/50 text-white/80 hover:text-white hover:bg-black/70 transition-colors rounded-sm">‹</button>
+              <button onClick={() => setPreviewIndex((i) => i - 1)} className="absolute left-2 top-1/2 -translate-y-1/2 p-2 bg-black/50 text-white/80 hover:text-white hover:bg-black/70 transition-colors rounded-md">‹</button>
             )}
             {previewEntry.photos.length > 1 && previewIndex < previewEntry.photos.length - 1 && (
-              <button onClick={() => setPreviewIndex((i) => i + 1)} className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-black/50 text-white/80 hover:text-white hover:bg-black/70 transition-colors rounded-sm">›</button>
+              <button onClick={() => setPreviewIndex((i) => i + 1)} className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-black/50 text-white/80 hover:text-white hover:bg-black/70 transition-colors rounded-md">›</button>
             )}
           </div>
 

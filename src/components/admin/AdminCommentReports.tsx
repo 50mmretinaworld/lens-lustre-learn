@@ -12,6 +12,9 @@ import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import type { User } from "@supabase/supabase-js";
 import MemberText from "@/components/MemberText";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 
@@ -409,9 +412,9 @@ const AdminCommentReports = ({ user }: Props) => {
   const userReports = reports.filter(r => r.source !== "ai");
 
   const ContextLine = ({ title, link }: { title: string | null; link: string | null }) => {
-    if (!title) return <p className="text-[9px] text-muted-foreground mt-1">On: <span className="italic">Context unavailable</span></p>;
+    if (!title) return <p className="text-[11px] text-muted-foreground mt-1">On: <span className="italic">Context unavailable</span></p>;
     return (
-      <p className="text-[9px] text-muted-foreground mt-1 flex items-center gap-1">
+      <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1">
         On:{" "}
         {link ? (
           <Link to={link} className="text-primary hover:underline inline-flex items-center gap-0.5">
@@ -428,11 +431,11 @@ const AdminCommentReports = ({ user }: Props) => {
   const BulkBarReports = () => {
     if (selectedReports.size === 0) return null;
     return (
-      <div className="flex items-center gap-3 px-4 py-2.5 bg-muted/50 border border-border rounded-sm mb-3">
-        <span className="text-[10px] tracking-wider uppercase text-muted-foreground" style={headingFont}>
+      <div className="flex items-center gap-3 px-4 py-2.5 bg-muted/50 border border-border rounded-md mb-3">
+        <span className="text-[10px] text-muted-foreground" style={headingFont}>
           {selectedReports.size} selected
         </span>
-        <button
+        <Button variant="outline" size="sm"
           onClick={() => confirm({
             title: "Delete Selected Reports",
             description: `Permanently delete ${selectedReports.size} report record${selectedReports.size > 1 ? "s" : ""}? This removes the report, not the comment itself.`,
@@ -440,14 +443,14 @@ const AdminCommentReports = ({ user }: Props) => {
             variant: "destructive",
             onConfirm: () => deleteReportRecords([...selectedReports]),
           })}
-          className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+          className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
           style={headingFont}
         >
           <Trash2 className="h-2.5 w-2.5" /> Delete Reports
-        </button>
+        </Button>
         <button
           onClick={() => setSelectedReports(new Set())}
-          className="text-[9px] text-muted-foreground hover:text-foreground transition-colors"
+          className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
           style={headingFont}
         >
           Clear
@@ -464,11 +467,11 @@ const AdminCommentReports = ({ user }: Props) => {
     const flaggedIds = flagged.filter(f => selectedFlagged.has(f.id)).map(f => f.id);
 
     return (
-      <div className="flex items-center gap-3 px-4 py-2.5 bg-muted/50 border border-border rounded-sm mb-3">
-        <span className="text-[10px] tracking-wider uppercase text-muted-foreground" style={headingFont}>
+      <div className="flex items-center gap-3 px-4 py-2.5 bg-muted/50 border border-border rounded-md mb-3">
+        <span className="text-[10px] text-muted-foreground" style={headingFont}>
           {selectedFlagged.size} selected
         </span>
-        <button
+        <Button variant="outline" size="sm"
           onClick={() => confirm({
             title: "Delete Selected",
             description: `Permanently delete ${selectedFlagged.size} item${selectedFlagged.size > 1 ? "s" : ""}? AI report records and flagged comments will be removed.`,
@@ -479,14 +482,14 @@ const AdminCommentReports = ({ user }: Props) => {
               if (flaggedIds.length > 0) await deleteFlaggedComments(flaggedIds);
             },
           })}
-          className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+          className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
           style={headingFont}
         >
           <Trash2 className="h-2.5 w-2.5" /> Delete Selected
-        </button>
+        </Button>
         <button
           onClick={() => setSelectedFlagged(new Set())}
-          className="text-[9px] text-muted-foreground hover:text-foreground transition-colors"
+          className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
           style={headingFont}
         >
           Clear
@@ -500,14 +503,14 @@ const AdminCommentReports = ({ user }: Props) => {
       {/* Sub-tabs */}
       <div className="flex gap-2">
         <button onClick={() => setTab("reports")}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 text-[10px] tracking-[0.15em] uppercase border rounded-sm transition-all ${tab === "reports" ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}
+          className={cn(chipCls(tab === "reports"), "gap-1.5")}
           style={headingFont}>
-          <AlertTriangle className="h-3 w-3" /> Reports {pendingReports.length > 0 && <span className="ml-1 px-1.5 py-0.5 bg-destructive text-destructive-foreground text-[8px] rounded-full">{pendingReports.length}</span>}
+          <AlertTriangle className="h-3 w-3" /> Reports {pendingReports.length > 0 && <span className="ml-1 px-1.5 py-0.5 bg-destructive text-destructive-foreground text-[10px] rounded-full">{pendingReports.length}</span>}
         </button>
         <button onClick={() => setTab("flagged")}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 text-[10px] tracking-[0.15em] uppercase border rounded-sm transition-all ${tab === "flagged" ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}
+          className={cn(chipCls(tab === "flagged"), "gap-1.5")}
           style={headingFont}>
-          <Eye className="h-3 w-3" /> AI Flagged {(flagged.length + aiReports.length) > 0 && <span className="ml-1 px-1.5 py-0.5 bg-destructive text-destructive-foreground text-[8px] rounded-full">{flagged.length + aiReports.length}</span>}
+          <Eye className="h-3 w-3" /> AI Flagged {(flagged.length + aiReports.length) > 0 && <span className="ml-1 px-1.5 py-0.5 bg-destructive text-destructive-foreground text-[10px] rounded-full">{flagged.length + aiReports.length}</span>}
         </button>
       </div>
 
@@ -525,7 +528,7 @@ const AdminCommentReports = ({ user }: Props) => {
               <div className="flex items-center gap-3 mb-3">
                 <button
                   onClick={() => toggleAllReports(userReports)}
-                  className="inline-flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                   style={headingFont}
                 >
                   {userReports.every(r => selectedReports.has(r.id)) ? <CheckSquare className="h-3.5 w-3.5 text-primary" /> : <Square className="h-3.5 w-3.5" />}
@@ -533,7 +536,7 @@ const AdminCommentReports = ({ user }: Props) => {
                 </button>
               </div>
               <BulkBarReports />
-              <div className="border border-border rounded-sm divide-y divide-border">
+              <div className="border border-border rounded-md divide-y divide-border">
                 {userReports.map(r => (
                   <div key={r.id} className={`p-4 space-y-2 ${selectedReports.has(r.id) ? "bg-primary/5" : ""}`}>
                     <div className="flex items-start gap-3">
@@ -544,21 +547,21 @@ const AdminCommentReports = ({ user }: Props) => {
                       />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider ${
+                          <span className={`text-[10px] px-1.5 py-0.5 border rounded-md   ${
                             r.status === "pending" ? "border-destructive/40 text-destructive" : "border-primary/40 text-primary"
                           }`}>{r.status}</span>
-                          <span className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider ${
+                          <span className={`text-[10px] px-1.5 py-0.5 border rounded-md   ${
                             r.source_type === "post_comment" ? "border-accent/40 text-accent-foreground bg-accent/10" : "border-muted-foreground/30 text-muted-foreground"
                           }`}>{SOURCE_LABEL[r.source_type]}</span>
-                          <span className="text-[9px] text-muted-foreground">
+                          <span className="text-[11px] text-muted-foreground">
                             Reported by: {r.reporter_name ? (
                               <MemberName userId={r.reporter_id}><ProfileLink userId={r.reporter_id} handle={handles.get(r.reporter_id)} className="text-primary hover:underline">{r.reporter_name}</ProfileLink></MemberName>
                             ) : "Unknown"}
                           </span>
-                          <span className="text-[9px] text-muted-foreground">· {new Date(r.created_at).toLocaleDateString()}</span>
-                          <span className="text-[9px] px-1.5 py-0.5 bg-muted rounded-sm">{r.reason}</span>
+                          <span className="text-[11px] text-muted-foreground">· {new Date(r.created_at).toLocaleDateString()}</span>
+                          <span className="text-[11px] px-1.5 py-0.5 bg-muted rounded-md">{r.reason}</span>
                         </div>
-                        <div className="mt-1.5 p-2 bg-muted/30 border border-border/50 rounded-sm">
+                        <div className="mt-1.5 p-2 bg-muted/30 border border-border/50 rounded-md">
                           <p className="text-[10px] text-muted-foreground mb-0.5">
                             Comment by{" "}
                             {r.comment_user_id ? (
@@ -571,16 +574,16 @@ const AdminCommentReports = ({ user }: Props) => {
                               <strong>{r.comment_user_name || "Unknown"}</strong>
                             )}:
                           </p>
-                          <p className="text-xs" style={{ fontFamily: "var(--font-body)" }}>{r.comment_content}</p>
+                          <p className="text-xs">{r.comment_content}</p>
                         </div>
                         <ContextLine title={r.context_title} link={r.context_link} />
                         {r.is_flagged && r.flag_reason && (
-                          <p className="text-[9px] text-destructive mt-1 flex items-center gap-1">
+                          <p className="text-[11px] text-destructive mt-1 flex items-center gap-1">
                             <AlertTriangle className="h-2.5 w-2.5" /> AI also flagged: {r.flag_reason}
                           </p>
                         )}
                         {r.admin_action && (
-                          <p className="text-[9px] text-primary mt-1">Action taken: {r.admin_action.replace(/_/g, " ")}</p>
+                          <p className="text-[11px] text-primary mt-1">Action taken: {r.admin_action.replace(/_/g, " ")}</p>
                         )}
                       </div>
                     </div>
@@ -589,35 +592,35 @@ const AdminCommentReports = ({ user }: Props) => {
                         <>
                           {r.context_link && (
                             <Link to={r.context_link}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-primary/50 text-primary hover:bg-primary/10 rounded-sm transition-all"
+                              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1 text-xs border-primary/50 text-primary hover:bg-primary/10 hover:text-primary")}
                               style={headingFont}>
                               <ExternalLink className="h-2.5 w-2.5" /> View Full Thread
                             </Link>
                           )}
-                          <button onClick={() => handleAction(r, "remove_comment")} disabled={processing === r.id}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                          <Button variant="outline" size="sm" onClick={() => handleAction(r, "remove_comment")} disabled={processing === r.id}
+                            className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                             style={headingFont}>
                             <Trash2 className="h-2.5 w-2.5" /> Remove Comment
-                          </button>
-                          <button onClick={() => handleAction(r, "remove_thread")} disabled={processing === r.id}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                          </Button>
+                          <Button variant="outline" size="sm" onClick={() => handleAction(r, "remove_thread")} disabled={processing === r.id}
+                            className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                             style={headingFont}>
                             <MessageSquare className="h-2.5 w-2.5" /> Remove Thread
-                          </button>
-                          <button onClick={() => handleAction(r, "ban_user")} disabled={processing === r.id}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                          </Button>
+                          <Button variant="outline" size="sm" onClick={() => handleAction(r, "ban_user")} disabled={processing === r.id}
+                            className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                             style={headingFont}>
                             <Ban className="h-2.5 w-2.5" /> Ban User
-                          </button>
-                          <button onClick={() => handleAction(r, "dismiss")} disabled={processing === r.id}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-border text-muted-foreground hover:border-foreground/50 rounded-sm transition-all"
+                          </Button>
+                          <Button variant="outline" size="sm" onClick={() => handleAction(r, "dismiss")} disabled={processing === r.id}
+                            className="h-8 gap-1 text-muted-foreground hover:border-foreground/50 text-xs"
                             style={headingFont}>
                             <XCircle className="h-2.5 w-2.5" /> Dismiss
-                          </button>
+                          </Button>
                         </>
                       )}
                       {/* Always show Delete Report button */}
-                      <button
+                      <Button variant="outline" size="sm"
                         onClick={() => confirm({
                           title: "Delete Report",
                           description: "Remove this report record permanently? The comment itself will not be affected.",
@@ -625,11 +628,11 @@ const AdminCommentReports = ({ user }: Props) => {
                           variant: "destructive",
                           onConfirm: () => deleteReportRecords([r.id]),
                         })}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-muted-foreground/30 text-muted-foreground hover:border-destructive/50 hover:text-destructive rounded-sm transition-all"
+                        className="h-8 gap-1 border-muted-foreground/30 text-muted-foreground hover:border-destructive/50 hover:text-destructive text-xs"
                         style={headingFont}
                       >
                         <Trash2 className="h-2.5 w-2.5" /> Delete Report
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -647,7 +650,7 @@ const AdminCommentReports = ({ user }: Props) => {
               <div className="flex items-center gap-3">
                 <button
                   onClick={toggleAllFlagged}
-                  className="inline-flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                   style={headingFont}
                 >
                   {[...flagged.map(f => f.id), ...aiReports.map(r => r.id)].every(id => selectedFlagged.has(id))
@@ -662,7 +665,7 @@ const AdminCommentReports = ({ user }: Props) => {
 
           {/* AI Reports from comment_reports */}
           {aiReports.length > 0 && (
-            <div className="border border-border rounded-sm divide-y divide-border">
+            <div className="border border-border rounded-md divide-y divide-border">
               {aiReports.map(r => (
                 <div key={r.id} className={`p-4 space-y-2 ${selectedFlagged.has(r.id) ? "bg-primary/5" : ""}`}>
                   <div className="flex items-start gap-3">
@@ -673,24 +676,24 @@ const AdminCommentReports = ({ user }: Props) => {
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[8px] px-1.5 py-0.5 border border-destructive/40 bg-destructive/10 text-destructive rounded-sm uppercase tracking-wider font-bold">AI Flagged</span>
-                        <span className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider ${
+                        <span className="text-[10px] px-1.5 py-0.5 border border-destructive/40 bg-destructive/10 text-destructive rounded-md font-bold">AI Flagged</span>
+                        <span className={`text-[10px] px-1.5 py-0.5 border rounded-md   ${
                           r.source_type === "post_comment" ? "border-accent/40 text-accent-foreground bg-accent/10" : "border-muted-foreground/30 text-muted-foreground"
                         }`}>{SOURCE_LABEL[r.source_type]}</span>
-                        <span className="text-[9px] text-muted-foreground">
+                        <span className="text-[11px] text-muted-foreground">
                           By: {r.comment_user_id ? (
                             <MemberName userId={r.comment_user_id}><ProfileLink userId={r.comment_user_id} handle={handles.get(r.comment_user_id)} className="text-primary hover:underline">{r.comment_user_name || "Unknown"}</ProfileLink></MemberName>
                           ) : "Unknown"}
                         </span>
-                        <span className="text-[9px] text-muted-foreground">· {new Date(r.created_at).toLocaleDateString()}</span>
+                        <span className="text-[11px] text-muted-foreground">· {new Date(r.created_at).toLocaleDateString()}</span>
                       </div>
-                      <div className="mt-1.5 p-2 bg-muted/30 border border-border/50 rounded-sm">
-                        <p className="text-xs" style={{ fontFamily: "var(--font-body)" }}>{r.comment_content}</p>
+                      <div className="mt-1.5 p-2 bg-muted/30 border border-border/50 rounded-md">
+                        <p className="text-xs">{r.comment_content}</p>
                       </div>
                       <ContextLine title={r.context_title} link={r.context_link} />
-                      {r.details && <p className="text-[9px] text-destructive">{r.details}</p>}
+                      {r.details && <p className="text-[11px] text-destructive">{r.details}</p>}
                       {r.status !== "pending" && r.admin_action && (
-                        <p className="text-[9px] text-primary">Action taken: {r.admin_action.replace(/_/g, " ")}</p>
+                        <p className="text-[11px] text-primary">Action taken: {r.admin_action.replace(/_/g, " ")}</p>
                       )}
                     </div>
                   </div>
@@ -699,29 +702,29 @@ const AdminCommentReports = ({ user }: Props) => {
                       <>
                         {r.context_link && (
                           <Link to={r.context_link}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-primary/50 text-primary hover:bg-primary/10 rounded-sm transition-all"
+                            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1 text-xs border-primary/50 text-primary hover:bg-primary/10 hover:text-primary")}
                             style={headingFont}>
                             <ExternalLink className="h-2.5 w-2.5" /> View Full Thread
                           </Link>
                         )}
-                        <button onClick={() => handleAction(r, "remove_comment")} disabled={processing === r.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                        <Button variant="outline" size="sm" onClick={() => handleAction(r, "remove_comment")} disabled={processing === r.id}
+                          className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                           style={headingFont}>
                           <Trash2 className="h-2.5 w-2.5" /> Remove
-                        </button>
-                        <button onClick={() => handleAction(r, "dismiss")} disabled={processing === r.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-border text-muted-foreground hover:border-foreground/50 rounded-sm transition-all"
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => handleAction(r, "dismiss")} disabled={processing === r.id}
+                          className="h-8 gap-1 text-muted-foreground hover:border-foreground/50 text-xs"
                           style={headingFont}>
                           <XCircle className="h-2.5 w-2.5" /> Dismiss
-                        </button>
-                        <button onClick={() => handleAction(r, "ban_user")} disabled={processing === r.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => handleAction(r, "ban_user")} disabled={processing === r.id}
+                          className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                           style={headingFont}>
                           <Ban className="h-2.5 w-2.5" /> Ban User
-                        </button>
+                        </Button>
                       </>
                     )}
-                    <button
+                    <Button variant="outline" size="sm"
                       onClick={() => confirm({
                         title: "Delete Report",
                         description: "Remove this AI report record permanently?",
@@ -729,11 +732,11 @@ const AdminCommentReports = ({ user }: Props) => {
                         variant: "destructive",
                         onConfirm: () => deleteReportRecords([r.id]),
                       })}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-muted-foreground/30 text-muted-foreground hover:border-destructive/50 hover:text-destructive rounded-sm transition-all"
+                      className="h-8 gap-1 border-muted-foreground/30 text-muted-foreground hover:border-destructive/50 hover:text-destructive text-xs"
                       style={headingFont}
                     >
                       <Trash2 className="h-2.5 w-2.5" /> Delete Report
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -742,7 +745,7 @@ const AdminCommentReports = ({ user }: Props) => {
 
           {/* Legacy image_comments is_flagged */}
           {flagged.length > 0 && (
-            <div className="border border-border rounded-sm divide-y divide-border">
+            <div className="border border-border rounded-md divide-y divide-border">
               {flagged.map(f => (
                 <div key={f.id} className={`p-4 space-y-2 ${selectedFlagged.has(f.id) ? "bg-primary/5" : ""}`}>
                   <div className="flex items-start gap-3">
@@ -753,45 +756,45 @@ const AdminCommentReports = ({ user }: Props) => {
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[8px] px-1.5 py-0.5 border border-destructive/40 text-destructive rounded-sm uppercase tracking-wider">flagged</span>
-                        <span className="text-[9px] text-muted-foreground">
+                        <span className="text-[10px] px-1.5 py-0.5 border border-destructive/40 text-destructive rounded-md">flagged</span>
+                        <span className="text-[11px] text-muted-foreground">
                           By: {f.user_id ? (
                             <MemberName userId={f.user_id}><ProfileLink userId={f.user_id} handle={handles.get(f.user_id)} className="text-primary hover:underline">{f.user_name || "Unknown"}</ProfileLink></MemberName>
                           ) : (f.user_name || "Unknown")}
                         </span>
-                        <span className="text-[9px] text-muted-foreground">· {f.image_type}</span>
-                        <span className="text-[9px] text-muted-foreground">· {new Date(f.created_at).toLocaleDateString()}</span>
+                        <span className="text-[11px] text-muted-foreground">· {f.image_type}</span>
+                        <span className="text-[11px] text-muted-foreground">· {new Date(f.created_at).toLocaleDateString()}</span>
                       </div>
-                      <div className="mt-1.5 p-2 bg-muted/30 border border-border/50 rounded-sm">
-                        <p className="text-xs" style={{ fontFamily: "var(--font-body)" }}><MemberText text={f.content} /></p>
+                      <div className="mt-1.5 p-2 bg-muted/30 border border-border/50 rounded-md">
+                        <p className="text-xs"><MemberText text={f.content} /></p>
                       </div>
                       <ContextLine title={f.context_title} link={f.context_link} />
-                      {f.flag_reason && <p className="text-[9px] text-destructive">{f.flag_reason}</p>}
+                      {f.flag_reason && <p className="text-[11px] text-destructive">{f.flag_reason}</p>}
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2 pl-8">
                     {f.context_link && (
                       <Link to={f.context_link}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-primary/50 text-primary hover:bg-primary/10 rounded-sm transition-all"
+                        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1 text-xs border-primary/50 text-primary hover:bg-primary/10 hover:text-primary")}
                         style={headingFont}>
                         <ExternalLink className="h-2.5 w-2.5" /> View Full Thread
                       </Link>
                     )}
-                    <button onClick={() => handleFlaggedAction(f.id, "approve", f.user_id)} disabled={processing === f.id}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-primary/50 text-primary hover:bg-primary hover:text-primary-foreground rounded-sm transition-all"
+                    <Button variant="outline" size="sm" onClick={() => handleFlaggedAction(f.id, "approve", f.user_id)} disabled={processing === f.id}
+                      className="h-8 gap-1 border-primary/50 text-primary hover:bg-primary hover:text-primary-foreground text-xs"
                       style={headingFont}>
                       <Check className="h-2.5 w-2.5" /> Approve
-                    </button>
-                    <button onClick={() => handleFlaggedAction(f.id, "delete", f.user_id)} disabled={processing === f.id}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => handleFlaggedAction(f.id, "delete", f.user_id)} disabled={processing === f.id}
+                      className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                       style={headingFont}>
                       <Trash2 className="h-2.5 w-2.5" /> Delete
-                    </button>
-                    <button onClick={() => handleFlaggedAction(f.id, "ban", f.user_id)} disabled={processing === f.id}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => handleFlaggedAction(f.id, "ban", f.user_id)} disabled={processing === f.id}
+                      className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                       style={headingFont}>
                       <Ban className="h-2.5 w-2.5" /> Ban User
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}

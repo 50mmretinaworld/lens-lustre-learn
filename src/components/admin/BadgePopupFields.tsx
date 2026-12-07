@@ -33,7 +33,7 @@ interface Props {
   onChange: (v: PopupValues) => void;
 }
 
-const field = "w-full bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary";
+const field = "w-full bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary";
 const caption = "text-[11px] text-muted-foreground mb-1 block";
 
 const BadgePopupFields = ({ badgeKey, label, role = false, value, onChange }: Props) => {

@@ -3,6 +3,7 @@ import { Layers, Loader2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/core/use-toast";
 import CompleteRoundDialog from "@/components/judge/CompleteRoundDialog";
+import { Button } from "@/components/ui/button";
 
 interface Round {
   id: string;
@@ -123,11 +124,11 @@ const AdminCompetitionRounds = ({ competitionId }: Props) => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Layers className="h-3 w-3 text-primary" />
-          <span className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground">
             Rounds ({rounds.length}/4)
           </span>
         </div>
-        <div className="flex items-center gap-2 text-[8px]" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="flex items-center gap-2 text-[10px]">
           <span className="text-muted-foreground">{entryStats.total} entries</span>
           <span className="text-primary">{entryStats.qualified} qual</span>
           <span className="text-destructive">{entryStats.rejected} rej</span>
@@ -138,13 +139,13 @@ const AdminCompetitionRounds = ({ competitionId }: Props) => {
         <div className="space-y-1">
           {rounds.map((r) => (
             <div key={r.id} className="flex items-center gap-2 border border-border px-2 py-1.5 text-xs">
-              <span className="text-[9px] tracking-[0.1em] uppercase text-primary font-semibold w-5 shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[11px] text-primary font-semibold w-5 shrink-0">
                 R{r.round_number}
               </span>
-              <span className="flex-1 min-w-0 truncate text-xs" style={{ fontFamily: "var(--font-body)" }}>{r.name}</span>
+              <span className="flex-1 min-w-0 truncate text-xs">{r.name}</span>
 
               {r.status === "completed" ? (
-                <span className="text-[8px] tracking-[0.1em] uppercase px-1.5 py-0.5 border text-muted-foreground border-muted-foreground/40 flex items-center gap-1" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-[10px] px-1.5 py-0.5 border text-muted-foreground border-muted-foreground/40 flex items-center gap-1">
                   <Lock className="h-2 w-2" /> completed
                 </span>
               ) : (
@@ -152,20 +153,18 @@ const AdminCompetitionRounds = ({ competitionId }: Props) => {
                   <select
                     value={r.status}
                     onChange={(e) => updateStatus(r.id, e.target.value)}
-                    className={`text-[8px] tracking-[0.1em] uppercase px-1.5 py-0.5 border bg-transparent outline-none cursor-pointer ${
+                    className={`text-[10px]   px-1.5 py-0.5 border bg-transparent outline-none cursor-pointer ${
                       r.status === "active" ? "text-primary border-primary" : "text-accent-foreground border-accent"
                     }`}
-                    style={{ fontFamily: "var(--font-heading)" }}
                   >
                     {ROUND_STATUSES_SAFE.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
-                  <button
+                  <Button variant="outline" size="sm"
                     onClick={() => { const round = rounds.find(rd => rd.id === r.id); if (round) setCompletingRound(round); }}
-                    className="text-[7px] tracking-[0.1em] uppercase px-1.5 py-0.5 border border-destructive/50 text-destructive hover:bg-destructive/10 transition-colors"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="h-8 border-destructive/50 text-destructive hover:bg-destructive/10 text-xs hover:text-destructive"
                   >
                     Complete
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -173,7 +172,7 @@ const AdminCompetitionRounds = ({ competitionId }: Props) => {
         </div>
       )}
 
-      <p className="text-[8px] text-muted-foreground italic px-1" style={{ fontFamily: "var(--font-body)" }}>
+      <p className="text-[10px] text-muted-foreground italic px-1">
         4 fixed rounds: Initial Screening → Round 2 → Round 3 → Final Round
       </p>
 

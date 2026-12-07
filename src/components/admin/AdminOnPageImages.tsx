@@ -7,6 +7,7 @@ import { compressImageToFiles } from "@/lib/imageCompression";
 import { scanFileWithToast } from "@/lib/fileSecurityScanner";
 import { toast } from "@/hooks/core/use-toast";
 import ImageCropModal from "./ImageCropModal";
+import { Button } from "@/components/ui/button";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -198,7 +199,7 @@ const AdminOnPageImages = ({ user }: Props) => {
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-muted-foreground">
                     <Image className="h-8 w-8 opacity-30" />
-                    <span className="text-[10px] tracking-wider uppercase" style={headingFont}>No image</span>
+                    <span className="text-[10px]" style={headingFont}>No image</span>
                   </div>
                 )}
 
@@ -237,25 +238,25 @@ const AdminOnPageImages = ({ user }: Props) => {
                       e.target.value = "";
                     }}
                   />
-                  <button
+                  <Button variant="outline" size="sm"
                     onClick={() => fileRefs.current[slot.key]?.click()}
                     disabled={isUploading}
-                    className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.12em] uppercase px-3 py-1.5 rounded-md border border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground transition-all disabled:opacity-50"
+                    className="h-8 gap-1.5 border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground text-xs"
                     style={headingFont}
                   >
                     <Upload className="h-3 w-3" />
                     {currentUrl ? "Replace" : "Upload"}
-                  </button>
+                  </Button>
                   {currentUrl && (
-                    <button
+                    <Button variant="outline" size="sm"
                       onClick={() => handleRemove(slot)}
                       disabled={isUploading}
-                      className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.12em] uppercase px-3 py-1.5 rounded-md border border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-all disabled:opacity-50"
+                      className="h-8 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                       style={headingFont}
                     >
                       <Trash2 className="h-3 w-3" />
                       Remove
-                    </button>
+                    </Button>
                   )}
                 </div>
 

@@ -205,7 +205,7 @@ export default function AdminTestAgent() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-muted-foreground">Last Run</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Last Run</CardTitle></CardHeader>
           <CardContent>
             {last ? (
               <div>
@@ -218,15 +218,15 @@ export default function AdminTestAgent() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-muted-foreground">24h Passed</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">24h Passed</CardTitle></CardHeader>
           <CardContent><p className="text-2xl font-semibold text-green-400">{last24hPassed}</p></CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-muted-foreground">24h Failed</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">24h Failed</CardTitle></CardHeader>
           <CardContent><p className={`text-2xl font-semibold ${last24hFailed ? 'text-red-400' : 'text-muted-foreground'}`}>{last24hFailed}</p></CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-muted-foreground">NR Drift (24h)</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">NR Drift (24h)</CardTitle></CardHeader>
           <CardContent><p className={`text-2xl font-semibold ${(health?.nr_drift_24h ?? 0) > 0 ? 'text-red-400' : 'text-green-400'}`}>{health?.nr_drift_24h ?? '—'}</p></CardContent>
         </Card>
       </div>

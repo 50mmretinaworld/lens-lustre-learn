@@ -130,7 +130,7 @@ export default function AdminAnalytics({ user }: { user: User | null }) {
   }
 
   const inputClass = "w-full bg-transparent border-b border-border focus:border-primary outline-none py-2.5 text-sm transition-colors duration-500";
-  const labelClass = "block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2";
+  const labelClass = "block text-[10px]   text-muted-foreground mb-2";
   const headingFont = { fontFamily: "var(--font-heading)" } as const;
   const bodyFont = { fontFamily: "var(--font-body)" } as const;
 
@@ -151,26 +151,26 @@ export default function AdminAnalytics({ user }: { user: User | null }) {
     <div>
       <div className="flex items-center gap-3 mb-8">
         <BarChart3 className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-light" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="text-lg font-light">
           Analytics & <em className="italic text-primary">Tracking</em>
         </h2>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="bg-card border border-border mb-8">
-          <TabsTrigger value="reports" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="reports" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <BarChart3 className="h-3.5 w-3.5 mr-1.5" /> Reports
           </TabsTrigger>
-          <TabsTrigger value="google" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="google" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <Code className="h-3.5 w-3.5 mr-1.5" /> Setup
           </TabsTrigger>
-          <TabsTrigger value="gtm" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="gtm" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <Code className="h-3.5 w-3.5 mr-1.5" /> GTM
           </TabsTrigger>
-          <TabsTrigger value="pixels" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="pixels" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <Smartphone className="h-3.5 w-3.5 mr-1.5" /> Pixel Integrations
           </TabsTrigger>
-          <TabsTrigger value="events" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="events" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <ToggleLeft className="h-3.5 w-3.5 mr-1.5" /> Event Tracking
           </TabsTrigger>
         </TabsList>
@@ -198,8 +198,8 @@ export default function AdminAnalytics({ user }: { user: User | null }) {
             </div>
 
             {analytics.google_analytics_id && (
-              <div className="border border-border/50 rounded-sm p-4 bg-muted/20">
-                <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-2" style={headingFont}>Preview Script</p>
+              <div className="border border-border/50 rounded-md p-4 bg-muted/20">
+                <p className="text-[10px] text-muted-foreground mb-2" style={headingFont}>Preview Script</p>
                 <pre className="text-[11px] text-foreground/80 overflow-x-auto whitespace-pre-wrap break-all" style={bodyFont}>
 {`<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=${analytics.google_analytics_id}"></script>
@@ -213,7 +213,7 @@ export default function AdminAnalytics({ user }: { user: User | null }) {
               </div>
             )}
 
-            <button onClick={saveAnalytics} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+            <button onClick={saveAnalytics} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save
             </button>
           </div>
@@ -237,8 +237,8 @@ export default function AdminAnalytics({ user }: { user: User | null }) {
             </div>
 
             {analytics.gtm_container_id && (
-              <div className="border border-border/50 rounded-sm p-4 bg-muted/20">
-                <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-2" style={headingFont}>Preview Script</p>
+              <div className="border border-border/50 rounded-md p-4 bg-muted/20">
+                <p className="text-[10px] text-muted-foreground mb-2" style={headingFont}>Preview Script</p>
                 <pre className="text-[11px] text-foreground/80 overflow-x-auto whitespace-pre-wrap break-all" style={bodyFont}>
 {`<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -255,7 +255,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               <textarea
                 value={analytics.custom_head_scripts}
                 onChange={(e) => setAnalytics((p) => ({ ...p, custom_head_scripts: e.target.value }))}
-                className={`${inputClass} resize-none border border-border rounded-sm p-3`}
+                className={`${inputClass} resize-none border border-border rounded-md p-3`}
                 rows={4}
                 style={bodyFont}
                 placeholder="<!-- Paste any additional <head> scripts here -->"
@@ -267,14 +267,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               <textarea
                 value={analytics.custom_body_scripts}
                 onChange={(e) => setAnalytics((p) => ({ ...p, custom_body_scripts: e.target.value }))}
-                className={`${inputClass} resize-none border border-border rounded-sm p-3`}
+                className={`${inputClass} resize-none border border-border rounded-md p-3`}
                 rows={4}
                 style={bodyFont}
                 placeholder="<!-- Paste any additional <body> scripts here -->"
               />
             </div>
 
-            <button onClick={saveAnalytics} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+            <button onClick={saveAnalytics} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save
             </button>
           </div>
@@ -331,8 +331,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             </div>
 
             {analytics.meta_pixel_id && (
-              <div className="border border-border/50 rounded-sm p-4 bg-muted/20">
-                <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-2" style={headingFont}>Meta Pixel Preview</p>
+              <div className="border border-border/50 rounded-md p-4 bg-muted/20">
+                <p className="text-[10px] text-muted-foreground mb-2" style={headingFont}>Meta Pixel Preview</p>
                 <pre className="text-[11px] text-foreground/80 overflow-x-auto whitespace-pre-wrap break-all" style={bodyFont}>
 {`<!-- Meta Pixel Code -->
 <script>
@@ -348,7 +348,7 @@ fbq('track', 'PageView');
               </div>
             )}
 
-            <button onClick={saveAnalytics} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+            <button onClick={saveAnalytics} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Pixel Settings
             </button>
           </div>
@@ -390,13 +390,13 @@ fbq('track', 'PageView');
               ))}
             </div>
 
-            <button onClick={saveEvents} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50 mt-4" style={headingFont}>
+            <button onClick={saveEvents} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50 mt-4" style={headingFont}>
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Event Settings
             </button>
           </div>
 
           {/* Info */}
-          <div className="border border-border/50 rounded-sm px-5 py-4 bg-muted/20 mt-4">
+          <div className="border border-border/50 rounded-md px-5 py-4 bg-muted/20 mt-4">
             <p className="text-[11px] text-muted-foreground leading-relaxed" style={bodyFont}>
               <strong className="text-foreground">Note:</strong> Events are only sent when an analytics platform (GA, GTM, or Pixel) is configured. Disabling an event here prevents it from being fired across all platforms.
             </p>
