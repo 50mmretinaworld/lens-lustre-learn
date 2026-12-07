@@ -79,7 +79,7 @@ const R2R3Guide = () => (
       {["LINE", "SHAPE", "FORM", "TEXTURE", "COLOR", "SPACE", "TONE", "BALANCE", "LIGHT", "DEPTH"].map((c) => (
         <div key={c} className="flex items-center gap-2 rounded-lg border border-border/40 bg-card/50 px-3 py-2">
           <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-          <span className="text-[12px] font-semibold text-foreground tracking-wider" style={f}>{c}</span>
+          <span className="text-[12px] font-semibold text-foreground" style={f}>{c}</span>
         </div>
       ))}
     </div>

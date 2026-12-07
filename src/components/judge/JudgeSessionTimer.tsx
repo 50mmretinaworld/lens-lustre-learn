@@ -89,7 +89,7 @@ const JudgeSessionTimer = ({ isActive, entryId, darkMode, sessionElapsed }: Judg
   const labelColor = darkMode ? "text-white/30" : "text-muted-foreground/60";
 
   return (
-    <div className={`flex items-center gap-3 text-[9px] ${textColor}`} style={{ fontFamily: "var(--font-heading)" }}>
+    <div className={`flex items-center gap-3 text-[11px] ${textColor}`}>
       <div className="flex items-center gap-1" title="Session time">
         <Clock className="h-3 w-3" />
         <span className="tabular-nums">{formatTime(displayTime)}</span>

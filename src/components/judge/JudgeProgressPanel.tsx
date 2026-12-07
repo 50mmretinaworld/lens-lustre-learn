@@ -27,7 +27,7 @@ const JudgeProgressPanel = memo(({ otherJudges, isLoading }: JudgeProgressPanelP
     <div className="px-3 py-2.5 border-t border-border/30">
       <div className="flex items-center gap-1.5 mb-2">
         <Users className="h-3 w-3 text-muted-foreground/60" />
-        <span className="text-[8px] tracking-[0.25em] uppercase text-muted-foreground/70" style={f}>
+        <span className="text-[10px] text-muted-foreground/70" style={f}>
           Other Judges
         </span>
       </div>
@@ -57,7 +57,7 @@ const JudgeProgressPanel = memo(({ otherJudges, isLoading }: JudgeProgressPanelP
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <span className="text-[8px] text-muted-foreground/60 shrink-0 tabular-nums" style={f}>
+                  <span className="text-[10px] text-muted-foreground/60 shrink-0 tabular-nums" style={f}>
                     {judge.scoredCount}/{judge.totalEntries}
                   </span>
                 </div>

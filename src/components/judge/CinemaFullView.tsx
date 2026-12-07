@@ -25,6 +25,8 @@ import { JudgeDuplicatesPanel } from "@/components/judge/JudgeDuplicatesPanel";
 import { PhotoExifAuditTrail } from "@/components/judge/PhotoExifAuditTrail";
 import type { JudgeComment, JudgeEntry, FlatPhoto, JudgingTag, JudgingRound, PhotoEvaluation, SidebarView, PhotoTagData, PhotoScoreData, CriteriaScores, Competition } from "@/hooks/judging/types";
 import { DEFAULT_CRITERIA, CRITERIA_KEYS, CRITERIA_LABELS as CRITERIA_LABELS_MAP, SOW_ROUND4_CRITERIA_KEYS, SOW_ROUND4_CRITERIA_LABELS } from "@/hooks/judging/types";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 interface CinemaFullViewProps {
   userId: string;
@@ -627,8 +629,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
         <div className="flex items-center gap-3">
           <button onClick={() => guardedExit()}
             aria-label="Back to grid view"
-            className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
-            style={{ fontFamily: "var(--font-heading)" }}>
+            className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors">
             <ChevronLeft className="h-4 w-4" /> Back
           </button>
           <div className="h-4 w-px bg-border" />
@@ -653,12 +654,12 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                 const photoIsAi = Boolean(meta?.is_ai_generated);
                 return (
                   <>
-                    <span className="text-[11px] text-foreground font-medium flex items-center gap-1.5 flex-wrap" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="text-[11px] text-foreground font-medium flex items-center gap-1.5 flex-wrap">
                       {showPhotoTitle ? photoTitle : selectedEntry.title}
                       {rawRequired && (
                         <span
                           title="Photographer committed to submit RAW on request"
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wider border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/40"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/40"
                         >
                           RAW
                         </span>
@@ -666,19 +667,19 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                       {photoIsAi && (
                         <span
                           title="Photographer flagged this image as AI-generated"
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wider border bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/40"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold border bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/40"
                         >
                           AI
                         </span>
                       )}
                     </span>
                     {showPhotoTitle && (
-                      <span className="text-[9px] text-muted-foreground/50" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-[11px] text-muted-foreground/50">
                         from “{selectedEntry.title}”
                       </span>
                     )}
                     {selectedEntry.photographer_name && (
-                      <span className="text-[9px] text-muted-foreground/40" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-[11px] text-muted-foreground/40">
                         by {selectedEntry.photographer_name}
                       </span>
                     )}
@@ -686,7 +687,6 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                       <span
                         title={photoDescription}
                         className="text-[10px] text-muted-foreground/70 italic line-clamp-2 max-w-md mt-0.5"
-                        style={{ fontFamily: "var(--font-body)" }}
                       >
                         “{photoDescription}”
                       </span>
@@ -698,7 +698,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
           </div>
           {/* Strict Lock Banner */}
           {isRoundLocked && props.strictLockFlag && (
-            <div className="flex items-center gap-1.5 px-2 py-0.5 bg-destructive/10 border border-destructive/20 rounded text-[9px] font-bold uppercase tracking-wider text-destructive ml-2" style={{ fontFamily: "var(--font-heading)" }}>
+            <div className="flex items-center gap-1.5 px-2 py-0.5 bg-destructive/10 border border-destructive/20 rounded text-[11px] font-bold text-destructive ml-2">
               🔒 Round Locked
             </div>
           )}
@@ -706,7 +706,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-0.5 bg-muted/20 rounded-lg px-1.5 py-0.5">
             <button onClick={() => setZoomLevel((z: number) => Math.max(0.5, z - 0.25))} aria-label="Zoom out" className="w-6 h-6 flex items-center justify-center text-muted-foreground/50 hover:text-foreground transition-colors"><ZoomOut className="h-3.5 w-3.5" /></button>
-            <span className="text-[9px] font-bold text-muted-foreground tabular-nums min-w-[4ch] text-center" style={{ fontFamily: "var(--font-heading)" }}>{Math.round(zoomLevel * 100)}%</span>
+            <span className="text-[11px] font-bold text-muted-foreground tabular-nums min-w-[4ch] text-center">{Math.round(zoomLevel * 100)}%</span>
             <button onClick={() => setZoomLevel((z: number) => Math.min(3, z + 0.25))} aria-label="Zoom in" className="w-6 h-6 flex items-center justify-center text-muted-foreground/50 hover:text-foreground transition-colors"><ZoomIn className="h-3.5 w-3.5" /></button>
             {zoomLevel !== 1 && <button onClick={() => setZoomLevel(() => 1)} aria-label="Reset zoom" className="w-6 h-6 flex items-center justify-center text-muted-foreground/50 hover:text-foreground transition-colors"><RotateCcw className="h-3 w-3" /></button>}
           </div>
@@ -723,12 +723,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
           {props.onBookmarkCurrentPhoto && (
             <button
               onClick={() => props.onBookmarkCurrentPhoto?.()}
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-all ${
-                props.isCurrentPhotoBookmarked
-                  ? "bg-primary/15 text-primary border-primary/50 shadow-[0_0_8px_hsl(var(--primary)/0.2)]"
-                  : "text-primary hover:bg-primary/10 border-primary/30 hover:border-primary/50"
-              }`}
-              style={{ fontFamily: "var(--font-heading)" }}
+              className={cn(chipCls(!!props.isCurrentPhotoBookmarked), "py-0.5 font-semibold")}
               aria-label={props.isCurrentPhotoBookmarked ? "Remove bookmark from this photo" : "Bookmark this photo"}
               title={props.isCurrentPhotoBookmarked ? "Bookmarked — click to remove" : "Bookmark this photo"}
             >
@@ -748,7 +743,6 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold"
-            style={{ fontFamily: "var(--font-heading)" }}
             title={`${photoVoteCount ?? 0} public vote${(photoVoteCount ?? 0) === 1 ? "" : "s"} for this photo`}
             aria-label={`${photoVoteCount ?? 0} public votes for this photo`}
           >
@@ -756,7 +750,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
             {photoVoteCount ?? 0}
           </motion.span>
           <div className="h-4 w-px bg-border" />
-          <span className="text-[11px] font-bold text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] font-bold text-foreground">
             Photo {displayIdx + 1} <span className="text-muted-foreground/40 font-normal">of {displayTotal}</span>
           </span>
         </div>
@@ -788,7 +782,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
             >
               {/* Sidebar pin/close toggle */}
               <div className="flex items-center justify-between px-3 py-2 border-b border-border/30">
-                <span className="text-[9px] font-bold tracking-[0.2em] uppercase text-muted-foreground/50" style={{ fontFamily: "var(--font-heading)" }}>Filters</span>
+                <span className="text-[11px] font-bold text-muted-foreground/50">Filters</span>
                 <button
                   onClick={() => setSidebarPinned(p => !p)}
                   className={`w-6 h-6 flex items-center justify-center rounded text-muted-foreground/50 hover:text-foreground transition-colors ${sidebarPinned ? "bg-primary/10 text-primary" : ""}`}
@@ -822,7 +816,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                   <div className="px-4 pt-4 pb-3">
                     <div className="flex items-center gap-2 mb-0.5">
                       <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      <h3 className="text-sm font-bold text-foreground" style={{ fontFamily: "var(--font-heading)" }}>Judging Panel</h3>
+                      <h3 className="text-sm font-bold text-foreground">Judging Panel</h3>
                     </div>
                   </div>
                   <div className="flex-1 px-2 py-1 space-y-0.5">
@@ -839,7 +833,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                       <button key={item.view} onClick={() => guardedAction(() => { setSidebarView(item.view); setSelectedPhotoKey(null); })}
                         className={`w-full text-left px-3 py-2 rounded-lg text-[12px] flex items-center gap-2.5 transition-all ${
                           sidebarView === item.view ? "bg-primary/[0.12] text-foreground border-l-2 border-primary" : "text-muted-foreground/70 hover:text-foreground hover:bg-muted/10"
-                        }`} style={{ fontFamily: "var(--font-heading)" }}>
+                        }`}>
                         <span className="font-medium flex-1">{item.label}</span>
                         <span className="text-[10px] tabular-nums text-muted-foreground/40">{item.count}</span>
                       </button>
@@ -935,7 +929,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                         <div className="w-12 h-12 rounded-full bg-muted/20 flex items-center justify-center">
                           <Camera className="h-5 w-5 text-muted-foreground/40" />
                         </div>
-                        <h4 className="text-[12px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>
+                        <h4 className="text-[12px] font-bold text-muted-foreground/60">
                           View Only Mode
                         </h4>
                         <p className="text-[10px] text-muted-foreground/40 max-w-[200px]">
@@ -971,14 +965,14 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                             transition={{ duration: 0.6, ease: "easeOut" }}
                             style={{ background: "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--ring)))" }} />
                         </div>
-                        <span className="text-2xl font-black text-primary tabular-nums" style={{ fontFamily: "var(--font-display)" }} title="Score (whole number)">
+                        <span className="text-2xl font-black text-primary tabular-nums" title="Score (whole number)">
                           {finalIntegerScore !== null && finalIntegerScore !== undefined ? finalIntegerScore : "—"}
                         </span>
                         <span className="text-sm text-muted-foreground/40 font-medium">/ 10</span>
                       </div>
                       {isDirty && (
                         <motion.span initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
-                          className="text-[9px] text-primary font-semibold uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
+                          className="text-[11px] text-primary font-semibold">
                           ● Unsaved changes
                         </motion.span>
                       )}
@@ -996,9 +990,9 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                             : (passes ? "Shortlisted for Final" : "Not Selected for Final");
                           return (
                             <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
-                              className={`mt-1 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider ${
+                              className={`mt-1 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold   ${
                                 passes ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-                              }`} style={{ fontFamily: "var(--font-heading)" }}>
+                              }`}>
                               <CheckCircle className="h-3 w-3" />
                               {label}
                             </motion.div>
@@ -1014,15 +1008,15 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                       const isComplete = setCount === totalCount;
                       return (
                         <div className={`mb-2 px-3 py-1.5 rounded-lg border flex items-center justify-between gap-2 ${isComplete ? "bg-emerald-500/10 border-emerald-500/30" : "bg-amber-500/5 border-amber-500/30"}`}>
-                          <span className={`text-[9px] font-bold uppercase tracking-wider ${isComplete ? "text-emerald-500" : "text-amber-500"}`} style={{ fontFamily: "var(--font-heading)" }}>
+                          <span className={`text-[11px] font-bold   ${isComplete ? "text-emerald-500" : "text-amber-500"}`}>
                             ● Round {props.roundNumber} — 10-Criteria Evaluation (SOW)
                           </span>
                           <div className="flex items-center gap-2">
-                            <span className={`text-[10px] font-bold tabular-nums ${isComplete ? "text-emerald-500" : "text-amber-500"}`} style={{ fontFamily: "var(--font-heading)" }}>
+                            <span className={`text-[10px] font-bold tabular-nums ${isComplete ? "text-emerald-500" : "text-amber-500"}`}>
                               {setCount} of {totalCount} {isComplete ? "✓ complete" : "required"}
                             </span>
                             {isComplete && finalIntegerScore !== null && (
-                              <span className="text-[10px] font-bold tabular-nums text-emerald-500 border-l border-emerald-500/30 pl-2" style={{ fontFamily: "var(--font-heading)" }}>
+                              <span className="text-[10px] font-bold tabular-nums text-emerald-500 border-l border-emerald-500/30 pl-2">
                                 Score {finalIntegerScore} / 10
                               </span>
                             )}
@@ -1037,16 +1031,16 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                       return (
                         <motion.div key={key} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * idx }}>
                           <div className="flex items-center justify-between mb-2">
-                            <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/70" style={{ fontFamily: "var(--font-heading)" }}>
+                            <h4 className="text-[10px] font-bold text-muted-foreground/70">
                               {activeCriteriaLabels[key] || CRITERIA_LABELS_MAP[key]}
                               {isUnset && useSOWCriteria && (
-                                <span className="ml-1.5 text-[9px] font-bold text-amber-500 normal-case tracking-normal">* required</span>
+                                <span className="ml-1.5 text-[11px] font-bold text-amber-500 normal-case tracking-normal">* required</span>
                               )}
-                              {isUnset && !useSOWCriteria && <span className="ml-1.5 text-[9px] font-normal text-muted-foreground/30 normal-case tracking-normal">not set</span>}
+                              {isUnset && !useSOWCriteria && <span className="ml-1.5 text-[11px] font-normal text-muted-foreground/30 normal-case tracking-normal">not set</span>}
                             </h4>
                             <div className="flex items-center gap-1.5">
                               {!isUnset && (
-                                <span className="text-[10px] font-bold tabular-nums text-primary" style={{ fontFamily: "var(--font-heading)" }}>{Math.round(val ?? 0)}</span>
+                                <span className="text-[10px] font-bold tabular-nums text-primary">{Math.round(val ?? 0)}</span>
                               )}
                               {!isUnset && (
                                 <button onClick={() => handleResetCriteria(key)} className="text-muted-foreground/30 hover:text-muted-foreground transition-colors" title="Clear criterion" aria-label={`Clear ${activeCriteriaLabels[key] || key}`}>
@@ -1085,7 +1079,6 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                               placeholder="—"
                               disabled={isLocked}
                               className="w-12 h-6 text-center text-[10px] font-bold tabular-nums bg-muted/10 border border-border rounded focus:border-primary/50 focus:outline-none transition-colors disabled:opacity-40"
-                              style={{ fontFamily: "var(--font-heading)" }}
                               aria-label={`${activeCriteriaLabels[key] || key} manual input`}
                             />
                           </div>
@@ -1096,7 +1089,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                     {/* Quality Tags — Spec v3: R4 ONLY (Winner/Runner-Up/Top-N/etc). Hidden in R1–R3. */}
                     {!isViewOnly && !isR1DecisionMode && props.roundNumber === 4 && (
                     <div>
-                      <h4 className="text-[10px] font-bold tracking-[0.25em] uppercase text-muted-foreground/70 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Quality Tags</h4>
+                      <h4 className="text-[10px] font-bold text-muted-foreground/70 mb-3">Quality Tags</h4>
                       <div className="flex flex-wrap gap-2">
                         {filteredTags.map(tag => {
                           const isActive = selectedPhotoEvaluation?.tags.includes(tag.id);
@@ -1106,7 +1099,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                               onClick={() => toggleTag(selectedEntry.id, selectedPhoto.photoIndex, tag.id)}
                               disabled={!!taggingEntry || isLocked}
                               aria-pressed={!!isActive}
-                              className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.15em] rounded border transition-all ${
+                              className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold   rounded border transition-all ${
                                 isActive ? "" : "border-border bg-transparent text-muted-foreground/40 hover:text-foreground hover:border-muted-foreground/30"
                               }`}
                               style={isActive
@@ -1119,8 +1112,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                         })}
                         {isAdmin && !showNewTagInput && (
                           <motion.button whileHover={{ scale: 1.05 }} onClick={() => setShowNewTagInput(true)}
-                            className="px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.15em] rounded border border-dashed border-border text-muted-foreground/30 hover:text-muted-foreground/60 hover:border-muted-foreground/40 transition-all flex items-center gap-1"
-                            style={{ fontFamily: "var(--font-heading)" }}>
+                            className="px-3 py-1.5 text-[11px] font-bold rounded border border-dashed border-border text-muted-foreground/30 hover:text-muted-foreground/60 hover:border-muted-foreground/40 transition-all flex items-center gap-1">
                             <Plus className="h-3 w-3" /> New Tag
                           </motion.button>
                         )}
@@ -1132,8 +1124,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                               className="flex-1 bg-muted/10 border border-border rounded px-2 py-1.5 text-[11px] text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-primary/50" />
                             <button onClick={handleCreateTag} disabled={creatingTag || !newTagLabel.trim()}
                               aria-label="Create tag"
-                              className="px-2 py-1.5 rounded bg-primary/10 text-primary text-[9px] font-bold uppercase disabled:opacity-30 hover:bg-primary/20 transition-colors"
-                              style={{ fontFamily: "var(--font-heading)" }}>
+                              className="px-2 py-1.5 rounded bg-primary/10 text-primary text-[11px] font-bold disabled:opacity-30 hover:bg-primary/20 transition-colors">
                               {creatingTag ? <Loader2 className="h-3 w-3 animate-spin" /> : "Add"}
                             </button>
                             <button onClick={() => { setShowNewTagInput(false); setNewTagLabel(""); }}
@@ -1151,11 +1142,11 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                     {!isViewOnly && (
                     <div>
                       <button onClick={() => setNotesExpanded(p => !p)} className="flex items-center justify-between w-full mb-2 group">
-                        <h4 className="text-[10px] font-bold tracking-[0.25em] uppercase text-muted-foreground/70 flex items-center gap-1" style={{ fontFamily: "var(--font-heading)" }}>
+                        <h4 className="text-[10px] font-bold text-muted-foreground/70 flex items-center gap-1">
                           <ChevronRight className={`h-3 w-3 transition-transform ${notesExpanded ? "rotate-90" : ""}`} />
                           Your Notes
                         </h4>
-                        <span className="text-[9px] tabular-nums text-muted-foreground/30" style={{ fontFamily: "var(--font-heading)" }}>{feedbackInput.length}/500</span>
+                        <span className="text-[11px] tabular-nums text-muted-foreground/30">{feedbackInput.length}/500</span>
                       </button>
                       <AnimatePresence initial={false}>
                         {notesExpanded && (
@@ -1164,8 +1155,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                               disabled={isLocked}
                               maxLength={500}
                               placeholder="Type evaluation notes..." rows={3}
-                              className="w-full bg-muted/10 border border-border rounded-lg px-3 py-2.5 text-[12px] text-foreground placeholder:text-muted-foreground/30 resize-none focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-50"
-                              style={{ fontFamily: "var(--font-body)" }} />
+                              className="w-full bg-muted/10 border border-border rounded-lg px-3 py-2.5 text-[12px] text-foreground placeholder:text-muted-foreground/30 resize-none focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-50" />
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -1176,7 +1166,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                     {!isViewOnly && (
                     <div>
                       <button onClick={() => setCommentsExpanded(p => !p)} className="flex items-center w-full mb-2 group">
-                        <h4 className="text-[10px] font-bold tracking-[0.25em] uppercase text-muted-foreground/70 flex items-center gap-1" style={{ fontFamily: "var(--font-heading)" }}>
+                        <h4 className="text-[10px] font-bold text-muted-foreground/70 flex items-center gap-1">
                           <ChevronRight className={`h-3 w-3 transition-transform ${commentsExpanded ? "rotate-90" : ""}`} />
                           Comments <span className="text-muted-foreground/30 font-normal normal-case tracking-normal">({photoComments.length})</span>
                         </h4>
@@ -1190,10 +1180,10 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                                   <motion.div key={c.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                                     className="bg-muted/5 rounded-lg px-3 py-2 border border-border/30">
                                     <div className="flex items-center justify-between mb-0.5">
-                                      <span className="text-[9px] font-bold text-muted-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>
+                                      <span className="text-[11px] font-bold text-muted-foreground/60">
                                         {c.judge_id === userId ? "You" : (c.judge_name || "Judge")}
                                       </span>
-                                      <span className="text-[9px] text-muted-foreground/30">{new Date(c.created_at).toLocaleString()}</span>
+                                      <span className="text-[11px] text-muted-foreground/30">{new Date(c.created_at).toLocaleString()}</span>
                                     </div>
                                     <p className="text-[11px] text-foreground/80 leading-relaxed">{c.comment}</p>
                                   </motion.div>
@@ -1230,7 +1220,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                         <motion.button whileHover={{ scale: submitDisabled ? 1 : 1.01 }} whileTap={{ scale: submitDisabled ? 1 : 0.97 }}
                           onClick={handleSubmitEvaluation}
                           disabled={submitDisabled}
-                          className={`w-full py-3 rounded-xl text-[12px] font-bold uppercase tracking-[0.2em] text-primary-foreground transition-all shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed ${isDirty && !criteriaIncomplete ? "ring-2 ring-amber-500/50" : ""}`}
+                          className={`w-full py-3 rounded-xl text-[12px] font-bold   text-primary-foreground transition-all shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed ${isDirty && !criteriaIncomplete ? "ring-2 ring-amber-500/50" : ""}`}
                           style={{ fontFamily: "var(--font-heading)", background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--ring)))" }}>
                           {label}
                         </motion.button>
@@ -1260,20 +1250,20 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
 
                   return (
                   <div className="p-5 space-y-4">
-                    <h3 className="text-[11px] font-bold tracking-[0.25em] uppercase text-muted-foreground/70" style={{ fontFamily: "var(--font-heading)" }}>
+                    <h3 className="text-[11px] font-bold text-muted-foreground/70">
                       <Camera className="h-3.5 w-3.5 inline mr-1.5 -mt-0.5" /> EXIF — Photo {(activePhotoIdx ?? 0) + 1}
                     </h3>
 
                     {photoTitle && photoTitle !== selectedEntry.title && (
                       <div className="px-3 py-2 bg-muted/30 border border-border/40 rounded-lg">
-                        <p className="text-[9px] text-muted-foreground/60 uppercase tracking-[0.2em] mb-0.5" style={{ fontFamily: "var(--font-heading)" }}>Photo Title</p>
+                        <p className="text-[11px] text-muted-foreground/60 mb-0.5">Photo Title</p>
                         <p className="text-[11px] font-medium text-foreground">{photoTitle}</p>
                       </div>
                     )}
 
                     {rawRequired && (
                       <div className="px-3 py-2 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-                        <p className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>RAW Commitment</p>
+                        <p className="text-[10px] font-bold text-amber-600 dark:text-amber-400">RAW Commitment</p>
                         <p className="text-[10px] text-muted-foreground/80 mt-0.5">Photographer committed to submit RAW on request — required if shortlisted.</p>
                       </div>
                     )}
@@ -1284,14 +1274,14 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                           const summary = formatExifSummary(exifSource);
                           return summary ? (
                             <div className="px-3 py-2 bg-primary/5 border border-primary/20 rounded-lg mb-2">
-                              <span className="text-[11px] font-semibold text-foreground tabular-nums" style={{ fontFamily: "var(--font-heading)" }}>{summary}</span>
+                              <span className="text-[11px] font-semibold text-foreground tabular-nums">{summary}</span>
                             </div>
                           ) : null;
                         })()}
                         {formatExifData(exifSource).map((field, idx) => (
                           <motion.div key={field.label} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.03 }}
                             className="flex items-center justify-between py-1.5 border-b border-border/20 last:border-0">
-                            <span className="text-[10px] text-muted-foreground/60 font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                            <span className="text-[10px] text-muted-foreground/60 font-medium">
                               {field.label}
                             </span>
                             <span className="text-[10px] text-foreground font-semibold tabular-nums">{field.value}</span>
@@ -1301,10 +1291,10 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                     ) : (
                       <div className="flex flex-col items-center justify-center py-12 text-center">
                         <Camera className="h-8 w-8 text-muted-foreground/15 mb-3" />
-                        <p className="text-[11px] text-muted-foreground/40" style={{ fontFamily: "var(--font-heading)" }}>
+                        <p className="text-[11px] text-muted-foreground/40">
                           {exifAvailable ? "EXIF flagged available but empty" : "No EXIF — RAW will be requested"}
                         </p>
-                        <p className="text-[9px] text-muted-foreground/25 mt-1">Per-photo metadata (photo_meta[{activePhotoIdx ?? 0}].exif)</p>
+                        <p className="text-[11px] text-muted-foreground/25 mt-1">Per-photo metadata (photo_meta[{activePhotoIdx ?? 0}].exif)</p>
                       </div>
                     )}
 
@@ -1314,7 +1304,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                         className="mt-4 p-3 bg-destructive/5 border border-destructive/20 rounded-lg">
                         <div className="flex items-center gap-2 mb-1">
                           <AlertTriangle className="h-3.5 w-3.5 text-destructive" />
-                          <span className="text-[10px] font-bold text-destructive uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>AI Generated (Self-Declared)</span>
+                          <span className="text-[10px] font-bold text-destructive">AI Generated (Self-Declared)</span>
                         </div>
                         <p className="text-[10px] text-muted-foreground/60 leading-relaxed">The photographer has declared this image as AI-generated at submission.</p>
                       </motion.div>
@@ -1322,7 +1312,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
 
                     {/* Entry Info */}
                     <div className="mt-4 space-y-2 pt-4 border-t border-border/30">
-                      <h4 className="text-[9px] font-bold tracking-[0.25em] uppercase text-muted-foreground/40 mb-2" style={{ fontFamily: "var(--font-heading)" }}>Entry Details</h4>
+                      <h4 className="text-[11px] font-bold text-muted-foreground/40 mb-2">Entry Details</h4>
                       {[
                         { label: "Title", value: selectedEntry.title },
                         { label: "Photographer", value: selectedEntry.photographer_name || "Unknown" },
@@ -1337,7 +1327,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                         { label: "Photos", value: `${selectedEntry.photos.length} image${selectedEntry.photos.length > 1 ? "s" : ""}` },
                       ].map(item => (
                         <div key={item.label} className="flex items-center justify-between py-1 border-b border-border/10 last:border-0">
-                          <span className="text-[9px] text-muted-foreground/50" style={{ fontFamily: "var(--font-heading)" }}>{item.label}</span>
+                          <span className="text-[11px] text-muted-foreground/50">{item.label}</span>
                           <span className="text-[10px] text-foreground/80 font-medium">{item.value}</span>
                         </div>
                       ))}
@@ -1375,7 +1365,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
 
                 {rightPanel === "history" && (
                   <div className="p-5 space-y-4">
-                    <h3 className="text-[11px] font-bold tracking-[0.25em] uppercase text-muted-foreground/70" style={{ fontFamily: "var(--font-heading)" }}>
+                    <h3 className="text-[11px] font-bold text-muted-foreground/70">
                       <Clock className="h-3.5 w-3.5 inline mr-1.5 -mt-0.5" /> Scoring History
                     </h3>
 
@@ -1411,18 +1401,18 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
 
                       return (
                         <div className="bg-muted/10 border border-border/30 rounded-lg p-3 space-y-2">
-                          <h4 className="text-[9px] font-bold tracking-[0.2em] uppercase text-muted-foreground/50" style={{ fontFamily: "var(--font-heading)" }}>
+                          <h4 className="text-[11px] font-bold text-muted-foreground/50">
                             Previous Round Tags
                           </h4>
                           <div className="space-y-2">
                             {previousRounds.length === 0 && (
-                              <p className="text-[9px] text-muted-foreground/40 italic">No previous round tags recorded</p>
+                              <p className="text-[11px] text-muted-foreground/40 italic">No previous round tags recorded</p>
                             )}
                             {previousRounds.map(rn => {
                               const roundDecs = allDecs.filter(d => d.round_number === rn);
                               return (
                                 <div key={rn} className="space-y-1">
-                                  <span className="text-[9px] text-muted-foreground/60 font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+                                  <span className="text-[11px] text-muted-foreground/60 font-semibold">
                                     {ROUND_LABELS[rn] ?? `R${rn}`}
                                   </span>
                                   {roundDecs.map((dec, idx) => {
@@ -1432,10 +1422,10 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                                     const label = DECISION_LABELS[dec.decision] ?? dec.decision;
                                     return (
                                       <div key={`${rn}-${dec.judge_id}`} className="flex items-center justify-between py-0.5 pl-2">
-                                        <span className="text-[9px] text-muted-foreground/50" style={{ fontFamily: "var(--font-heading)" }}>
+                                        <span className="text-[11px] text-muted-foreground/50">
                                           {judgeName}
                                         </span>
-                                        <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${style}`} style={{ fontFamily: "var(--font-heading)" }}>
+                                        <span className={`text-[11px] font-bold   px-1.5 py-0.5 rounded border ${style}`}>
                                           {label}
                                         </span>
                                       </div>
@@ -1448,8 +1438,8 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                           {/* Average score from entry_score_cache */}
                           {selectedEntry.avg_score != null && (
                             <div className="flex items-center justify-between py-1 border-t border-border/20 mt-1 pt-1">
-                              <span className="text-[9px] text-muted-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>Average (10 criteria) — entry</span>
-                              <span className="text-[11px] font-black text-primary tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                              <span className="text-[11px] text-muted-foreground/60">Average (10 criteria) — entry</span>
+                              <span className="text-[11px] font-black text-primary tabular-nums">
                                 {selectedEntry.avg_score.toFixed(1)} / 10
                               </span>
                             </div>
@@ -1471,8 +1461,8 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                         return (
                           <div className="flex flex-col items-center justify-center py-12 text-center">
                             <Clock className="h-8 w-8 text-muted-foreground/15 mb-3" />
-                            <p className="text-[11px] text-muted-foreground/40" style={{ fontFamily: "var(--font-heading)" }}>No scores recorded yet</p>
-                            <p className="text-[9px] text-muted-foreground/25 mt-1">Score this photo to begin</p>
+                            <p className="text-[11px] text-muted-foreground/40">No scores recorded yet</p>
+                            <p className="text-[11px] text-muted-foreground/25 mt-1">Score this photo to begin</p>
                           </div>
                         );
                       }
@@ -1491,12 +1481,12 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                         return (
                           <div className="space-y-3">
                             <div className="bg-muted/10 border border-border/30 rounded-lg p-3 space-y-2">
-                              <h4 className="text-[9px] font-bold tracking-[0.2em] uppercase text-muted-foreground/50" style={{ fontFamily: "var(--font-heading)" }}>
+                              <h4 className="text-[11px] font-bold text-muted-foreground/50">
                                 R1 — Initial Screening Tag
                               </h4>
                               <div className="flex items-center justify-between py-1">
-                                <span className="text-[9px] text-muted-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>Your Tag</span>
-                                <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${info.color}`} style={{ fontFamily: "var(--font-heading)" }}>
+                                <span className="text-[11px] text-muted-foreground/60">Your Tag</span>
+                                <span className={`text-[11px] font-bold   px-2 py-0.5 rounded border ${info.color}`}>
                                   {info.label}
                                 </span>
                               </div>
@@ -1517,9 +1507,9 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                                 className="flex items-center gap-3 py-2 border-b border-border/20 last:border-0">
                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-black text-primary-foreground ${
                                   s.score >= 7 ? "bg-primary" : s.score >= 4 ? "bg-muted-foreground" : "bg-destructive"
-                                }`} style={{ fontFamily: "var(--font-display)" }}>{s.score}</div>
+                                }`}>{s.score}</div>
                                 <div className="flex-1">
-                                  <span className="text-[10px] font-semibold text-foreground/80" style={{ fontFamily: "var(--font-heading)" }}>
+                                  <span className="text-[10px] font-semibold text-foreground/80">
                                     {s.judge_id === userId ? "You" : `Judge ${judgeNum}`}
                                   </span>
                                 </div>
@@ -1534,8 +1524,8 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                             })}
                             {allScores.length > 1 && (
                               <div className="mt-3 pt-3 border-t border-border/30 flex items-center justify-between">
-                                <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/50" style={{ fontFamily: "var(--font-heading)" }}>Average</span>
-                                <span className="text-lg font-black text-primary tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                <span className="text-[11px] font-bold text-muted-foreground/50">Average</span>
+                                <span className="text-lg font-black text-primary tabular-nums">
                                   {(allScores.reduce((a, b) => a + b.score, 0) / allScores.length).toFixed(1)}
                                 </span>
                               </div>
@@ -1552,9 +1542,9 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                               className="flex items-center gap-3 py-2 border-b border-border/20">
                               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-black text-primary-foreground ${
                                 myScore.score >= 7 ? "bg-primary" : myScore.score >= 4 ? "bg-muted-foreground" : "bg-destructive"
-                              }`} style={{ fontFamily: "var(--font-display)" }}>{myScore.score}</div>
+                              }`}>{myScore.score}</div>
                               <div className="flex-1">
-                                <span className="text-[10px] font-semibold text-foreground/80" style={{ fontFamily: "var(--font-heading)" }}>Your Score</span>
+                                <span className="text-[10px] font-semibold text-foreground/80">Your Score</span>
                               </div>
                               <div className="h-1 flex-1 bg-muted/20 rounded-full overflow-hidden">
                                 <motion.div className="h-full rounded-full" initial={{ width: 0 }}
@@ -1566,7 +1556,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                           )}
                           {otherCount > 0 && (
                             <div className="text-center py-2">
-                              <span className="text-[10px] text-muted-foreground/50" style={{ fontFamily: "var(--font-heading)" }}>
+                              <span className="text-[10px] text-muted-foreground/50">
                                 {otherCount} other judge{otherCount > 1 ? "s have" : " has"} also scored this photo
                               </span>
                             </div>
@@ -1578,7 +1568,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                     {/* Comment timeline */}
                     {photoComments.length > 0 && (
                       <div className="mt-4 pt-4 border-t border-border/30">
-                        <h4 className="text-[9px] font-bold tracking-[0.25em] uppercase text-muted-foreground/40 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Comment Timeline</h4>
+                        <h4 className="text-[11px] font-bold text-muted-foreground/40 mb-3">Comment Timeline</h4>
                         <div className="relative pl-4 space-y-3">
                           <div className="absolute left-[5px] top-2 bottom-2 w-px bg-border/30" />
                           {photoComments.map((c, i) => (
@@ -1587,10 +1577,10 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                               <div className="absolute -left-4 top-1.5 w-2.5 h-2.5 rounded-full bg-primary/30 border-2 border-card" />
                               <div className="bg-muted/5 rounded px-3 py-2 border border-border/20">
                                 <div className="flex items-center justify-between mb-0.5">
-                                  <span className="text-[9px] font-bold text-muted-foreground/50" style={{ fontFamily: "var(--font-heading)" }}>
+                                  <span className="text-[11px] font-bold text-muted-foreground/50">
                                     {c.judge_id === userId ? "You" : (c.judge_name || "Judge")}
                                   </span>
-                                  <span className="text-[9px] text-muted-foreground/30">{new Date(c.created_at).toLocaleString()}</span>
+                                  <span className="text-[11px] text-muted-foreground/30">{new Date(c.created_at).toLocaleString()}</span>
                                 </div>
                                 <p className="text-[10px] text-foreground/70 leading-relaxed">{c.comment}</p>
                               </div>
@@ -1625,7 +1615,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                       rightPanel === item.key ? "text-primary bg-primary/5" : "text-muted-foreground/25 hover:text-muted-foreground/60"
                     }`}>
                     {item.icon}
-                    <span className="text-[7px] font-bold uppercase tracking-tight leading-none truncate max-w-[40px]" style={{ fontFamily: "var(--font-heading)" }}>{item.label}</span>
+                    <span className="text-[10px] font-bold tracking-tight leading-none truncate max-w-[40px]">{item.label}</span>
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="left" className="text-xs">{item.tip}</TooltipContent>
@@ -1689,7 +1679,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
         <div className="flex items-center justify-between px-4 py-2 border-t border-border/50">
           <div className="flex items-center gap-3">
             <button onClick={guardedGoPrev} disabled={activePhotoIdx <= 0} aria-label="Previous photo" className="text-muted-foreground/40 hover:text-foreground disabled:opacity-20 transition-colors"><ChevronLeft className="h-4 w-4" /></button>
-            <span className="text-[11px] text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-foreground">
               <span className="font-bold">PHOTO {displayIdx + 1}</span>
               <span className="text-muted-foreground/40 ml-1.5">OF {displayTotal}</span>
             </span>
@@ -1698,7 +1688,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
           {/* Footer score chips — R2/R3 only. R1 = decision-only, R4 = sliders + tags (no quick-score chips). */}
           {!isViewOnly && !isAnyDecisionMode && (props.roundNumber === 2 || props.roundNumber === 3) && (
           <div className="flex items-center gap-1.5">
-            <span className="text-[9px] font-bold text-muted-foreground/30 uppercase tracking-widest mr-1 hidden sm:inline" style={{ fontFamily: "var(--font-heading)" }}>Score</span>
+            <span className="text-[11px] font-bold text-muted-foreground/30 mr-1 hidden sm:inline">Score</span>
             {[0,1,2,3,4,5,6,7,8,9].map(n => (
               <button key={n} onClick={() => {
                   if (isScoreEditingBlocked) return;
@@ -1710,8 +1700,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
                 disabled={isScoreEditingBlocked}
                 title={`Key ${n} → Score ${n}`}
                 aria-label={`Score ${n}`}
-                className="w-6 h-6 rounded border border-border text-[10px] font-bold text-muted-foreground/60 hover:text-foreground hover:border-muted-foreground/40 transition-all flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
-                style={{ fontFamily: "var(--font-heading)" }}>
+                className="w-6 h-6 rounded border border-border text-[10px] font-bold text-muted-foreground/60 hover:text-foreground hover:border-muted-foreground/40 transition-all flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed">
                 {n}
               </button>
             ))}
@@ -1725,8 +1714,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
               disabled={isScoreEditingBlocked}
               title="Shift+1 → Score 10"
               aria-label="Score 10"
-              className="w-7 h-6 rounded border border-border text-[10px] font-bold text-muted-foreground/60 hover:text-foreground hover:border-muted-foreground/40 transition-all flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
-              style={{ fontFamily: "var(--font-heading)" }}>
+              className="w-7 h-6 rounded border border-border text-[10px] font-bold text-muted-foreground/60 hover:text-foreground hover:border-muted-foreground/40 transition-all flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed">
               10
             </button>
           </div>
@@ -1754,7 +1742,7 @@ const CinemaFullView = (props: CinemaFullViewProps) => {
               }}
               disabled={isLocked}
               aria-label="Flag entry for review (admin)"
-              className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50 hover:text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed" style={{ fontFamily: "var(--font-heading)" }}>
+              className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground/50 hover:text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
               <AlertTriangle className="h-3.5 w-3.5" /> Flag
             </button>
           </div>

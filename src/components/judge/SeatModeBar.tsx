@@ -12,6 +12,7 @@
 import { memo } from "react";
 import { KeyRound, X, ChevronDown, Eye } from "lucide-react";
 import { useT } from "@/i18n/I18nContext";
+import { Button } from "@/components/ui/button";
 
 export interface SeatRosterEntry {
   judgeId: string;
@@ -42,19 +43,20 @@ const SeatModeBar = memo(({ isAdmin, roster, seatJudgeId, onSeat, selfUserId }: 
     return (
       <div className="w-full bg-amber-500/15 border-b border-amber-500/40 px-4 py-2 flex items-center gap-3">
         <KeyRound className="h-4 w-4 text-amber-500 shrink-0" />
-        <div className="flex-1 min-w-0 text-xs" style={{ fontFamily: "var(--font-body)" }}>
+        <div className="flex-1 min-w-0 text-xs">
           <span className="font-semibold text-amber-600 dark:text-amber-400">MASTER KEY — </span>
           <span className="text-foreground">seated as </span>
           <span className="font-semibold text-foreground">{seated.judgeName}</span>
           <span className="text-muted-foreground"> · every mark you make saves under {seated.judgeName}'s name.</span>
         </div>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           onClick={() => onSeat(null)}
-          className="shrink-0 flex items-center gap-1 text-[10px] tracking-[0.1em] uppercase px-2.5 py-1 rounded-sm bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition-colors"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="h-7 shrink-0 gap-1 px-2.5 text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 hover:text-amber-700 dark:text-amber-300 dark:hover:text-amber-300 border-amber-500/40"
         >
           <X className="h-3 w-3" /> Exit seat
-        </button>
+        </Button>
       </div>
     );
   }
@@ -62,15 +64,14 @@ const SeatModeBar = memo(({ isAdmin, roster, seatJudgeId, onSeat, selfUserId }: 
   return (
     <div className="w-full bg-muted/30 border-b border-border px-4 py-1.5 flex items-center gap-2">
       <Eye className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0" />
-      <span className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground/70 shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+      <span className="text-[10px] text-muted-foreground/70 shrink-0">
         {t("jg.viewAsJudge")}
       </span>
       <div className="relative">
         <select
           value=""
           onChange={(e) => { if (e.target.value) onSeat(e.target.value); }}
-          className="appearance-none text-xs bg-background border border-border rounded-sm pl-2.5 pr-7 py-1 text-foreground focus:outline-none focus:border-primary cursor-pointer"
-          style={{ fontFamily: "var(--font-body)" }}
+          className="appearance-none text-xs bg-background border border-border rounded-md pl-2.5 pr-7 py-1 text-foreground focus:outline-none focus:border-primary cursor-pointer"
         >
           <option value="">Select a judge…</option>
           {pickable.map((r) => (

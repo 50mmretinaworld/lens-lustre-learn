@@ -5,6 +5,9 @@ import {
   Tag, Star, XCircle, CheckCircle, Loader2, Send, MessageSquare,
 } from "lucide-react";
 import PhaseWatermark from "@/components/competition/PhaseWatermark";
+import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 interface JudgingTag {
   id: string;
@@ -208,7 +211,6 @@ const JuryImageViewer = ({
     <div
       ref={containerRef}
       className="fixed inset-0 z-[100] bg-background flex"
-      style={{ fontFamily: "var(--font-body)" }}
     >
       {/* Left: Image area */}
       <div className="flex-1 flex flex-col min-w-0 relative">
@@ -218,10 +220,10 @@ const JuryImageViewer = ({
             <button onClick={onClose} className="p-1.5 hover:bg-muted rounded transition-colors">
               <X className="h-4 w-4" />
             </button>
-            <span className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-xs text-muted-foreground">
               {currentIndex + 1} / {entries.length}
             </span>
-            <span className="text-sm font-light truncate max-w-[300px]" style={{ fontFamily: "var(--font-display)" }}>
+            <span className="text-sm font-light truncate max-w-[300px]">
               {entry.title}
             </span>
             {entry.photographer_name && (
@@ -231,11 +233,11 @@ const JuryImageViewer = ({
 
           <div className="flex items-center gap-1">
             {/* Keyboard hints */}
-            <div className="hidden md:flex items-center gap-2 mr-3 text-[9px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
-              <span className="px-1.5 py-0.5 border border-border rounded text-[8px]">←→</span> Nav
-              <span className="px-1.5 py-0.5 border border-border rounded text-[8px]">1</span> Reject
-              <span className="px-1.5 py-0.5 border border-border rounded text-[8px]">2</span> Shortlist
-              <span className="px-1.5 py-0.5 border border-border rounded text-[8px]">+/-</span> Zoom
+            <div className="hidden md:flex items-center gap-2 mr-3 text-[11px] text-muted-foreground">
+              <span className="px-1.5 py-0.5 border border-border rounded text-[10px]">←→</span> Nav
+              <span className="px-1.5 py-0.5 border border-border rounded text-[10px]">1</span> Reject
+              <span className="px-1.5 py-0.5 border border-border rounded text-[10px]">2</span> Shortlist
+              <span className="px-1.5 py-0.5 border border-border rounded text-[10px]">+/-</span> Zoom
             </div>
             <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} className="p-1.5 hover:bg-muted rounded transition-colors" title="Zoom out">
               <ZoomOut className="h-4 w-4" />
@@ -336,24 +338,26 @@ const JuryImageViewer = ({
 
         {/* Bottom: Quick action bar */}
         <div className="flex items-center gap-3 px-4 py-2 border-t border-border bg-background/95 shrink-0">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => { onStatusChange?.(entry.id, "rejected"); if (currentIndex < entries.length - 1) onNavigate(currentIndex + 1); }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-destructive/50 text-destructive text-[10px] tracking-[0.1em] uppercase hover:bg-destructive/10 transition-colors"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="h-8 gap-1.5 text-xs border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
             <XCircle className="h-3.5 w-3.5" />
             Reject (1)
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => { onStatusChange?.(entry.id, "approved"); if (currentIndex < entries.length - 1) onNavigate(currentIndex + 1); }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-green-600/50 text-green-600 text-[10px] tracking-[0.1em] uppercase hover:bg-green-600/10 transition-colors"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="h-8 gap-1.5 text-xs border-green-600/50 text-green-600 hover:bg-green-600/10 hover:text-green-600"
           >
             <CheckCircle className="h-3.5 w-3.5" />
             Advance (2)
-          </button>
+          </Button>
           <div className="flex-1" />
-          <span className="text-[9px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground">
             {entry.my_score !== null ? `Your rating: ${entry.my_score}/10` : "Not rated"}
           </span>
         </div>
@@ -364,7 +368,7 @@ const JuryImageViewer = ({
         {/* Tags */}
         {availableTags.length > 0 && (
           <div className="p-4 border-b border-border">
-            <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-muted-foreground block mb-3">
               <Tag className="h-3 w-3 inline mr-1" />
               Tag This Entry
             </span>
@@ -376,11 +380,7 @@ const JuryImageViewer = ({
                   <button
                     key={tag.id}
                     onClick={() => onToggleTag(entry.id, tag.id)}
-                    className={`inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] px-2.5 py-1 border transition-all duration-300 ${
-                      isActive
-                        ? "border-current bg-current/10"
-                        : "border-border text-muted-foreground hover:border-foreground/50"
-                    }`}
+                    className={cn(chipCls(isActive), isActive && "border-current bg-current/10")}
                     style={{
                       fontFamily: "var(--font-heading)",
                       color: isActive ? tag.color : undefined,
@@ -389,7 +389,7 @@ const JuryImageViewer = ({
                   >
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: tag.color }} />
                     {tag.label}
-                    {totalCount > 0 && <span className="text-[8px] opacity-60">({totalCount})</span>}
+                    {totalCount > 0 && <span className="text-[10px] opacity-60">({totalCount})</span>}
                   </button>
                 );
               })}
@@ -399,7 +399,7 @@ const JuryImageViewer = ({
 
         {/* Score */}
         <div className="p-4 border-b border-border">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground block mb-3">
             <Star className="h-3 w-3 inline mr-1" />
             Your Rating
           </span>
@@ -413,14 +413,12 @@ const JuryImageViewer = ({
                 onChange={(e) => setScoreInput(e.target.value)}
                 placeholder="1-10"
                 className="w-16 bg-transparent border border-border focus:border-primary outline-none px-2 py-1.5 text-sm text-center transition-colors"
-                style={{ fontFamily: "var(--font-body)" }}
               />
               <span className="text-[10px] text-muted-foreground">/10</span>
               <button
                 onClick={handleScore}
                 disabled={scoring || !scoreInput}
-                className="ml-auto px-3 py-1.5 bg-primary text-primary-foreground text-[9px] tracking-[0.1em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="ml-auto px-3 py-1.5 bg-primary text-primary-foreground text-[11px] hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {scoring ? <Loader2 className="h-3 w-3 animate-spin" /> : entry.my_score !== null ? "Update" : "Save"}
               </button>
@@ -431,14 +429,13 @@ const JuryImageViewer = ({
               onChange={(e) => setFeedbackInput(e.target.value)}
               placeholder="Optional feedback..."
               className="w-full bg-transparent border border-border focus:border-primary outline-none px-2 py-1.5 text-xs transition-colors"
-              style={{ fontFamily: "var(--font-body)" }}
             />
           </div>
         </div>
 
         {/* Private notes */}
         <div className="p-4 flex-1 flex flex-col min-h-0">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground block mb-3">
             <MessageSquare className="h-3 w-3 inline mr-1" />
             Your Notes
           </span>
@@ -448,9 +445,9 @@ const JuryImageViewer = ({
               {entry.my_comments.map((c) => {
                 const roundName = rounds.find((r) => r.id === c.round_id)?.name;
                 return (
-                  <div key={c.id} className="text-[10px] px-2 py-1.5 border border-border/50 bg-muted/20" style={{ fontFamily: "var(--font-body)" }}>
+                  <div key={c.id} className="text-[10px] px-2 py-1.5 border border-border/50 bg-muted/20">
                     <p className="text-foreground">{c.comment}</p>
-                    <p className="text-[8px] text-muted-foreground mt-0.5">
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
                       {new Date(c.created_at).toLocaleString()}
                       {roundName && <> · <span className="text-primary">{roundName}</span></>}
                     </p>
@@ -467,7 +464,6 @@ const JuryImageViewer = ({
               onChange={(e) => setCommentInput(e.target.value)}
               placeholder="Add a note..."
               className="flex-1 bg-transparent border border-border focus:border-primary outline-none px-2 py-1.5 text-xs transition-colors"
-              style={{ fontFamily: "var(--font-body)" }}
               maxLength={500}
               onKeyDown={(e) => e.key === "Enter" && handleComment()}
             />
