@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ANSWERS, OFFICIAL_PROFILES, faqJsonLd, withOfficialProfiles } from "@/lib/answers/answers";
+import { ANSWERS, OFFICIAL_PROFILES, POSITIONING, faqJsonLd, withOfficialProfiles } from "@/lib/answers/answers";
 import { ANSWERS as DENO_ANSWERS } from "../../supabase/functions/_shared/answers";
 import { answersBody } from "../../supabase/functions/seo-route-metadata/readable";
 
@@ -64,10 +64,25 @@ describe("answers — one source", () => {
     const web = { "@type": "WebSite", name: "x" };
     expect(withOfficialProfiles(web, site)).toBe(web);
     expect(withOfficialProfiles(null, site)).toBe(null);
-    for (const u of OFFICIAL_PROFILES) expect(u).toMatch(/^https:\/\/(www\.facebook\.com|www\.instagram\.com|play\.google\.com)\//);
+    for (const u of OFFICIAL_PROFILES) expect(u).toMatch(/^https:\/\/(www\.facebook\.com|www\.instagram\.com|play\.google\.com|apps\.apple\.com)\//);
     for (const f of ["public/llms.txt", "public/llms-full.txt"]) {
       const txt = readFileSync(join(ROOT, f), "utf8");
       for (const u of OFFICIAL_PROFILES) expect(txt).toContain(u);
+    }
+  });
+
+  it("one positioning line (Owner 2026-12-07) in the markup, the answers and both fact sheets", () => {
+    expect(POSITIONING).toBe("India's curated photography social network and messaging app, for the world");
+    const org = withOfficialProfiles({ "@type": "Organization" }, "https://www.50mmretina.com") as Record<string, unknown>;
+    expect(org.slogan).toBe(POSITIONING);
+    expect(org.address).toMatchObject({ addressLocality: "Kolkata", addressCountry: "IN" });
+    const all = ANSWERS.flatMap((a) => a.answer).join(" ");
+    expect(all).toContain(POSITIONING);
+    for (const slug of ["is-50mm-retina-world-an-indian-app", "indian-app-for-photographers"]) {
+      expect(ANSWERS.some((a) => a.slug === slug)).toBe(true);
+    }
+    for (const f of ["public/llms.txt", "public/llms-full.txt"]) {
+      expect(readFileSync(join(ROOT, f), "utf8")).toContain(POSITIONING);
     }
   });
 

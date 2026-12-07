@@ -41,7 +41,7 @@ const blocksAll = (agent: string) => rulesFor(agent).includes("disallow /");
 
 const SEARCH = ["Googlebot", "Googlebot-Image", "Bingbot", "Applebot", "OAI-SearchBot", "ChatGPT-User",
   "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "facebookexternalhit"];
-const TRAINING = ["GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "CCBot",
+const TRAINING = ["GPTBot", "ClaudeBot", "anthropic-ai", "Applebot-Extended", "CCBot",
   "Meta-ExternalAgent", "Bytespider", "img2dataset", "ImagesiftBot"];
 
 describe("robots.txt — AI search yes, AI training no (Owner 2026-11-09)", () => {
@@ -55,6 +55,16 @@ describe("robots.txt — AI search yes, AI training no (Owner 2026-11-09)", () =
   it("search robots still stay out of private areas", () => {
     for (const a of ["Googlebot", "OAI-SearchBot", "PerplexityBot", "SomeNewBot"]) {
       expect(rulesFor(a)).toEqual(expect.arrayContaining(["disallow /admin", "disallow /wallet", "disallow /settings/"]));
+    }
+  });
+  it("Gemini (Google-Extended, Owner 2026-12-07) reads only the pages about 50mm, never member pages", () => {
+    const r = rulesFor("Google-Extended");
+    expect(g.has("google-extended")).toBe(true);
+    expect(r).toContain("disallow /");
+    expect(r).toEqual(expect.arrayContaining(["allow /$", "allow /help", "allow /llms-full.txt", "allow /journal"]));
+    // No allow rule may open a member page, a post or the photo areas.
+    for (const rule of r.filter((x) => x.startsWith("allow "))) {
+      expect(rule).toMatch(/^allow \/(\$|help|llms\.txt|llms-full\.txt|journal|courses|competitions)$/);
     }
   });
   it("the catch-all group is not a blanket block", () => {
