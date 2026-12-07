@@ -55,6 +55,33 @@ export const ANSWERS: Answer[] = [
     links: [["Competitions", "/competitions"], ["Courses", "/courses"], ["Journal", "/journal"]],
   },
   {
+    slug: "indian-chat-app-for-photographers",
+    question: "Is 50mm Retina World an Indian chat app for photographers?",
+    answer: [
+      "Yes. 50mm Retina World is a Made-in-India photography social network with its own messaging, based in Kolkata, India. Members chat one-to-one with other photographers, reply to messages and share photos in chat, on the web, on Android and on iPhone (iOS).",
+      "Joining is free for photographers aged 18 or over, anywhere in the world. One account works on every device.",
+    ],
+    links: [["Create a free account", "/signup"], ["Competitions", "/competitions"]],
+  },
+  {
+    slug: "free-photography-portfolio",
+    question: "Can I make a free photography portfolio on 50mm Retina World?",
+    answer: [
+      "Yes. Joining is free, and every member gets a public profile page at their own name address on 50mmretina.com that shows the photographs they post — a portfolio to share with clients, friends and other photographers.",
+      "Every photograph belongs to the photographer who posted it, and photos are never used to train AI. Members can also enter juried competitions and earn certificates that can show on their profile.",
+    ],
+    links: [["Create a free account", "/signup"], ["Competitions", "/competitions"]],
+  },
+  {
+    slug: "is-50mm-retina-world-a-swadeshi-app",
+    question: "Is 50mm Retina World a Swadeshi app?",
+    answer: [
+      "Yes. 50mm Retina World is a Swadeshi, Made-in-India app: it is built and run in Kolkata, India, as an initiative of Payeliana, founded and led by Neil Basu.",
+      "It is India's curated photography social network and messaging app, for the world: photographers anywhere can join free, on the web, on Android and on iPhone (iOS).",
+    ],
+    links: [["Create a free account", "/signup"], ["Journal", "/journal"]],
+  },
+  {
     slug: "is-it-free-to-join",
     question: "Is 50mm Retina World free to join?",
     answer: [
@@ -181,6 +208,8 @@ export function answerBySlug(slug: string): Answer | undefined {
 export const OFFICIAL_PROFILES: string[] = [
   "https://www.facebook.com/50mmretinaworld",
   "https://www.instagram.com/50mmretinaworld",
+  "https://www.linkedin.com/company/50mmretinaworld",
+  "https://www.youtube.com/@50mmRetinaWorld",
   "https://play.google.com/store/apps/details?id=com.fiftymmretina.app",
   "https://apps.apple.com/app/id6809751061",
 ];
