@@ -108,6 +108,20 @@ export function androidAppIntentUrl(path = "/login"): string {
 }
 
 /**
+ * The store page for this device's "Get App": iPhone / iPad (iPadOS Safari says
+ * "Macintosh" + touch) → App Store; everything else → Google Play.
+ * Store URLs live only in this file (central control; ratchet in
+ * src/__tests__/storeLinksOneSource.test.ts).
+ */
+export function storeUrlForThisDevice(
+  ua: string = typeof navigator !== "undefined" ? navigator.userAgent : "",
+  touchPoints: number = typeof navigator !== "undefined" ? navigator.maxTouchPoints ?? 0 : 0,
+): string {
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && touchPoints > 1)) return APP_STORE_URL;
+  return PLAY_STORE_URL;
+}
+
+/**
  * Which app button the web Login / Join page shows on this device
  * (Owner 2026-11-12: "Get the App — no QR code, open the Play Store"):
  *   "android" — Android phone browser: "Login via App" opens the app (intent link).
