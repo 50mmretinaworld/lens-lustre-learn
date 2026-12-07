@@ -20,6 +20,8 @@ import ProfileLink from "@/components/ProfileLink";
 import { formatLastSeen } from "@/hooks/core/useLastActive";
 import { useOnline } from "@/lib/presence/online";
 import { useT } from "@/i18n/I18nContext";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface FriendProfile {
   id: string;
@@ -345,7 +347,7 @@ const Friends = () => {
   if (authLoading || loading || !user) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={headingFont}>
+        <div className="text-xs text-muted-foreground animate-pulse" style={headingFont}>
           Loading...
         </div>
       </main>
@@ -362,7 +364,7 @@ const Friends = () => {
           <motion.div variants={fadeUp} custom={0} className="mb-4 md:mb-10 px-2 md:px-0">
             <div className="flex items-center gap-4 mb-2">
               <div className="w-12 h-px bg-primary" />
-              <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={headingFont}>
+              <span className="text-[10px] text-primary" style={headingFont}>
                 {t("fr.connections")}
               </span>
             </div>
@@ -579,21 +581,21 @@ const Friends = () => {
                   * quietly wrong instead of loudly.
                   */}
                 <TabsList className="inline-flex shrink-0 justify-start gap-2 bg-transparent border-none p-0 h-auto w-max min-w-full md:min-w-0">
-                <TabsTrigger value="awaited" className="shrink-0 tap-44 rounded-full border border-border bg-muted/30 px-3 py-1.5 text-[9px] md:text-[10px] tracking-[0.1em] uppercase gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary shadow-none" style={headingFont}>
+                <TabsTrigger value="awaited" className="shrink-0 tap-44 rounded-full border border-border bg-muted/30 px-3 py-1.5 text-[11px] md:text-[10px] gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary shadow-none" style={headingFont}>
                   <UserCheck className="h-3 w-3 shrink-0" /> Awaited ({receivedRequests.length})
                 </TabsTrigger>
                 {sentRequests.length > 0 && (
-                  <TabsTrigger value="pending" className="shrink-0 tap-44 rounded-full border border-border bg-muted/30 px-3 py-1.5 text-[9px] md:text-[10px] tracking-[0.1em] uppercase gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary shadow-none" style={headingFont}>
+                  <TabsTrigger value="pending" className="shrink-0 tap-44 rounded-full border border-border bg-muted/30 px-3 py-1.5 text-[11px] md:text-[10px] gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary shadow-none" style={headingFont}>
                     <Clock className="h-3 w-3 shrink-0" /> {t("fr.pending")} ({sentRequests.length})
                   </TabsTrigger>
                 )}
-                <TabsTrigger value="friends" className="shrink-0 tap-44 rounded-full border border-border bg-muted/30 px-3 py-1.5 text-[9px] md:text-[10px] tracking-[0.1em] uppercase gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary shadow-none" style={headingFont}>
+                <TabsTrigger value="friends" className="shrink-0 tap-44 rounded-full border border-border bg-muted/30 px-3 py-1.5 text-[11px] md:text-[10px] gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary shadow-none" style={headingFont}>
                   <Users className="h-3 w-3 shrink-0" /> {t("menu.friends")} ({friends.length})
                 </TabsTrigger>
-                <TabsTrigger value="followers" className="shrink-0 tap-44 rounded-full border border-border bg-muted/30 px-3 py-1.5 text-[9px] md:text-[10px] tracking-[0.1em] uppercase gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary shadow-none" style={headingFont}>
+                <TabsTrigger value="followers" className="shrink-0 tap-44 rounded-full border border-border bg-muted/30 px-3 py-1.5 text-[11px] md:text-[10px] gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary shadow-none" style={headingFont}>
                   <Heart className="h-3 w-3 shrink-0" /> {t("fr.followers")} ({followers.length})
                 </TabsTrigger>
-                <TabsTrigger value="following" className="shrink-0 tap-44 rounded-full border border-border bg-muted/30 px-3 py-1.5 text-[9px] md:text-[10px] tracking-[0.1em] uppercase gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary shadow-none" style={headingFont}>
+                <TabsTrigger value="following" className="shrink-0 tap-44 rounded-full border border-border bg-muted/30 px-3 py-1.5 text-[11px] md:text-[10px] gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary shadow-none" style={headingFont}>
                   <Heart className="h-3 w-3 shrink-0" /> {t("fr.followingTab")} ({following.length})
                 </TabsTrigger>
                 </TabsList>
@@ -784,7 +786,7 @@ const PersonRow = ({ profile, badges, subtitle, date, actions, mutualCount, mutu
           <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={profile.avatar_url} alt={name} className={`w-11 h-11 rounded-full object-cover ${online ? "ring-2 ring-green-500 ring-offset-2 ring-offset-background" : ""}`} />
         ) : (
           <div className={`w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center ${online ? "ring-2 ring-green-500 ring-offset-2 ring-offset-background" : ""}`}>
-            <span className="text-sm font-light text-primary" style={{ fontFamily: "var(--font-display)" }}>{initials}</span>
+            <span className="text-sm font-light text-primary">{initials}</span>
           </div>
         )}
         {/* Presence dot on the avatar (green = online, gray = offline) */}
@@ -805,7 +807,7 @@ const PersonRow = ({ profile, badges, subtitle, date, actions, mutualCount, mutu
               nameClassName="text-sm font-light hover:text-primary transition-colors duration-300 break-words [font-family:var(--font-heading)]"
             />
           </div>
-          <span className="text-[8px] text-muted-foreground shrink-0 mt-0.5 whitespace-nowrap" style={{ fontFamily: "var(--font-body)" }}>
+          <span className="text-[10px] text-muted-foreground shrink-0 mt-0.5 whitespace-nowrap">
             {date}
           </span>
         </div>
@@ -823,7 +825,7 @@ const PersonRow = ({ profile, badges, subtitle, date, actions, mutualCount, mutu
                     />
                   ) : (
                     <div className="h-5 w-5 rounded-full border-2 border-background bg-muted flex items-center justify-center">
-                      <span className="text-[7px] font-semibold text-muted-foreground">
+                      <span className="text-[10px] font-semibold text-muted-foreground">
                         {(m.full_name || "?")[0]?.toUpperCase()}
                       </span>
                     </div>
@@ -853,18 +855,18 @@ const PersonRow = ({ profile, badges, subtitle, date, actions, mutualCount, mutu
           </div>
         )}
         {subtitle && (
-          <p className="text-[10px] text-muted-foreground truncate mt-0.5" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[10px] text-muted-foreground truncate mt-0.5">
             {subtitle}
           </p>
         )}
         {/* Presence: bold green "Online" when active, else muted last-seen */}
         {online ? (
-          <p className="text-[10px] mt-0.5 font-medium text-green-600 dark:text-green-400 flex items-center gap-1" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[10px] mt-0.5 font-medium text-green-600 dark:text-green-400 flex items-center gap-1">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
             Online
           </p>
         ) : profile.last_active_at ? (
-          <p className="text-[9px] mt-0.5 text-muted-foreground/60" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] mt-0.5 text-muted-foreground/60">
             {formatLastSeen(profile.last_active_at)}
           </p>
         ) : null}
@@ -894,8 +896,7 @@ const ActionBtn = ({ icon, label, onClick, disabled, variant }: {
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 border transition-all duration-300 disabled:opacity-50 ${styles[variant]}`}
-      style={{ fontFamily: "var(--font-heading)" }}
+      className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5 text-xs", styles[variant])}
     >
       {icon}
       {label}
@@ -906,7 +907,7 @@ const ActionBtn = ({ icon, label, onClick, disabled, variant }: {
 const EmptyState = ({ message }: { message: string }) => (
   <div className="border border-dashed border-border p-10 text-center">
     <Users className="h-8 w-8 text-muted-foreground/30 mx-auto mb-3" />
-    <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+    <p className="text-xs text-muted-foreground">
       {message}
     </p>
   </div>

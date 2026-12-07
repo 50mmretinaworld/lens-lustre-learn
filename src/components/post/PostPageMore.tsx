@@ -81,7 +81,7 @@ const PostPageMore = ({ postId, authorId, authorName, authorHandle, currentUserI
         <section aria-labelledby="more-from-author" data-testid="more-posts-from" className="mt-8">
           <h2
             id="more-from-author"
-            className="px-2 md:px-0 mb-3 text-xs tracking-[0.12em] uppercase text-muted-foreground"
+            className="px-2 md:px-0 mb-3 text-xs text-muted-foreground"
             style={headingFont}
           >
             More posts from{" "}

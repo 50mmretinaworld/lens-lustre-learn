@@ -51,7 +51,7 @@ const PhaseWatermark: React.FC<PhaseWatermarkProps> = ({
     <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[5]">
       <div className="px-6 py-3 rounded-lg bg-background/10 backdrop-blur-[2px]">
         <span
-          className="text-[24px] md:text-[40px] font-bold uppercase tracking-[0.25em] text-foreground/[0.08] rotate-[-25deg] whitespace-nowrap block"
+          className="text-[24px] md:text-[40px] font-bold text-foreground/[0.08] rotate-[-25deg] whitespace-nowrap block"
           style={{ fontFamily: "var(--font-display)", textShadow: "0 1px 2px rgba(0,0,0,0.1)" }}
           data-surface={surface}
         >

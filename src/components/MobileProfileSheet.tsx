@@ -155,7 +155,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
         {
           icon: Wallet, label: "Wallet", to: "/wallet", show: !isNativeIOSApp(),
           badge: walletBalance !== null ? (
-            <span className="absolute -top-1 -right-1 text-[7px] px-1 py-0 bg-primary text-primary-foreground rounded-full leading-tight">
+            <span className="absolute -top-1 -right-1 text-[10px] px-1 py-0 bg-primary text-primary-foreground rounded-full leading-tight">
               ${Number(walletBalance).toFixed(0)}
             </span>
           ) : null,
@@ -274,7 +274,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
                 userId={user.id}
                 name={fullName}
                 handle={null} /* F-98 — deliberately not a link: this is the member's own name on the page they are already on. null is a stated answer, not an omission. */
-                nameClassName="text-[15px] font-bold tracking-wide truncate [font-family:var(--font-heading)]"
+                nameClassName="text-[15px] font-bold  truncate [font-family:var(--font-heading)]"
               />
               <span className="text-[11px] text-muted-foreground truncate block mt-0.5">{user.email}</span>
             </div>
@@ -390,7 +390,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
             className="flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-destructive hover:bg-destructive/90 transition-colors flex-1"
           >
             <LogOut className="h-4 w-4 text-destructive-foreground" />
-            <span className="text-[12px] tracking-[0.08em] uppercase text-destructive-foreground font-semibold" style={headingFont}>
+            <span className="text-[12px] text-destructive-foreground font-semibold" style={headingFont}>
               {t("menu.logout")}
             </span>
           </button>

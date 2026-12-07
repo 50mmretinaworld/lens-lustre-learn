@@ -4,6 +4,8 @@ import { Shield, Cookie, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDockLayer } from "@/lib/ui/bottomDock";
 import CookiePreferencesModal from "./CookiePreferencesModal";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const CookieConsentBanner = () => {
   const { showBanner, acceptAll, rejectNonEssential, setShowPreferences, showPreferences } = useCookieConsent();
@@ -66,7 +68,7 @@ const CookieConsentBanner = () => {
 
                   <button
                     onClick={rejectNonEssential}
-                    className="sm:flex-none inline-flex items-center justify-center px-3 sm:px-5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium hover:bg-muted/30 active:scale-[0.98] transition-all duration-150"
+                    className={cn(buttonVariants({ variant: "outline" }), "h-auto rounded-xl px-3 py-2.5 active:scale-[0.98] sm:flex-none sm:px-5")}
                   >
                     Essential only
                   </button>

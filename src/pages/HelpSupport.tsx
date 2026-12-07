@@ -12,6 +12,8 @@ import { prepareSupportAttachment } from "@/lib/supportAttachment";
 import FileUploadDropZone, { type UploadedFile } from "@/components/FileUploadDropZone";
 import { useT } from "@/i18n/I18nContext";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface Ticket {
   id: string;
@@ -211,7 +213,7 @@ const HelpSupport = () => {
 
     const href = signedUrl || url;
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 bg-muted/50 border border-border rounded text-xs hover:border-primary transition-colors">
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-2 gap-1.5 text-xs")}>
         {isPdf ? <FileText className="h-3 w-3 text-red-500" /> : isDoc ? <FileSpreadsheet className="h-3 w-3 text-green-500" /> : <Image className="h-3 w-3 text-blue-500" />}
         <span className="truncate max-w-[180px]">{name || "attachment"}</span>
       </a>
@@ -221,7 +223,7 @@ const HelpSupport = () => {
   if (authLoading || loading) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="text-xs text-muted-foreground animate-pulse">
           {t("common.loading")}
         </div>
       </main>
@@ -235,19 +237,18 @@ const HelpSupport = () => {
         <motion.div initial={{ opacity: 1, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
           <div className="flex items-center gap-3 mb-1 md:mb-2">
             <div className="w-8 md:w-12 h-px bg-primary hidden md:block" />
-            <span className="text-[9px] md:text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] md:text-[10px] text-primary">
               {t("hs.helpSupport")}
             </span>
           </div>
           <div className="flex items-center justify-between mb-4 md:mb-10">
-            <h1 className="text-xl md:text-3xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+            <h1 className="text-xl md:text-3xl font-light tracking-tight">
               {t("hs.supportTickets")}
             </h1>
             {user && (
               <button
                 onClick={() => setShowForm(!showForm)}
-                className="inline-flex items-center gap-1.5 text-[10px] md:text-xs tracking-[0.15em] uppercase px-3 md:px-5 py-2 md:py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-500 rounded-lg md:rounded-none"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="inline-flex items-center gap-1.5 text-[10px] md:text-xs px-3 md:px-5 py-2 md:py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-500 rounded-lg md:rounded-md"
               >
                 <Plus className="h-3 w-3 md:h-3.5 md:w-3.5" /> {t("hs.newTicket")}
               </button>
@@ -256,12 +257,12 @@ const HelpSupport = () => {
 
           {/* New Ticket Form */}
           {showForm && (
-            <motion.div initial={{ opacity: 1, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="border border-border rounded-xl md:rounded-none p-4 md:p-8 mb-4 md:mb-10 space-y-4 md:space-y-5">
-              <span className="text-xs tracking-[0.2em] uppercase text-primary block" style={{ fontFamily: "var(--font-heading)" }}>
+            <motion.div initial={{ opacity: 1, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="border border-border rounded-xl md:rounded-md p-4 md:p-8 mb-4 md:mb-10 space-y-4 md:space-y-5">
+              <span className="text-xs text-primary block">
                 {t("hs.submitNewTicket")}
               </span>
               <div>
-                <label htmlFor="support-subject" className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+                <label htmlFor="support-subject" className="block text-[10px] text-muted-foreground mb-2">
                   {t("hs.subject")}
                 </label>
                 <input
@@ -271,11 +272,10 @@ const HelpSupport = () => {
                   placeholder={t("hs.phSubject")}
                   maxLength={200}
                   className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-3 text-sm transition-colors duration-500"
-                  style={{ fontFamily: "var(--font-body)" }}
                 />
               </div>
               <div>
-                <label htmlFor="support-issue" className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+                <label htmlFor="support-issue" className="block text-[10px] text-muted-foreground mb-2">
                   {t("hs.issueDetails")}
                 </label>
                 <textarea
@@ -286,12 +286,11 @@ const HelpSupport = () => {
                   rows={4}
                   maxLength={2000}
                   className="w-full bg-transparent border border-border focus:border-primary outline-none p-4 text-sm transition-colors duration-500 resize-none"
-                  style={{ fontFamily: "var(--font-body)" }}
                 />
               </div>
               {/* File attachment */}
               <div>
-                <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+                <label className="block text-[10px] text-muted-foreground mb-2">
                   {t("hs.attachment")} <span className="normal-case">{t("hs.attachmentNote")}</span>
                 </label>
                 {issueFile ? (
@@ -321,16 +320,14 @@ const HelpSupport = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={submitting || uploadingFile}
-                  className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-6 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="inline-flex items-center gap-2 text-xs px-6 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
                   {uploadingFile ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
                   {submitting ? t("hs.submitting") : t("hs.submitTicket")}
                 </button>
                 <button
                   onClick={() => { setShowForm(false); setSubject(""); setIssue(""); setIssueFile(null); setIssuePreUpload(null); }}
-                  className="text-xs tracking-[0.15em] uppercase px-5 py-2.5 border border-border hover:border-primary transition-all"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className={cn(buttonVariants({ variant: "outline" }), "px-5 text-xs")}
                 >
                   {t("common.cancel")}
                 </button>
@@ -340,15 +337,14 @@ const HelpSupport = () => {
 
           {/* Guests: tickets need an account */}
           {!user && (
-            <div className="border border-border rounded-xl md:rounded-none p-6 md:p-10 text-center mb-4 md:mb-10">
+            <div className="border border-border rounded-xl md:rounded-md p-6 md:p-10 text-center mb-4 md:mb-10">
               <MessageSquare className="h-6 w-6 md:h-8 md:w-8 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground mb-4" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-sm text-muted-foreground mb-4">
                 {t("hs.signInToTrack")}
               </p>
               <button
                 onClick={() => navigate("/login")}
-                className="inline-flex items-center gap-1.5 text-[10px] md:text-xs tracking-[0.15em] uppercase px-4 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-500"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="inline-flex items-center gap-1.5 text-[10px] md:text-xs px-4 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-500"
               >
                 {t("auth.signIn")}
               </button>
@@ -357,16 +353,16 @@ const HelpSupport = () => {
 
           {/* Tickets List */}
           {!user ? null : tickets.length === 0 ? (
-            <div className="border border-border rounded-xl md:rounded-none p-6 md:p-10 text-center">
+            <div className="border border-border rounded-xl md:rounded-md p-6 md:p-10 text-center">
               <MessageSquare className="h-6 w-6 md:h-8 md:w-8 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-sm text-muted-foreground">
                 {t("hs.noTickets")}
               </p>
             </div>
           ) : (
             <div className="space-y-2 md:space-y-3">
               {tickets.map((ticket) => (
-                <div key={ticket.id} className="border border-border rounded-xl md:rounded-none">
+                <div key={ticket.id} className="border border-border rounded-xl md:rounded-md">
                   {/* Ticket Header */}
                   <button
                     onClick={() => handleToggleTicket(ticket.id)}
@@ -374,10 +370,10 @@ const HelpSupport = () => {
                   >
                     {statusIcon(ticket.status)}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>
+                      <p className="text-sm font-medium truncate">
                         {ticket.subject}
                       </p>
-                      <p className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground mt-1" style={{ fontFamily: "var(--font-heading)" }}>
+                      <p className="text-[10px] text-muted-foreground mt-1">
                         {new Date(ticket.created_at).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                         {" · "}
                         <span className={ticket.status === "open" ? "text-yellow-500" : ticket.status === "replied" ? "text-primary" : ticket.status === "resolved" ? "text-green-500" : "text-muted-foreground"}>
@@ -397,7 +393,7 @@ const HelpSupport = () => {
                           className={`flex ${reply.is_admin ? "justify-start" : "justify-end"}`}
                         >
                           <div className={`max-w-[80%] px-4 py-3 rounded-lg ${reply.is_admin ? "bg-primary/10 border border-primary/20" : "bg-muted/50 border border-border"}`}>
-                            <p className="text-[9px] tracking-[0.15em] uppercase mb-1.5 font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+                            <p className="text-[11px] mb-1.5 font-semibold">
                               {reply.is_admin ? (
                                 <span className="text-primary">50mm Retina World Support</span>
                               ) : (
@@ -407,7 +403,7 @@ const HelpSupport = () => {
                                 {new Date(reply.created_at).toLocaleDateString("en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                               </span>
                             </p>
-                            <p className="text-sm text-foreground whitespace-pre-wrap" style={{ fontFamily: "var(--font-body)" }}>
+                            <p className="text-sm text-foreground whitespace-pre-wrap">
                               {reply.message}
                             </p>
                             {reply.attachment_url && reply.attachment_name && (
@@ -434,7 +430,6 @@ const HelpSupport = () => {
                               placeholder={t("hs.phReply")}
                               maxLength={2000}
                               className="flex-1 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm"
-                              style={{ fontFamily: "var(--font-body)" }}
                               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSendReply(ticket.id); } }}
                             />
                             <label className="cursor-pointer self-end p-2 text-muted-foreground hover:text-foreground transition-colors">
@@ -444,8 +439,7 @@ const HelpSupport = () => {
                             <button
                               onClick={() => handleSendReply(ticket.id)}
                               disabled={sendingReply === ticket.id || (!replyText[ticket.id]?.trim() && !replyFiles[ticket.id])}
-                              className="self-end inline-flex items-center gap-1.5 text-xs tracking-[0.1em] uppercase px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-                              style={{ fontFamily: "var(--font-heading)" }}
+                              className="self-end inline-flex items-center gap-1.5 text-xs px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
                             >
                               <Send className="h-3 w-3" />
                             </button>
@@ -462,14 +456,14 @@ const HelpSupport = () => {
           {/* Account & Data Deletion — PUBLIC section. This page is the deletion
               resource URL declared in the Google Play Data safety form, so this
               information must be visible without signing in. */}
-          <section id="delete-account" className="mt-8 md:mt-14 border border-border rounded-xl md:rounded-none p-4 md:p-8">
-            <span className="text-[9px] md:text-[10px] tracking-[0.3em] uppercase text-primary block mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+          <section id="delete-account" className="mt-8 md:mt-14 border border-border rounded-xl md:rounded-md p-4 md:p-8">
+            <span className="text-[11px] md:text-[10px] text-primary block mb-3">
               {t("hs.accountDeletion")}
             </span>
-            <h2 className="text-lg md:text-2xl font-light tracking-tight mb-4" style={{ fontFamily: "var(--font-display)" }}>
+            <h2 className="text-lg md:text-2xl font-light tracking-tight mb-4">
               {t("hs.deleteYourAccount")}
             </h2>
-            <div className="space-y-3 text-sm text-muted-foreground leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+            <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>
                 You can permanently delete your account and all associated data yourself, at any
                 time, from the app or the website:

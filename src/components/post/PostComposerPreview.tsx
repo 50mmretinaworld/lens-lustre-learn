@@ -136,7 +136,7 @@ const Thumb = memo(function Thumb({
         )}
         {/* The cover photo decides the frame for the whole album, so say so. */}
         {index === 0 && (
-          <span className="absolute inset-x-0 bottom-0 bg-black/60 py-0.5 text-[9px] font-medium uppercase tracking-wide text-white">
+          <span className="absolute inset-x-0 bottom-0 bg-black/60 py-0.5 text-[11px] font-medium text-white">
             Cover
           </span>
         )}

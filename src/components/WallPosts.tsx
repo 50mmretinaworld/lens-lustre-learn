@@ -111,7 +111,7 @@ const Avatar = ({ src, name, size = "md" }: { src: string | null; name: string |
   }
   return (
     <div className={`${sizeClasses[size]} rounded-full bg-primary/10 flex items-center justify-center`}>
-      <span className="text-xs text-primary" style={{ fontFamily: "var(--font-display)" }}>{avatarInitial(name)}</span>
+      <span className="text-xs text-primary">{avatarInitial(name)}</span>
     </div>
   );
 };
@@ -2350,7 +2350,7 @@ const WallPosts = ({ targetUserId, isOwnWall, composerOnly }: WallPostsProps) =>
               {[1, 2, 3].map((i) => <PostCardSkeleton key={i} />)}
             </div>
           ) : posts.length === 0 ? (
-            <div className="border border-border rounded-xl md:rounded-none p-10 text-center">
+            <div className="border border-border rounded-xl md:rounded-md p-10 text-center">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
                 <MessageCircle className="h-7 w-7 text-muted-foreground/30" />
               </div>

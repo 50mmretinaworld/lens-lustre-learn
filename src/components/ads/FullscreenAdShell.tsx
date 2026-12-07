@@ -89,14 +89,13 @@ const FullscreenAdShell = ({
     <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/85 backdrop-blur-sm px-4">
       {/* Top bar */}
       <div className="absolute top-0 inset-x-0 flex items-center justify-between px-4 py-3">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-white/60" style={{ fontFamily: "var(--font-heading)" }}>{label}</span>
+        <span className="text-[11px] text-white/60">{label}</span>
         {!hideDefaultClose && (
           canClose ? (
             <button
               onClick={onClose}
               aria-label="Close ad"
-              className="flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 text-[10px] uppercase tracking-[0.15em] transition-colors"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 text-[10px] transition-colors"
             >
               <X className="h-3.5 w-3.5" /> Close
             </button>
@@ -119,7 +118,7 @@ const FullscreenAdShell = ({
                   {creative.creative_headline && <p className="text-white font-semibold leading-tight text-base line-clamp-3">{creative.creative_headline}</p>}
                   {creative.creative_subtext && <p className="text-white/80 text-sm leading-snug mt-1 line-clamp-2">{creative.creative_subtext}</p>}
                   {creative.creative_cta && (
-                    <span className="inline-flex mt-2 items-center rounded-full bg-primary text-primary-foreground uppercase tracking-[0.18em] px-3 py-1.5 text-[10px]">{creative.creative_cta}</span>
+                    <span className="inline-flex mt-2 items-center rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-[10px]">{creative.creative_cta}</span>
                   )}
                 </div>
               )}

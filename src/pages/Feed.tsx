@@ -52,6 +52,8 @@ import { ALL_FILTER } from "@/lib/categories";
 import { mapServerCounts, applyReactionDelta } from "@/lib/feed/realtimeCounts";
 import type { ReactionType } from "@/components/ReactionPicker";
 import type { UnifiedPost } from "@/types/post";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -421,7 +423,7 @@ const Feed = () => {
   if (authLoading || !user) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <span className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={headingFont}>Loading...</span>
+        <span className="text-xs text-muted-foreground animate-pulse" style={headingFont}>Loading...</span>
       </main>
     );
   }
@@ -546,7 +548,7 @@ const Feed = () => {
               type="button"
               onClick={() => void refetch()}
               disabled={isFetching}
-              className="inline-block mt-4 text-[10px] tracking-[0.15em] uppercase text-primary hover:underline disabled:opacity-50"
+              className="inline-block mt-4 text-[10px] text-primary hover:underline disabled:opacity-50"
               style={headingFont}
             >
               {isFetching ? t("common.loading", "Loading…") : t("common.tryAgain", "Try again")}
@@ -563,7 +565,7 @@ const Feed = () => {
                 ? "Follow photographers to see their newest posts here."
                 : "Open a member's profile and tap ★ Favourites to see their posts here, newest first."}
             </p>
-            <Link to="/discover" className="inline-block mt-4 text-[10px] tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+            <Link to="/discover" className="inline-block mt-4 text-[10px] text-primary hover:underline" style={headingFont}>
               Discover photographers
             </Link>
           </div>
@@ -572,7 +574,7 @@ const Feed = () => {
             <Rss className="h-8 w-8 text-muted-foreground/20 mx-auto mb-3" />
             <p className="text-sm text-muted-foreground mb-2" style={bodyFont}>No posts yet</p>
             <p className="text-xs text-muted-foreground" style={bodyFont}>Be the first to share something or discover photographers to follow.</p>
-            <Link to="/discover" className="inline-block mt-4 text-[10px] tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+            <Link to="/discover" className="inline-block mt-4 text-[10px] text-primary hover:underline" style={headingFont}>
               Discover photographers
             </Link>
           </div>
@@ -596,7 +598,7 @@ const Feed = () => {
                 onClick={() => void refetch()}
                 disabled={isFetching}
                 data-testid="feed-refresh-failed"
-                className="w-full mb-3 py-2 px-4 rounded-lg bg-muted/60 border border-border text-muted-foreground text-xs flex items-center justify-center gap-2 hover:bg-muted disabled:opacity-50"
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mb-3 w-full gap-2 rounded-lg bg-muted/60 text-xs text-muted-foreground hover:bg-muted")}
                 style={bodyFont}
               >
                 <WifiOff className="h-3.5 w-3.5 shrink-0" />

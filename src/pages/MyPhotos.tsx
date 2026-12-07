@@ -210,7 +210,7 @@ const AlbumsGrid = ({ userId, isOwner }: { userId: string; isOwner: boolean }) =
                 className="aspect-square rounded-md border-2 border-dashed border-border hover:border-primary/50 flex flex-col items-center justify-center gap-1.5 transition-colors bg-card/30"
               >
                 <FolderPlus className="h-6 w-6 text-muted-foreground/60" />
-                <span className="text-[9px] text-muted-foreground" style={headingFont}>{t("mp.create")}</span>
+                <span className="text-[11px] text-muted-foreground" style={headingFont}>{t("mp.create")}</span>
               </motion.button>
             </DialogTrigger>
             <DialogContent className="max-w-sm">
@@ -276,7 +276,7 @@ const AlbumCard = ({ album, index, isOwner, onClick, onDelete }: {
           )}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2">
             <p className="text-[10px] font-semibold text-white truncate" style={headingFont}>{album.name}</p>
-            <p className="text-[9px] text-white/70" style={bodyFont}>{photos.length} items</p>
+            <p className="text-[11px] text-white/70" style={bodyFont}>{photos.length} items</p>
           </div>
           {isOwner && album.album_type === "custom" && (
             <button

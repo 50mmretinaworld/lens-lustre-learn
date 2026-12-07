@@ -42,7 +42,7 @@ const SimpleCaptcha = ({ onVerified }: SimpleCaptchaProps) => {
   return (
     <div className="border border-border p-4 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[10px] text-muted-foreground">
           Security Check
         </span>
         <button type="button" onClick={refresh} className="text-muted-foreground hover:text-foreground transition-colors" aria-label="New challenge">
@@ -50,11 +50,11 @@ const SimpleCaptcha = ({ onVerified }: SimpleCaptchaProps) => {
         </button>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-sm text-foreground whitespace-nowrap" style={{ fontFamily: "var(--font-body)" }}>
+        <span className="text-sm text-foreground whitespace-nowrap">
           What is <strong className="text-primary">{challenge.question}</strong> ?
         </span>
         {status === "correct" && (
-          <span className="text-[10px] tracking-[0.15em] uppercase text-green-500 whitespace-nowrap" style={{ fontFamily: "var(--font-heading)" }}>✓ Verified</span>
+          <span className="text-[10px] text-green-500 whitespace-nowrap">✓ Verified</span>
         )}
         <input
           type="text"
@@ -65,7 +65,6 @@ const SimpleCaptcha = ({ onVerified }: SimpleCaptchaProps) => {
           className={`flex-1 min-w-0 py-2 px-3 bg-transparent border text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none transition-colors ${
             status === "correct" ? "border-green-500" : status === "wrong" && input ? "border-destructive" : "border-border focus:border-primary"
           }`}
-          style={{ fontFamily: "var(--font-body)" }}
         />
       </div>
       

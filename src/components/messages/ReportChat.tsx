@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { toast } from "@/hooks/core/use-toast";
 import { useT } from "@/i18n/I18nContext";
 import { reportConversation, type ReportReason } from "@/lib/messages/api";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 export default function ReportChat({ conversationId }: { conversationId: string }) {
   const t = useT();
@@ -56,7 +58,7 @@ export default function ReportChat({ conversationId }: { conversationId: string 
           <div role="radiogroup" aria-label={t("messages.report.title", "Report this chat")} className="space-y-1.5">
             {reasons.map((r) => (
               <button key={r.key} type="button" role="radio" aria-checked={reason === r.key} onClick={() => setReason(r.key)}
-                className={`flex min-h-11 w-full items-center rounded-xl border px-3 text-left text-sm ${reason === r.key ? "border-primary bg-primary/5 font-semibold" : "border-border hover:bg-muted/40"}`}>
+                className={cn(chipCls(reason === r.key), "min-h-11 w-full rounded-xl px-3 text-left text-sm")}>
                 {r.label}
               </button>
             ))}

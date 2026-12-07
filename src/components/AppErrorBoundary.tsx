@@ -66,13 +66,12 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
     if (isStaleReloadPending()) return null;
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-sm text-muted-foreground">
           Something went wrong while loading this page.
         </p>
         <button
           onClick={() => window.location.reload()}
-          className="px-6 py-2.5 rounded-md bg-primary text-primary-foreground text-xs uppercase tracking-[0.15em]"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="px-6 py-2.5 rounded-md bg-primary text-primary-foreground text-xs"
         >
           Reload
         </button>

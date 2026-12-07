@@ -16,7 +16,7 @@ export const RING_UNSEEN = "bg-gradient-to-tr from-primary to-amber-400";
 export const RING_SEEN = "bg-muted-foreground/25";
 
 /** The name / title under a tile. */
-export const STORY_TILE_LABEL = "text-[10px] tracking-[0.05em] text-muted-foreground truncate max-w-[80px]";
+export const STORY_TILE_LABEL = "text-[10px]  text-muted-foreground truncate max-w-[80px]";
 
 interface StoryTileProps {
   /** unseen = blue→gold, seen = grey, none = no ring (an empty "+" tile) */

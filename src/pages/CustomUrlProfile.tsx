@@ -116,8 +116,7 @@ const CustomUrlProfile = () => {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
         <span
-          className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="text-xs text-muted-foreground animate-pulse"
         >
           Loading…
         </span>

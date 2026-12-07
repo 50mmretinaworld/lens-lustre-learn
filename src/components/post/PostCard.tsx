@@ -50,6 +50,9 @@ import { photoSetMarker } from "@/lib/imageLadder";
 import { useOldPhotoCreditRead } from "@/lib/photoOldCredit";
 import { useFeedCopiesRead } from "@/lib/photoFeedCopies";
 import { usePhotoBlursRead } from "@/lib/photoBlur";
+import { chipCls } from "@/components/ui/page-kit";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 // Premium Members Part 2: loaded only when an owner opens the ⋯ menu of their own public photo.
 const FeaturedPhotoMenuItem = lazy(() => import("@/components/premium/FeaturedPhotoMenuItem"));
@@ -435,7 +438,7 @@ const PostCard = ({
               Owner, 2026-08-10: "Entire App fonts are extremely big. Match with
               Instagram exactly." The sizes here were already 8-9px, but a
               readability rule he asked for earlier the same day raises anything
-              under 12px to 12px — so uppercase text at 0.1em letter-spacing was
+              under 12px to 12px — so  text at 0.1em letter-spacing was
               being rendered at 12px and SHOUTED. Instagram sets no meta line in
               capitals and adds no tracking to it. Dropping the capitals and the
               tracking is what makes this read small; the pixel size is
@@ -624,7 +627,7 @@ const PostCard = ({
       {reportingOpen && (
         <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
           className="mx-3 mb-2 p-3 border border-border rounded-lg space-y-2.5 bg-muted/20">
-          <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold" style={headingFont}>Why are you reporting this post?</span>
+          <span className="text-[10px] text-muted-foreground font-semibold" style={headingFont}>Why are you reporting this post?</span>
           <div className="flex flex-wrap gap-1.5">
             {[
               ...["Inappropriate", "Spam", "Harassment", "Nudity", "Hate Speech", "False Information", "Violence"].map((r) => [r, r]),
@@ -632,18 +635,18 @@ const PostCard = ({
               ...(media.video && copyrightReportOn ? [[COPYRIGHT_REASON, "Copyright (music)"]] : []),
             ].map(([r, label]) => (
               <button key={r} onClick={() => setReportReason(r)}
-                className={`text-[10px] px-2.5 py-1.5 border rounded-md transition-all ${reportReason === r ? "border-destructive text-destructive bg-destructive/5 font-medium" : "border-border text-muted-foreground hover:border-muted-foreground/50"}`}>
+                className={cn(chipCls(reportReason === r), reportReason === r && "border-destructive bg-destructive/5 text-destructive")}>
                 {label}
               </button>
             ))}
           </div>
           <div className="flex gap-2 pt-1">
             <button onClick={handleReport} disabled={!reportReason || actionLoading}
-              className="text-[10px] px-4 py-1.5 bg-destructive text-destructive-foreground rounded-md hover:opacity-90 disabled:opacity-50 transition-all uppercase tracking-wider font-medium" style={headingFont}>
+              className="text-[10px] px-4 py-1.5 bg-destructive text-destructive-foreground rounded-md hover:opacity-90 disabled:opacity-50 transition-all font-medium" style={headingFont}>
               Submit Report
             </button>
             <button onClick={() => { setReportingOpen(false); setReportReason(""); }}
-              className="text-[10px] px-4 py-1.5 border border-border rounded-md text-muted-foreground hover:border-foreground/40 transition-all uppercase tracking-wider" style={headingFont}>
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 px-4 text-xs text-muted-foreground")} style={headingFont}>
               Cancel
             </button>
           </div>
@@ -836,7 +839,7 @@ const PostCard = ({
                  Measured 2026-08-17 at 63x31 — small enough that a miss lands
                  on the caption box and reopens the keyboard instead. The type
                  size and letter-spacing are unchanged; only the box grew. */
-              className="text-[11px] min-h-11 px-4 border border-border rounded-md text-muted-foreground hover:border-foreground/40 transition-all uppercase tracking-wider disabled:opacity-50"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 px-4 text-xs text-muted-foreground")}
               style={headingFont}
             >
               Cancel
@@ -847,7 +850,7 @@ const PostCard = ({
               /* Was 59x29. Same reasoning as Cancel above, and it matters more
                  here: a missed Save on a caption a member has just rewritten
                  costs them the rewrite. */
-              className="text-[11px] min-h-11 px-5 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all uppercase tracking-wider font-medium"
+              className="text-[11px] min-h-11 px-5 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium"
               style={headingFont}
             >
               {savingEdit ? "Saving..." : editDraft.length > 2200 ? `Trim ${editDraft.length - 2200}` : "Save"}
