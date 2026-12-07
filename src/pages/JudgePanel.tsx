@@ -988,7 +988,7 @@ const JudgePanel = () => {
   if (authLoading || rolesLoading || compsLoading) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={{ fontFamily: "var(--font-heading)" }}>Loading...</div>
+        <div className="text-xs text-muted-foreground animate-pulse">Loading...</div>
       </main>
     );
   }

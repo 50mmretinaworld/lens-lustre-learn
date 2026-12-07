@@ -18,6 +18,7 @@ import type { CriteriaScores, PhotoEvaluation } from "@/hooks/judging/types";
 import { getJudgePhotoTitle, SOW_ROUND4_CRITERIA_KEYS, SOW_ROUND4_CRITERIA_LABELS, DEFAULT_CRITERIA } from "@/hooks/judging/types";
 import { toast } from "@/hooks/core/use-toast";
 import { useDockLayer } from "@/lib/ui/bottomDock";
+import { Button } from "@/components/ui/button";
 
 const f = { fontFamily: "var(--font-heading)" };
 
@@ -117,7 +118,7 @@ const CriteriaSliders = ({
         onClick={() => onToggle()}
         aria-expanded={open}
         aria-label="Toggle 10-criteria evaluation panel"
-        className="w-full flex items-center justify-between px-3 py-2 min-h-[44px] bg-muted/30 rounded-lg text-[10px] font-bold uppercase tracking-wider text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="w-full flex items-center justify-between px-3 py-2 min-h-[44px] bg-muted/30 rounded-lg text-[10px] font-bold text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         style={f}
       >
         <span className="flex items-center gap-1.5">
@@ -125,7 +126,7 @@ const CriteriaSliders = ({
         </span>
         <div className="flex items-center gap-2">
           {avg > 0 && (
-            <span className="px-1.5 py-0.5 rounded text-white text-[9px]" style={SCORE_BG_STYLE[Math.min(10, avg)]}>
+            <span className="px-1.5 py-0.5 rounded text-white text-[11px]" style={SCORE_BG_STYLE[Math.min(10, avg)]}>
               Avg: {avg}
             </span>
           )}
@@ -144,7 +145,7 @@ const CriteriaSliders = ({
             {/* Phase 10: each row ≥44px so slider thumb + number input are reachable on 390px viewport. */}
             {CRITERIA_KEYS.map(key => (
               <div key={key} className="flex items-center gap-2 px-1 min-h-[44px]">
-                <span className="text-[9px] text-muted-foreground w-16 shrink-0 truncate" style={f}>
+                <span className="text-[11px] text-muted-foreground w-16 shrink-0 truncate" style={f}>
                   {CRITERIA_LABELS[key]}
                 </span>
                 <Slider
@@ -171,7 +172,7 @@ const CriteriaSliders = ({
             <button
               onClick={saveCriteria}
               disabled={isRoundLocked}
-              className="w-full min-h-[44px] py-3 bg-primary text-primary-foreground text-[11px] font-bold uppercase tracking-wider rounded-lg disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="w-full min-h-[44px] py-3 bg-primary text-primary-foreground text-[11px] font-bold rounded-lg disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               style={f}
             >
               Save Score (Avg: {avg}/10)
@@ -351,17 +352,17 @@ export default function MobileJudgeView({
 
         {/* Competition Dropdown */}
         <div className="px-4 pb-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => setCompDropdownOpen(!compDropdownOpen)}
-            className="w-full flex items-center justify-between px-3 py-2.5 bg-muted/30 border border-border rounded-lg text-sm transition-colors"
-            style={{ fontFamily: "var(--font-body)" }}
+            className="h-auto w-full justify-between px-3 py-2.5 bg-muted/30 font-normal"
           >
             <div className="flex items-center gap-2 min-w-0">
               <Trophy className="h-4 w-4 text-primary shrink-0" />
               <span className="truncate">{selectedComp?.title || "Select Competition"}</span>
             </div>
             <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${compDropdownOpen ? "rotate-180" : ""}`} />
-          </button>
+          </Button>
 
           <AnimatePresence>
             {compDropdownOpen && (
@@ -434,7 +435,7 @@ export default function MobileJudgeView({
             ) : !judgingStarted ? (
               <button
                 onClick={() => onStartJudging?.(currentRound.id)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-primary text-primary-foreground text-[12px] font-bold uppercase tracking-[0.18em] shadow-lg animate-pulse hover:animate-none"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-primary text-primary-foreground text-[12px] font-bold shadow-lg animate-pulse hover:animate-none"
                 style={f}
               >
                 <Zap className="h-4 w-4" /> Begin Judging — {currentRound.name}
@@ -472,7 +473,7 @@ export default function MobileJudgeView({
           <div className="flex items-center justify-center h-64">
             <div className="text-center px-8">
               <Trophy className="h-12 w-12 text-muted-foreground/15 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-display)" }}>Select a competition above</p>
+              <p className="text-sm text-muted-foreground">Select a competition above</p>
             </div>
           </div>
         ) : loadingEntries ? (
@@ -541,7 +542,7 @@ export default function MobileJudgeView({
                         </div>
                       )}
                       {isR1DecisionMode && hasDecision && (
-                        <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full text-white text-[8px] font-bold flex items-center justify-center shadow ${
+                        <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow ${
                           evaluation.decision === "round1_qualified" ? "bg-green-500"
                           : evaluation.decision === "rejected" ? "bg-red-500"
                           : evaluation.decision === "shortlisted" ? "bg-yellow-500"
@@ -551,7 +552,7 @@ export default function MobileJudgeView({
                         </div>
                       )}
                       {isR2DecisionMode && hasDecision && (
-                        <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full text-white text-[8px] font-bold flex items-center justify-center shadow ${
+                        <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow ${
                           evaluation.decision === "qualified" ? "bg-green-500"
                           : evaluation.decision === "shortlist" || evaluation.decision === "shortlisted" ? "bg-yellow-500"
                           : "bg-gray-500"
@@ -560,7 +561,7 @@ export default function MobileJudgeView({
                         </div>
                       )}
                       {isR3DecisionMode && hasDecision && (
-                        <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full text-white text-[8px] font-bold flex items-center justify-center shadow ${
+                        <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow ${
                           evaluation.decision === "finalist" ? "bg-primary"
                           : evaluation.decision === "shortlist" || evaluation.decision === "shortlisted" ? "bg-yellow-500"
                           : "bg-gray-500"
@@ -569,7 +570,7 @@ export default function MobileJudgeView({
                         </div>
                       )}
                       {!isR1DecisionMode && hasScore && (
-                        <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full text-white text-[8px] font-bold flex items-center justify-center shadow"
+                        <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow"
                           style={SCORE_BG_STYLE[Math.min(10, Math.max(0, evaluation.score!))]}>
                           {evaluation.score}
                         </div>
@@ -705,7 +706,7 @@ export default function MobileJudgeView({
                                 />
                               ) : (
                                 <div>
-                                  <span className="text-[9px] tracking-wider uppercase text-muted-foreground flex items-center gap-1 mb-1.5" style={f}>
+                                  <span className="text-[11px] text-muted-foreground flex items-center gap-1 mb-1.5" style={f}>
                                     <Zap className="h-3 w-3" /> Your Rating
                                   </span>
                                   <div className="grid grid-cols-6 gap-2">
@@ -737,7 +738,6 @@ export default function MobileJudgeView({
                                 maxLength={500}
                                 disabled={isRoundLocked}
                                 className="w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-xs rounded-lg disabled:opacity-40"
-                                style={{ fontFamily: "var(--font-body)" }}
                               />
                             </>
                           )}
@@ -745,7 +745,7 @@ export default function MobileJudgeView({
                           {/* ── Tags — Spec v3: R4 ONLY (Winner/Runner-Up/Top-N/etc). Hidden in R1–R3. ── */}
                           {!isR1DecisionMode && roundNumber === 4 && visibleTags.length > 0 && (
                             <div>
-                              <span className="text-[9px] tracking-wider uppercase text-muted-foreground flex items-center gap-1 mb-1.5" style={f}>
+                              <span className="text-[11px] text-muted-foreground flex items-center gap-1 mb-1.5" style={f}>
                                 <Tag className="h-3 w-3" /> Tags
                               </span>
                               <div className="flex flex-wrap gap-2">
@@ -791,7 +791,6 @@ export default function MobileJudgeView({
                               }}
                               disabled={isRoundLocked}
                               className="flex-1 bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-xs rounded-lg disabled:opacity-40"
-                              style={{ fontFamily: "var(--font-body)" }}
                             />
                             <button
                               onClick={async () => {
@@ -830,7 +829,7 @@ export default function MobileJudgeView({
               </span>
               {(isR1DecisionMode || isR2DecisionMode || isR3DecisionMode) && (
                 <span
-                  className={`text-[9px] font-bold uppercase tracking-wider ${
+                  className={`text-[11px] font-bold   ${
                     selectedPhotoEvaluation?.decision ? "text-primary" : "text-muted-foreground/50"
                   }`}
                   style={f}
@@ -840,7 +839,7 @@ export default function MobileJudgeView({
               )}
               {!isR1DecisionMode && selectedPhotoEvaluation?.score !== null && selectedPhotoEvaluation?.score !== undefined && (
                 <span
-                  className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-bold text-white"
+                  className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold text-white"
                   style={SCORE_BG_STYLE[Math.min(10, Math.max(0, selectedPhotoEvaluation.score))]}
                 >
                   {selectedPhotoEvaluation.score}

@@ -16,9 +16,8 @@ const ConflictBadge = ({ scores, threshold = 4 }: ConflictBadgeProps) => {
   
   return (
     <span
-      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-orange-500/15 text-orange-500 text-[8px] font-semibold"
+      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-orange-500/15 text-orange-500 text-[10px] font-semibold"
       title={`Score conflict: spread of ${spread} (${min}–${max})`}
-      style={{ fontFamily: "var(--font-heading)" }}
     >
       <AlertTriangle className="h-2.5 w-2.5" />
       ±{spread}

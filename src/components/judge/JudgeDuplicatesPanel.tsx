@@ -42,11 +42,11 @@ export const JudgeDuplicatesPanel = ({ competitionId, onJump }: Props) => {
   return (
     <div className="p-5 space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-[11px] font-bold tracking-[0.25em] uppercase text-muted-foreground/70" style={HEAD}>
+        <h3 className="text-[11px] font-bold text-muted-foreground/70" style={HEAD}>
           Duplicate Report
         </h3>
         {clusters.length > 0 && (
-          <span className="text-[9px] font-bold text-destructive bg-destructive/10 border border-destructive/30 rounded-full px-2 py-0.5" style={HEAD}>
+          <span className="text-[11px] font-bold text-destructive bg-destructive/10 border border-destructive/30 rounded-full px-2 py-0.5" style={HEAD}>
             {clusters.length} cluster{clusters.length === 1 ? "" : "s"}
           </span>
         )}
@@ -96,14 +96,14 @@ export const JudgeDuplicatesPanel = ({ competitionId, onJump }: Props) => {
                   <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                 )}
                 <span
-                  className={`text-[9px] font-bold uppercase tracking-wider ${
+                  className={`text-[11px] font-bold   ${
                     isExact ? "text-destructive" : "text-amber-600 dark:text-amber-400"
                   }`}
                   style={HEAD}
                 >
                   {isExact ? "Exact match (SHA-256)" : "Similar (pHash)"}
                 </span>
-                <span className="text-[8px] text-muted-foreground/50 ml-auto">{cluster.rows.length} photos</span>
+                <span className="text-[10px] text-muted-foreground/50 ml-auto">{cluster.rows.length} photos</span>
               </div>
               <div className="space-y-1">
                 {cluster.rows.map((row) => (
@@ -128,7 +128,7 @@ export const JudgeDuplicatesPanel = ({ competitionId, onJump }: Props) => {
                       <p className="text-[10px] font-bold text-foreground truncate" style={HEAD}>
                         {row.entry_title}
                       </p>
-                      <p className="text-[9px] text-muted-foreground/50">
+                      <p className="text-[11px] text-muted-foreground/50">
                         Photo {row.photo_index + 1}
                         {!isExact && row.hamming_distance != null && (
                           <span className="ml-1.5">· dist {row.hamming_distance}</span>

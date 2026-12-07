@@ -51,7 +51,7 @@ const CompCard = memo(({
       <div className="w-8 h-8 rounded-lg bg-muted/20 flex items-center justify-center">
         {icon}
       </div>
-      <span className="text-[10px] text-muted-foreground/50 tracking-wide" style={f}>{roundLabel}</span>
+      <span className="text-[10px] text-muted-foreground/50" style={f}>{roundLabel}</span>
     </div>
     <h3 className="text-[15px] font-bold text-foreground mb-1.5 leading-snug" style={fd}>{title}</h3>
     <p className="text-[11px] text-muted-foreground/60 mb-5 leading-relaxed line-clamp-2" style={f}>
@@ -97,7 +97,7 @@ const UpcomingCard = memo(({
 
     {/* Info */}
     <div className="p-5 space-y-3.5">
-      <span className="text-[9px] tracking-[0.2em] uppercase text-primary/80 font-semibold block" style={f}>
+      <span className="text-[11px] text-primary/80 font-semibold block" style={f}>
         {t("jg.upcomingRound")}
       </span>
       <h3 className="text-[15px] font-bold text-foreground leading-snug" style={fd}>
@@ -118,7 +118,7 @@ const StatItem = memo(({ label, value, sub, accent }: {
   label: string; value: string; sub?: string; accent?: boolean;
 }) => (
   <div className="rounded-xl border border-border/50 bg-card/50 px-5 py-4">
-    <span className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground/40 block mb-3" style={f}>
+    <span className="text-[10px] text-muted-foreground/40 block mb-3" style={f}>
       {label}
     </span>
     <div className="flex items-baseline gap-0.5">
@@ -274,7 +274,7 @@ const CinemaDashboard = memo(({
                       {/* Badges overlaid on image */}
                       <div className="absolute bottom-5 left-6 flex items-center gap-2.5">
                         <span
-                          className={`px-3.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] rounded-md ${
+                          className={`px-3.5 py-1 text-[11px] font-extrabold   rounded-md ${
                             heroComp.phase === "judging"
                               ? "bg-primary text-primary-foreground"
                               : "bg-muted/40 text-muted-foreground border border-border/60"
@@ -284,7 +284,7 @@ const CinemaDashboard = memo(({
                           {heroComp.phase === "judging" ? "Active Assignment" : "Awaiting Judging"}
                         </span>
                         <span
-                          className="px-3 py-1 bg-foreground/[0.08] backdrop-blur-sm text-foreground/50 text-[9px] font-medium rounded-md"
+                          className="px-3 py-1 bg-foreground/[0.08] backdrop-blur-sm text-foreground/50 text-[11px] font-medium rounded-md"
                           style={f}
                         >
                           ID: #{heroComp.id.slice(0, 8).toUpperCase()}
@@ -303,7 +303,7 @@ const CinemaDashboard = memo(({
 
                       <div className="flex items-end gap-10 flex-wrap">
                         <div>
-                          <span className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground/40 block mb-1.5" style={f}>Current Phase</span>
+                          <span className="text-[10px] text-muted-foreground/40 block mb-1.5" style={f}>Current Phase</span>
                           <span className="text-[15px] font-bold text-foreground" style={f}>
                             {heroComp.phase === "submission_open" ? "Submissions Open (View Only)" :
                              heroComp.phase === "voting" ? "Public Voting in Progress" :
@@ -311,7 +311,7 @@ const CinemaDashboard = memo(({
                           </span>
                         </div>
                         <div>
-                          <span className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground/40 block mb-1.5" style={f}>Completion</span>
+                          <span className="text-[10px] text-muted-foreground/40 block mb-1.5" style={f}>Completion</span>
                           <span className="text-[15px] font-bold text-primary" style={f}>{completionPct}%</span>
                         </div>
                         {heroComp.phase === "judging" ? (

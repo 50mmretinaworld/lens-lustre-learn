@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/i18n/I18nContext";
 
 import { logger } from "@/lib/logger";
+import { Button } from "@/components/ui/button";
 
 const FILE = "src/components/judge/CompleteRoundDialog.tsx";
 
@@ -211,7 +212,7 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
           <div className={`w-14 h-14 rounded-full ${phaseIconBg} flex items-center justify-center mx-auto mb-3`}>
             {phaseIcon}
           </div>
-          <h2 className="text-lg font-medium" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-lg font-medium">
             {phaseTitle}
           </h2>
           {/* Phase indicator */}
@@ -221,10 +222,10 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
                 <div className={`w-2 h-2 rounded-full transition-colors ${
                   p === phase ? "bg-primary" : i < ["complete", "resolve", "declare"].indexOf(phase) ? "bg-primary/40" : "bg-muted"
                 }`} />
-                <span className={`text-[8px] uppercase tracking-wider ${p === phase ? "text-primary font-bold" : "text-muted-foreground/40"}`} style={f}>
+                <span className={`text-[10px]   ${p === phase ? "text-primary font-bold" : "text-muted-foreground/40"}`} style={f}>
                   {p === "complete" ? "Review" : p === "resolve" ? "Resolve" : "Declare"}
                 </span>
-                {i < 2 && <span className="text-muted-foreground/20 text-[8px] mx-1">→</span>}
+                {i < 2 && <span className="text-muted-foreground/20 text-[10px] mx-1">→</span>}
               </div>
             ))}
           </div>
@@ -272,19 +273,21 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <ScanSearch className="h-3 w-3" />
-                    <p className="text-[9px] tracking-[0.15em] uppercase font-semibold" style={f}>
+                    <p className="text-[11px] font-semibold" style={f}>
                       Preflight — UI ↔ DB Parity
                     </p>
                   </div>
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={runPreflight}
                     disabled={preflightLoading}
-                    className="text-[9px] tracking-[0.1em] uppercase px-2 py-0.5 border border-border/60 hover:bg-muted disabled:opacity-50 inline-flex items-center gap-1"
+                    className="h-7 gap-1 px-2 text-xs"
                     style={f}
                   >
                     <RefreshCw className={`h-2.5 w-2.5 ${preflightLoading ? "animate-spin" : ""}`} />
                     {t("jg.recheck")}
-                  </button>
+                  </Button>
                 </div>
                 {preflightLoading ? (
                   <p className="text-[10px] text-muted-foreground" style={fb}>Comparing UI eligibility to database…</p>
@@ -314,12 +317,12 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
                           ⚠ Drift detected — UI and database disagree on which photos this judge is responsible for. Completing the round is blocked. Contact an admin (Competition Health → Judge UI vs DB Gate).
                         </p>
                         {preflight.ui_only.length > 0 && (
-                          <p className="text-[9px] text-destructive/80" style={fb}>
+                          <p className="text-[11px] text-destructive/80" style={fb}>
                             UI-only ({preflight.ui_only.length}): {preflight.ui_only.slice(0, 3).map((d) => `${d.entry_id.slice(0, 8)}/p${d.photo_index + 1}`).join(", ")}{preflight.ui_only.length > 3 ? "…" : ""}
                           </p>
                         )}
                         {preflight.db_only.length > 0 && (
-                          <p className="text-[9px] text-destructive/80" style={fb}>
+                          <p className="text-[11px] text-destructive/80" style={fb}>
                             DB-only ({preflight.db_only.length}): {preflight.db_only.slice(0, 3).map((d) => `${d.entry_id.slice(0, 8)}/p${d.photo_index + 1}`).join(", ")}{preflight.db_only.length > 3 ? "…" : ""}
                           </p>
                         )}
@@ -335,7 +338,7 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
             )}
 
             <div className="bg-muted/30 border border-border rounded-lg p-3 space-y-2">
-              <p className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground font-semibold" style={f}>
+              <p className="text-[11px] text-muted-foreground font-semibold" style={f}>
                 {t("jg.impactSummary")}
               </p>
               <div className="grid grid-cols-2 gap-2 mt-2">
@@ -359,7 +362,7 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
               <div className="bg-muted/20 border border-border rounded-lg p-3 space-y-2">
                 <div className="flex items-center gap-1.5">
                   <Trophy className="h-3 w-3 text-primary" />
-                  <p className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground font-semibold" style={f}>
+                  <p className="text-[11px] text-muted-foreground font-semibold" style={f}>
                     {t("jg.topEntriesPreview")}
                   </p>
                 </div>
@@ -370,12 +373,12 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
                         #{idx + 1}
                       </span>
                       {entry.thumbnail && (
-                        <img loading="lazy" decoding="async" src={entry.thumbnail} alt="" className="w-6 h-6 object-cover rounded-sm border border-border shrink-0" />
+                        <img loading="lazy" decoding="async" src={entry.thumbnail} alt="" className="w-6 h-6 object-cover rounded-md border border-border shrink-0" />
                       )}
                       <span className="flex-1 truncate text-foreground" style={fb}>
                         {entry.title}
                       </span>
-                      <span className={`text-[9px] tracking-[0.1em] uppercase px-1 py-0.5 border shrink-0 ${
+                      <span className={`text-[11px]   px-1 py-0.5 border shrink-0 ${
                         entry.status === "rejected" ? "text-destructive border-destructive/30"
                         : entry.status === "needs_review" ? "text-amber-500 border-amber-500/30"
                         : "text-primary border-primary/30"
@@ -397,20 +400,21 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
 
         {/* Buttons */}
         <div className="flex gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onCancel}
             disabled={confirming}
-            className="flex-1 text-[11px] tracking-[0.1em] uppercase px-4 py-2.5 border border-border rounded-lg hover:bg-muted transition-colors disabled:opacity-50"
+            className="flex-1 text-xs"
             style={f}
           >
             {t("common.cancel")}
-          </button>
+          </Button>
 
           {phase === "complete" && (
             <button
               onClick={handleCompletePhase}
               disabled={loading}
-              className="flex-1 text-[11px] tracking-[0.1em] uppercase px-4 py-2.5 rounded-lg transition-colors font-semibold flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="flex-1 text-[11px] px-4 py-2.5 rounded-lg transition-colors font-semibold flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               style={f}
             >
               <CheckCircle className="h-3.5 w-3.5" />
@@ -422,7 +426,7 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
             <button
               onClick={handleRefreshAfterResolve}
               disabled={loading}
-              className="flex-1 text-[11px] tracking-[0.1em] uppercase px-4 py-2.5 rounded-lg transition-colors font-semibold flex items-center justify-center gap-2 bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50"
+              className="flex-1 text-[11px] px-4 py-2.5 rounded-lg transition-colors font-semibold flex items-center justify-center gap-2 bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50"
               style={f}
             >
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
@@ -433,7 +437,7 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
           {phase === "resolve" && !hasNeedsReview && (
             <button
               onClick={() => setPhase("declare")}
-              className="flex-1 text-[11px] tracking-[0.1em] uppercase px-4 py-2.5 rounded-lg transition-colors font-semibold flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
+              className="flex-1 text-[11px] px-4 py-2.5 rounded-lg transition-colors font-semibold flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
               style={f}
             >
               <CheckCircle className="h-3.5 w-3.5" />
@@ -448,7 +452,7 @@ const CompleteRoundDialog = ({ roundId, roundName, competitionId, roundNumber, o
               <button
                 onClick={handleDeclare}
                 disabled={loading || confirming || blocked}
-                className={`flex-1 text-[11px] tracking-[0.1em] uppercase px-4 py-2.5 rounded-lg transition-colors font-semibold flex items-center justify-center gap-2 disabled:opacity-50 ${
+                className={`flex-1 text-[11px]   px-4 py-2.5 rounded-lg transition-colors font-semibold flex items-center justify-center gap-2 disabled:opacity-50 ${
                   blocked
                     ? "bg-muted text-muted-foreground cursor-not-allowed"
                     : "bg-destructive text-destructive-foreground hover:bg-destructive/90"
