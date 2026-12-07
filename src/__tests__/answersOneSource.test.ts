@@ -64,7 +64,7 @@ describe("answers — one source", () => {
     const web = { "@type": "WebSite", name: "x" };
     expect(withOfficialProfiles(web, site)).toBe(web);
     expect(withOfficialProfiles(null, site)).toBe(null);
-    for (const u of OFFICIAL_PROFILES) expect(u).toMatch(/^https:\/\/(www\.facebook\.com|www\.instagram\.com|play\.google\.com|apps\.apple\.com)\//);
+    for (const u of OFFICIAL_PROFILES) expect(u).toMatch(/^https:\/\/(www\.facebook\.com|www\.instagram\.com|www\.linkedin\.com|www\.youtube\.com|play\.google\.com|apps\.apple\.com)\//);
     for (const f of ["public/llms.txt", "public/llms-full.txt"]) {
       const txt = readFileSync(join(ROOT, f), "utf8");
       for (const u of OFFICIAL_PROFILES) expect(txt).toContain(u);
