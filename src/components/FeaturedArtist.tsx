@@ -40,7 +40,7 @@ export default function FeaturedArtist() {
           <div className="h-4 w-4 rounded bg-muted" />
           <div className="h-3 w-32 rounded bg-muted" />
         </div>
-        <div className="aspect-square bg-muted rounded-sm mb-4" />
+        <div className="aspect-square bg-muted rounded-md mb-4" />
       </div>
     );
   }
@@ -58,15 +58,14 @@ export default function FeaturedArtist() {
         <div className="flex items-center gap-3 mb-4">
           <Palette className="h-4 w-4 text-primary" />
           <span
-            className="text-[10px] tracking-[0.35em] uppercase text-primary"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[10px] text-primary"
           >
             Featured Artist
           </span>
         </div>
-        <div className="aspect-square bg-muted/30 rounded-sm mb-4 flex flex-col items-center justify-center border border-border/50">
+        <div className="aspect-square bg-muted/30 rounded-md mb-4 flex flex-col items-center justify-center border border-border/50">
           <ImageOff className="h-10 w-10 text-muted-foreground/30 mb-3" />
-          <span className="text-xs text-muted-foreground/50" style={{ fontFamily: "var(--font-body)" }}>
+          <span className="text-xs text-muted-foreground/50">
             Coming Soon
           </span>
         </div>
@@ -86,8 +85,7 @@ export default function FeaturedArtist() {
       <div className="flex items-center gap-3 mb-4">
         <Palette className="h-4 w-4 text-primary" />
         <span
-          className="text-[10px] tracking-[0.35em] uppercase text-primary"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="text-[10px] text-primary"
         >
           Featured Artist
         </span>
@@ -96,7 +94,7 @@ export default function FeaturedArtist() {
       {/* Image with hover overlay */}
       <Link
         to={`/featured-artist/${artist.slug}`}
-        className="group relative overflow-hidden rounded-sm aspect-square bg-muted mb-4 block"
+        className="group relative overflow-hidden rounded-md aspect-square bg-muted mb-4 block"
       >
         {artist.cover_image_url ? (
           <motion.img
@@ -121,7 +119,6 @@ export default function FeaturedArtist() {
         <div className="absolute inset-0 flex flex-col justify-end p-5 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out">
           <h3
             className="text-xl md:text-2xl font-light tracking-tight text-foreground mb-2"
-            style={{ fontFamily: "var(--font-display)" }}
           >
             {artist.title}
           </h3>
@@ -135,7 +132,7 @@ export default function FeaturedArtist() {
                   className="h-6 w-6 rounded-full object-cover border border-border"
                 />
               )}
-              <span className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-sm text-muted-foreground">
                 {artist.artist_name}
               </span>
             </div>
@@ -143,14 +140,12 @@ export default function FeaturedArtist() {
           {artist.excerpt && (
             <p
               className="text-xs text-muted-foreground/80 leading-relaxed line-clamp-2 mb-3"
-              style={{ fontFamily: "var(--font-body)" }}
             >
               {artist.excerpt}
             </p>
           )}
           <span
-            className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase text-primary"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="inline-flex items-center gap-2 text-[10px] text-primary"
           >
             Read More
             <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform duration-500" />
@@ -168,8 +163,7 @@ export default function FeaturedArtist() {
               />
             )}
             <span
-              className="text-[9px] tracking-[0.15em] uppercase text-foreground"
-              style={{ fontFamily: "var(--font-body)" }}
+              className="text-[11px] text-foreground"
             >
               {artist.artist_name}
             </span>

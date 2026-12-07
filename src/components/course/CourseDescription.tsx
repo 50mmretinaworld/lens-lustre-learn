@@ -19,7 +19,7 @@ const CourseDescription = ({ description }: CourseDescriptionProps) => {
       <div className="flex items-center gap-4 mb-6">
         <div className="w-12 h-px bg-primary" />
         <span
-          className="text-[10px] tracking-[0.3em] uppercase text-primary"
+          className="text-[10px] text-primary"
           style={headingFont}
         >
           {t("crs.aboutCourse")}

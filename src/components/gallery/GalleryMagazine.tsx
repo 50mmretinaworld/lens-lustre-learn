@@ -31,7 +31,7 @@ const GalleryMagazine = memo(({ works, onImageClick, optimizeUrl }: Props) => {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-1.5">
       {/* Hero — spans 5 columns, 3 rows tall */}
       <div
-        className="lg:col-span-5 lg:row-span-3 relative group overflow-hidden rounded-sm cursor-pointer bg-muted aspect-[3/4] lg:aspect-auto lg:min-h-[480px]"
+        className="lg:col-span-5 lg:row-span-3 relative group overflow-hidden rounded-md cursor-pointer bg-muted aspect-[3/4] lg:aspect-auto lg:min-h-[480px]"
         onClick={() => onImageClick(0)}
       >
         <GalleryImage
@@ -47,12 +47,12 @@ const GalleryMagazine = memo(({ works, onImageClick, optimizeUrl }: Props) => {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10" />
         <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500 z-10">
-          <p className="text-[9px] tracking-[0.3em] uppercase text-primary mb-1" style={headingFont}>{hero.category}</p>
-          <p className="text-sm font-light text-foreground" style={{ fontFamily: "var(--font-display)" }}>{hero.title}</p>
+          <p className="text-[11px] text-primary mb-1" style={headingFont}>{hero.category}</p>
+          <p className="text-sm font-light text-foreground">{hero.title}</p>
         </div>
         {hero.is_trending && (
           <div className="absolute top-2 left-2 z-10">
-            <span className="inline-flex items-center gap-1 text-[7px] tracking-[0.15em] uppercase px-1.5 py-0.5 bg-primary text-primary-foreground rounded-sm" style={headingFont}>🔥 Trending</span>
+            <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground rounded-md" style={headingFont}>🔥 Trending</span>
           </div>
         )}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
@@ -65,7 +65,7 @@ const GalleryMagazine = memo(({ works, onImageClick, optimizeUrl }: Props) => {
         {rest.map((work, i) => (
           <div
             key={work.id || `${work.src}-${i}`}
-            className="group relative overflow-hidden rounded-sm cursor-pointer bg-muted aspect-square"
+            className="group relative overflow-hidden rounded-md cursor-pointer bg-muted aspect-square"
             onClick={() => onImageClick(i + 1)}
           >
             <GalleryImage
@@ -78,10 +78,10 @@ const GalleryMagazine = memo(({ works, onImageClick, optimizeUrl }: Props) => {
               optimizeUrl={optimizeUrl}
             />
             {work.is_trending && (
-              <span className="absolute top-1 left-1 text-[7px] tracking-[0.15em] uppercase px-1 py-0.5 bg-primary text-primary-foreground rounded-sm z-10" style={headingFont}>🔥</span>
+              <span className="absolute top-1 left-1 text-[10px] px-1 py-0.5 bg-primary text-primary-foreground rounded-md z-10" style={headingFont}>🔥</span>
             )}
             {(work.view_count || 0) > 0 && (
-              <span className="absolute bottom-1 right-1 inline-flex items-center gap-0.5 text-[7px] px-1 py-0.5 bg-background/70 backdrop-blur-sm text-foreground/80 rounded-sm z-10">
+              <span className="absolute bottom-1 right-1 inline-flex items-center gap-0.5 text-[10px] px-1 py-0.5 bg-background/70 backdrop-blur-sm text-foreground/80 rounded-md z-10">
                 <Eye className="h-2.5 w-2.5" /> {(work.view_count || 0).toLocaleString()}
               </span>
             )}

@@ -37,12 +37,6 @@
       "handBtn": 0,
       "tiny": 2
     },
-    "src/components/Breadcrumbs.tsx": {
-      "caps": 2,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 0
-    },
     "src/components/CertificatePreviewModal.tsx": {
       "caps": 2,
       "sharp": 1,
@@ -61,23 +55,11 @@
       "handBtn": 1,
       "tiny": 0
     },
-    "src/components/EngagementFooter.tsx": {
-      "caps": 0,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 1
-    },
     "src/components/FacebookPhotoGrid.tsx": {
       "caps": 0,
       "sharp": 2,
       "handBtn": 0,
       "tiny": 0
-    },
-    "src/components/FeaturedArtist.tsx": {
-      "caps": 8,
-      "sharp": 3,
-      "handBtn": 0,
-      "tiny": 1
     },
     "src/components/FileUploadDropZone.tsx": {
       "caps": 12,
@@ -133,12 +115,6 @@
       "handBtn": 3,
       "tiny": 12
     },
-    "src/components/LearningTopBar.tsx": {
-      "caps": 6,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 2
-    },
     "src/components/Lightbox.tsx": {
       "caps": 2,
       "sharp": 1,
@@ -180,12 +156,6 @@
       "sharp": 0,
       "handBtn": 0,
       "tiny": 4
-    },
-    "src/components/PhotoOfTheDay.tsx": {
-      "caps": 7,
-      "sharp": 3,
-      "handBtn": 0,
-      "tiny": 2
     },
     "src/components/PrivacyToggle.tsx": {
       "caps": 0,
@@ -907,30 +877,6 @@
       "handBtn": 0,
       "tiny": 0
     },
-    "src/components/course/CourseCurriculum.tsx": {
-      "caps": 6,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 2
-    },
-    "src/components/course/CourseDescription.tsx": {
-      "caps": 2,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 0
-    },
-    "src/components/course/CourseHero.tsx": {
-      "caps": 6,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 0
-    },
-    "src/components/course/CourseSidebar.tsx": {
-      "caps": 10,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 1
-    },
     "src/components/discover/DiscoverCard.tsx": {
       "caps": 1,
       "sharp": 0,
@@ -952,30 +898,6 @@
     "src/components/feed/TrendingWeekCard.tsx": {
       "caps": 3,
       "sharp": 4,
-      "handBtn": 0,
-      "tiny": 3
-    },
-    "src/components/gallery/GalleryBento.tsx": {
-      "caps": 4,
-      "sharp": 3,
-      "handBtn": 0,
-      "tiny": 3
-    },
-    "src/components/gallery/GalleryClassic.tsx": {
-      "caps": 4,
-      "sharp": 4,
-      "handBtn": 0,
-      "tiny": 3
-    },
-    "src/components/gallery/GalleryMagazine.tsx": {
-      "caps": 6,
-      "sharp": 5,
-      "handBtn": 0,
-      "tiny": 4
-    },
-    "src/components/gallery/GalleryMasonry.tsx": {
-      "caps": 4,
-      "sharp": 3,
       "handBtn": 0,
       "tiny": 3
     },
@@ -1333,18 +1255,6 @@
       "handBtn": 0,
       "tiny": 0
     },
-    "src/pages/CourseEditor.tsx": {
-      "caps": 40,
-      "sharp": 18,
-      "handBtn": 2,
-      "tiny": 14
-    },
-    "src/pages/Courses.tsx": {
-      "caps": 14,
-      "sharp": 2,
-      "handBtn": 2,
-      "tiny": 4
-    },
     "src/pages/CustomUrlProfile.tsx": {
       "caps": 2,
       "sharp": 0,
@@ -1356,12 +1266,6 @@
       "sharp": 1,
       "handBtn": 4,
       "tiny": 4
-    },
-    "src/pages/FeaturedArtistPage.tsx": {
-      "caps": 23,
-      "sharp": 5,
-      "handBtn": 2,
-      "tiny": 1
     },
     "src/pages/Feed.tsx": {
       "caps": 8,
@@ -1399,41 +1303,11 @@
       "handBtn": 0,
       "tiny": 0
     },
-    "src/pages/Index.tsx": {
-      "caps": 38,
-      "sharp": 6,
-      "handBtn": 2,
-      "tiny": 12
-    },
-    "src/pages/Journal.tsx": {
-      "caps": 16,
-      "sharp": 4,
-      "handBtn": 2,
-      "tiny": 3
-    },
-    "src/pages/JournalArticle.tsx": {
-      "caps": 32,
-      "sharp": 10,
-      "handBtn": 3,
-      "tiny": 4
-    },
-    "src/pages/JournalEditor.tsx": {
-      "caps": 18,
-      "sharp": 18,
-      "handBtn": 3,
-      "tiny": 9
-    },
     "src/pages/JudgePanel.tsx": {
       "caps": 2,
       "sharp": 0,
       "handBtn": 0,
       "tiny": 0
-    },
-    "src/pages/LessonView.tsx": {
-      "caps": 22,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 5
     },
     "src/pages/Login.tsx": {
       "caps": 20,

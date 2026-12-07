@@ -7,6 +7,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, type Variants, useScroll, useMotionValueEvent } from "framer-motion";
 import { useEffect, useState, useCallback, lazy, Suspense, memo, useRef, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { buttonVariants } from "@/components/ui/button";
+import { Chip } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 import { useInView } from "framer-motion";
 const Lightbox = lazy(() => import("@/components/Lightbox"));
 const PhotoOfTheDay = lazy(() => import("@/components/PhotoOfTheDay"));
@@ -216,10 +219,10 @@ const CommunityCounters = () => {
     <div ref={ref} className="grid grid-cols-3 gap-2 mt-4">
       {COUNTER_TARGETS.map((c, i) => (
         <div key={c.label} className="text-center py-2 bg-background/30 rounded-lg border border-border/20">
-          <span className="text-base font-light block" style={{ fontFamily: "var(--font-display)" }}>
+          <span className="text-base font-light block">
             {formatCounterValue(values[i])}{c.suffix}
           </span>
-          <span className="text-[8px] tracking-[0.12em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t(c.tKey, c.label)}</span>
+          <span className="text-[10px] text-muted-foreground">{t(c.tKey, c.label)}</span>
         </div>
       ))}
     </div>
@@ -627,14 +630,14 @@ const Index = () => {
           <motion.div initial="hidden" animate="visible" className="max-w-3xl">
             <motion.div variants={fadeUp} custom={0} className="flex items-center gap-4 mb-6">
               <div className="w-12 h-px bg-primary" />
-              <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>{heroContent.label}</span>
+              <span className="text-[10px] text-primary">{heroContent.label}</span>
             </motion.div>
-            <motion.h1 variants={fadeUp} custom={1} className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light leading-[0.95] tracking-tight mb-8 whitespace-nowrap" style={{ fontFamily: "var(--font-display)" }}>
+            <motion.h1 variants={fadeUp} custom={1} className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light leading-[0.95] tracking-tight mb-8 whitespace-nowrap">
               {heroContent.heading} <em className="italic text-primary">{heroContent.heading_accent}</em>
             </motion.h1>
-            <motion.p variants={fadeUp} custom={2} className="text-sm md:text-base text-muted-foreground max-w-[min(100%,32rem)] mb-10 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>{heroContent.subtitle}</motion.p>
+            <motion.p variants={fadeUp} custom={2} className="text-sm md:text-base text-muted-foreground max-w-[min(100%,32rem)] mb-10 leading-relaxed">{heroContent.subtitle}</motion.p>
             <motion.div variants={fadeUp} custom={3}>
-              <Link to={heroContent.cta_link} className="group inline-flex items-center gap-4 text-sm tracking-[0.15em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+              <Link to={heroContent.cta_link} className="group inline-flex items-center gap-4 text-sm">
                 <span className="w-14 h-14 rounded-full border border-primary flex items-center justify-center group-hover:bg-primary group-hover:scale-105 transition-all duration-[1s]">
                   <ArrowRight className="h-5 w-5 text-primary group-hover:text-primary-foreground transition-colors duration-700" />
                 </span>
@@ -659,7 +662,7 @@ const Index = () => {
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} className="flex items-center gap-4 mb-12">
             <motion.div variants={fadeUp} custom={0} className="flex items-center gap-4">
               <div className="w-12 h-px bg-primary" />
-              <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>{t("home.spotlight", "Spotlight")}</span>
+              <span className="text-[10px] text-primary">{t("home.spotlight", "Spotlight")}</span>
             </motion.div>
           </motion.div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
@@ -687,7 +690,7 @@ const Index = () => {
           >
             <motion.div variants={fadeUp} custom={0} className="flex items-center justify-center gap-4 mb-6">
               <div className="w-16 h-px bg-primary" />
-              <span className="text-[10px] tracking-[0.4em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-primary">
                 {t("home.portfolio", "Portfolio")}
               </span>
               <div className="w-16 h-px bg-primary" />
@@ -696,7 +699,6 @@ const Index = () => {
               variants={fadeUp}
               custom={1}
               className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light tracking-tight whitespace-nowrap"
-              style={{ fontFamily: "var(--font-display)" }}
             >
               {t("home.selected", "Selected")} <em className="italic text-primary">{t("home.works", "Works")}</em>
             </motion.h2>
@@ -704,7 +706,6 @@ const Index = () => {
               variants={fadeUp}
               custom={2}
               className="text-sm text-muted-foreground mt-4 max-w-md mx-auto"
-              style={{ fontFamily: "var(--font-body)" }}
             >
               {t("home.worksSub", "A curated collection of moments frozen in time — click any image to explore")}
             </motion.p>
@@ -716,7 +717,7 @@ const Index = () => {
               return (
                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-1 sm:gap-1.5">
                   {Array.from({ length: 16 }).map((_, i) => (
-                    <div key={i} className="aspect-square bg-muted/50 animate-pulse rounded-sm" />
+                    <div key={i} className="aspect-square bg-muted/50 animate-pulse rounded-md" />
                   ))}
                 </div>
               );
@@ -724,8 +725,8 @@ const Index = () => {
 
             if (!dataLoading && galleryWorks.length === 0) {
               return (
-                <div className="text-center py-16 border border-dashed border-border rounded-sm">
-                  <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                <div className="text-center py-16 border border-dashed border-border rounded-md">
+                  <p className="text-sm text-muted-foreground">
                     {t("home.noWorks", "No active works available right now.")}
                   </p>
                 </div>
@@ -742,22 +743,13 @@ const Index = () => {
               <>
                 <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
                   {categories.map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setActiveCategory(cat)}
-                      className={`text-[10px] tracking-[0.25em] uppercase px-4 py-2 border transition-all duration-500 ${
-                        activeCategory === cat
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"
-                      }`}
-                      style={{ fontFamily: "var(--font-heading)" }}
-                    >
+                    <Chip key={cat} on={activeCategory === cat} onClick={() => setActiveCategory(cat)} className="px-4 py-2">
                       {cat === "All" ? t("home.catAll", "All") : t("home.cat." + cat.toLowerCase(), cat)}
-                    </button>
+                    </Chip>
                   ))}
                 </div>
 
-                <Suspense fallback={<div className="grid grid-cols-4 gap-1">{Array.from({length:12}).map((_,i)=><div key={i} className="aspect-square bg-muted/50 animate-pulse rounded-sm"/>)}</div>}>
+                <Suspense fallback={<div className="grid grid-cols-4 gap-1">{Array.from({length:12}).map((_,i)=><div key={i} className="aspect-square bg-muted/50 animate-pulse rounded-md"/>)}</div>}>
                   {galleryLayout === "magazine" ? (
                     <GalleryMagazine works={visibleWorks} onImageClick={(i) => openLightbox(filteredIndexMap[i])} optimizeUrl={optimizeGalleryImageUrl} />
                   ) : galleryLayout === "bento" ? (
@@ -814,22 +806,21 @@ const Index = () => {
               <div>
                 <motion.div variants={fadeUp} custom={0} className="flex items-center gap-4 mb-3">
                   <div className="w-10 h-px bg-primary" />
-                  <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className="text-[10px] text-primary">
                     {t("home.community", "Community")}
                   </span>
                 </motion.div>
-                <motion.h2 variants={fadeUp} custom={1} className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+                <motion.h2 variants={fadeUp} custom={1} className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight">
                   {t("home.connect", "Connect &")} <em className="italic text-primary">{t("home.engage", "Engage")}</em>
                 </motion.h2>
-                <motion.p variants={fadeUp} custom={2} className="text-sm text-muted-foreground mt-3 max-w-md" style={{ fontFamily: "var(--font-body)" }}>
+                <motion.p variants={fadeUp} custom={2} className="text-sm text-muted-foreground mt-3 max-w-md">
                   {t("home.communitySub", "More than a portfolio — react, comment, share, and grow with photographers worldwide.")}
                 </motion.p>
               </div>
               <motion.div variants={fadeUp} custom={2} className="hidden sm:block">
                 <Link
                   to={user ? "/feed" : "/signup"}
-                  className="group inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase text-muted-foreground hover:text-primary transition-colors duration-500"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="group inline-flex items-center gap-2 text-[10px] text-muted-foreground hover:text-primary transition-colors duration-500"
                 >
                   {user ? t("home.goToFeed", "Go to Feed") : t("home.joinNow", "Join Now")} <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform duration-500" />
                 </Link>
@@ -855,7 +846,7 @@ const Index = () => {
                   <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                     <Rss className="h-4 w-4 text-primary" />
                   </div>
-                  <h3 className="text-sm font-medium tracking-tight" style={{ fontFamily: "var(--font-heading)" }}>{t("home.shareStory", "Share Your Story")}</h3>
+                  <h3 className="text-sm font-medium tracking-tight">{t("home.shareStory", "Share Your Story")}</h3>
                 </div>
                 {/* Live post from DB */}
                 <div className="bg-background/50 border border-border/40 rounded-lg p-3.5 shadow-sm">
@@ -866,7 +857,7 @@ const Index = () => {
                           {latestPost.avatar_url ? (
                             <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={latestPost.avatar_url} alt="" className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[10px] font-medium text-muted-foreground uppercase">{latestPost.user_name?.[0] || "?"}</div>
+                            <div className="w-full h-full flex items-center justify-center text-[10px] font-medium text-muted-foreground">{latestPost.user_name?.[0] || "?"}</div>
                           )}
                         </div>
                         <div className="min-w-0">
@@ -882,7 +873,7 @@ const Index = () => {
                         </div>
                       </div>
                       {latestPost.content && (
-                        <p className="text-xs text-muted-foreground mb-2.5 leading-relaxed line-clamp-2" style={{ fontFamily: "var(--font-body)" }}><MemberText text={latestPost.content} /></p>
+                        <p className="text-xs text-muted-foreground mb-2.5 leading-relaxed line-clamp-2"><MemberText text={latestPost.content} /></p>
                       )}
                       {(() => {
                         // What a post shows is decided once, in subjectMedia.ts: its video, else its photographs.
@@ -902,7 +893,7 @@ const Index = () => {
                     </>
                   ) : (
                     <div className="py-8 text-center">
-                      <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{t("home.beFirst", "Be the first to share your story!")}</p>
+                      <p className="text-xs text-muted-foreground">{t("home.beFirst", "Be the first to share your story!")}</p>
                     </div>
                   )}
                   <div className="border-t border-border/40 pt-2 flex items-center justify-around text-[11px] text-muted-foreground">
@@ -943,7 +934,7 @@ const Index = () => {
                   <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                     <Users className="h-4 w-4 text-primary" />
                   </div>
-                  <h3 className="text-sm font-medium tracking-tight" style={{ fontFamily: "var(--font-heading)" }}>{t("home.buildCircle", "Build Your Circle")}</h3>
+                  <h3 className="text-sm font-medium tracking-tight">{t("home.buildCircle", "Build Your Circle")}</h3>
                 </div>
                 <div className="space-y-2 flex-1">
                   {[
@@ -964,8 +955,8 @@ const Index = () => {
                       <div className="w-7 h-7 rounded-full bg-muted overflow-hidden shrink-0">
                         <img referrerPolicy="no-referrer" src={m.img || initialsAvatar(m.name)} alt="" className="w-full h-full object-cover" loading="lazy" />
                       </div>
-                      <span className="text-xs flex-1 truncate" style={{ fontFamily: "var(--font-body)" }}>{m.name} {m.country}</span>
-                      <span className="text-[8px] tracking-[0.1em] uppercase px-1.5 py-0.5 rounded-sm border border-primary/40 text-primary bg-primary/5" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-xs flex-1 truncate">{m.name} {m.country}</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-md border border-primary/40 text-primary bg-primary/5">
                         {t("home.member", "Member")}
                       </span>
                     </motion.div>
@@ -989,7 +980,7 @@ const Index = () => {
                   <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                     <Rss className="h-4 w-4 text-primary" />
                   </div>
-                  <h3 className="text-sm font-medium tracking-tight" style={{ fontFamily: "var(--font-heading)" }}>{t("home.yourFeed", "Your Feed")}</h3>
+                  <h3 className="text-sm font-medium tracking-tight">{t("home.yourFeed", "Your Feed")}</h3>
                 </div>
                 <div className="space-y-2 flex-1">
                   {[
@@ -1013,9 +1004,9 @@ const Index = () => {
                       className="flex items-center gap-2 bg-background/30 rounded-lg px-2.5 py-1.5 border border-border/20"
                     >
                       <span className="text-sm shrink-0">{item.emoji}</span>
-                      <span className="flex-1 text-muted-foreground text-[11px] truncate" style={{ fontFamily: "var(--font-body)" }}>{t(item.tKey, item.text)}</span>
+                      <span className="flex-1 text-muted-foreground text-[11px] truncate">{t(item.tKey, item.text)}</span>
                       {/* F-D3-11 (axe color-contrast, 1.4.3): /40 measured 3.6:1 on this card; AA needs 4.5:1 at this size. */}
-                      <span className="text-[9px] text-muted-foreground shrink-0">{item.time}</span>
+                      <span className="text-[11px] text-muted-foreground shrink-0">{item.time}</span>
                     </motion.div>
                   ))}
                 </div>
@@ -1036,7 +1027,7 @@ const Index = () => {
                   <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                     <Eye className="h-4 w-4 text-primary" />
                   </div>
-                  <h3 className="text-sm font-medium tracking-tight" style={{ fontFamily: "var(--font-heading)" }}>{t("home.privacy", "Privacy Controls")}</h3>
+                  <h3 className="text-sm font-medium tracking-tight">{t("home.privacy", "Privacy Controls")}</h3>
                 </div>
                 <div className="space-y-2">
                   {[
@@ -1055,8 +1046,8 @@ const Index = () => {
                       }`}
                     >
                       <p.icon className={`h-3.5 w-3.5 shrink-0 ${p.active ? "text-primary" : "text-muted-foreground"}`} />
-                      <span className={`text-xs flex-1 ${p.active ? "text-primary font-medium" : "text-muted-foreground"}`} style={{ fontFamily: "var(--font-body)" }}>{t(p.labelKey, p.label)}</span>
-                      <span className="text-[9px] text-muted-foreground/50">{t(p.descKey, p.desc)}</span>
+                      <span className={`text-xs flex-1 ${p.active ? "text-primary font-medium" : "text-muted-foreground"}`}>{t(p.labelKey, p.label)}</span>
+                      <span className="text-[11px] text-muted-foreground/50">{t(p.descKey, p.desc)}</span>
                       {p.active && (
                         <div className="w-3.5 h-3.5 rounded-full bg-primary flex items-center justify-center">
                           <ArrowRight className="h-2 w-2 text-primary-foreground rotate-[-45deg]" />
@@ -1082,13 +1073,12 @@ const Index = () => {
                 <div className="w-12 h-12 rounded-full border border-primary/30 flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:border-primary transition-all duration-500">
                   <ArrowRight className="h-5 w-5 text-primary group-hover:text-primary-foreground transition-colors duration-500" />
                 </div>
-                <p className="text-xs text-muted-foreground mb-3 max-w-[200px]" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-xs text-muted-foreground mb-3 max-w-[200px]">
                   {t("home.joinVibrant", "Join a vibrant community of photographers")}
                 </p>
                 <Link
                   to={user ? "/feed" : "/signup"}
-                  className="text-[10px] tracking-[0.2em] uppercase text-primary hover:text-foreground transition-colors duration-500"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="text-[10px] text-primary hover:text-foreground transition-colors duration-500"
                 >
                   {user ? t("home.exploreFeed", "Explore Feed") : t("home.getStarted", "Get Started Free")}
                 </Link>
@@ -1109,10 +1099,10 @@ const Index = () => {
                   <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                     <Trophy className="h-4 w-4 text-primary" />
                   </div>
-                  <h3 className="text-sm font-medium tracking-tight" style={{ fontFamily: "var(--font-heading)" }}>{t("home.topContributors", "Top Contributors")}</h3>
+                  <h3 className="text-sm font-medium tracking-tight">{t("home.topContributors", "Top Contributors")}</h3>
                   {/* The window is a rolling 30 UTC days, not a calendar month —
                       "This Month" was wrong before this line changed. */}
-                  <span className="ml-auto text-[8px] tracking-[0.1em] uppercase text-muted-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>{t("home.last30Days", "Last 30 Days")}</span>
+                  <span className="ml-auto text-[10px] text-muted-foreground/60">{t("home.last30Days", "Last 30 Days")}</span>
                 </div>
                 <div className="space-y-2">
                   {topContributors.length > 0 ? topContributors.map((c, i) => {
@@ -1142,7 +1132,7 @@ const Index = () => {
                           {c.avatar_url ? (
                             <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={c.avatar_url} alt="" className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[9px] font-medium text-muted-foreground uppercase">{c.full_name?.[0] || "?"}</div>
+                            <div className="w-full h-full flex items-center justify-center text-[11px] font-medium text-muted-foreground">{c.full_name?.[0] || "?"}</div>
                           )}
                         </div>
                         <div className="flex-1 min-w-0 relative z-10">
@@ -1174,10 +1164,10 @@ const Index = () => {
                             tabular-nums on BOTH so the two columns line up down
                             the card instead of jittering per row. */}
                         <div className="shrink-0 relative z-10 text-right leading-tight">
-                          <div className="text-[9px] text-muted-foreground/60 tabular-nums" style={{ fontFamily: "var(--font-heading)" }}>
+                          <div className="text-[11px] text-muted-foreground/60 tabular-nums">
                             ✦ {c.recent_score.toLocaleString()} <span className="text-muted-foreground/40">30d</span>
                           </div>
-                          <div className="text-[8px] text-muted-foreground/40 tabular-nums" style={{ fontFamily: "var(--font-heading)" }}>
+                          <div className="text-[10px] text-muted-foreground/40 tabular-nums">
                             Lifetime {c.contributor_score.toLocaleString()}
                           </div>
                         </div>
@@ -1186,7 +1176,7 @@ const Index = () => {
                   }) : (
                     <div className="py-8 text-center">
                       <Trophy className="h-8 w-8 text-muted-foreground/20 mx-auto mb-2" />
-                      <p className="text-[10px] text-muted-foreground/50" style={{ fontFamily: "var(--font-body)" }}>{t("home.contributorsLoading", "Contributors loading…")}</p>
+                      <p className="text-[10px] text-muted-foreground/50">{t("home.contributorsLoading", "Contributors loading…")}</p>
                     </div>
                   )}
                 </div>
@@ -1213,11 +1203,11 @@ const Index = () => {
             transition={{ duration: 2, ease: slowEase }}
           >
             <Layers className="h-6 w-6 md:h-8 md:w-8 text-primary mx-auto mb-4 md:mb-8" strokeWidth={1} />
-            <p className="text-xl md:text-5xl lg:text-6xl font-light leading-[1.2] max-w-4xl mx-auto mb-4 md:mb-8 text-white" style={{ fontFamily: "var(--font-display)" }}>
+            <p className="text-xl md:text-5xl lg:text-6xl font-light leading-[1.2] max-w-4xl mx-auto mb-4 md:mb-8 text-white">
               "{t("home.quoteText", "The camera is an instrument that teaches people how to see")}
               <em className="italic text-primary"> {t("home.quoteAccent", "without a camera")}</em>"
             </p>
-            <cite className="text-[10px] tracking-[0.3em] uppercase text-white/60 not-italic" style={{ fontFamily: "var(--font-heading)" }}>
+            <cite className="text-[10px] text-white/60 not-italic">
               — Dorothea Lange
             </cite>
           </motion.blockquote>
@@ -1232,17 +1222,16 @@ const Index = () => {
             whileInView="visible"
             viewport={{ once: true }}
           >
-            <motion.h2 variants={fadeUp} custom={0} className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light tracking-tight mb-4 md:mb-8 whitespace-nowrap" style={{ fontFamily: "var(--font-display)" }}>
+            <motion.h2 variants={fadeUp} custom={0} className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light tracking-tight mb-4 md:mb-8 whitespace-nowrap">
               {t("home.start", "Start")} <em className="italic text-primary">{t("home.creating", "Creating")}</em>
             </motion.h2>
-            <motion.p variants={fadeUp} custom={1} className="text-sm text-muted-foreground max-w-md mx-auto mb-8 md:mb-12 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+            <motion.p variants={fadeUp} custom={1} className="text-sm text-muted-foreground max-w-md mx-auto mb-8 md:mb-12 leading-relaxed">
               {t("home.ctaSub", "Your lens has stories to tell. Join a community that celebrates the art of photography in its purest form.")}
             </motion.p>
             <motion.div variants={fadeUp} custom={2}>
               <Link
                 to="/signup"
-                className="group inline-flex items-center gap-4 text-sm tracking-[0.15em] uppercase"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="group inline-flex items-center gap-4 text-sm"
               >
                 <span className="w-16 h-16 rounded-full border border-primary flex items-center justify-center group-hover:bg-primary group-hover:scale-105 transition-all duration-[1s]">
                   <ArrowRight className="h-5 w-5 text-primary group-hover:text-primary-foreground transition-colors duration-700" />
@@ -1261,11 +1250,11 @@ const Index = () => {
             <div className="text-center md:text-left">
               <div className="flex items-center gap-3 mb-4 justify-center md:justify-start">
                 <img loading="eager" decoding="async" fetchPriority="high" src={siteLogo} alt="50mm Retina World" className="h-9 w-9 object-contain" />
-                <span className="text-sm tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-sm">
                   50mm Retina World
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed mb-5" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-5">
                 {t("home.footerTagline", "A curated platform for photographers who see the world differently.")}
               </p>
               {/* Social Media Icons */}
@@ -1323,7 +1312,7 @@ const Index = () => {
                 aria-label="Get 50mm Retina World on Google Play"
                 title="Get it on Google Play"
                 onClick={() => fireConversion("cta_click", { source: "footer", action: "google_play" })}
-                className="mt-4 inline-flex items-center gap-3 rounded-lg border border-border bg-background/60 px-4 py-2.5 transition-all duration-300 hover:border-primary hover:bg-primary/5 hover:scale-[1.03]"
+                className={cn(buttonVariants({ variant: "outline" }), "mt-4 h-auto gap-3 rounded-lg bg-background/60 px-4 py-2.5 hover:border-primary hover:bg-primary/5")}
               >
                 <svg viewBox="0 0 512 512" className="h-7 w-7 shrink-0" aria-hidden="true">
                   <path fill="#00D4FF" d="M47 21.6C40.3 28.7 36.4 39.7 36.4 54v404c0 14.3 3.9 25.3 10.6 32.4l1.4 1.3 226.3-226.3v-5.3L48.4 20.2 47 21.6z" />
@@ -1332,10 +1321,10 @@ const Index = () => {
                   <path fill="#00F076" d="M351.4 176.5L85 25.4C69.3 16.5 55.4 17.6 47 26.5l227.2 227.2 77.2-77.2z" />
                 </svg>
                 <span className="text-left leading-tight">
-                  <span className="block text-[8px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className="block text-[10px] text-muted-foreground">
                     Get it on
                   </span>
-                  <span className="block text-sm text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className="block text-sm text-foreground">
                     Google Play
                   </span>
                 </span>
@@ -1343,19 +1332,19 @@ const Index = () => {
               )}
             </div>
             <nav aria-label={t("home.aria.footerNav", "Footer navigation")}>
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-3" style={{ fontFamily: "var(--font-heading)" }}>{t("home.navigate", "Navigate")}</span>
+              <span className="text-[11px] text-muted-foreground block mb-3">{t("home.navigate", "Navigate")}</span>
               <div className="grid grid-cols-[1fr_1fr] gap-y-3 md:grid-cols-1">
-                <a href="#works" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500" style={{ fontFamily: "var(--font-body)" }}>{t("home.works", "Works")}</a>
-                <Link to="/competitions" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500" style={{ fontFamily: "var(--font-body)" }}>{t("nav.competitions", "Competitions")}</Link>
-                <Link to="/courses" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500" style={{ fontFamily: "var(--font-body)" }}>{t("home.linkEducation", "Education")}</Link>
-                <Link to="/journal" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500" style={{ fontFamily: "var(--font-body)" }}>{t("nav.journal", "Journal")}</Link>
-                <Link to="/#featured-artist" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500" style={{ fontFamily: "var(--font-body)" }}>{t("home.linkFeaturedArtist", "Featured Artist")}</Link>
-                <Link to="/verify" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500" style={{ fontFamily: "var(--font-body)" }}>{t("home.linkVerify", "Verify Certificate")}</Link>
+                <a href="#works" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500">{t("home.works", "Works")}</a>
+                <Link to="/competitions" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500">{t("nav.competitions", "Competitions")}</Link>
+                <Link to="/courses" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500">{t("home.linkEducation", "Education")}</Link>
+                <Link to="/journal" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500">{t("nav.journal", "Journal")}</Link>
+                <Link to="/#featured-artist" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500">{t("home.linkFeaturedArtist", "Featured Artist")}</Link>
+                <Link to="/verify" className="text-xs text-foreground/70 hover:text-foreground transition-colors duration-500">{t("home.linkVerify", "Verify Certificate")}</Link>
               </div>
             </nav>
             <div className="text-center md:text-right">
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-3" style={{ fontFamily: "var(--font-heading)" }}>{t("home.newsletter", "Newsletter")}</span>
-              <p className="text-[10px] text-muted-foreground mb-3 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-[11px] text-muted-foreground block mb-3">{t("home.newsletter", "Newsletter")}</span>
+              <p className="text-[10px] text-muted-foreground mb-3 leading-relaxed">
                 {t("home.newsletterSub", "Stay inspired with updates & insights.")}
               </p>
               <form
@@ -1385,13 +1374,11 @@ const Index = () => {
                   type="email"
                   required
                   placeholder="your@email.com"
-                  className="flex-1 max-w-[200px] md:max-w-none h-8 rounded-sm border border-input bg-background px-2.5 text-[11px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  style={{ fontFamily: "var(--font-body)" }}
+                  className="flex-1 max-w-[200px] md:max-w-none h-8 rounded-md border border-input bg-background px-2.5 text-[11px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 />
                 <button
                   type="submit"
-                  className="h-8 px-3 rounded-sm bg-primary text-primary-foreground text-[9px] tracking-[0.15em] uppercase hover:bg-primary/90 transition-colors duration-300 shrink-0"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="h-8 px-3 rounded-md bg-primary text-primary-foreground text-[11px] hover:bg-primary/90 transition-colors duration-300 shrink-0"
                 >
                   {t("home.subscribe", "Subscribe")}
                 </button>

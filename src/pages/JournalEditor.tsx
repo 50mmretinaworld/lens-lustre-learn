@@ -12,9 +12,11 @@ import { useIsAdmin } from "@/hooks/core/useIsAdmin";
 import { compressImageToFiles } from "@/lib/imageCompression";
 import { scanFileWithToast } from "@/lib/fileSecurityScanner";
 import { toast } from "@/hooks/core/use-toast";
+import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
 
-const labelClass = "block text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5";
-const inputClass = "w-full h-9 border border-input bg-background px-3 text-sm rounded-sm focus:ring-1 focus:ring-ring";
+const labelClass = "block text-[10px]   text-muted-foreground mb-1.5";
+const inputClass = "w-full h-9 border border-input bg-background px-3 text-sm rounded-md focus:ring-1 focus:ring-ring";
 
 // ========== Image Viewer with Zoom/Pan ==========
 function ImageViewer({ src, label, onUpload, onRemove, uploading }: {
@@ -58,9 +60,9 @@ function ImageViewer({ src, label, onUpload, onRemove, uploading }: {
 
   return (
     <div className="space-y-2">
-      <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>{label}</label>
+      <label className={labelClass}>{label}</label>
       {src ? (
-        <div className="border border-border rounded-sm overflow-hidden">
+        <div className="border border-border rounded-md overflow-hidden">
           <div
             className="relative h-48 bg-muted/20 overflow-hidden select-none"
             style={{ cursor: zoom > 1 ? (dragging ? "grabbing" : "grab") : "default" }}
@@ -84,25 +86,25 @@ function ImageViewer({ src, label, onUpload, onRemove, uploading }: {
             />
           </div>
           <div className="flex items-center gap-1 px-2 py-1.5 border-t border-border bg-card/50">
-            <button type="button" onClick={handleZoomOut} className="p-1 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Zoom Out">
+            <button type="button" onClick={handleZoomOut} className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Zoom Out">
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
-            <span className="text-[9px] text-muted-foreground w-10 text-center font-mono">{Math.round(zoom * 100)}%</span>
-            <button type="button" onClick={handleZoomIn} className="p-1 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Zoom In">
+            <span className="text-[11px] text-muted-foreground w-10 text-center font-mono">{Math.round(zoom * 100)}%</span>
+            <button type="button" onClick={handleZoomIn} className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Zoom In">
               <ZoomIn className="h-3.5 w-3.5" />
             </button>
             {zoom > 1 && (
-              <span className="text-[8px] text-muted-foreground/50 flex items-center gap-0.5 ml-1">
+              <span className="text-[10px] text-muted-foreground/50 flex items-center gap-0.5 ml-1">
                 <Move className="h-2.5 w-2.5" /> drag to pan
               </span>
             )}
-            <button type="button" onClick={handleReset} className="p-1 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors ml-auto" title="Reset View">
+            <button type="button" onClick={handleReset} className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors ml-auto" title="Reset View">
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={onUpload} disabled={uploading} className="p-1 rounded-sm text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" title="Replace Image">
+            <button type="button" onClick={onUpload} disabled={uploading} className="p-1 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" title="Replace Image">
               <Upload className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={onRemove} className="p-1 rounded-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors" title="Remove Image">
+            <button type="button" onClick={onRemove} className="p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors" title="Remove Image">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -112,14 +114,14 @@ function ImageViewer({ src, label, onUpload, onRemove, uploading }: {
           type="button"
           onClick={onUpload}
           disabled={uploading}
-          className="w-full h-32 border-2 border-dashed border-border rounded-sm flex flex-col items-center justify-center gap-2 text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors"
+          className="w-full h-32 border-2 border-dashed border-border rounded-md flex flex-col items-center justify-center gap-2 text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors"
         >
           {uploading ? (
             <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           ) : (
             <ImageIcon className="h-6 w-6" />
           )}
-          <span className="text-[9px] tracking-[0.15em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px]">
             {uploading ? "Uploading…" : "Click to upload"}
           </span>
         </button>
@@ -138,9 +140,9 @@ function LivePreview({ title, excerpt, body, coverUrl, tags, gallery }: {
   gallery: string[];
 }) {
   return (
-    <div className="border border-border rounded-sm overflow-hidden bg-background">
+    <div className="border border-border rounded-md overflow-hidden bg-background">
       <div className="px-3 py-2 border-b border-border bg-card/50">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px] text-primary">
           Live Preview
         </span>
       </div>
@@ -155,33 +157,32 @@ function LivePreview({ title, excerpt, body, coverUrl, tags, gallery }: {
           {tags && (
             <div className="flex flex-wrap gap-2">
               {tags.split(",").map(t => t.trim()).filter(Boolean).map((tag, i) => (
-                <span key={i} className="text-[9px] tracking-[0.2em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+                <span key={i} className="text-[11px] text-primary">
                   #{tag}
                 </span>
               ))}
             </div>
           )}
-          <h2 className="text-2xl font-light tracking-tight leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-2xl font-light tracking-tight leading-tight">
             {title || "Untitled Article"}
           </h2>
           {excerpt && (
-            <p className="text-sm text-muted-foreground italic leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-sm text-muted-foreground italic leading-relaxed">
               {excerpt}
             </p>
           )}
           <div
             className="prose-sm max-w-none text-foreground/85"
-            style={{ fontFamily: "var(--font-body)" }}
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(body || '<p class="text-muted-foreground text-xs">Body content will appear here…</p>') }}
           />
           {gallery.length > 0 && (
             <div className="mt-4">
-              <span className="text-[9px] tracking-[0.2em] uppercase text-primary block mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[11px] text-primary block mb-2">
                 Photo Gallery
               </span>
               <div className="grid grid-cols-3 gap-1">
                 {gallery.map((url, i) => (
-                  <img loading="lazy" decoding="async" key={i} src={url} alt={`Gallery ${i + 1}`} className="w-full aspect-square object-cover rounded-sm" />
+                  <img loading="lazy" decoding="async" key={i} src={url} alt={`Gallery ${i + 1}`} className="w-full aspect-square object-cover rounded-md" />
                 ))}
               </div>
             </div>
@@ -441,30 +442,17 @@ const JournalEditor = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowPreview(!showPreview)}
-              className={`text-[9px] tracking-[0.15em] uppercase px-3 py-1.5 border rounded-sm transition-colors ${
-                showPreview ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground"
-              }`}
-              style={{ fontFamily: "var(--font-heading)" }}
+              className={chipCls(showPreview)}
             >
               {showPreview ? <><EyeOff className="h-3 w-3 inline mr-1" />Hide Preview</> : <><Eye className="h-3 w-3 inline mr-1" />Preview</>}
             </button>
-            <button
-              onClick={() => handleSave("draft")}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-4 py-2 border border-border text-muted-foreground hover:text-foreground transition-colors rounded-sm"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
+            <Button variant="outline" size="sm" onClick={() => handleSave("draft")} disabled={saving} className="gap-1.5 text-xs">
               <Save className="h-3.5 w-3.5" /> Save Draft
-            </button>
-            <button
-              onClick={() => handleSave("published")}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-sm disabled:opacity-50"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
+            </Button>
+            <Button size="sm" onClick={() => handleSave("published")} disabled={saving} className="gap-1.5 text-xs">
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />}
               Publish
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -476,7 +464,7 @@ const JournalEditor = () => {
             {/* Basic fields */}
             <div className="grid md:grid-cols-2 gap-5">
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Title *</label>
+                <label className={labelClass}>Title *</label>
                 <input
                   value={title}
                   onChange={e => setTitle(e.target.value)}
@@ -486,7 +474,7 @@ const JournalEditor = () => {
                 />
               </div>
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Tags (comma-separated)</label>
+                <label className={labelClass}>Tags (comma-separated)</label>
                 <input
                   value={tagsInput}
                   onChange={e => setTagsInput(e.target.value)}
@@ -507,21 +495,21 @@ const JournalEditor = () => {
 
             {/* Excerpt */}
             <div>
-              <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Excerpt (short summary)</label>
+              <label className={labelClass}>Excerpt (short summary)</label>
               <textarea
                 value={excerpt}
                 onChange={e => setExcerpt(e.target.value)}
                 rows={2}
                 maxLength={500}
                 placeholder="A short summary of the article…"
-                className="w-full border border-input bg-background px-3 py-2 text-sm rounded-sm focus:ring-1 focus:ring-ring"
+                className="w-full border border-input bg-background px-3 py-2 text-sm rounded-md focus:ring-1 focus:ring-ring"
               />
             </div>
 
             {/* Rich Text Body Editor */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Body Content *</label>
+                <label className={labelClass}>Body Content *</label>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -531,10 +519,7 @@ const JournalEditor = () => {
                       }
                       setEditorMode(editorMode === "visual" ? "html" : "visual");
                     }}
-                    className={`text-[9px] tracking-[0.15em] uppercase px-2.5 py-1 border rounded-sm transition-colors ${
-                      editorMode === "html" ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground"
-                    }`}
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className={chipCls(editorMode === "html")}
                   >
                     {editorMode === "visual" ? "HTML" : "Visual"}
                   </button>
@@ -550,7 +535,6 @@ const JournalEditor = () => {
                     suppressContentEditableWarning
                     onInput={handleEditorInput}
                     className="min-h-[300px] border border-border border-t-0 rounded-b-sm bg-background px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring prose-sm max-w-none"
-                    style={{ fontFamily: "var(--font-body)" }}
                   />
                 </div>
               ) : (
@@ -558,7 +542,7 @@ const JournalEditor = () => {
                   value={body}
                   onChange={e => setBody(e.target.value)}
                   rows={14}
-                  className="w-full border border-input bg-background px-3 py-2 text-sm rounded-sm focus:ring-1 focus:ring-ring font-mono"
+                  className="w-full border border-input bg-background px-3 py-2 text-sm rounded-md focus:ring-1 focus:ring-ring font-mono"
                   placeholder="<p>Write your HTML content here...</p>"
                 />
               )}
@@ -577,25 +561,25 @@ const JournalEditor = () => {
 
             {/* Photo Gallery */}
             <div>
-              <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Photo Gallery</label>
+              <label className={labelClass}>Photo Gallery</label>
               <div className="grid grid-cols-3 md:grid-cols-4 gap-3 mb-3">
                 {gallery.map((url, i) => (
                   <div key={i} className="relative group aspect-square">
-                    <img loading="lazy" decoding="async" src={url} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover rounded-sm" />
+                    <img loading="lazy" decoding="async" src={url} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover rounded-md" />
                     <button onClick={() => setGallery(prev => prev.filter((_, idx) => idx !== i))}
                       className="absolute top-1 right-1 p-1 bg-background/80 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive hover:text-destructive-foreground">
                       <X className="h-3 w-3" />
                     </button>
                   </div>
                 ))}
-                <label className="flex items-center justify-center aspect-square border-2 border-dashed border-border cursor-pointer hover:border-primary/50 transition-colors rounded-sm">
+                <label className="flex items-center justify-center aspect-square border-2 border-dashed border-border cursor-pointer hover:border-primary/50 transition-colors rounded-md">
                   <div className="flex flex-col items-center gap-1 text-muted-foreground">
                     {uploadingGallery ? (
                       <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                     ) : (
                       <ImageIcon className="h-5 w-5" />
                     )}
-                    <span className="text-[9px]" style={{ fontFamily: "var(--font-heading)" }}>{uploadingGallery ? "…" : "Add"}</span>
+                    <span className="text-[11px]">{uploadingGallery ? "…" : "Add"}</span>
                   </div>
                   <input type="file" accept="image/*" multiple className="hidden" onChange={handleGalleryUpload} disabled={uploadingGallery} />
                 </label>
