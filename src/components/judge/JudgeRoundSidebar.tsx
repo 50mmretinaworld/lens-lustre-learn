@@ -96,7 +96,7 @@ const SubBucket = memo(({ icon: Icon, label, count, view, current, onClick, colo
     >
       <Icon className={`h-3 w-3 shrink-0 ${isActive ? "" : colorClass ?? ""}`} />
       <span className="flex-1 truncate">{label}</span>
-      <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-medium ${
+      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
         count > 0 ? "bg-muted" : "bg-transparent text-muted-foreground/40"
       }`}>{count}</span>
     </button>
@@ -155,7 +155,7 @@ const RoundRow = memo(({
         <span className="flex-1 truncate">{round.name}</span>
 
         {isSelectedRound && counts && (
-          <span className="text-[8px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
+          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
             {counts.total}
           </span>
         )}
@@ -187,7 +187,7 @@ const RoundRow = memo(({
               >
                 <Eye className="h-3 w-3 shrink-0" />
                 <span className="flex-1">All Entries</span>
-                <span className="text-[8px] px-1.5 py-0.5 rounded-full bg-muted font-medium">{counts.total}</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted font-medium">{counts.total}</span>
               </button>
 
               {/* Round-aware buckets per Spec v3 */}
@@ -220,7 +220,7 @@ const RoundRow = memo(({
 
               {round.round_number === 4 && (
                 roundTags.length === 0 ? (
-                  <div className="px-2 py-2 text-[9px] text-muted-foreground/50 italic" style={f}>
+                  <div className="px-2 py-2 text-[11px] text-muted-foreground/50 italic" style={f}>
                     {t("jg.noTagsRound4")}
                   </div>
                 ) : (
@@ -243,7 +243,7 @@ const RoundRow = memo(({
                           style={{ backgroundColor: tag.color || "hsl(var(--muted-foreground))" }}
                         />
                         <span className="flex-1 truncate">{tag.label}</span>
-                        <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-medium ${
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
                           count > 0 ? "bg-muted" : "bg-transparent text-muted-foreground/40"
                         }`}>{count}</span>
                       </button>
@@ -262,7 +262,7 @@ const RoundRow = memo(({
               >
                 <TagIcon className="h-3 w-3 shrink-0 opacity-50" />
                 <span className="flex-1">Unjudged</span>
-                <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-medium ${
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
                   unjudgedCount > 0 ? "bg-muted" : "bg-transparent text-muted-foreground/40"
                 }`}>{unjudgedCount}</span>
               </button>
@@ -312,14 +312,14 @@ const JudgeRoundSidebar = memo(({
   return (
     <div className="w-48 xl:w-56 shrink-0 border-r border-border flex flex-col bg-muted/20 overflow-hidden" style={{ scrollbarGutter: "stable" }}>
       <div className="px-3 py-2.5 border-b border-border bg-muted/40">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground flex items-center gap-1.5" style={f}>
+        <span className="text-[11px] text-muted-foreground flex items-center gap-1.5" style={f}>
           <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Judge Panel
         </span>
       </div>
 
       <div className="flex-1 overflow-y-auto">
         <div className="px-2 py-2">
-          <span className="text-[8px] tracking-[0.25em] uppercase text-muted-foreground/70 px-1 mb-1 block" style={f}>Competition</span>
+          <span className="text-[10px] text-muted-foreground/70 px-1 mb-1 block" style={f}>Competition</span>
           {competitions.length === 0 ? (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-6 px-2">
               <Layers className="h-8 w-8 text-muted-foreground/15 mx-auto mb-2" />
@@ -339,7 +339,7 @@ const JudgeRoundSidebar = memo(({
 
         {selectedCompId && rounds.length > 0 && (
           <div className="px-2 py-2 border-t border-border/50">
-            <span className="text-[8px] tracking-[0.25em] uppercase text-muted-foreground/70 px-1 mb-1.5 block" style={f}>Rounds</span>
+            <span className="text-[10px] text-muted-foreground/70 px-1 mb-1.5 block" style={f}>Rounds</span>
 
             {rounds.map((round) => {
               const isActive = round.status === "active";
@@ -395,20 +395,20 @@ const JudgeRoundSidebar = memo(({
         <div className="border-t border-border bg-muted/40 px-3 py-2.5">
           <div className="grid grid-cols-2 gap-x-3 gap-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[7px] uppercase tracking-wider text-muted-foreground/70" style={f}>Total</span>
-              <span className="text-[9px] font-bold text-foreground" style={f}>{filterCounts.total}</span>
+              <span className="text-[10px] text-muted-foreground/70" style={f}>Total</span>
+              <span className="text-[11px] font-bold text-foreground" style={f}>{filterCounts.total}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[7px] uppercase tracking-wider text-emerald-500/70" style={f}>Tagged</span>
-              <span className="text-[9px] font-bold text-emerald-500" style={f}>{filterCounts.total - filterCounts.unjudged}</span>
+              <span className="text-[10px] text-emerald-500/70" style={f}>Tagged</span>
+              <span className="text-[11px] font-bold text-emerald-500" style={f}>{filterCounts.total - filterCounts.unjudged}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[7px] uppercase tracking-wider text-amber-500/70" style={f}>Unjudged</span>
-              <span className="text-[9px] font-bold text-amber-500" style={f}>{filterCounts.unjudged}</span>
+              <span className="text-[10px] text-amber-500/70" style={f}>Unjudged</span>
+              <span className="text-[11px] font-bold text-amber-500" style={f}>{filterCounts.unjudged}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[7px] uppercase tracking-wider text-primary/70" style={f}>Tags</span>
-              <span className="text-[9px] font-bold text-primary" style={f}>{availableTags.filter(t => Array.isArray(t.visible_in_round) && rounds.find(r => r.id === selectedRound)?.round_number !== undefined && t.visible_in_round.includes(rounds.find(r => r.id === selectedRound)!.round_number)).length}</span>
+              <span className="text-[10px] text-primary/70" style={f}>Tags</span>
+              <span className="text-[11px] font-bold text-primary" style={f}>{availableTags.filter(t => Array.isArray(t.visible_in_round) && rounds.find(r => r.id === selectedRound)?.round_number !== undefined && t.visible_in_round.includes(rounds.find(r => r.id === selectedRound)!.round_number)).length}</span>
             </div>
           </div>
         </div>

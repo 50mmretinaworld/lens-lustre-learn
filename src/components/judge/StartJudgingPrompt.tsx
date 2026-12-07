@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { Play, Eye, X } from "lucide-react";
 import { useT } from "@/i18n/I18nContext";
+import { Button } from "@/components/ui/button";
 
 /**
  * SOW v2.1 Step 3 (B): framer-motion replaced with Tailwind CSS animations.
@@ -29,7 +30,7 @@ const StartJudgingPrompt = memo(({ open, roundName, onStartJudging, onViewOnly, 
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-bold text-foreground" style={{ fontFamily: "var(--font-display)" }}>
+          <h3 className="text-base font-bold text-foreground">
             {t("jg.startScreening")}
           </h3>
           <button onClick={onClose} className="p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors">
@@ -43,22 +44,24 @@ const StartJudgingPrompt = memo(({ open, roundName, onStartJudging, onViewOnly, 
         </p>
 
         <div className="space-y-2">
-          <button
+          <Button
+            size="lg"
             onClick={onStartJudging}
-            className="w-full flex items-center justify-center gap-2 text-[13px] font-bold px-4 py-3 rounded-xl text-primary-foreground transition-all hover:opacity-90"
+            className="w-full gap-2 px-4 text-[13px] font-bold"
             style={{ ...f, background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--ring)))" }}
           >
             <Play className="h-4 w-4" />
             {t("jg.startJudging")} — {roundName}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={onViewOnly}
-            className="w-full flex items-center justify-center gap-2 text-[12px] font-medium px-4 py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-muted/10 transition-all"
+            className="w-full gap-2 text-xs font-medium text-muted-foreground"
             style={f}
           >
             <Eye className="h-4 w-4" />
             {t("jg.viewOnly")}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -126,7 +126,7 @@ const PublicJudgeScoresReveal = ({ competitionId, entryId, photoIndex }: Props) 
   return (
     <section className="border-t border-border/50 px-3 py-4 space-y-5">
       <div>
-        <h3 className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>
+        <h3 className="text-[11px] text-muted-foreground" style={headingFont}>
           Judges' Scorecard
         </h3>
         <p className="text-[10px] text-muted-foreground/70 mt-0.5" style={bodyFont}>

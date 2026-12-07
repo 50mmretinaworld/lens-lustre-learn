@@ -26,11 +26,11 @@ export const JudgeRawSubmissionsPanel = ({ competitionId, onJump }: Props) => {
   return (
     <div className="p-5 space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-[11px] font-bold tracking-[0.25em] uppercase text-muted-foreground/70" style={HEAD}>
+        <h3 className="text-[11px] font-bold text-muted-foreground/70" style={HEAD}>
           {t("jg.rawSubmissions")}
         </h3>
         {data && data.length > 0 && (
-          <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-full px-2 py-0.5" style={HEAD}>
+          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-full px-2 py-0.5" style={HEAD}>
             {data.length} flagged
           </span>
         )}
@@ -98,14 +98,14 @@ export const JudgeRawSubmissionsPanel = ({ competitionId, onJump }: Props) => {
                   <p className="text-[11px] font-bold text-foreground truncate" style={HEAD}>
                     {row.photo_title || row.entry_title}
                   </p>
-                  <span className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${statusClass}`} style={HEAD}>
+                  <span className={`text-[10px] font-bold   px-1.5 py-0.5 rounded-full border ${statusClass}`} style={HEAD}>
                     {status}
                   </span>
                 </div>
-                <p className="text-[9px] text-muted-foreground/60 truncate">
+                <p className="text-[11px] text-muted-foreground/60 truncate">
                   Entry · {row.entry_title} · photo {row.photo_index + 1}
                 </p>
-                <div className="flex flex-wrap items-center gap-1.5 text-[9px] text-muted-foreground/50">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground/50">
                   {row.committed_at && (
                     <span className="inline-flex items-center gap-0.5">
                       <Clock className="h-2.5 w-2.5" />
@@ -113,7 +113,7 @@ export const JudgeRawSubmissionsPanel = ({ competitionId, onJump }: Props) => {
                     </span>
                   )}
                   {row.source && (
-                    <span className="px-1 py-0.5 rounded bg-muted/30 text-[8px] uppercase tracking-wider" style={HEAD}>
+                    <span className="px-1 py-0.5 rounded bg-muted/30 text-[10px]" style={HEAD}>
                       {row.source}
                     </span>
                   )}

@@ -35,7 +35,7 @@ const JudgingStampBadge = ({ label, color, icon = "award", imageUrl, size = "sm"
         className={`
           inline-flex items-center gap-1.5 select-none pointer-events-none
           ${isSm ? "px-1.5 py-0.5" : "px-2 py-1"}
-          rounded-sm
+          rounded-md
           ${className}
         `}
         title={label}
@@ -55,7 +55,7 @@ const JudgingStampBadge = ({ label, color, icon = "award", imageUrl, size = "sm"
       className={`
         inline-flex items-center gap-1 select-none pointer-events-none
         ${isSm ? "px-2 py-0.5" : "px-3 py-1"}
-        rounded-sm border-2 bg-gradient-to-br
+        rounded-md border-2 bg-gradient-to-br
         shadow-[0_2px_8px_-2px_rgba(0,0,0,0.3)]
         ${className}
       `}
@@ -70,7 +70,7 @@ const JudgingStampBadge = ({ label, color, icon = "award", imageUrl, size = "sm"
         style={{ color }}
       />
       <span
-        className={`font-semibold uppercase tracking-wider ${isSm ? "text-[8px]" : "text-[10px]"}`}
+        className={`font-semibold   ${isSm ? "text-[10px]" : "text-[10px]"}`}
         style={{ color, fontFamily: "var(--font-heading)" }}
       >
         {label}
