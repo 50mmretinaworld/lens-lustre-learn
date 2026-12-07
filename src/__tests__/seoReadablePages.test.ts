@@ -4,7 +4,7 @@
  * member text and must never become markup in our HTML.
  */
 import { describe, expect, it } from "vitest";
-import { captionTags, esc, listBody, postBody, snippet } from "../../supabase/functions/seo-route-metadata/readable";
+import { captionTags, esc, homeBody, listBody, postBody, snippet } from "../../supabase/functions/seo-route-metadata/readable";
 
 const SITE = "https://www.50mmretina.com";
 
@@ -47,5 +47,26 @@ describe("readable pages for robots (step B)", () => {
     expect(esc(`a&b<"c">'`)).toBe("a&amp;b&lt;&quot;c&quot;&gt;&#39;");
     expect(snippet("one two three four", 10)).toBe("one two…");
     expect(captionTags("#Street and #street #NIGHT_2026 #")).toEqual(["street", "night_2026"]);
+  });
+
+  it("on-page 7 Dec: the home page reads as sections with headings, lists and outside store links", () => {
+    const html = homeBody("50mm Retina World", "50mm Retina World is <b>it</b>.", [
+      { heading: "What is it?", paras: ["One.", " "], links: [["Courses", "/courses"]] },
+      { heading: "Competitions", items: [{ url: `${SITE}/competitions/a`, title: "People" }] },
+      { heading: "Empty", paras: [], items: [] },
+      { heading: "Get the app", links: [["Google Play", "https://play.google.com/store/apps/details?id=x"]] },
+    ], SITE);
+    expect(html).toContain("<h1>50mm Retina World</h1>");
+    expect(html).toContain("&lt;b&gt;it&lt;/b&gt;");
+    expect(html).toContain("<h2>What is it?</h2><p>One.</p>");
+    expect(html).toContain(`href="${SITE}/courses"`);
+    expect(html).toContain(`<a href="${SITE}/competitions/a">People</a>`);
+    expect(html).not.toContain("<h2>Empty</h2>");
+    expect(html).toContain('href="https://play.google.com/store/apps/details?id=x"');
+  });
+
+  it("on-page 7 Dec: a list page links the answers about it", () => {
+    const html = listBody("competitions", "Photography competitions", "", [], SITE, [["How do I enter?", "/help/how-to-enter"]]);
+    expect(html).toContain(`<a href="${SITE}/help/how-to-enter">How do I enter?</a>`);
   });
 });

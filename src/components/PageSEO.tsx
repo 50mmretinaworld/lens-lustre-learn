@@ -5,6 +5,7 @@ import { claimHead, edgeOwns, headWinner, nextOwnerId, releaseEdge, subscribeHea
 import { Helmet } from "react-helmet-async";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSEO } from "@/hooks/core/useSEO";
+import { withOfficialProfiles } from "@/lib/answers/answers";
 
 interface JsonLdArticle {
   type: "Article";
@@ -194,7 +195,8 @@ const PageSEO = ({ title, description, ogImage, ogType, jsonLd, rawJsonLd, noind
 
       {shouldRenderSiteSchemas && cachedSchemas?.map((schema, i) => {
         try {
-          const parsed = JSON.parse(schema.json);
+          // Same as the robots' head (seo-route-metadata siteSchemas): an Organization always says the one line.
+          const parsed = withOfficialProfiles(JSON.parse(schema.json), SITE_ORIGIN);
           return (
             <script key={`schema-${i}`} type="application/ld+json">
               {JSON.stringify(parsed)}
