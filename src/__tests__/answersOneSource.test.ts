@@ -75,6 +75,9 @@ describe("answers — one source", () => {
     expect(POSITIONING).toBe("India's curated photography social network and messaging app, for the world");
     const org = withOfficialProfiles({ "@type": "Organization" }, "https://www.50mmretina.com") as Record<string, unknown>;
     expect(org.slogan).toBe(POSITIONING);
+    // An Admin-saved schema with older wording still says the one line (on-page 7 Dec).
+    const old = withOfficialProfiles({ "@type": "Organization", description: "An Elite Photography Ecosystem" }, "https://www.50mmretina.com") as Record<string, unknown>;
+    expect(old.description).toBe(`50mm Retina World is ${POSITIONING}.`);
     expect(org.address).toMatchObject({ addressLocality: "Kolkata", addressCountry: "IN" });
     const all = ANSWERS.flatMap((a) => a.answer).join(" ");
     expect(all).toContain(POSITIONING);
