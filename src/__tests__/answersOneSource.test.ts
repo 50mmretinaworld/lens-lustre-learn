@@ -115,4 +115,13 @@ describe("answers — one source", () => {
     const seed = readFileSync(join(ROOT, "supabase/migrations/20260910_0006_f93_reserved_custom_urls.sql"), "utf8");
     expect(seed).toMatch(/\('help',/);
   });
+
+  it("on-page 7 Dec: both AI fact sheets list every answer page with its exact question", () => {
+    for (const f of ["public/llms.txt", "public/llms-full.txt"]) {
+      const txt = readFileSync(join(ROOT, f), "utf8");
+      for (const a of ANSWERS) expect(txt, `${f} lacks ${a.slug}`).toContain(`[${a.question}](__SITE_ORIGIN__/help/${a.slug})`);
+      const listed = [...txt.matchAll(/__SITE_ORIGIN__\/help\/([a-z0-9-]+)\)/g)].map((m) => m[1]);
+      expect(listed.filter((s) => !ANSWERS.some((a) => a.slug === s)), `${f} links an answer that does not exist`).toEqual([]);
+    }
+  });
 });
