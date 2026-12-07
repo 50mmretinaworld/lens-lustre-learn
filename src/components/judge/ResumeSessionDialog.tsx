@@ -31,15 +31,15 @@ const ResumeSessionDialog = ({ competitionTitle, lastEntryIndex, elapsedSeconds,
         </div>
 
         <div>
-          <h2 className="text-lg font-bold text-foreground" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-lg font-bold text-foreground">
             {t("jg.resumeSession")}
           </h2>
-          <p className="text-sm text-muted-foreground mt-2" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-muted-foreground mt-2">
             You have an unfinished judging session for <strong className="text-foreground">{competitionTitle}</strong>.
           </p>
         </div>
 
-        <div className="flex justify-center gap-6 text-xs text-muted-foreground/70" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="flex justify-center gap-6 text-xs text-muted-foreground/70">
           <div>
             <span className="block text-foreground text-sm font-bold">{lastEntryIndex + 1}</span>
             {t("jg.lastImage")}
@@ -63,7 +63,6 @@ const ResumeSessionDialog = ({ competitionTitle, lastEntryIndex, elapsedSeconds,
           <button
             onClick={onStartFresh}
             className="w-full text-xs text-muted-foreground/60 hover:text-foreground transition-colors py-2"
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             <SkipForward className="h-3 w-3 inline mr-1" />
             {t("jg.startFromBeginning")}

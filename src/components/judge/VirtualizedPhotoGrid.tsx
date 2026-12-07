@@ -161,7 +161,7 @@ const PhotoCell = memo(({
       )}
       {saveError && (
         <div
-          className="absolute inset-x-0 bottom-0 z-30 flex items-center gap-1 bg-destructive/95 text-destructive-foreground px-1.5 py-1 text-[9px] leading-tight font-medium shadow-md"
+          className="absolute inset-x-0 bottom-0 z-30 flex items-center gap-1 bg-destructive/95 text-destructive-foreground px-1.5 py-1 text-[11px] leading-tight font-medium shadow-md"
           title={`${saveError.kind.toUpperCase()} save failed: ${saveError.message}`}
           aria-live="polite"
         >
@@ -176,7 +176,7 @@ const PhotoCell = memo(({
       )}
       {!saveError && incompletePhoto && (
         <div
-          className="absolute inset-x-0 bottom-0 z-30 flex items-center gap-1 bg-amber-500/95 text-black px-1.5 py-1 text-[9px] leading-tight font-semibold shadow-md"
+          className="absolute inset-x-0 bottom-0 z-30 flex items-center gap-1 bg-amber-500/95 text-black px-1.5 py-1 text-[11px] leading-tight font-semibold shadow-md"
           title={`${incompletePhoto.entryTitle ?? ""} · ${incompletePhoto.photoLabel} — ${incompleteMsg}`}
           aria-live="polite"
         >
@@ -190,7 +190,7 @@ const PhotoCell = memo(({
       )}
       {!saveError && !incompletePhoto && unjudgedFlag && (
         <div
-          className="absolute inset-x-0 bottom-0 z-30 flex items-center gap-1 bg-amber-500/95 text-black px-1.5 py-1 text-[9px] leading-tight font-semibold shadow-md"
+          className="absolute inset-x-0 bottom-0 z-30 flex items-center gap-1 bg-amber-500/95 text-black px-1.5 py-1 text-[11px] leading-tight font-semibold shadow-md"
           title={unjudgedFlag.message}
           aria-live="polite"
         >
@@ -269,9 +269,9 @@ const PhotoCell = memo(({
         );
       })()}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2 pointer-events-none">
-        <p className="text-[9px] text-white font-medium truncate" style={{ fontFamily: "var(--font-heading)" }}>{photoTitle}</p>
+        <p className="text-[11px] text-white font-medium truncate">{photoTitle}</p>
         {photo.entry.photographer_name && (
-          <p className="text-[8px] text-white/60 truncate">{photo.entry.photographer_name}</p>
+          <p className="text-[10px] text-white/60 truncate">{photo.entry.photographer_name}</p>
         )}
       </div>
     </div>

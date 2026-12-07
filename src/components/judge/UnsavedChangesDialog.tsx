@@ -1,5 +1,6 @@
 import { AlertTriangle, Save, Trash2, ArrowLeft } from "lucide-react";
 import { useT } from "@/i18n/I18nContext";
+import { Button } from "@/components/ui/button";
 
 interface UnsavedChangesDialogProps {
   open: boolean;
@@ -21,13 +22,11 @@ const UnsavedChangesDialog = ({ open, onDiscard, onStay, onSaveAndLeave }: Unsav
           </div>
           <h2
             className="text-base font-medium"
-            style={{ fontFamily: "var(--font-display)" }}
           >
             {t("jg.unsavedChanges")}
           </h2>
           <p
             className="text-sm text-muted-foreground mt-1.5"
-            style={{ fontFamily: "var(--font-body)" }}
           >
             {t("jg.unsavedDesc")}
           </p>
@@ -37,30 +36,29 @@ const UnsavedChangesDialog = ({ open, onDiscard, onStay, onSaveAndLeave }: Unsav
           {onSaveAndLeave && (
             <button
               onClick={onSaveAndLeave}
-              className="w-full flex items-center justify-center gap-2 text-[11px] tracking-[0.1em] uppercase px-4 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="w-full flex items-center justify-center gap-2 text-[11px] px-4 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold"
             >
               <Save className="h-3.5 w-3.5" />
               {t("jg.saveLeave")}
             </button>
           )}
           <div className="flex gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onDiscard}
-              className="flex-1 flex items-center justify-center gap-1.5 text-[11px] tracking-[0.1em] uppercase px-4 py-2.5 border border-destructive/50 text-destructive rounded-lg hover:bg-destructive/10 transition-colors"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="flex-1 gap-1.5 text-xs border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               <Trash2 className="h-3 w-3" />
               {t("jg.discard")}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={onStay}
-              className="flex-1 flex items-center justify-center gap-1.5 text-[11px] tracking-[0.1em] uppercase px-4 py-2.5 border border-border rounded-lg hover:bg-muted transition-colors"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="flex-1 gap-1.5 text-xs"
             >
               <ArrowLeft className="h-3 w-3" />
               {t("common.cancel")}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

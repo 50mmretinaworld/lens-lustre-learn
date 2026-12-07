@@ -137,12 +137,12 @@ const CinemaListView = memo(({
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[12px] font-medium text-foreground truncate" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-[12px] font-medium text-foreground truncate">
                   {photoTitle}
                 </span>
                 <StatusBadge status={photoDecisionsMap?.[`${photo.entryId}::${photo.photoIndex}`]?.myDecision || "submitted"} />
               </div>
-              <span className="text-[10px] text-muted-foreground/50 truncate block" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-muted-foreground/50 truncate block">
                 {photo.entry.photographer_name || "Unknown"}
               </span>
             </div>
@@ -198,7 +198,7 @@ const CinemaListView = memo(({
                   {myScore}
                 </div>
               ) : (
-                <div className="w-8 h-8 rounded-full border-2 border-dashed border-muted-foreground/20 flex items-center justify-center text-[9px] text-muted-foreground/30">—</div>
+                <div className="w-8 h-8 rounded-full border-2 border-dashed border-muted-foreground/20 flex items-center justify-center text-[11px] text-muted-foreground/30">—</div>
               )}
             </div>
           </div>
@@ -206,7 +206,7 @@ const CinemaListView = memo(({
       })}
       {visibleCount < filteredPhotos.length && (
         <div ref={sentinelRef} className="h-10 flex items-center justify-center">
-          <span className="text-[10px] text-muted-foreground/40" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[10px] text-muted-foreground/40">
             Loading more… ({visibleCount} of {filteredPhotos.length})
           </span>
         </div>

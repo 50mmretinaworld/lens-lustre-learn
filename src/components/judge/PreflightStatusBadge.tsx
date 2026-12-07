@@ -71,7 +71,7 @@ const PreflightStatusBadge = ({ competitionId, roundNumber }: Props) => {
   if (loading) {
     return (
       <span
-        className="inline-flex items-center gap-1 text-[9px] tracking-[0.12em] uppercase px-1.5 py-0.5 rounded border border-border/50 text-muted-foreground bg-muted/20 shrink-0"
+        className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded border border-border/50 text-muted-foreground bg-muted/20 shrink-0"
         style={f}
         title="Checking preflight history…"
       >
@@ -84,7 +84,7 @@ const PreflightStatusBadge = ({ competitionId, roundNumber }: Props) => {
   if (!row) {
     return (
       <span
-        className="inline-flex items-center gap-1 text-[9px] tracking-[0.12em] uppercase px-1.5 py-0.5 rounded border border-border/50 text-muted-foreground bg-muted/20 shrink-0"
+        className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded border border-border/50 text-muted-foreground bg-muted/20 shrink-0"
         style={f}
         title="No preflight has been run yet for this round. Open Complete Round to run one."
       >
@@ -101,7 +101,7 @@ const PreflightStatusBadge = ({ competitionId, roundNumber }: Props) => {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[9px] tracking-[0.12em] uppercase px-1.5 py-0.5 rounded border shrink-0 ${
+      className={`inline-flex items-center gap-1 text-[11px]   px-1.5 py-0.5 rounded border shrink-0 ${
         drift
           ? "text-destructive border-destructive/40 bg-destructive/10"
           : "text-emerald-600 dark:text-emerald-400 border-emerald-500/40 bg-emerald-500/10"

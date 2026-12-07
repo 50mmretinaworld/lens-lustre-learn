@@ -149,7 +149,7 @@ const RoundDecisionButtons = memo(({
   return (
     <div className={compact ? "flex flex-wrap items-center gap-1.5" : "space-y-2"}>
       {!compact && (
-        <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-1.5" style={f}>
+        <span className="text-[11px] text-muted-foreground flex items-center gap-1.5" style={f}>
           Round {roundNumber} Decision · pick one
         </span>
       )}
@@ -168,7 +168,7 @@ const RoundDecisionButtons = memo(({
               aria-label={`${kShort(meta.kind, meta.short)}: ${tag.label}`}
               title={kHint(meta.kind, meta.hint)}
               className={[
-                "flex items-center gap-2 rounded-lg border-2 transition-all font-bold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed",
+                "flex items-center gap-2 rounded-lg border-2 transition-all font-bold   disabled:opacity-40 disabled:cursor-not-allowed",
                 compact ? "min-h-[44px] px-2.5 py-1.5 text-[10px]" : "min-h-[44px] px-3 py-2.5 text-[11px] justify-start",
                 isActive ? meta.active : `${meta.idle} bg-muted/20 text-muted-foreground`,
               ].join(" ")}
@@ -185,7 +185,7 @@ const RoundDecisionButtons = memo(({
         })}
       </div>
       {!compact && (
-        <p className="text-[8px] text-muted-foreground/60" style={fb}>
+        <p className="text-[10px] text-muted-foreground/60" style={fb}>
           {t("jg.decisionsNote")}
           {t("jg.tagsRound4")}
         </p>
