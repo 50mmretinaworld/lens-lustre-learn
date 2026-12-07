@@ -28,7 +28,7 @@ const LearningTopBar = ({
       {/* Left — Back to course */}
       <Link
         to={`/courses/${courseSlug}`}
-        className="flex items-center gap-2 text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors shrink-0"
+        className="flex items-center gap-2 text-[11px] text-muted-foreground hover:text-foreground transition-colors shrink-0"
         style={headingFont}
       >
         <ArrowLeft className="h-3.5 w-3.5" />
@@ -40,7 +40,7 @@ const LearningTopBar = ({
       <div className="flex items-center gap-3 flex-1 max-w-xs mx-auto">
         <Progress value={progress} className="h-1.5 flex-1 bg-muted" aria-label="Course progress" />
         <span
-          className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground whitespace-nowrap"
+          className="text-[10px] text-muted-foreground whitespace-nowrap"
           style={headingFont}
         >
           {completedCount} of {totalLessons}
@@ -51,7 +51,7 @@ const LearningTopBar = ({
       {nextLessonId ? (
         <button
           onClick={() => navigate(`/courses/${courseSlug}/lessons/${nextLessonId}`)}
-          className="flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors shrink-0"
+          className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors shrink-0"
           style={headingFont}
         >
           Next <ArrowRight className="h-3.5 w-3.5" />

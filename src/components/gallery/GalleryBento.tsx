@@ -43,7 +43,7 @@ const GalleryBento = memo(({ works, onImageClick, optimizeUrl }: Props) => {
       {works.map((work, i) => (
         <div
           key={work.id || `${work.src}-${i}`}
-          className={`group relative overflow-hidden rounded-sm cursor-pointer bg-muted ${getSizeClass(i)} ${getAspect(i)}`}
+          className={`group relative overflow-hidden rounded-md cursor-pointer bg-muted ${getSizeClass(i)} ${getAspect(i)}`}
           onClick={() => onImageClick(i)}
         >
           <GalleryImage
@@ -59,15 +59,15 @@ const GalleryBento = memo(({ works, onImageClick, optimizeUrl }: Props) => {
           />
           {i === 0 && (
             <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10">
-              <p className="text-[9px] tracking-[0.3em] uppercase text-primary mb-1" style={headingFont}>{work.category}</p>
-              <p className="text-sm font-light text-foreground" style={{ fontFamily: "var(--font-display)" }}>{work.title}</p>
+              <p className="text-[11px] text-primary mb-1" style={headingFont}>{work.category}</p>
+              <p className="text-sm font-light text-foreground">{work.title}</p>
             </div>
           )}
           {work.is_trending && (
-            <span className="absolute top-1 left-1 text-[7px] tracking-[0.15em] uppercase px-1 py-0.5 bg-primary text-primary-foreground rounded-sm z-10" style={headingFont}>🔥</span>
+            <span className="absolute top-1 left-1 text-[10px] px-1 py-0.5 bg-primary text-primary-foreground rounded-md z-10" style={headingFont}>🔥</span>
           )}
           {(work.view_count || 0) > 0 && (
-            <span className="absolute bottom-1 right-1 inline-flex items-center gap-0.5 text-[7px] px-1 py-0.5 bg-background/70 backdrop-blur-sm text-foreground/80 rounded-sm z-10">
+            <span className="absolute bottom-1 right-1 inline-flex items-center gap-0.5 text-[10px] px-1 py-0.5 bg-background/70 backdrop-blur-sm text-foreground/80 rounded-md z-10">
               <Eye className="h-2.5 w-2.5" /> {(work.view_count || 0).toLocaleString()}
             </span>
           )}

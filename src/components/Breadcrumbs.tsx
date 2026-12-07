@@ -15,8 +15,7 @@ const Breadcrumbs = ({ items, className = "" }: BreadcrumbsProps) => {
   return (
     <nav
       aria-label="Breadcrumb"
-      className={`flex items-center gap-2 text-xs tracking-[0.15em] uppercase ${className}`}
-      style={{ fontFamily: "var(--font-heading)" }}
+      className={`flex items-center gap-2 text-xs   ${className}`}
     >
       <Link
         to="/"

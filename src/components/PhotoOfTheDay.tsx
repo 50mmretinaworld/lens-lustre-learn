@@ -52,7 +52,7 @@ export default function PhotoOfTheDay() {
           <div className="h-4 w-4 rounded bg-muted" />
           <div className="h-3 w-32 rounded bg-muted" />
         </div>
-        <div className="aspect-square bg-muted rounded-sm mb-4" />
+        <div className="aspect-square bg-muted rounded-md mb-4" />
       </div>
     );
   }
@@ -69,13 +69,13 @@ export default function PhotoOfTheDay() {
       >
         <div className="flex items-center gap-3 mb-4">
           <Star className="h-4 w-4 text-primary fill-primary" />
-          <span className="text-[10px] tracking-[0.35em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[10px] text-primary">
             The Curated Wall
           </span>
         </div>
-        <div className="aspect-square bg-muted/30 rounded-sm mb-4 flex flex-col items-center justify-center border border-border/50">
+        <div className="aspect-square bg-muted/30 rounded-md mb-4 flex flex-col items-center justify-center border border-border/50">
           <ImageOff className="h-10 w-10 text-muted-foreground/30 mb-3" />
-          <span className="text-xs text-muted-foreground/50" style={{ fontFamily: "var(--font-body)" }}>
+          <span className="text-xs text-muted-foreground/50">
             Coming Soon
           </span>
         </div>
@@ -105,7 +105,7 @@ export default function PhotoOfTheDay() {
       {/* Label */}
       <div className="flex items-center gap-3 mb-4">
         <Star className="h-4 w-4 text-primary fill-primary" />
-        <span className="text-[10px] tracking-[0.35em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[10px] text-primary">
           The Curated Wall
         </span>
       </div>
@@ -117,7 +117,7 @@ export default function PhotoOfTheDay() {
         than a blank square.
       */}
       {/* Image with fade transition */}
-      <div className="group relative overflow-hidden rounded-sm aspect-square bg-muted mb-4 cursor-pointer">
+      <div className="group relative overflow-hidden rounded-md aspect-square bg-muted mb-4 cursor-pointer">
         <AnimatePresence mode="wait">
           {/*
             THE CURATED WALL WAS EXTREMELY SOFT, AND THE STORED THUMBNAIL WAS WHY.
@@ -180,20 +180,20 @@ export default function PhotoOfTheDay() {
 
         {/* Content that slides up on hover */}
         <div className="absolute inset-0 flex flex-col justify-end p-5 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out z-20">
-          <h3 className="text-xl md:text-2xl font-light tracking-tight text-foreground mb-2" style={{ fontFamily: "var(--font-display)" }}>
+          <h3 className="text-xl md:text-2xl font-light tracking-tight text-foreground mb-2">
             {potd.title}
           </h3>
           <div className="w-10 h-px bg-primary mb-3" />
           {potd.photographer_name && (
             <div className="flex items-center gap-2 mb-2">
               <Camera className="h-3.5 w-3.5 text-primary" />
-              <span className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-sm text-muted-foreground">
                 {potd.photographer_name}
               </span>
             </div>
           )}
           {potd.description && (
-            <p className="text-xs text-muted-foreground/80 leading-relaxed line-clamp-2" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-xs text-muted-foreground/80 leading-relaxed line-clamp-2">
               {potd.description}
             </p>
           )}
@@ -202,7 +202,7 @@ export default function PhotoOfTheDay() {
         {/* Date badge - always visible */}
         <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-background/80 backdrop-blur-sm rounded-full px-3 py-1.5 z-20">
           <Calendar className="h-3 w-3 text-primary" />
-          <span className="text-[9px] tracking-[0.15em] uppercase text-foreground" style={{ fontFamily: "var(--font-body)" }}>
+          <span className="text-[11px] text-foreground">
             {new Date(potd.featured_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
           </span>
         </div>
@@ -210,7 +210,7 @@ export default function PhotoOfTheDay() {
         {/* Photo counter */}
         {photos.length > 1 && (
           <div className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-background/80 backdrop-blur-sm rounded-full px-3 py-1.5 z-20">
-            <span className="text-[9px] tracking-[0.1em] text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-foreground">
               {current + 1} / {photos.length}
             </span>
           </div>

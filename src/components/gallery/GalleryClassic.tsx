@@ -29,7 +29,7 @@ const GalleryClassic = memo(({ works, onImageClick, optimizeUrl }: Props) => {
       {works.map((work, i) => (
         <div
           key={work.id || `${work.src}-${i}`}
-          className="group relative overflow-hidden rounded-sm cursor-pointer bg-muted aspect-square"
+          className="group relative overflow-hidden rounded-md cursor-pointer bg-muted aspect-square"
           onClick={() => onImageClick(i)}
         >
           <GalleryImage
@@ -44,17 +44,17 @@ const GalleryClassic = memo(({ works, onImageClick, optimizeUrl }: Props) => {
           />
           {work.is_trending && (
             <div className="absolute top-1.5 left-1.5 z-10">
-              <span className="inline-flex items-center gap-1 text-[7px] tracking-[0.15em] uppercase px-1.5 py-0.5 bg-primary text-primary-foreground rounded-sm" style={headingFont}>🔥 Trending</span>
+              <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 bg-primary text-primary-foreground rounded-md" style={headingFont}>🔥 Trending</span>
             </div>
           )}
           {work.is_pinned && (
             <div className={`absolute ${work.is_trending ? "top-6" : "top-1.5"} left-1.5 z-10`}>
-              <span className="inline-flex items-center gap-0.5 text-[7px] tracking-[0.15em] uppercase px-1.5 py-0.5 bg-background/80 backdrop-blur-sm text-primary border border-primary/30 rounded-sm" style={headingFont}>📌 Pinned</span>
+              <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 bg-background/80 backdrop-blur-sm text-primary border border-primary/30 rounded-md" style={headingFont}>📌 Pinned</span>
             </div>
           )}
           {(work.view_count || 0) > 0 && (
             <div className="absolute bottom-1.5 right-1.5 z-10 opacity-80">
-              <span className="inline-flex items-center gap-0.5 text-[7px] px-1.5 py-0.5 bg-background/70 backdrop-blur-sm text-foreground/80 rounded-sm">
+              <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 bg-background/70 backdrop-blur-sm text-foreground/80 rounded-md">
                 <Eye className="h-2.5 w-2.5" /> {(work.view_count || 0).toLocaleString()}
               </span>
             </div>

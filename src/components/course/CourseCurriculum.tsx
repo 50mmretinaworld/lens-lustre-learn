@@ -64,7 +64,7 @@ const CourseCurriculum = ({
         <div className="flex items-center gap-4">
           <div className="w-12 h-px bg-primary" />
           <span
-            className="text-[10px] tracking-[0.3em] uppercase text-primary"
+            className="text-[10px] text-primary"
             style={headingFont}
           >
             {t("crs.courseContent")}
@@ -88,7 +88,7 @@ const CourseCurriculum = ({
               <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/20 transition-colors">
                 <div className="flex items-center gap-3 flex-1 text-left">
                   <span
-                    className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground w-8"
+                    className="text-[11px] text-muted-foreground w-8"
                     style={headingFont}
                   >
                     {String(mi + 1).padStart(2, "0")}
@@ -146,7 +146,7 @@ const CourseCurriculum = ({
                         </span>
                         {isActive && unlocked && (
                           <span
-                            className="text-[9px] tracking-[0.15em] uppercase text-primary px-2 py-0.5 border border-primary/30 rounded"
+                            className="text-[11px] text-primary px-2 py-0.5 border border-primary/30 rounded"
                             style={headingFont}
                           >
                             {t("crs.continue")}
