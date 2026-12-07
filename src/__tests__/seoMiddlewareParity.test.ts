@@ -77,6 +77,8 @@ describe("one SEO renderer: Pages middleware == Worker", () => {
     const wr = (await w.json()) as Rec;
     const pr = (await p.json()) as Rec;
     expect(pr).toEqual(wr);
+    // On-page 7 Dec: the block brings JSON-LD, so the page's own (content-route function) JSON-LD goes — no doubles.
+    expect(pr.stripped).toContain('head > script[type="application/ld+json"]');
     expect(pr.appended[0]).toBe(headBlock(META));
     expect(pr.appended[0]).not.toContain("</script><b>");
     expect(p.headers.get("x-seo-edge")).toBe(w.headers.get("x-seo-edge"));
