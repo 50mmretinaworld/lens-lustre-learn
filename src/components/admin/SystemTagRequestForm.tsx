@@ -20,6 +20,7 @@ import { useMemo, useState } from "react";
 import { Copy, FileCode2, AlertTriangle, CheckCircle2, ShieldAlert } from "lucide-react";
 import { toast } from "@/hooks/core/use-toast";
 import { classifyTag, type TagFamily } from "@/lib/judging/tagSemantics";
+import { Button } from "@/components/ui/button";
 
 type IntendedEffect =
   | "progression_pass"
@@ -120,12 +121,11 @@ VALUES
         <FileCode2 className="h-5 w-5 text-primary mt-0.5 shrink-0" />
         <div>
           <h3
-            className="text-sm tracking-[0.2em] uppercase text-foreground"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-sm text-foreground"
           >
             Request a System Tag
           </h3>
-          <p className="text-[11px] text-muted-foreground mt-1 max-w-2xl" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] text-muted-foreground mt-1 max-w-2xl">
             System tags drive progression / awards and cannot be created from the UI. Fill this
             form to generate a migration draft; an engineer will review and apply it via the
             migration tool. Nothing is written to the database here.
@@ -137,8 +137,7 @@ VALUES
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <label className="space-y-1">
           <span
-            className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[11px] text-muted-foreground block"
           >
             Exact Label
           </span>
@@ -152,14 +151,12 @@ VALUES
             placeholder='e.g. "Qualified for Round 3"'
             maxLength={100}
             className="w-full bg-transparent border border-border px-2 py-1.5 text-sm outline-none focus:border-primary"
-            style={{ fontFamily: "var(--font-body)" }}
           />
         </label>
 
         <label className="space-y-1">
           <span
-            className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[11px] text-muted-foreground block"
           >
             Round
           </span>
@@ -172,12 +169,11 @@ VALUES
                   setRound(r);
                   setGenerated(false);
                 }}
-                className={`px-2.5 py-1 text-[10px] tracking-[0.1em] uppercase border transition-colors ${
+                className={`px-2.5 py-1 text-[10px]   border transition-colors ${
                   round === r
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground hover:border-primary/50"
                 }`}
-                style={{ fontFamily: "var(--font-heading)" }}
               >
                 {round === r ? "● " : "○ "}R{r}
               </button>
@@ -187,8 +183,7 @@ VALUES
 
         <label className="space-y-1 md:col-span-2">
           <span
-            className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[11px] text-muted-foreground block"
           >
             Intended Effect
           </span>
@@ -208,13 +203,12 @@ VALUES
                 }`}
               >
                 <span
-                  className="block text-[10px] tracking-[0.15em] uppercase"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="block text-[10px]"
                 >
                   {effect === opt.value ? "● " : "○ "}
                   {opt.label}
                 </span>
-                <span className="block text-[10px] text-muted-foreground mt-0.5" style={{ fontFamily: "var(--font-body)" }}>
+                <span className="block text-[10px] text-muted-foreground mt-0.5">
                   {opt.help}
                 </span>
               </button>
@@ -224,8 +218,7 @@ VALUES
 
         <label className="space-y-1">
           <span
-            className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[11px] text-muted-foreground block"
           >
             Color
           </span>
@@ -242,8 +235,7 @@ VALUES
 
         <label className="space-y-1">
           <span
-            className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[11px] text-muted-foreground block"
           >
             Icon Key
           </span>
@@ -257,14 +249,12 @@ VALUES
             placeholder="award"
             maxLength={32}
             className="w-full bg-transparent border border-border px-2 py-1.5 text-sm outline-none focus:border-primary"
-            style={{ fontFamily: "var(--font-body)" }}
           />
         </label>
 
         <label className="space-y-1 md:col-span-2">
           <span
-            className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[11px] text-muted-foreground block"
           >
             Reason / Justification (≥ 10 chars)
           </span>
@@ -278,7 +268,6 @@ VALUES
             rows={2}
             maxLength={500}
             className="w-full bg-transparent border border-border px-2 py-1.5 text-sm outline-none focus:border-primary resize-none"
-            style={{ fontFamily: "var(--font-body)" }}
           />
         </label>
       </div>
@@ -293,7 +282,6 @@ VALUES
               ? "border-primary/40 bg-primary/5 text-primary"
               : "border-amber-500/40 bg-amber-500/5 text-amber-600 dark:text-amber-400"
           }`}
-          style={{ fontFamily: "var(--font-body)" }}
         >
           {!familyIsKnown ? (
             <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
@@ -330,8 +318,7 @@ VALUES
           type="button"
           onClick={handleGenerate}
           disabled={!canGenerate}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground text-[10px] tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground text-[10px] hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <FileCode2 className="h-3 w-3" />
           Generate Migration Draft
@@ -343,19 +330,17 @@ VALUES
         <div className="border border-border bg-background">
           <div className="flex items-center justify-between px-3 py-2 border-b border-border">
             <span
-              className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="text-[10px] text-muted-foreground"
             >
               Migration Draft (SQL)
             </span>
-            <button
+            <Button variant="outline" size="sm"
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-2 py-1 border border-border text-[10px] tracking-[0.1em] uppercase hover:border-primary hover:text-primary transition-colors"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="h-8 gap-1.5 hover:border-primary hover:text-primary text-xs"
             >
               <Copy className="h-3 w-3" /> Copy
-            </button>
+            </Button>
           </div>
           <pre
             className="p-3 text-[11px] leading-relaxed overflow-x-auto whitespace-pre-wrap break-words text-foreground/90"
@@ -365,7 +350,6 @@ VALUES
           </pre>
           <div
             className="px-3 py-2 border-t border-border text-[10px] text-muted-foreground"
-            style={{ fontFamily: "var(--font-body)" }}
           >
             Send this draft to engineering. They will review the checklist, extend the classifier
             if needed, then apply it via the migration tool. The form does not write to the

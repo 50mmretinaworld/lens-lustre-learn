@@ -10,6 +10,7 @@ import { safeRandomUUID } from "@/lib/safeUuid";
 import MemberText from "@/components/MemberText";
 import MemberName from "@/components/MemberName";
 import AutoBadge from "@/components/AutoBadge";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   user: User | null;
@@ -297,10 +298,10 @@ const AdminEngagement = ({ user }: Props) => {
   return (
     <div>
       <div className="mb-6">
-        <h3 className="text-lg font-light mb-1" style={{ fontFamily: "var(--font-display)" }}>
+        <h3 className="text-lg font-light mb-1">
           Engagement <em className="italic text-primary">Control</em>
         </h3>
-        <p className="text-[10px] text-muted-foreground tracking-wide uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+        <p className="text-[10px] text-muted-foreground">
           Full social proof management — reactions, comments, pins, views, trending & boosts
         </p>
       </div>
@@ -309,9 +310,9 @@ const AdminEngagement = ({ user }: Props) => {
       <div className="flex flex-wrap gap-1 mb-6 border-b border-border pb-3">
         {tabs.map(({ key, label, icon: Icon }) => (
           <button key={key} onClick={() => setActiveTab(key)}
-            className={`inline-flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-3 py-2 border rounded-sm transition-all ${
+            className={`inline-flex items-center gap-1.5 text-[11px]   px-3 py-2 border rounded-md transition-all ${
               activeTab === key ? "border-primary text-primary bg-primary/5" : "border-transparent text-muted-foreground hover:text-foreground"
-            }`} style={{ fontFamily: "var(--font-heading)" }}>
+            }`}>
             <Icon className="h-3 w-3" /> {label}
           </button>
         ))}
@@ -323,15 +324,14 @@ const AdminEngagement = ({ user }: Props) => {
           <div className="relative flex-1 max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by title or photographer..."
-              className="w-full pl-9 pr-3 py-2 bg-transparent border border-border rounded-sm text-xs focus:border-primary outline-none transition-colors"
-              style={{ fontFamily: "var(--font-body)" }} />
+              className="w-full pl-9 pr-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none transition-colors" />
           </div>
           <div className="flex gap-1">
             {(["all", "portfolio", "competition_entry"] as const).map(f => (
               <button key={f} onClick={() => setSourceFilter(f)}
-                className={`text-[9px] tracking-[0.15em] uppercase px-3 py-1.5 border rounded-sm transition-all ${
+                className={`text-[11px]   px-3 py-1.5 border rounded-md transition-all ${
                   sourceFilter === f ? "border-primary text-primary bg-primary/5" : "border-border text-muted-foreground hover:text-foreground"
-                }`} style={{ fontFamily: "var(--font-heading)" }}>
+                }`}>
                 {f === "all" ? "All" : f === "portfolio" ? "Portfolio" : "Entries"}
               </button>
             ))}
@@ -349,18 +349,18 @@ const AdminEngagement = ({ user }: Props) => {
               {filtered.length === 0 ? <p className="text-xs text-muted-foreground py-10 text-center">No images found</p> : filtered.map(img => {
                 const counts = bulkCount[img.id] || {};
                 return (
-                  <div key={img.id} className="border border-border rounded-sm p-4 hover:border-primary/30 transition-colors">
+                  <div key={img.id} className="border border-border rounded-md p-4 hover:border-primary/30 transition-colors">
                     <div className="flex gap-4">
-                      <div className="w-20 h-20 rounded-sm overflow-hidden shrink-0 bg-muted">
+                      <div className="w-20 h-20 rounded-md overflow-hidden shrink-0 bg-muted">
                         {img.image_url ? <img loading="lazy" decoding="async" src={memberPhotoSrc(img.image_url, 320) ?? undefined} alt={img.title} className="w-full h-full object-cover" /> :
                           <div className="w-full h-full flex items-center justify-center"><ImageIcon className="h-5 w-5 text-muted-foreground/40" /></div>}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <h4 className="text-sm font-medium truncate" style={{ fontFamily: "var(--font-heading)" }}>{img.title}</h4>
-                          <span className={`text-[8px] tracking-[0.15em] uppercase px-2 py-0.5 border rounded-sm ${
+                          <h4 className="text-sm font-medium truncate">{img.title}</h4>
+                          <span className={`text-[10px]   px-2 py-0.5 border rounded-md ${
                             img.type === "portfolio" ? "text-primary border-primary/30" : "text-muted-foreground border-border"
-                          }`} style={{ fontFamily: "var(--font-heading)" }}>
+                          }`}>
                             {img.type === "portfolio" ? "Portfolio" : "Entry"}
                           </span>
                         </div>
@@ -373,24 +373,23 @@ const AdminEngagement = ({ user }: Props) => {
                               <div className="flex items-center gap-0.5 ml-1">
                                 <button onClick={() => adjustReaction(img.id, img.type, type, -1)}
                                   disabled={adjusting === `${img.id}-${type}` || img.reactions[type as keyof typeof img.reactions] === 0}
-                                  className="h-5 w-5 flex items-center justify-center border border-border rounded-sm text-muted-foreground hover:text-destructive hover:border-destructive transition-colors disabled:opacity-30">
+                                  className="h-5 w-5 flex items-center justify-center border border-border rounded-md text-muted-foreground hover:text-destructive hover:border-destructive transition-colors disabled:opacity-30">
                                   <Minus className="h-2.5 w-2.5" />
                                 </button>
                                 <button onClick={() => adjustReaction(img.id, img.type, type, 1)}
                                   disabled={adjusting === `${img.id}-${type}`}
-                                  className="h-5 w-5 flex items-center justify-center border border-border rounded-sm text-muted-foreground hover:text-primary hover:border-primary transition-colors disabled:opacity-30">
+                                  className="h-5 w-5 flex items-center justify-center border border-border rounded-md text-muted-foreground hover:text-primary hover:border-primary transition-colors disabled:opacity-30">
                                   <Plus className="h-2.5 w-2.5" />
                                 </button>
                               </div>
                               <input type="number" min={-999} max={999} value={counts[type] || ""}
                                 onChange={e => setBulkCount(prev => ({ ...prev, [img.id]: { ...prev[img.id], [type]: parseInt(e.target.value) || 0 } }))}
-                                placeholder="±" className="w-12 text-center text-[10px] border border-border rounded-sm py-0.5 bg-transparent focus:border-primary outline-none" />
+                                placeholder="±" className="w-12 text-center text-[10px] border border-border rounded-md py-0.5 bg-transparent focus:border-primary outline-none" />
                             </div>
                           ))}
                           {Object.values(counts).some(v => v && v !== 0) && (
                             <button onClick={() => handleBulkApply(img.id, img.type)}
-                              className="text-[9px] tracking-[0.15em] uppercase px-3 py-1 bg-primary text-primary-foreground rounded-sm hover:opacity-90"
-                              style={{ fontFamily: "var(--font-heading)" }}>Apply Bulk</button>
+                              className="text-[11px] px-3 py-1 bg-primary text-primary-foreground rounded-md hover:opacity-90">Apply Bulk</button>
                           )}
                         </div>
                       </div>
@@ -404,28 +403,28 @@ const AdminEngagement = ({ user }: Props) => {
           {/* === SEED TESTIMONIALS TAB === */}
           {activeTab === "testimonials" && (
             <div className="space-y-6">
-              <div className="border border-border rounded-sm p-5 space-y-4">
-                <h4 className="text-xs tracking-[0.15em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>Create Seed Comment</h4>
+              <div className="border border-border rounded-md p-5 space-y-4">
+                <h4 className="text-xs text-primary">Create Seed Comment</h4>
                 <p className="text-[10px] text-muted-foreground">Admin-written comments that appear pinned on images as social proof.</p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Image ID</label>
+                    <label className="text-[11px] text-muted-foreground block mb-1">Image ID</label>
                     <input value={seedImageId} onChange={e => setSeedImageId(e.target.value)} placeholder="Paste image UUID"
-                      className="w-full px-3 py-2 bg-transparent border border-border rounded-sm text-xs focus:border-primary outline-none" />
+                      className="w-full px-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none" />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Image Type</label>
+                    <label className="text-[11px] text-muted-foreground block mb-1">Image Type</label>
                     <select value={seedImageType} onChange={e => setSeedImageType(e.target.value as any)}
-                      className="w-full px-3 py-2 bg-transparent border border-border rounded-sm text-xs focus:border-primary outline-none">
+                      className="w-full px-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none">
                       <option value="portfolio">Portfolio</option>
                       <option value="competition_entry">Competition Entry</option>
                     </select>
                   </div>
                 </div>
                 <div>
-                  <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Comment Content</label>
+                  <label className="text-[11px] text-muted-foreground block mb-1">Comment Content</label>
                   <textarea value={seedContent} onChange={e => setSeedContent(e.target.value)} rows={3} placeholder="Write a featured comment..."
-                    className="w-full px-3 py-2 bg-transparent border border-border rounded-sm text-xs focus:border-primary outline-none resize-none" />
+                    className="w-full px-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none resize-none" />
                 </div>
                 <div className="flex items-center gap-4">
                   <label className="flex items-center gap-2 text-xs">
@@ -433,19 +432,18 @@ const AdminEngagement = ({ user }: Props) => {
                       className="rounded border-border" /> Pin to top
                   </label>
                   <button onClick={createSeedTestimonial} disabled={postingSeed || !seedContent.trim() || !seedImageId.trim()}
-                    className="text-[9px] tracking-[0.15em] uppercase px-4 py-2 bg-primary text-primary-foreground rounded-sm hover:opacity-90 disabled:opacity-30"
-                    style={{ fontFamily: "var(--font-heading)" }}>
+                    className="text-[11px] px-4 py-2 bg-primary text-primary-foreground rounded-md hover:opacity-90 disabled:opacity-30">
                     {postingSeed ? "Posting..." : "Create Seed Comment"}
                   </button>
                 </div>
 
                 {/* Quick select from images */}
                 <div className="border-t border-border pt-3 mt-3">
-                  <p className="text-[9px] uppercase tracking-wider text-muted-foreground mb-2">Quick select image:</p>
+                  <p className="text-[11px] text-muted-foreground mb-2">Quick select image:</p>
                   <div className="flex gap-2 overflow-x-auto pb-2">
                     {images.slice(0, 10).map(img => (
                       <button key={img.id} onClick={() => { setSeedImageId(img.id); setSeedImageType(img.type); }}
-                        className={`shrink-0 w-14 h-14 rounded-sm overflow-hidden border-2 transition-all ${
+                        className={`shrink-0 w-14 h-14 rounded-md overflow-hidden border-2 transition-all ${
                           seedImageId === img.id ? "border-primary" : "border-transparent hover:border-border"
                         }`}>
                         <img loading="lazy" decoding="async" src={memberPhotoSrc(img.image_url, 320) ?? undefined} alt={img.title} className="w-full h-full object-cover" />
@@ -457,7 +455,7 @@ const AdminEngagement = ({ user }: Props) => {
 
               {/* Existing seed comments */}
               <div>
-                <h4 className="text-xs tracking-[0.15em] uppercase text-muted-foreground mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+                <h4 className="text-xs text-muted-foreground mb-3">
                   Existing Seed Comments ({seedComments.length})
                 </h4>
                 {seedComments.length === 0 ? (
@@ -465,11 +463,11 @@ const AdminEngagement = ({ user }: Props) => {
                 ) : (
                   <div className="space-y-2">
                     {seedComments.map(c => (
-                      <div key={c.id} className="border border-border rounded-sm p-3 flex items-start gap-3">
+                      <div key={c.id} className="border border-border rounded-md p-3 flex items-start gap-3">
                         <MessageCircle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs text-foreground/90 mb-1"><MemberText text={c.content} /></p>
-                          <div className="flex items-center gap-2 text-[9px] text-muted-foreground">
+                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                             <span>{c.image_type}</span>
                             <span>•</span>
                             <span className="truncate max-w-[120px]">{c.image_id}</span>
@@ -477,7 +475,7 @@ const AdminEngagement = ({ user }: Props) => {
                           </div>
                         </div>
                         <button onClick={() => deleteSeedComment(c.id)}
-                          className="text-[9px] text-muted-foreground hover:text-destructive transition-colors">Delete</button>
+                          className="text-[11px] text-muted-foreground hover:text-destructive transition-colors">Delete</button>
                       </div>
                     ))}
                   </div>
@@ -491,20 +489,20 @@ const AdminEngagement = ({ user }: Props) => {
             <div className="space-y-3">
               <p className="text-[10px] text-muted-foreground mb-4">Pinned images appear first in galleries and homepage.</p>
               {filtered.map(img => (
-                <div key={img.id} className={`border rounded-sm p-3 flex items-center gap-3 transition-all ${
+                <div key={img.id} className={`border rounded-md p-3 flex items-center gap-3 transition-all ${
                   img.is_pinned ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
                 }`}>
-                  <div className="w-12 h-12 rounded-sm overflow-hidden shrink-0 bg-muted">
+                  <div className="w-12 h-12 rounded-md overflow-hidden shrink-0 bg-muted">
                     {img.image_url && <img loading="lazy" decoding="async" src={memberPhotoSrc(img.image_url, 320) ?? undefined} alt="" className="w-full h-full object-cover" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="text-xs font-medium truncate">{img.title}</h4>
-                    <p className="text-[9px] text-muted-foreground"><MemberName userId={img.owner_id} name={img.owner_name} /> • {img.type === "portfolio" ? "Portfolio" : "Entry"}</p>
+                    <p className="text-[11px] text-muted-foreground"><MemberName userId={img.owner_id} name={img.owner_name} /> • {img.type === "portfolio" ? "Portfolio" : "Entry"}</p>
                   </div>
                   <button onClick={() => togglePin(img)}
-                    className={`inline-flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-3 py-1.5 border rounded-sm transition-all ${
+                    className={`inline-flex items-center gap-1.5 text-[11px]   px-3 py-1.5 border rounded-md transition-all ${
                       img.is_pinned ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-primary hover:border-primary"
-                    }`} style={{ fontFamily: "var(--font-heading)" }}>
+                    }`}>
                     <Pin className="h-3 w-3" /> {img.is_pinned ? "Unpin" : "Pin"}
                   </button>
                 </div>
@@ -517,25 +515,25 @@ const AdminEngagement = ({ user }: Props) => {
             <div className="space-y-3">
               <p className="text-[10px] text-muted-foreground mb-4">Set inflated view counts to create social proof.</p>
               {filtered.map(img => (
-                <div key={img.id} className="border border-border rounded-sm p-3 flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-sm overflow-hidden shrink-0 bg-muted">
+                <div key={img.id} className="border border-border rounded-md p-3 flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-md overflow-hidden shrink-0 bg-muted">
                     {img.image_url && <img loading="lazy" decoding="async" src={memberPhotoSrc(img.image_url, 320) ?? undefined} alt="" className="w-full h-full object-cover" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="text-xs font-medium truncate">{img.title}</h4>
-                    <p className="text-[9px] text-muted-foreground"><MemberName userId={img.owner_id} name={img.owner_name} /></p>
+                    <p className="text-[11px] text-muted-foreground"><MemberName userId={img.owner_id} name={img.owner_name} /></p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Eye className="h-3.5 w-3.5 text-muted-foreground" />
                     <input type="number" min={0} value={img.view_count}
                       onChange={e => setViewCount(img, parseInt(e.target.value) || 0)}
-                      className="w-20 text-center text-xs border border-border rounded-sm py-1 bg-transparent focus:border-primary outline-none" />
+                      className="w-20 text-center text-xs border border-border rounded-md py-1 bg-transparent focus:border-primary outline-none" />
                     <div className="flex gap-1">
                       {[100, 500, 1000].map(n => (
-                        <button key={n} onClick={() => setViewCount(img, img.view_count + n)}
-                          className="text-[8px] px-2 py-1 border border-border rounded-sm text-muted-foreground hover:text-primary hover:border-primary transition-colors">
+                        <Button variant="outline" size="sm" key={n} onClick={() => setViewCount(img, img.view_count + n)}
+                          className="h-8 text-muted-foreground hover:text-primary hover:border-primary text-xs">
                           +{n}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -549,15 +547,15 @@ const AdminEngagement = ({ user }: Props) => {
             <div className="space-y-3">
               <p className="text-[10px] text-muted-foreground mb-4">Mark images as "Trending" — they'll show a badge in galleries.</p>
               {filtered.map(img => (
-                <div key={img.id} className={`border rounded-sm p-3 flex items-center gap-3 transition-all ${
+                <div key={img.id} className={`border rounded-md p-3 flex items-center gap-3 transition-all ${
                   img.is_trending ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
                 }`}>
-                  <div className="w-12 h-12 rounded-sm overflow-hidden shrink-0 bg-muted">
+                  <div className="w-12 h-12 rounded-md overflow-hidden shrink-0 bg-muted">
                     {img.image_url && <img loading="lazy" decoding="async" src={memberPhotoSrc(img.image_url, 320) ?? undefined} alt="" className="w-full h-full object-cover" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="text-xs font-medium truncate">{img.title}</h4>
-                    <div className="flex items-center gap-2 text-[9px] text-muted-foreground">
+                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                       <span className="inline-flex items-center gap-1">{img.owner_name}<AutoBadge userId={img.owner_id} only="verified" /></span>
                       <span>•</span>
                       <span><Eye className="h-2.5 w-2.5 inline" /> {img.view_count}</span>
@@ -566,9 +564,9 @@ const AdminEngagement = ({ user }: Props) => {
                     </div>
                   </div>
                   <button onClick={() => toggleTrending(img)}
-                    className={`inline-flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase px-3 py-1.5 border rounded-sm transition-all ${
+                    className={`inline-flex items-center gap-1.5 text-[11px]   px-3 py-1.5 border rounded-md transition-all ${
                       img.is_trending ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-primary hover:border-primary"
-                    }`} style={{ fontFamily: "var(--font-heading)" }}>
+                    }`}>
                     <TrendingUp className="h-3 w-3" /> {img.is_trending ? "Remove" : "Trending"}
                   </button>
                 </div>
@@ -579,48 +577,48 @@ const AdminEngagement = ({ user }: Props) => {
           {/* === SCHEDULED BOOSTS TAB === */}
           {activeTab === "boosts" && (
             <div className="space-y-6">
-              <div className="border border-border rounded-sm p-5 space-y-4">
-                <h4 className="text-xs tracking-[0.15em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+              <div className="border border-border rounded-md p-5 space-y-4">
+                <h4 className="text-xs text-primary">
                   <Zap className="h-3.5 w-3.5 inline mr-1" /> Schedule Engagement Boost
                 </h4>
                 <p className="text-[10px] text-muted-foreground">Auto-increment reactions over time to simulate organic growth.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Image ID</label>
+                    <label className="text-[11px] text-muted-foreground block mb-1">Image ID</label>
                     <input value={boostForm.image_id} onChange={e => setBoostForm(f => ({ ...f, image_id: e.target.value }))}
-                      placeholder="Image UUID" className="w-full px-3 py-2 bg-transparent border border-border rounded-sm text-xs focus:border-primary outline-none" />
+                      placeholder="Image UUID" className="w-full px-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none" />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Type</label>
+                    <label className="text-[11px] text-muted-foreground block mb-1">Type</label>
                     <select value={boostForm.image_type} onChange={e => setBoostForm(f => ({ ...f, image_type: e.target.value }))}
-                      className="w-full px-3 py-2 bg-transparent border border-border rounded-sm text-xs focus:border-primary outline-none">
+                      className="w-full px-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none">
                       <option value="portfolio">Portfolio</option>
                       <option value="competition_entry">Entry</option>
                     </select>
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Reaction</label>
+                    <label className="text-[11px] text-muted-foreground block mb-1">Reaction</label>
                     <select value={boostForm.reaction_type} onChange={e => setBoostForm(f => ({ ...f, reaction_type: e.target.value }))}
-                      className="w-full px-3 py-2 bg-transparent border border-border rounded-sm text-xs focus:border-primary outline-none">
+                      className="w-full px-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none">
                       <option value="like">Like</option>
                       <option value="love">Love</option>
                       <option value="vote">Vote</option>
                     </select>
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Total Amount</label>
+                    <label className="text-[11px] text-muted-foreground block mb-1">Total Amount</label>
                     <input type="number" value={boostForm.total_amount} onChange={e => setBoostForm(f => ({ ...f, total_amount: parseInt(e.target.value) || 0 }))}
-                      className="w-full px-3 py-2 bg-transparent border border-border rounded-sm text-xs focus:border-primary outline-none" />
+                      className="w-full px-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none" />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Per Hour</label>
+                    <label className="text-[11px] text-muted-foreground block mb-1">Per Hour</label>
                     <input type="number" value={boostForm.increment_per_hour} onChange={e => setBoostForm(f => ({ ...f, increment_per_hour: parseInt(e.target.value) || 1 }))}
-                      className="w-full px-3 py-2 bg-transparent border border-border rounded-sm text-xs focus:border-primary outline-none" />
+                      className="w-full px-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none" />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">End Date (optional)</label>
+                    <label className="text-[11px] text-muted-foreground block mb-1">End Date (optional)</label>
                     <input type="datetime-local" value={boostForm.ends_at} onChange={e => setBoostForm(f => ({ ...f, ends_at: e.target.value }))}
-                      className="w-full px-3 py-2 bg-transparent border border-border rounded-sm text-xs focus:border-primary outline-none" />
+                      className="w-full px-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none" />
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -628,7 +626,7 @@ const AdminEngagement = ({ user }: Props) => {
                   <div className="flex gap-1 overflow-x-auto">
                     {images.slice(0, 6).map(img => (
                       <button key={img.id} onClick={() => setBoostForm(f => ({ ...f, image_id: img.id, image_type: img.type }))}
-                        className={`shrink-0 w-10 h-10 rounded-sm overflow-hidden border-2 transition-all ${
+                        className={`shrink-0 w-10 h-10 rounded-md overflow-hidden border-2 transition-all ${
                           boostForm.image_id === img.id ? "border-primary" : "border-transparent hover:border-border"
                         }`}>
                         <img loading="lazy" decoding="async" src={memberPhotoSrc(img.image_url, 320) ?? undefined} alt="" className="w-full h-full object-cover" />
@@ -636,14 +634,13 @@ const AdminEngagement = ({ user }: Props) => {
                     ))}
                   </div>
                   <button onClick={createBoost} disabled={!boostForm.image_id}
-                    className="text-[9px] tracking-[0.15em] uppercase px-4 py-2 bg-primary text-primary-foreground rounded-sm hover:opacity-90 disabled:opacity-30 shrink-0"
-                    style={{ fontFamily: "var(--font-heading)" }}>Schedule Boost</button>
+                    className="text-[11px] px-4 py-2 bg-primary text-primary-foreground rounded-md hover:opacity-90 disabled:opacity-30 shrink-0">Schedule Boost</button>
                 </div>
               </div>
 
               {/* Active boosts */}
               <div>
-                <h4 className="text-xs tracking-[0.15em] uppercase text-muted-foreground mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+                <h4 className="text-xs text-muted-foreground mb-3">
                   Active Boosts ({boosts.length})
                 </h4>
                 {boosts.length === 0 ? (
@@ -653,7 +650,7 @@ const AdminEngagement = ({ user }: Props) => {
                     {boosts.map(b => {
                       const progress = b.total_amount > 0 ? Math.round((b.applied_amount / b.total_amount) * 100) : 0;
                       return (
-                        <div key={b.id} className={`border rounded-sm p-3 flex items-center gap-3 ${
+                        <div key={b.id} className={`border rounded-md p-3 flex items-center gap-3 ${
                           b.status === "active" ? "border-primary/30" : "border-border"
                         }`}>
                           <Zap className={`h-4 w-4 shrink-0 ${b.status === "active" ? "text-primary" : "text-muted-foreground"}`} />
@@ -661,7 +658,7 @@ const AdminEngagement = ({ user }: Props) => {
                             <div className="flex items-center gap-2 text-xs">
                               <span className="font-medium">{b.reaction_type}</span>
                               <span className="text-muted-foreground">on {b.image_type}</span>
-                              <span className={`text-[8px] uppercase px-1.5 py-0.5 rounded-sm ${
+                              <span className={`text-[10px]  px-1.5 py-0.5 rounded-md ${
                                 b.status === "active" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
                               }`}>{b.status}</span>
                             </div>
@@ -669,18 +666,18 @@ const AdminEngagement = ({ user }: Props) => {
                               <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
                                 <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${progress}%` }} />
                               </div>
-                              <span className="text-[9px] text-muted-foreground">{b.applied_amount}/{b.total_amount} • {b.increment_per_hour}/hr</span>
+                              <span className="text-[11px] text-muted-foreground">{b.applied_amount}/{b.total_amount} • {b.increment_per_hour}/hr</span>
                             </div>
                           </div>
                           <div className="flex gap-1">
-                            <button onClick={() => toggleBoostStatus(b)}
-                              className="text-[9px] px-2 py-1 border border-border rounded-sm text-muted-foreground hover:text-primary transition-colors">
+                            <Button variant="outline" size="sm" onClick={() => toggleBoostStatus(b)}
+                              className="h-8 text-muted-foreground hover:text-primary text-xs">
                               {b.status === "active" ? "Pause" : "Resume"}
-                            </button>
-                            <button onClick={() => deleteBoost(b.id)}
-                              className="text-[9px] px-2 py-1 border border-border rounded-sm text-muted-foreground hover:text-destructive transition-colors">
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => deleteBoost(b.id)}
+                              className="h-8 text-muted-foreground hover:text-destructive text-xs">
                               Delete
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       );

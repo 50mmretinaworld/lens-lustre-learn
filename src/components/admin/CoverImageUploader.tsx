@@ -4,6 +4,7 @@ import { toast } from "@/hooks/core/use-toast";
 import { scanFileWithToast } from "@/lib/fileSecurityScanner";
 import { compressImageToFiles } from "@/lib/imageCompression";
 import { uploadImage } from "@/lib/imageUpload";
+import { Button } from "@/components/ui/button";
 
 interface CoverImageUploaderProps {
   value: string;
@@ -143,10 +144,10 @@ const CoverImageUploader = ({
   return (
     <div className="md:col-span-2 space-y-2">
       <div className="flex items-center justify-between">
-        <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+        <label className="block text-[10px] text-muted-foreground">
           {label}
         </label>
-        <div className="flex items-center gap-1.5 text-[9px] text-muted-foreground/70">
+        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/70">
           <Maximize2 className="h-3 w-3" />
           <span>Recommended: {recommendedWidth} × {recommendedHeight}px</span>
           <span className="text-muted-foreground/40">({aspectRatio.toFixed(1)}:1)</span>
@@ -162,7 +163,7 @@ const CoverImageUploader = ({
       />
 
       {value ? (
-        <div className="border border-border rounded-sm overflow-hidden">
+        <div className="border border-border rounded-md overflow-hidden">
           {/* Preview at correct aspect ratio */}
           <div className="relative bg-muted/20 overflow-hidden select-none" style={{ aspectRatio: `${recommendedWidth}/${recommendedHeight}` }}>
             <img loading="lazy" decoding="async"
@@ -173,7 +174,7 @@ const CoverImageUploader = ({
             />
             {/* Size overlay badge */}
             {imageMeta && imageMeta.width > 0 && (
-              <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-[8px] px-2 py-1 rounded-sm flex items-center gap-1.5">
+              <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-[10px] px-2 py-1 rounded-md flex items-center gap-1.5">
                 <span>{imageMeta.width} × {imageMeta.height}px</span>
                 <span className="text-muted-foreground/60">·</span>
                 <span>{imageMeta.format}</span>
@@ -197,14 +198,14 @@ const CoverImageUploader = ({
                     rating.label === "Excellent" ? "bg-green-500" :
                     rating.label === "Good" ? "bg-yellow-500" : "bg-destructive"
                   }`} />
-                  <span className={`text-[9px] tracking-wider uppercase ${rating.color}`} style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className={`text-[11px]   ${rating.color}`}>
                     {rating.label}
                   </span>
                 </div>
               )}
               {/* Aspect ratio check */}
               {imageMeta && imageMeta.width > 0 && (
-                <span className="text-[8px] text-muted-foreground/60">
+                <span className="text-[10px] text-muted-foreground/60">
                   {Math.abs(imageMeta.width / imageMeta.height - aspectRatio) < 0.15
                     ? "✓ Aspect ratio matches"
                     : "⚠ Aspect ratio differs from recommended"}
@@ -216,16 +217,16 @@ const CoverImageUploader = ({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="p-1.5 rounded-sm text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                 title="Replace Image"
               >
                 <Upload className="h-3.5 w-3.5" />
               </button>
-              <span className="text-[9px] text-muted-foreground">Replace</span>
+              <span className="text-[11px] text-muted-foreground">Replace</span>
               <button
                 type="button"
                 onClick={() => { onChange(""); setImageMeta(null); }}
-                className="p-1.5 rounded-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors ml-2"
+                className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors ml-2"
                 title="Remove Image"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -236,7 +237,7 @@ const CoverImageUploader = ({
       ) : (
         /* Drop zone */
         <div
-          className={`border-2 border-dashed rounded-sm transition-all duration-300 ${
+          className={`border-2 border-dashed rounded-md transition-all duration-300 ${
             isDragOver
               ? "border-primary bg-primary/5 scale-[1.01]"
               : "border-border hover:border-primary/40"
@@ -252,7 +253,7 @@ const CoverImageUploader = ({
             {uploading ? (
               <div className="flex flex-col items-center gap-2">
                 <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                <span className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-[10px] text-muted-foreground">
                   Uploading…
                 </span>
               </div>
@@ -263,10 +264,10 @@ const CoverImageUploader = ({
                   <Upload className="h-3.5 w-3.5 text-primary absolute -bottom-0.5 -right-1 bg-background rounded-full p-0.5" />
                 </div>
                 <div className="text-center space-y-1">
-                  <span className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground block" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className="text-[10px] text-muted-foreground block">
                     {isDragOver ? "Drop image here" : "Drag & drop or click to upload"}
                   </span>
-                  <span className="text-[9px] text-muted-foreground/50 flex items-center justify-center gap-1">
+                  <span className="text-[11px] text-muted-foreground/50 flex items-center justify-center gap-1">
                     <Info className="h-3 w-3" />
                     Best at {recommendedWidth} × {recommendedHeight}px · Max 50MB · JPG, PNG, WebP
                   </span>
@@ -409,18 +410,18 @@ function ImageCropModalEnhanced({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-background border border-border rounded-sm shadow-2xl max-w-[90vw] max-h-[90vh] flex flex-col overflow-hidden w-[700px]">
+      <div className="bg-background border border-border rounded-md shadow-2xl max-w-[90vw] max-h-[90vh] flex flex-col overflow-hidden w-[700px]">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card/50">
           <div className="flex items-center gap-2">
             <CropIcon className="h-4 w-4 text-primary" />
-            <span className="text-[10px] tracking-[0.2em] uppercase text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-foreground">
               Crop Cover Image
             </span>
           </div>
           <div className="flex items-center gap-3">
             {naturalSize && (
-              <span className="text-[8px] text-muted-foreground/60">
+              <span className="text-[10px] text-muted-foreground/60">
                 Original: {naturalSize.w} × {naturalSize.h}px
               </span>
             )}
@@ -434,7 +435,7 @@ function ImageCropModalEnhanced({
         <div className="flex items-center justify-between px-4 py-2 bg-primary/5 border-b border-primary/10">
           <div className="flex items-center gap-2">
             <Info className="h-3.5 w-3.5 text-primary/70" />
-            <span className="text-[9px] text-primary/80">
+            <span className="text-[11px] text-primary/80">
               Recommended output: <strong>{recommendedWidth} × {recommendedHeight}px</strong> (aspect {(recommendedWidth / recommendedHeight).toFixed(1)}:1)
             </span>
           </div>
@@ -444,7 +445,7 @@ function ImageCropModalEnhanced({
                 outputRating.label === "Excellent" ? "bg-green-500" :
                 outputRating.label === "Good" ? "bg-yellow-500" : "bg-destructive"
               }`} />
-              <span className={`text-[9px] font-medium ${outputRating.color}`}>
+              <span className={`text-[11px] font-medium ${outputRating.color}`}>
                 {outputRating.label}
               </span>
             </div>
@@ -453,14 +454,14 @@ function ImageCropModalEnhanced({
 
         {/* Aspect ratio selector */}
         <div className="flex items-center gap-1.5 px-4 py-2 border-b border-border bg-muted/20">
-          <span className="text-[9px] uppercase tracking-wider text-muted-foreground mr-2" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground mr-2">
             Aspect:
           </span>
           {/* Default cover aspect */}
           <button
             type="button"
             onClick={() => { setAspect(defaultAspect); setCrop(undefined); setCompletedCrop(undefined); }}
-            className={`text-[9px] px-2 py-1 rounded-sm border transition-colors ${
+            className={`text-[11px] px-2 py-1 rounded-md border transition-colors ${
               aspect === defaultAspect
                 ? "border-primary text-primary bg-primary/10"
                 : "border-border text-muted-foreground hover:text-foreground hover:border-primary/30"
@@ -473,7 +474,7 @@ function ImageCropModalEnhanced({
               key={opt.label}
               type="button"
               onClick={() => { setAspect(opt.value); setCrop(undefined); setCompletedCrop(undefined); }}
-              className={`text-[9px] px-2 py-1 rounded-sm border transition-colors ${
+              className={`text-[11px] px-2 py-1 rounded-md border transition-colors ${
                 aspect === opt.value
                   ? "border-primary text-primary bg-primary/10"
                   : "border-border text-muted-foreground hover:text-foreground hover:border-primary/30"
@@ -485,7 +486,7 @@ function ImageCropModalEnhanced({
           <button
             type="button"
             onClick={() => { setCrop(undefined); setCompletedCrop(undefined); }}
-            className="ml-auto text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground flex items-center gap-1"
+            className="ml-auto text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1"
           >
             <RotateCcw className="h-3 w-3" /> Reset
           </button>
@@ -513,7 +514,7 @@ function ImageCropModalEnhanced({
 
         {/* Footer */}
         <div className="flex items-center justify-between px-4 py-3 border-t border-border bg-card/50">
-          <div className="text-[9px] text-muted-foreground space-y-0.5">
+          <div className="text-[11px] text-muted-foreground space-y-0.5">
             {outputSize ? (
               <>
                 <span>
@@ -530,20 +531,18 @@ function ImageCropModalEnhanced({
             )}
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <Button variant="outline" size="sm"
               type="button"
               onClick={onCancel}
-              className="text-[10px] tracking-[0.15em] uppercase px-4 py-2 border border-border text-muted-foreground hover:text-foreground transition-colors rounded-sm"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="h-8 text-muted-foreground text-xs"
             >
               Cancel
-            </button>
+            </Button>
             <button
               type="button"
               onClick={handleConfirm}
               disabled={processing}
-              className="text-[10px] tracking-[0.15em] uppercase px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-sm disabled:opacity-50 flex items-center gap-1.5"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="text-[10px] px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-md disabled:opacity-50 flex items-center gap-1.5"
             >
               {processing ? (
                 <div className="h-3 w-3 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />

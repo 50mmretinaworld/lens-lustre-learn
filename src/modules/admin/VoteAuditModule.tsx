@@ -22,19 +22,18 @@ const VoteAuditModule = ({ user }: Props) => {
         <div>
         <div className="flex items-center gap-3 mb-1">
           <div className="w-8 h-px bg-primary" />
-          <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>Transparency</span>
+          <span className="text-[10px] text-primary">Transparency</span>
         </div>
-        <h2 className="text-2xl md:text-3xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="text-2xl md:text-3xl font-light tracking-tight">
           Vote <em className="italic text-primary">Audit</em>
         </h2>
-        <p className="text-xs text-muted-foreground mt-2 max-w-md" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-xs text-muted-foreground mt-2 max-w-md">
           View real votes, admin adjustments, and revert adjustments with full audit trail.
         </p>
         </div>
         <Link
           to="/admin/seo?tab=verify"
-          className="inline-flex items-center gap-2 px-4 py-2 border border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground text-[10px] tracking-[0.2em] uppercase transition-colors"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-2 px-4 py-2 border border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground text-[10px] transition-colors"
         >
           <ShieldCheck className="h-3.5 w-3.5" />
           SEO Crawler Verify
@@ -43,7 +42,7 @@ const VoteAuditModule = ({ user }: Props) => {
       {competitions.map((comp) => (
         <Suspense key={comp.id} fallback={<div className="flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>}>
           <div className="space-y-2">
-            <h3 className="text-sm font-medium" style={{ fontFamily: "var(--font-heading)" }}>{comp.title}</h3>
+            <h3 className="text-sm font-medium">{comp.title}</h3>
             <AdminVoteAuditPanel competitionId={comp.id} adminId={user.id} />
           </div>
         </Suspense>

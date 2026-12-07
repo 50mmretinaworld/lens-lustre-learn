@@ -18,6 +18,7 @@ import { Loader2, Vote, Search, RefreshCw, ArrowDownLeft, ArrowUpRight, Filter }
 import { supabase } from "@/integrations/supabase/client";
 import { cachedFetchProfilesByIds } from "@/lib/profileBatch";
 import { formatUSDFixed } from "@/lib/currencyFormat";
+import { Button } from "@/components/ui/button";
 
 interface RewardRow {
   id: string;
@@ -178,30 +179,29 @@ const AdminVoteRewardLedger = () => {
   }, [filtered]);
 
   return (
-    <div className="border border-border rounded-sm">
+    <div className="border border-border rounded-md">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2 p-4 border-b border-border">
         <div>
-          <span className="text-[10px] tracking-[0.2em] uppercase text-primary block" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[10px] text-primary block">
             <Vote className="h-3.5 w-3.5 inline mr-2" />
             Vote Reward Ledger
           </span>
-          <p className="text-[11px] text-muted-foreground mt-1" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] text-muted-foreground mt-1">
             Every <code className="text-[10px]">vote_reward</code> + <code className="text-[10px]">unvote_penalty</code> wallet movement, joined to its source vote / entry / competition.
           </p>
         </div>
-        <button
+        <Button variant="outline" size="sm"
           onClick={() => {
             setPage(0);
             fetchPage(0);
           }}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border text-[10px] tracking-[0.15em] uppercase rounded-sm hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="h-8 gap-1.5 hover:border-primary hover:text-primary text-xs"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
@@ -213,13 +213,13 @@ const AdminVoteRewardLedger = () => {
             placeholder="Search user, entry, competition…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-background border border-border rounded-sm pl-7 pr-2 py-1.5 text-xs outline-none focus:border-primary"
+            className="w-full bg-background border border-border rounded-md pl-7 pr-2 py-1.5 text-xs outline-none focus:border-primary"
           />
         </div>
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
-          className="bg-background border border-border rounded-sm px-2 py-1.5 text-xs outline-none focus:border-primary"
+          className="bg-background border border-border rounded-md px-2 py-1.5 text-xs outline-none focus:border-primary"
         >
           <option value="all">All types</option>
           <option value="vote_reward">Vote reward</option>
@@ -228,7 +228,7 @@ const AdminVoteRewardLedger = () => {
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value as typeof roleFilter)}
-          className="bg-background border border-border rounded-sm px-2 py-1.5 text-xs outline-none focus:border-primary"
+          className="bg-background border border-border rounded-md px-2 py-1.5 text-xs outline-none focus:border-primary"
         >
           <option value="all">All roles</option>
           <option value="voter">Voter side</option>
@@ -237,7 +237,7 @@ const AdminVoteRewardLedger = () => {
         <select
           value={competitionFilter}
           onChange={(e) => setCompetitionFilter(e.target.value)}
-          className="bg-background border border-border rounded-sm px-2 py-1.5 text-xs outline-none focus:border-primary"
+          className="bg-background border border-border rounded-md px-2 py-1.5 text-xs outline-none focus:border-primary"
         >
           <option value="all">All competitions</option>
           {competitions.map(([id, title]) => (
@@ -251,25 +251,25 @@ const AdminVoteRewardLedger = () => {
       {/* Totals */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
         <div className="bg-background p-3">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground block">
             Rows
           </span>
           <span className="text-base font-medium tabular-nums">{totals.count}</span>
         </div>
         <div className="bg-background p-3">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground block">
             Paid out
           </span>
           <span className="text-base font-medium tabular-nums text-primary">+{formatUSDFixed(totals.paid, 4)}</span>
         </div>
         <div className="bg-background p-3">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground block">
             Clawed back
           </span>
           <span className="text-base font-medium tabular-nums text-destructive">{formatUSDFixed(totals.clawed, 4)}</span>
         </div>
         <div className="bg-background p-3">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground block">
             Net
           </span>
           <span className="text-base font-medium tabular-nums">{formatUSDFixed(totals.net, 4)}</span>
@@ -288,22 +288,22 @@ const AdminVoteRewardLedger = () => {
         <table className="w-full text-[11px]">
           <thead className="sticky top-0 bg-muted/80 backdrop-blur z-10">
             <tr className="border-b border-border">
-              <th className="text-left px-3 py-2 font-normal text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <th className="text-left px-3 py-2 font-normal text-[11px] text-muted-foreground">
                 When
               </th>
-              <th className="text-left px-3 py-2 font-normal text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <th className="text-left px-3 py-2 font-normal text-[11px] text-muted-foreground">
                 User
               </th>
-              <th className="text-left px-3 py-2 font-normal text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <th className="text-left px-3 py-2 font-normal text-[11px] text-muted-foreground">
                 Role
               </th>
-              <th className="text-left px-3 py-2 font-normal text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <th className="text-left px-3 py-2 font-normal text-[11px] text-muted-foreground">
                 Competition / Entry
               </th>
-              <th className="text-right px-3 py-2 font-normal text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <th className="text-right px-3 py-2 font-normal text-[11px] text-muted-foreground">
                 Amount
               </th>
-              <th className="text-left px-3 py-2 font-normal text-[9px] tracking-[0.15em] uppercase text-muted-foreground w-8" style={{ fontFamily: "var(--font-heading)" }} />
+              <th className="text-left px-3 py-2 font-normal text-[11px] text-muted-foreground w-8" />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -329,17 +329,17 @@ const AdminVoteRewardLedger = () => {
                 </td>
                 <td className="px-3 py-2">
                   {r.role === "voter" && (
-                    <span className="text-[9px] tracking-[0.15em] uppercase px-1.5 py-0.5 border border-primary/40 text-primary rounded-sm" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="text-[11px] px-1.5 py-0.5 border border-primary/40 text-primary rounded-md">
                       Voter
                     </span>
                   )}
                   {r.role === "owner" && (
-                    <span className="text-[9px] tracking-[0.15em] uppercase px-1.5 py-0.5 border border-emerald-500/40 text-emerald-500 rounded-sm" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="text-[11px] px-1.5 py-0.5 border border-emerald-500/40 text-emerald-500 rounded-md">
                       Owner
                     </span>
                   )}
                   {r.role === "unknown" && (
-                    <span className="text-[9px] tracking-[0.15em] uppercase px-1.5 py-0.5 border border-amber-500/40 text-amber-500 rounded-sm" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="text-[11px] px-1.5 py-0.5 border border-amber-500/40 text-amber-500 rounded-md">
                       Unknown
                     </span>
                   )}
@@ -375,24 +375,23 @@ const AdminVoteRewardLedger = () => {
 
       {/* Pagination */}
       <div className="flex items-center justify-between p-3 border-t border-border">
-        <span className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[10px] text-muted-foreground">
           <Filter className="h-2.5 w-2.5 inline mr-1" />
           Showing {filtered.length} of {rows.length} loaded
         </span>
         {hasMore && (
-          <button
+          <Button variant="outline" size="sm"
             onClick={() => {
               const next = page + 1;
               setPage(next);
               fetchPage(next);
             }}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border text-[10px] tracking-[0.15em] uppercase rounded-sm hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="h-8 gap-1.5 hover:border-primary hover:text-primary text-xs"
           >
             {loading && <Loader2 className="h-3 w-3 animate-spin" />}
             Load older
-          </button>
+          </Button>
         )}
       </div>
     </div>

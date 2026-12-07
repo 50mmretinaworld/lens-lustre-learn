@@ -118,15 +118,14 @@ const AdminAnnouncements = ({ user }: { user: User | null }) => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-light" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-lg font-light">
             Announcement <em className="italic text-primary">Bars</em>
           </h2>
           <p className="text-xs text-muted-foreground mt-1">Site-wide banners visible to all visitors</p>
         </div>
         <button
           onClick={openNew}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-2 text-xs px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
         >
           <Plus className="h-3.5 w-3.5" /> New Announcement
         </button>
@@ -136,7 +135,7 @@ const AdminAnnouncements = ({ user }: { user: User | null }) => {
       {showForm && editing && (
         <div className="border border-border p-6 space-y-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs tracking-[0.2em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-xs text-primary">
               {announcements.find((a) => a.id === editing.id) ? "Edit" : "New"} Announcement
             </span>
             <button onClick={() => { setShowForm(false); setEditing(null); }} className="text-muted-foreground hover:text-foreground">
@@ -145,7 +144,7 @@ const AdminAnnouncements = ({ user }: { user: User | null }) => {
           </div>
 
           <div>
-            <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>Message *</label>
+            <label className="block text-[10px] text-muted-foreground mb-2">Message *</label>
             <textarea
               value={editing.message}
               onChange={(e) => setEditing({ ...editing, message: e.target.value })}
@@ -157,33 +156,33 @@ const AdminAnnouncements = ({ user }: { user: User | null }) => {
 
           <div className="grid md:grid-cols-2 gap-5">
             <div>
-              <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>Link URL</label>
+              <label className="block text-[10px] text-muted-foreground mb-2">Link URL</label>
               <input value={editing.link_url} onChange={(e) => setEditing({ ...editing, link_url: e.target.value })} className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" placeholder="https://..." />
             </div>
             <div>
-              <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>Link Text</label>
+              <label className="block text-[10px] text-muted-foreground mb-2">Link Text</label>
               <input value={editing.link_text} onChange={(e) => setEditing({ ...editing, link_text: e.target.value })} className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" placeholder="Learn More" />
             </div>
             <div>
-              <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>Background Color</label>
+              <label className="block text-[10px] text-muted-foreground mb-2">Background Color</label>
               <div className="flex items-center gap-3">
                 <input type="color" value={editing.bg_color.startsWith("#") ? editing.bg_color : "#6366f1"} onChange={(e) => setEditing({ ...editing, bg_color: e.target.value })} className="h-8 w-8 border-0 cursor-pointer" />
                 <input value={editing.bg_color} onChange={(e) => setEditing({ ...editing, bg_color: e.target.value })} className="flex-1 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
               </div>
             </div>
             <div>
-              <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>Text Color</label>
+              <label className="block text-[10px] text-muted-foreground mb-2">Text Color</label>
               <div className="flex items-center gap-3">
                 <input type="color" value={editing.text_color.startsWith("#") ? editing.text_color : "#ffffff"} onChange={(e) => setEditing({ ...editing, text_color: e.target.value })} className="h-8 w-8 border-0 cursor-pointer" />
                 <input value={editing.text_color} onChange={(e) => setEditing({ ...editing, text_color: e.target.value })} className="flex-1 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
               </div>
             </div>
             <div>
-              <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>Starts At</label>
+              <label className="block text-[10px] text-muted-foreground mb-2">Starts At</label>
               <input type="datetime-local" value={editing.starts_at} onChange={(e) => setEditing({ ...editing, starts_at: e.target.value })} className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
             </div>
             <div>
-              <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>Expires At</label>
+              <label className="block text-[10px] text-muted-foreground mb-2">Expires At</label>
               <input type="datetime-local" value={editing.expires_at} onChange={(e) => setEditing({ ...editing, expires_at: e.target.value })} className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
             </div>
           </div>
@@ -198,14 +197,14 @@ const AdminAnnouncements = ({ user }: { user: User | null }) => {
               Dismissible
             </label>
             <div className="flex items-center gap-2">
-              <label className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>Priority</label>
+              <label className="text-[10px] text-muted-foreground">Priority</label>
               <input type="number" value={editing.priority} onChange={(e) => setEditing({ ...editing, priority: parseInt(e.target.value) || 0 })} className="w-16 bg-transparent border-b border-border focus:border-primary outline-none py-1 text-sm text-center" />
             </div>
           </div>
 
           {/* Preview */}
           <div>
-            <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>Preview</label>
+            <label className="block text-[10px] text-muted-foreground mb-2">Preview</label>
             <div className="rounded px-4 py-2.5 text-sm flex items-center justify-center gap-3" style={{ backgroundColor: editing.bg_color, color: editing.text_color }}>
               <span>{editing.message || "Your announcement here…"}</span>
               {editing.link_url && <a href="#" className="underline font-medium" style={{ color: editing.text_color }}>{editing.link_text || "Learn More"}</a>}
@@ -215,8 +214,7 @@ const AdminAnnouncements = ({ user }: { user: User | null }) => {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="text-xs tracking-[0.15em] uppercase px-6 py-2.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-xs px-6 py-2.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
           >
             {saving ? "Saving…" : "Save Announcement"}
           </button>
@@ -233,7 +231,7 @@ const AdminAnnouncements = ({ user }: { user: User | null }) => {
           .sort((a, b) => a.priority - b.priority)
           .map((a) => (
             <div key={a.id} className="border border-border p-4 flex items-center gap-4">
-              <div className="w-3 h-8 rounded-sm" style={{ backgroundColor: a.bg_color }} />
+              <div className="w-3 h-8 rounded-md" style={{ backgroundColor: a.bg_color }} />
               <div className="flex-1 min-w-0">
                 <p className="text-sm truncate">{a.message}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">

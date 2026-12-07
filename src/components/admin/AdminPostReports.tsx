@@ -9,6 +9,7 @@ import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import type { User } from "@supabase/supabase-js";
 import { takedownVideo, COPYRIGHT_REASON } from "@/lib/video/takedown";
 import MemberName from "@/components/MemberName";
+import { Button } from "@/components/ui/button";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 
@@ -194,7 +195,7 @@ const AdminPostReports = ({ user }: Props) => {
           <div className="flex items-center gap-3">
             <button
               onClick={toggleAll}
-              className="inline-flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
               style={headingFont}
             >
               {reports.every(r => selected.has(r.id))
@@ -205,11 +206,11 @@ const AdminPostReports = ({ user }: Props) => {
           </div>
 
           {selected.size > 0 && (
-            <div className="flex items-center gap-3 px-4 py-2.5 bg-muted/50 border border-border rounded-sm">
-              <span className="text-[10px] tracking-wider uppercase text-muted-foreground" style={headingFont}>
+            <div className="flex items-center gap-3 px-4 py-2.5 bg-muted/50 border border-border rounded-md">
+              <span className="text-[10px] text-muted-foreground" style={headingFont}>
                 {selected.size} selected
               </span>
-              <button
+              <Button variant="outline" size="sm"
                 onClick={() => confirm({
                   title: `Delete ${selected.size} Report${selected.size > 1 ? "s" : ""}`,
                   description: `Permanently delete ${selected.size} report record${selected.size > 1 ? "s" : ""}? The post itself will not be affected.`,
@@ -217,14 +218,14 @@ const AdminPostReports = ({ user }: Props) => {
                   variant: "destructive",
                   onConfirm: () => deleteReportRecords([...selected]),
                 })}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                 style={headingFont}
               >
                 <Trash2 className="h-2.5 w-2.5" /> Delete Reports
-              </button>
+              </Button>
               <button
                 onClick={() => setSelected(new Set())}
-                className="text-[9px] text-muted-foreground hover:text-foreground transition-colors"
+                className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                 style={headingFont}
               >
                 Clear
@@ -232,7 +233,7 @@ const AdminPostReports = ({ user }: Props) => {
             </div>
           )}
 
-          <div className="border border-border rounded-sm divide-y divide-border">
+          <div className="border border-border rounded-md divide-y divide-border">
             {reports.map(r => (
               <div key={r.id} className={`p-4 space-y-2 ${selected.has(r.id) ? "bg-primary/5" : ""}`}>
                 <div className="flex items-start gap-3">
@@ -243,21 +244,21 @@ const AdminPostReports = ({ user }: Props) => {
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider ${
+                      <span className={`text-[10px] px-1.5 py-0.5 border rounded-md   ${
                         r.status === "pending" ? "border-destructive/40 text-destructive" : "border-primary/40 text-primary"
                       }`}>{r.status}</span>
-                      <span className="text-[9px] text-muted-foreground">Reported by: <MemberName userId={r.reporter_id} name={r.reporter_name || "Unknown"} /></span>
-                      <span className="text-[9px] text-muted-foreground">· {new Date(r.created_at).toLocaleDateString()}</span>
-                      <span className="text-[9px] px-1.5 py-0.5 bg-muted rounded-sm">{r.reason === COPYRIGHT_REASON ? "Copyright (music)" : r.reason}</span>
+                      <span className="text-[11px] text-muted-foreground">Reported by: <MemberName userId={r.reporter_id} name={r.reporter_name || "Unknown"} /></span>
+                      <span className="text-[11px] text-muted-foreground">· {new Date(r.created_at).toLocaleDateString()}</span>
+                      <span className="text-[11px] px-1.5 py-0.5 bg-muted rounded-md">{r.reason === COPYRIGHT_REASON ? "Copyright (music)" : r.reason}</span>
                     </div>
-                    <div className="mt-1.5 p-2 bg-muted/30 border border-border/50 rounded-sm">
+                    <div className="mt-1.5 p-2 bg-muted/30 border border-border/50 rounded-md">
                       <p className="text-[10px] text-muted-foreground mb-0.5">Post by <MemberName userId={r.post_user_id}><strong>{r.post_user_name || "Unknown"}</strong></MemberName>:</p>
-                      <p className="text-xs line-clamp-3" style={{ fontFamily: "var(--font-body)" }}>
+                      <p className="text-xs line-clamp-3">
                         {r.post_content}
                       </p>
                     </div>
                     {r.admin_action && (
-                      <p className="text-[9px] text-primary mt-1">Action taken: {r.admin_action.replace(/_/g, " ")}</p>
+                      <p className="text-[11px] text-primary mt-1">Action taken: {r.admin_action.replace(/_/g, " ")}</p>
                     )}
                   </div>
                 </div>
@@ -265,37 +266,37 @@ const AdminPostReports = ({ user }: Props) => {
                   {r.status === "pending" && (
                     <>
                       {r.video_id && (
-                        <button onClick={() => confirm({
+                        <Button variant="outline" size="sm" onClick={() => confirm({
                             title: "Take down video",
                             description: "Hide this video everywhere now (feed, profile, post page). The owner is told and can upload a fixed version; the file is deleted after 30 days.",
                             confirmLabel: "Take down",
                             variant: "destructive",
                             onConfirm: () => handleTakedown(r),
                           })} disabled={processing === r.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                          className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                           style={headingFont} data-testid="report-takedown-video">
                           <VideoOff className="h-2.5 w-2.5" /> Take down video
-                        </button>
+                        </Button>
                       )}
-                      <button onClick={() => handleAction(r.id, "remove_post", r.post_id, r.post_user_id)} disabled={processing === r.id}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                      <Button variant="outline" size="sm" onClick={() => handleAction(r.id, "remove_post", r.post_id, r.post_user_id)} disabled={processing === r.id}
+                        className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                         style={headingFont}>
                         <Trash2 className="h-2.5 w-2.5" /> Remove Post
-                      </button>
-                      <button onClick={() => handleAction(r.id, "ban_user", r.post_id, r.post_user_id)} disabled={processing === r.id}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handleAction(r.id, "ban_user", r.post_id, r.post_user_id)} disabled={processing === r.id}
+                        className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                         style={headingFont}>
                         <Ban className="h-2.5 w-2.5" /> Ban User
-                      </button>
-                      <button onClick={() => handleAction(r.id, "dismiss", r.post_id, r.post_user_id)} disabled={processing === r.id}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-border text-muted-foreground hover:border-foreground/50 rounded-sm transition-all"
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handleAction(r.id, "dismiss", r.post_id, r.post_user_id)} disabled={processing === r.id}
+                        className="h-8 gap-1 text-muted-foreground hover:border-foreground/50 text-xs"
                         style={headingFont}>
                         <XCircle className="h-2.5 w-2.5" /> Dismiss
-                      </button>
+                      </Button>
                     </>
                   )}
                   {/* Always show Delete Report */}
-                  <button
+                  <Button variant="outline" size="sm"
                     onClick={() => confirm({
                       title: "Delete Report",
                       description: "Remove this report record permanently? The post itself will not be affected.",
@@ -303,11 +304,11 @@ const AdminPostReports = ({ user }: Props) => {
                       variant: "destructive",
                       onConfirm: () => deleteReportRecords([r.id]),
                     })}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-muted-foreground/30 text-muted-foreground hover:border-destructive/50 hover:text-destructive rounded-sm transition-all"
+                    className="h-8 gap-1 border-muted-foreground/30 text-muted-foreground hover:border-destructive/50 hover:text-destructive text-xs"
                     style={headingFont}
                   >
                     <Trash2 className="h-2.5 w-2.5" /> Delete Report
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}

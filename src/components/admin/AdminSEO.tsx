@@ -12,6 +12,7 @@ import SeoGuide from "@/components/admin/seo/SeoGuide";
 import type { User } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
+import { Button } from "@/components/ui/button";
 
 const FILE = "src/components/admin/AdminSEO.tsx";
 
@@ -396,7 +397,7 @@ ${urls.map((u) => `  <url>
   }
 
   const inputClass = "w-full bg-transparent border-b border-border focus:border-primary outline-none py-2.5 text-sm transition-colors duration-500";
-  const labelClass = "block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2";
+  const labelClass = "block text-[10px]   text-muted-foreground mb-2";
   const headingFont = { fontFamily: "var(--font-heading)" } as const;
   const bodyFont = { fontFamily: "var(--font-body)" } as const;
 
@@ -404,7 +405,7 @@ ${urls.map((u) => `  <url>
     <div>
       <div className="flex items-center gap-3 mb-8">
         <Globe className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-light" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="text-lg font-light">
           SEO <em className="italic text-primary">Settings</em>
         </h2>
       </div>
@@ -413,22 +414,22 @@ ${urls.map((u) => `  <url>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList className="bg-card border border-border mb-8">
-          <TabsTrigger value="global" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="global" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <Globe className="h-3.5 w-3.5 mr-1.5" /> Global SEO
           </TabsTrigger>
-          <TabsTrigger value="pages" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="pages" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <FileText className="h-3.5 w-3.5 mr-1.5" /> Page-Level
           </TabsTrigger>
-          <TabsTrigger value="sitemap" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="sitemap" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <Map className="h-3.5 w-3.5 mr-1.5" /> Sitemap
           </TabsTrigger>
-          <TabsTrigger value="robots" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="robots" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <Bot className="h-3.5 w-3.5 mr-1.5" /> Robots.txt
           </TabsTrigger>
-          <TabsTrigger value="schema" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="schema" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <Code2 className="h-3.5 w-3.5 mr-1.5" /> Schema
           </TabsTrigger>
-          <TabsTrigger value="verify" className="text-[10px] tracking-[0.15em] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
+          <TabsTrigger value="verify" className="text-[10px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" style={headingFont}>
             <ShieldCheck className="h-3.5 w-3.5 mr-1.5" /> Crawler Verify
           </TabsTrigger>
         </TabsList>
@@ -455,7 +456,7 @@ ${urls.map((u) => `  <url>
                 <label className={labelClass} style={headingFont}>Default OG Image</label>
                 {globalSEO.default_og_image && (
                   <div className="mb-3 relative inline-block">
-                    <img loading="lazy" decoding="async" src={globalSEO.default_og_image} alt="OG Preview" className="h-24 rounded-sm border border-border object-cover" />
+                    <img loading="lazy" decoding="async" src={globalSEO.default_og_image} alt="OG Preview" className="h-24 rounded-md border border-border object-cover" />
                     <button type="button" onClick={() => setGlobalSEO((p) => ({ ...p, default_og_image: "" }))} className="absolute -top-1.5 -right-1.5 bg-destructive text-destructive-foreground rounded-full p-0.5">
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -495,7 +496,7 @@ ${urls.map((u) => `  <url>
                 <input value={globalSEO.bing_verification} onChange={(e) => setGlobalSEO((p) => ({ ...p, bing_verification: e.target.value }))} className={inputClass} style={bodyFont} placeholder="msvalidate.01=..." />
               </div>
             </div>
-            <button onClick={saveGlobal} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+            <button onClick={saveGlobal} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Global SEO
             </button>
           </div>
@@ -505,12 +506,12 @@ ${urls.map((u) => `  <url>
         <TabsContent value="pages">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={headingFont}>
+              <span className="text-[11px] text-muted-foreground" style={headingFont}>
                 {pageSEOList.length} page override{pageSEOList.length !== 1 ? "s" : ""}
               </span>
-              <button onClick={addPageSEO} className="inline-flex items-center gap-2 px-4 py-2 text-xs tracking-[0.15em] uppercase border border-border hover:border-primary hover:text-primary transition-all" style={headingFont}>
+              <Button variant="outline" size="sm" onClick={addPageSEO} className="h-8 gap-2 hover:border-primary hover:text-primary text-xs" style={headingFont}>
                 <Plus className="h-3.5 w-3.5" /> Add Page
-              </button>
+              </Button>
             </div>
 
             {pageSEOList.map((page, idx) => (
@@ -538,7 +539,7 @@ ${urls.map((u) => `  <url>
                     <label className={labelClass} style={headingFont}>OG Image Override</label>
                     {page.og_image && (
                       <div className="mb-2 relative inline-block">
-                        <img loading="lazy" decoding="async" src={page.og_image} alt="OG Preview" className="h-16 rounded-sm border border-border object-cover" />
+                        <img loading="lazy" decoding="async" src={page.og_image} alt="OG Preview" className="h-16 rounded-md border border-border object-cover" />
                         <button type="button" onClick={() => updatePageSEO(idx, "og_image", "")} className="absolute -top-1.5 -right-1.5 bg-destructive text-destructive-foreground rounded-full p-0.5">
                           <Trash2 className="h-2.5 w-2.5" />
                         </button>
@@ -572,7 +573,7 @@ ${urls.map((u) => `  <url>
             )}
 
             {pageSEOList.length > 0 && (
-              <button onClick={savePages} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+              <button onClick={savePages} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Page SEO
               </button>
             )}
@@ -586,7 +587,7 @@ ${urls.map((u) => `  <url>
               <p className="text-sm text-muted-foreground mb-4" style={bodyFont}>
                 Generate an XML sitemap based on all published content. This includes static pages, journal articles, courses, competitions, and featured artists.
               </p>
-              <button onClick={generateSitemap} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity" style={headingFont}>
+              <button onClick={generateSitemap} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity" style={headingFont}>
                 <RefreshCw className="h-3.5 w-3.5" /> Generate Sitemap
               </button>
             </div>
@@ -594,11 +595,11 @@ ${urls.map((u) => `  <url>
             {sitemapPreview && (
               <div className="border border-border p-6">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs tracking-[0.2em] uppercase text-primary" style={headingFont}>Sitemap Preview</span>
+                  <span className="text-xs text-primary" style={headingFont}>Sitemap Preview</span>
                   <button onClick={() => {
                     navigator.clipboard.writeText(sitemapPreview);
                     toast({ title: "Sitemap XML copied to clipboard" });
-                  }} className="text-xs tracking-[0.15em] uppercase text-muted-foreground hover:text-primary transition-colors" style={headingFont}>
+                  }} className="text-xs text-muted-foreground hover:text-primary transition-colors" style={headingFont}>
                     Copy XML
                   </button>
                 </div>
@@ -627,12 +628,12 @@ ${urls.map((u) => `  <url>
               />
             </div>
             <div className="flex gap-3">
-              <button onClick={saveRobots} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+              <button onClick={saveRobots} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Robots.txt
               </button>
-              <button onClick={() => setRobotsTxt(defaultRobotsTxt)} className="px-5 py-2.5 text-xs tracking-[0.15em] uppercase border border-border hover:border-primary hover:text-primary transition-all" style={headingFont}>
+              <Button variant="outline" onClick={() => setRobotsTxt(defaultRobotsTxt)} className="hover:border-primary hover:text-primary text-sm" style={headingFont}>
                 Reset to Default
-              </button>
+              </Button>
             </div>
           </div>
         </TabsContent>
@@ -644,9 +645,9 @@ ${urls.map((u) => `  <url>
               <p className="text-sm text-muted-foreground" style={bodyFont}>
                 Manage JSON-LD structured data schemas for search engines.
               </p>
-              <button onClick={addSchema} className="inline-flex items-center gap-2 px-4 py-2 text-xs tracking-[0.15em] uppercase border border-border hover:border-primary hover:text-primary transition-all shrink-0" style={headingFont}>
+              <Button variant="outline" size="sm" onClick={addSchema} className="h-8 gap-2 hover:border-primary hover:text-primary shrink-0 text-xs" style={headingFont}>
                 <Plus className="h-3.5 w-3.5" /> Add Schema
-              </button>
+              </Button>
             </div>
 
             {/* ── Summary Table ── */}
@@ -655,12 +656,12 @@ ${urls.map((u) => `  <url>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/30">
-                      <th className="text-left text-[10px] tracking-[0.2em] uppercase text-muted-foreground px-4 py-3 w-12" style={headingFont}>#</th>
-                      <th className="text-left text-[10px] tracking-[0.2em] uppercase text-muted-foreground px-4 py-3 w-[200px] min-w-[140px]" style={headingFont}>Name</th>
-                      <th className="text-left text-[10px] tracking-[0.2em] uppercase text-muted-foreground px-4 py-3 w-[160px] min-w-[120px]" style={headingFont}>@type</th>
-                      <th className="text-center text-[10px] tracking-[0.2em] uppercase text-muted-foreground px-4 py-3 w-[80px]" style={headingFont}>Valid</th>
-                      <th className="text-center text-[10px] tracking-[0.2em] uppercase text-muted-foreground px-4 py-3 w-[100px]" style={headingFont}>Size</th>
-                      <th className="text-right text-[10px] tracking-[0.2em] uppercase text-muted-foreground px-4 py-3 w-[120px]" style={headingFont}>Actions</th>
+                      <th className="text-left text-[10px] text-muted-foreground px-4 py-3 w-12" style={headingFont}>#</th>
+                      <th className="text-left text-[10px] text-muted-foreground px-4 py-3 w-[200px] min-w-[140px]" style={headingFont}>Name</th>
+                      <th className="text-left text-[10px] text-muted-foreground px-4 py-3 w-[160px] min-w-[120px]" style={headingFont}>@type</th>
+                      <th className="text-center text-[10px] text-muted-foreground px-4 py-3 w-[80px]" style={headingFont}>Valid</th>
+                      <th className="text-center text-[10px] text-muted-foreground px-4 py-3 w-[100px]" style={headingFont}>Size</th>
+                      <th className="text-right text-[10px] text-muted-foreground px-4 py-3 w-[120px]" style={headingFont}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -677,14 +678,14 @@ ${urls.map((u) => `  <url>
                           <td className="px-4 py-3 text-muted-foreground" style={bodyFont}>{idx + 1}</td>
                           <td className="px-4 py-3 truncate max-w-[200px]" style={bodyFont}>{schema.name || <span className="text-muted-foreground italic">Unnamed</span>}</td>
                           <td className="px-4 py-3">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-primary/10 text-primary text-[11px]" style={headingFont}>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[11px]" style={headingFont}>
                               {schemaType}
                             </span>
                           </td>
                           <td className="px-4 py-3 text-center">
                             {isValid
-                              ? <span className="text-primary text-[10px] tracking-wider uppercase" style={headingFont}>✓ Valid</span>
-                              : <span className="text-destructive text-[10px] tracking-wider uppercase" style={headingFont}>✗ Invalid</span>
+                              ? <span className="text-primary text-[10px]" style={headingFont}>✓ Valid</span>
+                              : <span className="text-destructive text-[10px]" style={headingFont}>✗ Invalid</span>
                             }
                           </td>
                           <td className="px-4 py-3 text-center text-muted-foreground text-xs" style={bodyFont}>
@@ -692,10 +693,10 @@ ${urls.map((u) => `  <url>
                           </td>
                           <td className="px-4 py-3 text-right">
                             <div className="inline-flex items-center gap-1">
-                              <button onClick={() => setEditingSchemaIdx(editingSchemaIdx === idx ? null : idx)} className="px-2 py-1 text-[10px] tracking-[0.1em] uppercase text-muted-foreground hover:text-primary transition-colors" style={headingFont}>
+                              <button onClick={() => setEditingSchemaIdx(editingSchemaIdx === idx ? null : idx)} className="px-2 py-1 text-[10px] text-muted-foreground hover:text-primary transition-colors" style={headingFont}>
                                 {editingSchemaIdx === idx ? "Close" : "Edit"}
                               </button>
-                              <button onClick={() => formatSchemaJson(idx)} className="px-2 py-1 text-[10px] tracking-[0.1em] uppercase text-muted-foreground hover:text-primary transition-colors" style={headingFont}>
+                              <button onClick={() => formatSchemaJson(idx)} className="px-2 py-1 text-[10px] text-muted-foreground hover:text-primary transition-colors" style={headingFont}>
                                 Format
                               </button>
                               <button onClick={() => removeSchema(idx)} className="text-destructive/60 hover:text-destructive transition-colors p-1"><Trash2 className="h-3.5 w-3.5" /></button>
@@ -754,7 +755,7 @@ ${urls.map((u) => `  <url>
             )}
 
             {schemas.length > 0 && (
-              <button onClick={saveSchemas} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+              <button onClick={saveSchemas} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Schemas
               </button>
             )}
@@ -767,7 +768,7 @@ ${urls.map((u) => `  <url>
           <div className="border border-border p-6 space-y-6">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>
-                <h3 className="text-sm tracking-[0.2em] uppercase text-primary mb-1" style={headingFont}>
+                <h3 className="text-sm text-primary mb-1" style={headingFont}>
                   Production Crawler Verification
                 </h3>
                 <p className="text-xs text-muted-foreground max-w-xl" style={bodyFont}>
@@ -780,7 +781,7 @@ ${urls.map((u) => `  <url>
                 onClick={runCrawlerVerify}
                 disabled={verifyLoading}
                 aria-busy={verifyLoading}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-wait"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-wait"
                 style={headingFont}
               >
                 {verifyLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
@@ -799,16 +800,16 @@ ${urls.map((u) => `  <url>
               <div className="flex items-start gap-2 border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11px] text-destructive" style={bodyFont}>
                 <XCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 <div className="flex-1">
-                  <div className="uppercase tracking-[0.15em] text-[10px] mb-0.5" style={headingFont}>Verification failed</div>
+                  <div className="text-[10px] mb-0.5" style={headingFont}>Verification failed</div>
                   <div className="break-words">{verifyError}</div>
                 </div>
-                <button
+                <Button variant="outline" size="sm"
                   onClick={runCrawlerVerify}
-                  className="text-[10px] tracking-[0.2em] uppercase px-2 py-1 border border-destructive/40 hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                  className="h-8 border-destructive/40 hover:bg-destructive hover:text-destructive-foreground text-xs"
                   style={headingFont}
                 >
                   Retry
-                </button>
+                </Button>
               </div>
             )}
 
@@ -818,7 +819,7 @@ ${urls.map((u) => `  <url>
                 {healthState === "down" && <XCircle className="h-4 w-4 text-destructive" />}
                 {healthState === "checking" && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                 {healthState === "unknown" && <ShieldCheck className="h-4 w-4 text-muted-foreground" />}
-                <span className="uppercase tracking-[0.15em] text-[10px]" style={headingFont}>
+                <span className="text-[10px]" style={headingFont}>
                   Edge Function:&nbsp;
                   {healthState === "ok" && <span className="text-green-500">Deployed &amp; Reachable</span>}
                   {healthState === "down" && <span className="text-destructive">Not deployed / Not published</span>}
@@ -827,14 +828,14 @@ ${urls.map((u) => `  <url>
                 </span>
                 {healthMsg && <span className="text-muted-foreground ml-2">{healthMsg}</span>}
               </div>
-              <button
+              <Button variant="outline" size="sm"
                 onClick={checkHealth}
                 disabled={healthState === "checking"}
-                className="text-[10px] tracking-[0.2em] uppercase px-3 py-1.5 border border-border hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
+                className="h-8 hover:border-primary hover:text-primary text-xs"
                 style={headingFont}
               >
                 Check health
-              </button>
+              </Button>
             </div>
 
             {healthState === "down" && (
@@ -853,7 +854,7 @@ ${urls.map((u) => `  <url>
                   ) : (
                     <XCircle className="h-4 w-4 text-destructive" />
                   )}
-                  <span className="text-xs tracking-[0.15em] uppercase" style={headingFont}>
+                  <span className="text-xs" style={headingFont}>
                     Favicon {verifyReport.summary.faviconConsistentAcrossDomains ? "consistent" : "DRIFT"} across {verifyReport.reports?.length} domains
                   </span>
                 </div>
@@ -871,11 +872,11 @@ ${urls.map((u) => `  <url>
 
             {verifyReport?.reports?.map((r: any) => (
               <div key={r.origin} className="border border-border p-4 space-y-3">
-                <div className="text-xs tracking-[0.2em] uppercase text-primary" style={headingFont}>{r.origin}</div>
+                <div className="text-xs text-primary" style={headingFont}>{r.origin}</div>
 
                 <div className="grid md:grid-cols-2 gap-4 text-[11px]" style={bodyFont}>
                   <div className="space-y-1">
-                    <div className="text-muted-foreground uppercase tracking-wider text-[10px]">HTML</div>
+                    <div className="text-muted-foreground text-[10px]">HTML</div>
                     <div>Status: <code>{r.html?.status ?? "—"}</code></div>
                     <div>Bytes: <code>{r.html?.bytes ?? "—"}</code></div>
                     <div className="break-all">SHA-256: <code>{r.html?.sha256 ?? "—"}</code></div>
@@ -885,7 +886,7 @@ ${urls.map((u) => `  <url>
                     <div>JSON-LD blocks: <code>{r.html?.tags?.jsonLd ?? 0}</code></div>
                   </div>
                   <div className="space-y-1">
-                    <div className="text-muted-foreground uppercase tracking-wider text-[10px]">Favicon (/favicon.ico)</div>
+                    <div className="text-muted-foreground text-[10px]">Favicon (/favicon.ico)</div>
                     <div>Status: <code>{r.favicon?.status ?? "—"}</code></div>
                     <div>Bytes: <code>{r.favicon?.bytes ?? "—"}</code></div>
                     <div>Content-Type: <code>{r.favicon?.contentType ?? "—"}</code></div>
@@ -910,10 +911,10 @@ ${urls.map((u) => `  <url>
             {verifyReport?.routes?.length > 0 && (
               <div className="border border-border p-4 space-y-4">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div className="text-xs tracking-[0.2em] uppercase text-primary" style={headingFont}>
+                  <div className="text-xs text-primary" style={headingFont}>
                     Per-Route Diff &nbsp;·&nbsp; Bot vs Human UA
                   </div>
-                  <div className="flex items-center gap-3 text-[10px] tracking-[0.15em] uppercase" style={headingFont}>
+                  <div className="flex items-center gap-3 text-[10px]" style={headingFont}>
                     <span className="text-muted-foreground">
                       Sampled <code className="text-foreground">{verifyReport.summary?.perRoute?.sampled ?? 0}</code>
                     </span>
@@ -933,12 +934,12 @@ ${urls.map((u) => `  <url>
                     <div key={rt.url} className="border border-border bg-muted/5 p-3 space-y-3">
                       <div className="flex items-center justify-between gap-3 flex-wrap">
                         <div className="text-[11px]" style={bodyFont}>
-                          <span className="text-muted-foreground uppercase tracking-[0.15em] text-[10px] mr-2" style={headingFont}>
+                          <span className="text-muted-foreground text-[10px] mr-2" style={headingFont}>
                             {rt.family}
                           </span>
                           <code className="text-foreground">{rt.path}</code>
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] tracking-[0.15em] uppercase" style={headingFont}>
+                        <div className="flex items-center gap-2 text-[10px]" style={headingFont}>
                           {rt.diff?.headDiffers ? (
                             <span className="inline-flex items-center gap-1 text-green-500">
                               <CheckCircle2 className="h-3 w-3" /> Head differs
@@ -976,7 +977,7 @@ ${urls.map((u) => `  <url>
                             </div>
                           )}
                           <div className="flex-1 p-2 min-w-0" style={bodyFont}>
-                            <div className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground truncate">
+                            <div className="text-[11px] text-muted-foreground truncate">
                               {rt.ogPreview.url || rt.url}
                             </div>
                             <div className="text-[12px] font-medium text-foreground truncate">
@@ -992,14 +993,14 @@ ${urls.map((u) => `  <url>
                       {/* Bot vs Human side-by-side head signals */}
                       <div className="grid md:grid-cols-2 gap-3 text-[10px]" style={bodyFont}>
                         <div className="space-y-0.5">
-                          <div className="text-muted-foreground uppercase tracking-[0.15em]" style={headingFont}>Googlebot UA</div>
+                          <div className="text-muted-foreground" style={headingFont}>Googlebot UA</div>
                           <div>SHA: <code>{rt.bot?.sha256?.slice(0, 16)}…</code></div>
                           <div className="truncate">Title: <code>{rt.bot?.tags?.title}</code></div>
                           <div className="truncate">Canonical: <code>{rt.bot?.tags?.canonical}</code></div>
                           <div>JSON-LD: <code>{rt.bot?.tags?.jsonLd}</code></div>
                         </div>
                         <div className="space-y-0.5">
-                          <div className="text-muted-foreground uppercase tracking-[0.15em]" style={headingFont}>Default UA</div>
+                          <div className="text-muted-foreground" style={headingFont}>Default UA</div>
                           <div>SHA: <code>{rt.human?.sha256?.slice(0, 16)}…</code></div>
                           <div className="truncate">Title: <code>{rt.human?.tags?.title}</code></div>
                           <div className="truncate">Canonical: <code>{rt.human?.tags?.canonical}</code></div>

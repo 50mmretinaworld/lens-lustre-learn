@@ -17,6 +17,7 @@ import CacheBusterControl from "@/components/admin/CacheBusterControl";
 import OpsAlarmsBanner from "@/components/admin/OpsAlarmsBanner";
 
 import { logger } from "@/lib/logger";
+import { Button } from "@/components/ui/button";
 
 const FILE = "src/components/admin/AdminHealth.tsx";
 
@@ -199,10 +200,10 @@ const AdminHealth = ({ user }: { user: User | null }) => {
     <div className="border border-border p-5 space-y-2">
       <div className="flex items-center gap-2 text-muted-foreground">
         <Icon className="h-4 w-4" />
-        <span className="text-[10px] tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>{label}</span>
+        <span className="text-[10px]">{label}</span>
       </div>
       <div className="flex items-baseline gap-1">
-        <span className={`text-2xl font-light ${status === "good" ? "text-green-500" : status === "warn" ? "text-yellow-500" : status === "bad" ? "text-destructive" : "text-foreground"}`} style={{ fontFamily: "var(--font-display)" }}>
+        <span className={`text-2xl font-light ${status === "good" ? "text-green-500" : status === "warn" ? "text-yellow-500" : status === "bad" ? "text-destructive" : "text-foreground"}`}>
           {value ?? "—"}
         </span>
         {unit && <span className="text-xs text-muted-foreground">{unit}</span>}
@@ -298,7 +299,7 @@ const AdminHealth = ({ user }: { user: User | null }) => {
       <OpsAlarmsBanner />
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-light" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-lg font-light">
             Site <em className="italic text-primary">Health</em>
           </h2>
           <p className="text-xs text-muted-foreground mt-1">Real-time system status and performance metrics</p>
@@ -306,8 +307,7 @@ const AdminHealth = ({ user }: { user: User | null }) => {
         <button
           onClick={runCheck}
           disabled={loading}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-2 text-xs px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
         </button>
@@ -316,53 +316,49 @@ const AdminHealth = ({ user }: { user: User | null }) => {
       {/* Orphan File Detection */}
       <div className="border-2 border-primary/40 rounded-lg p-5 bg-primary/5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <FileWarning className="h-3.5 w-3.5 inline mr-2" />
             Storage Orphan Detection
           </h3>
           <div className="flex gap-2">
             {orphanReport && (
-              <button
+              <Button variant="outline" size="sm"
                 onClick={exportOrphanCsv}
-                className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 border border-border hover:bg-muted transition-colors"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="h-8 gap-1.5 text-xs"
               >
                 <Download className="h-3 w-3" /> Export CSV
-              </button>
+              </Button>
             )}
             <button
               onClick={runOrphanScan}
               disabled={orphanLoading}
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
             >
               <Search className={`h-3 w-3 ${orphanLoading ? "animate-spin" : ""}`} />
               {orphanLoading ? "Scanning…" : "Run Scan"}
             </button>
-            <button
+            <Button variant="outline" size="sm"
               onClick={runPurgeDryRun}
               disabled={maintenanceLoading !== null}
               title="READ-ONLY: reports what the purge WOULD delete. Executing is a deliberate separate step."
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 border border-border hover:bg-muted disabled:opacity-50 transition-colors"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="h-8 gap-1.5 text-xs"
             >
               {maintenanceLoading === "purge" ? "Running…" : "Purge Dry Run"}
-            </button>
-            <button
+            </Button>
+            <Button variant="outline" size="sm"
               onClick={runDimsBackfillDryRun}
               disabled={maintenanceLoading !== null}
               title="READ-ONLY: plans dimension recovery for slides with no size in their filename."
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 border border-border hover:bg-muted disabled:opacity-50 transition-colors"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="h-8 gap-1.5 text-xs"
             >
               {maintenanceLoading === "dims" ? "Running…" : "Dims Backfill Dry Run"}
-            </button>
+            </Button>
           </div>
         </div>
 
         {maintenanceResult && (
           <div className="border border-border bg-muted/30 p-3 mb-3">
-            <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-[10px] text-muted-foreground mb-2">
               {maintenanceResult.kind} — read-only report
             </p>
             <pre className="text-[10px] leading-relaxed overflow-x-auto max-h-64 whitespace-pre-wrap">
@@ -391,27 +387,27 @@ const AdminHealth = ({ user }: { user: User | null }) => {
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="border border-border p-4 text-center">
-                <p className="text-xl font-light" style={{ fontFamily: "var(--font-display)" }}>{orphanReport.summary.buckets_scanned}</p>
-                <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mt-1" style={{ fontFamily: "var(--font-heading)" }}>Buckets Scanned</p>
+                <p className="text-xl font-light">{orphanReport.summary.buckets_scanned}</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Buckets Scanned</p>
               </div>
               <div className="border border-border p-4 text-center">
-                <p className="text-xl font-light" style={{ fontFamily: "var(--font-display)" }}>{orphanReport.summary.db_references_found.toLocaleString()}</p>
-                <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mt-1" style={{ fontFamily: "var(--font-heading)" }}>DB References</p>
+                <p className="text-xl font-light">{orphanReport.summary.db_references_found.toLocaleString()}</p>
+                <p className="text-[10px] text-muted-foreground mt-1">DB References</p>
               </div>
               <div className="border border-border p-4 text-center">
-                <p className={`text-xl font-light ${orphanReport.summary.total_orphan_files > 0 ? "text-yellow-500" : "text-green-500"}`} style={{ fontFamily: "var(--font-display)" }}>
+                <p className={`text-xl font-light ${orphanReport.summary.total_orphan_files > 0 ? "text-yellow-500" : "text-green-500"}`}>
                   {orphanReport.summary.total_orphan_files.toLocaleString()}
                 </p>
-                <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mt-1" style={{ fontFamily: "var(--font-heading)" }}>Orphan Files</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Orphan Files</p>
               </div>
               <div className="border border-border p-4 text-center">
-                <p className="text-xl font-light" style={{ fontFamily: "var(--font-display)" }}>{orphanReport.summary.total_orphan_size_mb} MB</p>
-                <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mt-1" style={{ fontFamily: "var(--font-heading)" }}>Orphan Size</p>
+                <p className="text-xl font-light">{orphanReport.summary.total_orphan_size_mb} MB</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Orphan Size</p>
               </div>
             </div>
 
             <div>
-              <h4 className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>Per-Bucket Breakdown</h4>
+              <h4 className="text-[10px] text-muted-foreground mb-2">Per-Bucket Breakdown</h4>
               <div className="border border-border divide-y divide-border">
                 {Object.entries(orphanReport.bucket_stats).map(([bucket, stats]) => (
                   <div key={bucket} className="flex items-center justify-between p-3 text-sm">
@@ -433,7 +429,7 @@ const AdminHealth = ({ user }: { user: User | null }) => {
 
             {orphanReport.orphan_files.length > 0 && (
               <div>
-                <h4 className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+                <h4 className="text-[10px] text-muted-foreground mb-2">
                   Orphan Files (Top {Math.min(orphanReport.orphan_files.length, 500)} by size)
                 </h4>
                 <div className="border border-border max-h-80 overflow-y-auto">
@@ -474,28 +470,26 @@ const AdminHealth = ({ user }: { user: User | null }) => {
       {/* Thumbnail Backfill */}
       <div className="border-2 border-primary/40 rounded-lg p-5 bg-primary/5">
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <HardDrive className="h-3.5 w-3.5 inline mr-2" />
             Thumbnail Backfill
           </h3>
           <div className="flex gap-2 flex-wrap">
             {["all", "hero_banners", "photo_of_the_day", "posts", "competition_entries", "featured_photos"].map((t) => (
-              <button
+              <Button variant="outline" size="sm"
                 key={t}
                 onClick={() => runBackfill(t)}
                 disabled={backfillRunning}
-                className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 border border-border hover:bg-muted transition-colors disabled:opacity-50"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="h-8 gap-1.5 text-xs"
               >
                 <RefreshCw className={`h-3 w-3 ${backfillRunning ? "animate-spin" : ""}`} />
                 {t.replace(/_/g, " ")}
-              </button>
+              </Button>
             ))}
             <button
               onClick={() => runBackfill("all", true)}
               disabled={backfillRunning}
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-destructive text-destructive-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-destructive text-destructive-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
               title="Re-encode legacy thumbnails that aren't true WebP"
             >
               <RefreshCw className={`h-3 w-3 ${backfillRunning ? "animate-spin" : ""}`} />
@@ -573,15 +567,14 @@ const AdminHealth = ({ user }: { user: User | null }) => {
       {/* Cache-Control Header Fix */}
       <div className="border-2 border-primary/40 rounded-lg p-5 bg-primary/5">
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <HardDrive className="h-3.5 w-3.5 inline mr-2" />
             Cache-Control Repair (Re-Upload)
           </h3>
           <button
             onClick={runCacheFix}
             disabled={cacheRunning}
-            className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
             <RefreshCw className={`h-3 w-3 ${cacheRunning ? "animate-spin" : ""}`} />
             {cacheRunning ? "Re-uploading…" : "Fix Cache Headers"}
@@ -621,7 +614,7 @@ const AdminHealth = ({ user }: { user: User | null }) => {
       </div>
 
       <div>
-        <h3 className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+        <h3 className="text-[10px] text-muted-foreground mb-3">
           Service Status
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -649,7 +642,7 @@ const AdminHealth = ({ user }: { user: User | null }) => {
 
       {/* Page Performance */}
       <div>
-        <h3 className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+        <h3 className="text-[10px] text-muted-foreground mb-3">
           Page Performance (This Page)
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -663,7 +656,7 @@ const AdminHealth = ({ user }: { user: User | null }) => {
       {/* Storage Buckets */}
       {health && health.storageBuckets.length > 0 && (
         <div>
-          <h3 className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-[10px] text-muted-foreground mb-3">
             Storage Buckets ({health.storageBuckets.length})
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -683,7 +676,7 @@ const AdminHealth = ({ user }: { user: User | null }) => {
       {/* Data Overview */}
       {health && Object.keys(health.tableCounts).length > 0 && (
         <div>
-          <h3 className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-[10px] text-muted-foreground mb-3">
             Data Overview
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -691,8 +684,8 @@ const AdminHealth = ({ user }: { user: User | null }) => {
               .filter(([, v]) => v >= 0)
               .map(([table, count]) => (
                 <div key={table} className="border border-border p-4 text-center">
-                  <p className="text-xl font-light" style={{ fontFamily: "var(--font-display)" }}>{count.toLocaleString()}</p>
-                  <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mt-1" style={{ fontFamily: "var(--font-heading)" }}>
+                  <p className="text-xl font-light">{count.toLocaleString()}</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">
                     {table.replace(/_/g, " ")}
                   </p>
                 </div>

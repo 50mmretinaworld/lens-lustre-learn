@@ -18,12 +18,11 @@ const JudgeRevealToggle = () => {
     <button
       type="button"
       onClick={() => setJudgeReveal(!reveal, user?.id)}
-      className={`inline-flex items-center gap-1.5 px-2 py-1 border text-[9px] tracking-[0.15em] uppercase transition-colors ${
+      className={`inline-flex items-center gap-1.5 px-2 py-1 border text-[11px]   transition-colors ${
         reveal
           ? "border-destructive/40 bg-destructive/5 text-destructive hover:bg-destructive/10"
           : "border-border bg-transparent text-muted-foreground hover:border-primary/40 hover:text-primary"
       }`}
-      style={{ fontFamily: "var(--font-heading)" }}
       title={reveal ? "Identities visible — click to anonymize" : "Identities anonymized — click to reveal (audited)"}
     >
       {reveal ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}

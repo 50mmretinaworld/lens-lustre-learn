@@ -182,9 +182,9 @@ const AdminJudgeMonitoringPanel = ({ competitionId }: Props) => {
 
   if (stats.length === 0) {
     return (
-      <div className="text-center py-6 border border-dashed border-border rounded-sm">
+      <div className="text-center py-6 border border-dashed border-border rounded-md">
         <Users className="h-6 w-6 text-muted-foreground/30 mx-auto mb-2" />
-        <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>No judges assigned.</p>
+        <p className="text-xs text-muted-foreground">No judges assigned.</p>
       </div>
     );
   }
@@ -194,11 +194,11 @@ const AdminJudgeMonitoringPanel = ({ competitionId }: Props) => {
       <div className="px-4 py-3 bg-muted/20 border-b border-border flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Users className="h-3.5 w-3.5 text-primary" />
-          <span className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground font-semibold">
             Judge Progress ({stats.length})
           </span>
           {live ? (
-            <span className="flex items-center gap-1 text-[8px] tracking-[0.1em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="flex items-center gap-1 text-[10px] text-primary">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
@@ -206,7 +206,7 @@ const AdminJudgeMonitoringPanel = ({ competitionId }: Props) => {
               Live
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-[8px] tracking-[0.1em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-muted-foreground/50" />
               Auto-refresh 15s
             </span>
@@ -224,11 +224,11 @@ const AdminJudgeMonitoringPanel = ({ competitionId }: Props) => {
             <div key={j.judgeId} className={`px-4 py-3 flex items-center gap-3 ${isInactive ? "bg-destructive/5" : ""}`}>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>{resolveJudgeDisplay(competitionId, j.judgeId, j.realName, reveal)}</span>
+                  <span className="text-xs font-medium truncate">{resolveJudgeDisplay(competitionId, j.judgeId, j.realName, reveal)}</span>
                   {/* Badge only with the real name: on the anonymous handle it would give the judge away. */}
                   {reveal && j.realName && <AutoBadge userId={j.judgeId} only="verified" />}
                   {isInactive && (
-                    <span className="text-[8px] tracking-[0.1em] uppercase px-1.5 py-0.5 bg-destructive/10 text-destructive border border-destructive/30" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="text-[10px] px-1.5 py-0.5 bg-destructive/10 text-destructive border border-destructive/30">
                       Inactive
                     </span>
                   )}
@@ -237,15 +237,15 @@ const AdminJudgeMonitoringPanel = ({ competitionId }: Props) => {
                   )}
                 </div>
                 <div className="flex items-center gap-3 mt-1">
-                  <span className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                  <span className="text-[10px] text-muted-foreground">
                     {j.reviewed}/{j.assigned} reviewed
                   </span>
                   {j.lastActivity ? (
-                    <span className="text-[9px] text-muted-foreground/60" style={{ fontFamily: "var(--font-body)" }}>
+                    <span className="text-[11px] text-muted-foreground/60">
                       Last: {new Date(j.lastActivity).toLocaleDateString()}
                     </span>
                   ) : daysSinceAssigned !== null ? (
-                    <span className="text-[9px] text-muted-foreground/60" style={{ fontFamily: "var(--font-body)" }}>
+                    <span className="text-[11px] text-muted-foreground/60">
                       Assigned {daysSinceAssigned === 0 ? "today" : `${daysSinceAssigned}d ago`} · no activity
                     </span>
                   ) : null}
@@ -253,7 +253,7 @@ const AdminJudgeMonitoringPanel = ({ competitionId }: Props) => {
               </div>
               <div className="w-24 shrink-0">
                 <div className="flex items-center justify-between mb-1">
-                  <span className={`text-[10px] font-bold ${j.completionPct === 100 ? "text-primary" : j.completionPct === 0 ? "text-destructive" : "text-foreground"}`} style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className={`text-[10px] font-bold ${j.completionPct === 100 ? "text-primary" : j.completionPct === 0 ? "text-destructive" : "text-foreground"}`}>
                     {j.completionPct}%
                   </span>
                 </div>

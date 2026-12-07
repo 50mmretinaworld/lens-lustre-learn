@@ -104,9 +104,9 @@ const AdminVoteRewards = ({ user }: Props) => {
     <div className="space-y-6">
       {/* Status Banner */}
       {config && (
-        <div className={`border p-4 rounded-sm flex items-center justify-between flex-wrap gap-3 ${config.active ? "border-primary/40 bg-primary/5" : "border-border bg-muted/30"}`}>
+        <div className={`border p-4 rounded-md flex items-center justify-between flex-wrap gap-3 ${config.active ? "border-primary/40 bg-primary/5" : "border-border bg-muted/30"}`}>
           <div>
-            <span className="text-[10px] tracking-[0.2em] uppercase block mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] block mb-1">
               {config.active ? (
                 <span className="text-primary">✅ Vote Rewards Active</span>
               ) : (
@@ -118,9 +118,9 @@ const AdminVoteRewards = ({ user }: Props) => {
             </p>
           </div>
           <button onClick={toggleActive}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-[10px] tracking-[0.15em] uppercase rounded-sm transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-[10px]   rounded-md transition-all ${
               config.active ? "border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground" : "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-            }`} style={{ fontFamily: "var(--font-heading)" }}>
+            }`}>
             {config.active ? <PowerOff className="h-3 w-3" /> : <Power className="h-3 w-3" />}
             {config.active ? "Disable" : "Enable"}
           </button>
@@ -128,48 +128,47 @@ const AdminVoteRewards = ({ user }: Props) => {
       )}
 
       {/* Configuration Form */}
-      <div className="border border-border p-5 rounded-sm space-y-4">
-        <span className="text-[10px] tracking-[0.2em] uppercase text-primary block" style={{ fontFamily: "var(--font-heading)" }}>
+      <div className="border border-border p-5 rounded-md space-y-4">
+        <span className="text-[10px] text-primary block">
           <Vote className="h-3.5 w-3.5 inline mr-2" />Configure Vote Rewards
         </span>
 
         <div className="grid md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+            <label className="block text-[10px] text-muted-foreground mb-1.5">
               Reward per vote (voter gets)
             </label>
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">$</span>
               <input type="number" min="0" step="0.001" value={voterReward} onChange={e => setVoterReward(e.target.value)}
-                className="flex-1 bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary" />
+                className="flex-1 bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary" />
             </div>
-            <p className="text-[9px] text-muted-foreground mt-1">Each voter receives this amount when they cast a vote</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Each voter receives this amount when they cast a vote</p>
           </div>
           <div>
-            <label className="block text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+            <label className="block text-[10px] text-muted-foreground mb-1.5">
               Reward per vote (entry owner gets)
             </label>
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">$</span>
               <input type="number" min="0" step="0.001" value={ownerReward} onChange={e => setOwnerReward(e.target.value)}
-                className="flex-1 bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary" />
+                className="flex-1 bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary" />
             </div>
-            <p className="text-[9px] text-muted-foreground mt-1">Entry owner receives this amount for each vote on their entry</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Entry owner receives this amount for each vote on their entry</p>
           </div>
         </div>
 
         <button onClick={handleSave} disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-[10px] tracking-[0.2em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50 rounded-sm"
-          style={{ fontFamily: "var(--font-heading)" }}>
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-[10px] hover:opacity-90 transition-opacity disabled:opacity-50 rounded-md">
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Vote className="h-3.5 w-3.5" />}
           {config ? "Update Rewards" : "Create Rewards"}
         </button>
       </div>
 
       {/* Info */}
-      <div className="border border-border/50 p-4 rounded-sm">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-2" style={{ fontFamily: "var(--font-heading)" }}>How it works</span>
-        <ul className="text-xs text-muted-foreground space-y-1.5" style={{ fontFamily: "var(--font-body)" }}>
+      <div className="border border-border/50 p-4 rounded-md">
+        <span className="text-[11px] text-muted-foreground block mb-2">How it works</span>
+        <ul className="text-xs text-muted-foreground space-y-1.5">
           <li>• When a user votes on a competition entry, they receive the <strong>voter reward</strong> in their wallet</li>
           <li>• The entry's photographer receives the <strong>entry owner reward</strong> in their wallet</li>
           <li>• Rewards are only given when voting — unvoting does not deduct</li>

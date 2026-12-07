@@ -31,7 +31,7 @@ export interface MemberActions {
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="space-y-2 border-t border-border pt-4">
-    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+    <h3 className="text-xs font-semibold text-muted-foreground">{title}</h3>
     {children}
   </section>
 );

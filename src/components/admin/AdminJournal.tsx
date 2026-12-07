@@ -109,7 +109,7 @@ const AdminJournal = () => {
 
   if (fetchError) {
     return (
-      <div className="text-center py-12 border border-dashed border-destructive/30 rounded-sm">
+      <div className="text-center py-12 border border-dashed border-destructive/30 rounded-md">
         <Newspaper className="h-5 w-5 text-destructive mx-auto mb-2" />
         <p className="text-xs text-destructive">Failed to load articles: {fetchError}</p>
         <button onClick={fetchArticles} className="mt-2 text-[10px] text-primary underline">Retry</button>
@@ -120,27 +120,26 @@ const AdminJournal = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px] text-muted-foreground">
           {articles.length} article{articles.length !== 1 ? "s" : ""}
         </span>
         <button onClick={() => navigate("/journal/new")}
-          className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-sm"
-          style={{ fontFamily: "var(--font-heading)" }}>
+          className="inline-flex items-center gap-1.5 text-[10px] px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-md">
           <Plus className="h-3 w-3" /> New Article
         </button>
       </div>
 
       {articles.length > 0 ? (
-        <div className="border border-border rounded-sm overflow-hidden">
+        <div className="border border-border rounded-md overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[280px] min-w-[200px] text-[9px] tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>Title</TableHead>
-                <TableHead className="w-[140px] min-w-[100px] text-[9px] tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>Author</TableHead>
-                <TableHead className="w-[100px] min-w-[80px] text-[9px] tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>Date</TableHead>
-                <TableHead className="w-[110px] min-w-[90px] text-[9px] tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>Status</TableHead>
-                <TableHead className="w-[180px] min-w-[120px] text-[9px] tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>Tags</TableHead>
-                <TableHead className="w-[120px] min-w-[100px] text-right text-[9px] tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>Actions</TableHead>
+                <TableHead className="w-[280px] min-w-[200px] text-[11px]">Title</TableHead>
+                <TableHead className="w-[140px] min-w-[100px] text-[11px]">Author</TableHead>
+                <TableHead className="w-[100px] min-w-[80px] text-[11px]">Date</TableHead>
+                <TableHead className="w-[110px] min-w-[90px] text-[11px]">Status</TableHead>
+                <TableHead className="w-[180px] min-w-[120px] text-[11px]">Tags</TableHead>
+                <TableHead className="w-[120px] min-w-[100px] text-right text-[11px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -150,9 +149,9 @@ const AdminJournal = () => {
                   <TableCell className="py-2.5 px-4">
                     <div className="flex items-center gap-2 min-w-0">
                       <Newspaper className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                      <span className="text-sm font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>{a.title}</span>
+                      <span className="text-sm font-medium truncate">{a.title}</span>
                       {a.is_featured && (
-                        <span className="text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider shrink-0 bg-yellow-500/10 text-yellow-600 border-yellow-500/30 flex items-center gap-0.5">
+                        <span className="text-[10px] px-1.5 py-0.5 border rounded-md shrink-0 bg-yellow-500/10 text-yellow-600 border-yellow-500/30 flex items-center gap-0.5">
                           <Star className="h-2.5 w-2.5 fill-current" /> Featured
                         </span>
                       )}
@@ -177,8 +176,7 @@ const AdminJournal = () => {
                   {/* Status */}
                   <TableCell className="py-2.5 px-4">
                     <select value={a.status} onChange={(e) => updateStatus(a.id, e.target.value)}
-                      className={`text-[9px] tracking-wider uppercase px-2 py-1 border bg-transparent outline-none cursor-pointer rounded-sm ${statusStyle(a.status)}`}
-                      style={{ fontFamily: "var(--font-heading)" }}>
+                      className={`text-[11px]   px-2 py-1 border bg-transparent outline-none cursor-pointer rounded-md ${statusStyle(a.status)}`}>
                       <option value="draft">Draft</option>
                       <option value="published">Published</option>
                       <option value="archived">Archived</option>
@@ -190,24 +188,24 @@ const AdminJournal = () => {
                     {a.tags.length > 0 ? (
                       <div className="flex flex-wrap gap-1">
                         {a.tags.slice(0, 3).map((t) => (
-                          <span key={t} className="text-[8px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded-sm whitespace-nowrap">{t}</span>
+                          <span key={t} className="text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded-md whitespace-nowrap">{t}</span>
                         ))}
-                        {a.tags.length > 3 && <span className="text-[8px] text-muted-foreground">+{a.tags.length - 3}</span>}
+                        {a.tags.length > 3 && <span className="text-[10px] text-muted-foreground">+{a.tags.length - 3}</span>}
                       </div>
                     ) : (
-                      <span className="text-[9px] text-muted-foreground/50">—</span>
+                      <span className="text-[11px] text-muted-foreground/50">—</span>
                     )}
                   </TableCell>
 
                   {/* Actions */}
                   <TableCell className="py-2.5 px-4">
                     <div className="flex items-center gap-0.5 justify-end">
-                      <button onClick={() => toggleFeatured(a.id, a.is_featured)} className={`p-1.5 transition-colors rounded-sm ${a.is_featured ? "text-yellow-500 bg-yellow-500/10" : "hover:text-yellow-500 hover:bg-yellow-500/10"}`} title={a.is_featured ? "Remove from homepage" : "Feature on homepage"}><Star className={`h-3.5 w-3.5 ${a.is_featured ? "fill-current" : ""}`} /></button>
-                      <button onClick={() => navigate(`/journal/${a.slug}`)} className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10" title="View"><Eye className="h-3.5 w-3.5" /></button>
-                      <button onClick={() => navigate(`/journal/edit/${a.id}`)} className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10" title="Edit"><Pencil className="h-3.5 w-3.5" /></button>
+                      <button onClick={() => toggleFeatured(a.id, a.is_featured)} className={`p-1.5 transition-colors rounded-md ${a.is_featured ? "text-yellow-500 bg-yellow-500/10" : "hover:text-yellow-500 hover:bg-yellow-500/10"}`} title={a.is_featured ? "Remove from homepage" : "Feature on homepage"}><Star className={`h-3.5 w-3.5 ${a.is_featured ? "fill-current" : ""}`} /></button>
+                      <button onClick={() => navigate(`/journal/${a.slug}`)} className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10" title="View"><Eye className="h-3.5 w-3.5" /></button>
+                      <button onClick={() => navigate(`/journal/edit/${a.id}`)} className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10" title="Edit"><Pencil className="h-3.5 w-3.5" /></button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <button className="p-1.5 hover:text-destructive transition-colors rounded-sm hover:bg-destructive/10" title="Archive"><Trash2 className="h-3.5 w-3.5" /></button>
+                          <button className="p-1.5 hover:text-destructive transition-colors rounded-md hover:bg-destructive/10" title="Archive"><Trash2 className="h-3.5 w-3.5" /></button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
@@ -228,7 +226,7 @@ const AdminJournal = () => {
           </Table>
         </div>
       ) : (
-        <div className="text-center py-12 border border-dashed border-border rounded-sm">
+        <div className="text-center py-12 border border-dashed border-border rounded-md">
           <Newspaper className="h-5 w-5 text-muted-foreground mx-auto mb-2" />
           <p className="text-xs text-muted-foreground">No articles yet</p>
         </div>

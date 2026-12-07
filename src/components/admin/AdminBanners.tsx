@@ -16,6 +16,7 @@ import {
 import type { User } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
+import { Button } from "@/components/ui/button";
 
 const FILE = "src/components/admin/AdminBanners.tsx";
 
@@ -381,45 +382,45 @@ const AdminBanners = ({ user }: { user: User | null }) => {
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <Type className="h-3.5 w-3.5 text-primary" />
-          <span className="text-[10px] tracking-[0.3em] uppercase text-primary font-medium" style={headingFont}>Hero Text & CTA</span>
+          <span className="text-[10px] text-primary font-medium" style={headingFont}>Hero Text & CTA</span>
           <div className="flex-1 h-px bg-primary/20" />
         </div>
-        <div className="border border-border p-4 rounded-sm space-y-3">
+        <div className="border border-border p-4 rounded-md space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground mb-1 block">Top Label</label>
+              <label className="text-[11px] text-muted-foreground mb-1 block">Top Label</label>
               <input value={heroContent.label} onChange={(e) => setHeroContent(h => ({ ...h, label: e.target.value }))}
-                className="w-full bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary" />
+                className="w-full bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             </div>
             <div>
-              <label className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground mb-1 block">Heading (main)</label>
+              <label className="text-[11px] text-muted-foreground mb-1 block">Heading (main)</label>
               <input value={heroContent.heading} onChange={(e) => setHeroContent(h => ({ ...h, heading: e.target.value }))}
-                className="w-full bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary" />
+                className="w-full bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             </div>
             <div>
-              <label className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground mb-1 block">Heading Accent (italic)</label>
+              <label className="text-[11px] text-muted-foreground mb-1 block">Heading Accent (italic)</label>
               <input value={heroContent.heading_accent} onChange={(e) => setHeroContent(h => ({ ...h, heading_accent: e.target.value }))}
-                className="w-full bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary" />
+                className="w-full bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             </div>
             <div>
-              <label className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground mb-1 block">CTA Button Text</label>
+              <label className="text-[11px] text-muted-foreground mb-1 block">CTA Button Text</label>
               <input value={heroContent.cta_text} onChange={(e) => setHeroContent(h => ({ ...h, cta_text: e.target.value }))}
-                className="w-full bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary" />
+                className="w-full bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             </div>
             <div>
-              <label className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground mb-1 block">CTA Link</label>
+              <label className="text-[11px] text-muted-foreground mb-1 block">CTA Link</label>
               <input value={heroContent.cta_link} onChange={(e) => setHeroContent(h => ({ ...h, cta_link: e.target.value }))}
-                className="w-full bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary" />
+                className="w-full bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             </div>
           </div>
           <div>
-            <label className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground mb-1 block">Subtitle</label>
+            <label className="text-[11px] text-muted-foreground mb-1 block">Subtitle</label>
             <textarea value={heroContent.subtitle} onChange={(e) => setHeroContent(h => ({ ...h, subtitle: e.target.value }))} rows={2}
-              className="w-full bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary resize-none" />
+              className="w-full bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary resize-none" />
           </div>
           <div className="flex justify-end">
             <button onClick={handleHeroSave} disabled={heroSaving}
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-sm disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-[10px] px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-md disabled:opacity-50"
               style={headingFont}>
               {heroSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
               Save Hero Content
@@ -434,11 +435,11 @@ const AdminBanners = ({ user }: { user: User | null }) => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={headingFont}>
+              <span className="text-[11px] text-muted-foreground" style={headingFont}>
                 {banners.length}/{MAX_BANNERS} total · {activeCount} active
               </span>
               {activeCount >= MAX_BANNERS && (
-                <span className="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 bg-destructive/10 text-destructive border border-destructive/20 rounded-sm">
+                <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 bg-destructive/10 text-destructive border border-destructive/20 rounded-md">
                   <AlertTriangle className="h-3 w-3" /> Limit reached
                 </span>
               )}
@@ -447,7 +448,7 @@ const AdminBanners = ({ user }: { user: User | null }) => {
               Images compressed to WebP automatically. AI suggests title & category. New uploads default to draft.
             </p>
           </div>
-          <label className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity cursor-pointer shrink-0 rounded-sm" style={headingFont}>
+          <label className="inline-flex items-center gap-2 text-xs px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity cursor-pointer shrink-0 rounded-md" style={headingFont}>
             {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
             Upload Banners
             <input type="file" multiple accept="image/*" className="hidden" onChange={(e) => e.target.files && handleUpload(e.target.files)} disabled={uploading} />
@@ -456,8 +457,8 @@ const AdminBanners = ({ user }: { user: User | null }) => {
 
         {/* Upload progress */}
         {Object.keys(uploadProgress).length > 0 && (
-          <div className="border border-border rounded-sm p-4 space-y-2">
-            <p className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={headingFont}>
+          <div className="border border-border rounded-md p-4 space-y-2">
+            <p className="text-[11px] text-muted-foreground mb-2" style={headingFont}>
               Uploading {Object.values(uploadProgress).filter((p) => p.status === "done").length} / {Object.keys(uploadProgress).length}
             </p>
             {Object.entries(uploadProgress).map(([key, item]) => (
@@ -471,7 +472,7 @@ const AdminBanners = ({ user }: { user: User | null }) => {
                     style={{ width: `${item.progress}%` }}
                   />
                 </div>
-                <span className={`text-[9px] w-10 text-right tabular-nums ${item.status === "error" ? "text-destructive" : item.status === "done" ? "text-emerald-500" : "text-muted-foreground"}`} style={headingFont}>
+                <span className={`text-[11px] w-10 text-right tabular-nums ${item.status === "error" ? "text-destructive" : item.status === "done" ? "text-emerald-500" : "text-muted-foreground"}`} style={headingFont}>
                   {item.status === "error" ? "ERR" : `${item.progress}%`}
                 </span>
               </div>
@@ -481,18 +482,18 @@ const AdminBanners = ({ user }: { user: User | null }) => {
 
         {/* Bulk actions */}
         {selected.size > 0 && (
-          <div className="flex items-center gap-3 px-4 py-2.5 bg-primary/5 border border-primary/20 rounded-sm flex-wrap">
+          <div className="flex items-center gap-3 px-4 py-2.5 bg-primary/5 border border-primary/20 rounded-md flex-wrap">
             <span className="text-[10px] text-primary" style={headingFont}>{selected.size} selected</span>
-            <button onClick={bulkActivate} className="text-[9px] tracking-[0.1em] uppercase px-3 py-1 border border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground transition-colors rounded-sm" style={headingFont}>
+            <Button variant="outline" size="sm" onClick={bulkActivate} className="h-8 border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground text-xs" style={headingFont}>
               Activate
-            </button>
-            <button onClick={bulkDeactivate} className="text-[9px] tracking-[0.1em] uppercase px-3 py-1 border border-muted-foreground/30 text-muted-foreground hover:bg-muted transition-colors rounded-sm" style={headingFont}>
+            </Button>
+            <Button variant="outline" size="sm" onClick={bulkDeactivate} className="h-8 border-muted-foreground/30 text-muted-foreground text-xs" style={headingFont}>
               Deactivate
-            </button>
-            <button onClick={bulkDelete} className="text-[9px] tracking-[0.1em] uppercase px-3 py-1 border border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-colors rounded-sm" style={headingFont}>
+            </Button>
+            <Button variant="outline" size="sm" onClick={bulkDelete} className="h-8 border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs" style={headingFont}>
               Delete
-            </button>
-            <button onClick={() => setSelected(new Set())} className="ml-auto text-[9px] text-muted-foreground hover:text-foreground" style={headingFont}>
+            </Button>
+            <button onClick={() => setSelected(new Set())} className="ml-auto text-[11px] text-muted-foreground hover:text-foreground" style={headingFont}>
               Clear
             </button>
           </div>
@@ -502,9 +503,9 @@ const AdminBanners = ({ user }: { user: User | null }) => {
         {banners.length > 0 ? (
           <>
             {/* Desktop table view */}
-            <div className="hidden md:block border border-border rounded-sm divide-y divide-border">
+            <div className="hidden md:block border border-border rounded-md divide-y divide-border">
               {/* Header row */}
-              <div className="flex items-center gap-3 px-3 py-2 bg-muted/30 text-[8px] tracking-[0.2em] uppercase text-muted-foreground select-none" style={headingFont}>
+              <div className="flex items-center gap-3 px-3 py-2 bg-muted/30 text-[10px] text-muted-foreground select-none" style={headingFont}>
                 <button onClick={toggleAll} className="shrink-0 p-0.5">
                   {selected.size === banners.length ? <CheckSquare className="h-3.5 w-3.5 text-primary" /> : <Square className="h-3.5 w-3.5" />}
                 </button>
@@ -537,7 +538,7 @@ const AdminBanners = ({ user }: { user: User | null }) => {
                       {selected.has(b.id) ? <CheckSquare className="h-3.5 w-3.5 text-primary" /> : <Square className="h-3.5 w-3.5 text-muted-foreground" />}
                     </button>
                     <span className="w-8 shrink-0 text-center text-[10px] text-muted-foreground tabular-nums" style={bodyFont}>{index + 1}</span>
-                    <div className="w-12 h-12 shrink-0 rounded-sm overflow-hidden bg-muted">
+                    <div className="w-12 h-12 shrink-0 rounded-md overflow-hidden bg-muted">
                       <img src={optimizeAdminThumbnailUrl(b.image_url)} alt={b.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -552,47 +553,47 @@ const AdminBanners = ({ user }: { user: User | null }) => {
                     </div>
                     <div className="w-24 shrink-0">
                       {isEditing ? (
-                        <select value={editForm.category} onChange={(e) => setEditForm((f) => ({ ...f, category: e.target.value }))} className="bg-transparent border border-border rounded-sm text-[10px] px-1 py-0.5 outline-none w-full">
+                        <select value={editForm.category} onChange={(e) => setEditForm((f) => ({ ...f, category: e.target.value }))} className="bg-transparent border border-border rounded-md text-[10px] px-1 py-0.5 outline-none w-full">
                           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                         </select>
                       ) : (
-                        <span className="text-[9px] px-1.5 py-0.5 border border-border rounded-sm" style={headingFont}>{b.category}</span>
+                        <span className="text-[11px] px-1.5 py-0.5 border border-border rounded-md" style={headingFont}>{b.category}</span>
                       )}
                     </div>
                     <div className="w-20 shrink-0 hidden lg:block">
-                      <button onClick={() => toggleActive(b.id, b.is_active)} className={`text-[9px] px-1.5 py-0.5 rounded-sm border cursor-pointer transition-colors ${effectivelyActive ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" : "bg-muted text-muted-foreground border-border"}`} style={headingFont}>
+                      <button onClick={() => toggleActive(b.id, b.is_active)} className={`text-[11px] px-1.5 py-0.5 rounded-md border cursor-pointer transition-colors ${effectivelyActive ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" : "bg-muted text-muted-foreground border-border"}`} style={headingFont}>
                         {effectivelyActive ? "Live" : b.is_active ? "Scheduled" : "Draft"}
                       </button>
                     </div>
                     <div className="w-28 shrink-0 hidden lg:block">
                       {isEditing ? (
                         <div className="space-y-1">
-                          <input type="datetime-local" value={editForm.active_from} onChange={(e) => setEditForm((f) => ({ ...f, active_from: e.target.value }))} className="bg-transparent border border-border rounded-sm text-[9px] px-1 py-0.5 outline-none w-full" />
-                          <input type="datetime-local" value={editForm.active_until} onChange={(e) => setEditForm((f) => ({ ...f, active_until: e.target.value }))} className="bg-transparent border border-border rounded-sm text-[9px] px-1 py-0.5 outline-none w-full" />
+                          <input type="datetime-local" value={editForm.active_from} onChange={(e) => setEditForm((f) => ({ ...f, active_from: e.target.value }))} className="bg-transparent border border-border rounded-md text-[11px] px-1 py-0.5 outline-none w-full" />
+                          <input type="datetime-local" value={editForm.active_until} onChange={(e) => setEditForm((f) => ({ ...f, active_until: e.target.value }))} className="bg-transparent border border-border rounded-md text-[11px] px-1 py-0.5 outline-none w-full" />
                         </div>
                       ) : (
-                        <div className="text-[9px] text-muted-foreground" style={bodyFont}>
+                        <div className="text-[11px] text-muted-foreground" style={bodyFont}>
                           {b.active_from ? new Date(b.active_from).toLocaleDateString() : "—"}{" → "}{b.active_until ? new Date(b.active_until).toLocaleDateString() : "∞"}
                         </div>
                       )}
                     </div>
                     <div className="w-20 shrink-0">
-                      <span className="text-[9px] text-muted-foreground" style={bodyFont}>{b.created_at ? new Date(b.created_at).toLocaleDateString() : "—"}</span>
+                      <span className="text-[11px] text-muted-foreground" style={bodyFont}>{b.created_at ? new Date(b.created_at).toLocaleDateString() : "—"}</span>
                     </div>
                     <div className="w-28 shrink-0 flex items-center justify-end gap-1">
                       {isEditing ? (
                         <>
-                          <button onClick={saveEdit} className="p-1.5 text-emerald-500 hover:bg-emerald-500/10 rounded-sm"><Check className="h-3.5 w-3.5" /></button>
-                          <button onClick={() => setEditingId(null)} className="p-1.5 text-muted-foreground hover:bg-muted rounded-sm"><X className="h-3.5 w-3.5" /></button>
+                          <button onClick={saveEdit} className="p-1.5 text-emerald-500 hover:bg-emerald-500/10 rounded-md"><Check className="h-3.5 w-3.5" /></button>
+                          <button onClick={() => setEditingId(null)} className="p-1.5 text-muted-foreground hover:bg-muted rounded-md"><X className="h-3.5 w-3.5" /></button>
                         </>
                       ) : (
                         <>
-                          <button onClick={() => reAnalyzeBanner(b)} className="p-1.5 text-amber-500 hover:bg-amber-500/10 rounded-sm" title="Re-analyze with AI"><Sparkles className="h-3.5 w-3.5" /></button>
-                          <button onClick={() => startEdit(b)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-sm"><Pencil className="h-3.5 w-3.5" /></button>
-                          <button onClick={() => toggleActive(b.id, b.is_active)} className={`p-1.5 rounded-sm ${b.is_active ? "text-primary hover:bg-primary/10" : "text-muted-foreground hover:bg-muted"}`}>
+                          <button onClick={() => reAnalyzeBanner(b)} className="p-1.5 text-amber-500 hover:bg-amber-500/10 rounded-md" title="Re-analyze with AI"><Sparkles className="h-3.5 w-3.5" /></button>
+                          <button onClick={() => startEdit(b)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md"><Pencil className="h-3.5 w-3.5" /></button>
+                          <button onClick={() => toggleActive(b.id, b.is_active)} className={`p-1.5 rounded-md ${b.is_active ? "text-primary hover:bg-primary/10" : "text-muted-foreground hover:bg-muted"}`}>
                             {b.is_active ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                           </button>
-                          <button onClick={() => deleteBanner(b.id, b.image_url)} className="p-1.5 text-destructive hover:bg-destructive/10 rounded-sm"><Trash2 className="h-3.5 w-3.5" /></button>
+                          <button onClick={() => deleteBanner(b.id, b.image_url)} className="p-1.5 text-destructive hover:bg-destructive/10 rounded-md"><Trash2 className="h-3.5 w-3.5" /></button>
                         </>
                       )}
                     </div>
@@ -604,13 +605,13 @@ const AdminBanners = ({ user }: { user: User | null }) => {
             {/* Mobile card view */}
             <div className="md:hidden space-y-2">
               <div className="flex items-center justify-between px-1">
-                <button onClick={toggleAll} className="flex items-center gap-1.5 text-[9px] tracking-wider uppercase text-muted-foreground" style={headingFont}>
+                <button onClick={toggleAll} className="flex items-center gap-1.5 text-[11px] text-muted-foreground" style={headingFont}>
                   {selected.size === banners.length ? <CheckSquare className="h-3.5 w-3.5 text-primary" /> : <Square className="h-3.5 w-3.5" />}
                   {selected.size > 0 ? `${selected.size} selected` : "Select all"}
                 </button>
                 <div className="flex items-center gap-1">
                   {(["title", "created_at", "category"] as const).map(col => (
-                    <button key={col} onClick={() => handleSort(col)} className={`text-[8px] tracking-wider uppercase px-2 py-1 border rounded-sm transition-colors ${sortCol === col ? "border-primary text-primary" : "border-border text-muted-foreground"}`} style={headingFont}>
+                    <button key={col} onClick={() => handleSort(col)} className={`text-[10px]   px-2 py-1 border rounded-md transition-colors ${sortCol === col ? "border-primary text-primary" : "border-border text-muted-foreground"}`} style={headingFont}>
                       {col === "created_at" ? "Date" : col}
                       {sortCol === col && (sortDir === "asc" ? <ArrowUp className="h-2.5 w-2.5 inline ml-0.5" /> : <ArrowDown className="h-2.5 w-2.5 inline ml-0.5" />)}
                     </button>
@@ -623,13 +624,13 @@ const AdminBanners = ({ user }: { user: User | null }) => {
                 const effectivelyActive = b.is_active && schedActive;
 
                 return (
-                  <div key={b.id} className={`border border-border rounded-sm p-3 transition-colors ${!b.is_active ? "opacity-60" : ""} ${selected.has(b.id) ? "border-primary bg-primary/5" : ""}`}>
+                  <div key={b.id} className={`border border-border rounded-md p-3 transition-colors ${!b.is_active ? "opacity-60" : ""} ${selected.has(b.id) ? "border-primary bg-primary/5" : ""}`}>
                     <div className="flex gap-3">
                       <div className="flex flex-col items-center gap-2">
                         <button onClick={() => toggleSelect(b.id)} className="p-0.5">
                           {selected.has(b.id) ? <CheckSquare className="h-4 w-4 text-primary" /> : <Square className="h-4 w-4 text-muted-foreground" />}
                         </button>
-                        <div className="w-16 h-16 rounded-sm overflow-hidden bg-muted shrink-0">
+                        <div className="w-16 h-16 rounded-md overflow-hidden bg-muted shrink-0">
                           <img src={optimizeAdminThumbnailUrl(b.image_url)} alt={b.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                         </div>
                       </div>
@@ -638,23 +639,23 @@ const AdminBanners = ({ user }: { user: User | null }) => {
                           <div className="min-w-0">
                             <p className="text-xs font-medium truncate" style={bodyFont}>{b.title}</p>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="text-[8px] px-1.5 py-0.5 border border-border rounded-sm" style={headingFont}>{b.category}</span>
-                              <button onClick={() => toggleActive(b.id, b.is_active)} className={`text-[8px] px-1.5 py-0.5 rounded-sm border transition-colors ${effectivelyActive ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" : "bg-muted text-muted-foreground border-border"}`} style={headingFont}>
+                              <span className="text-[10px] px-1.5 py-0.5 border border-border rounded-md" style={headingFont}>{b.category}</span>
+                              <button onClick={() => toggleActive(b.id, b.is_active)} className={`text-[10px] px-1.5 py-0.5 rounded-md border transition-colors ${effectivelyActive ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" : "bg-muted text-muted-foreground border-border"}`} style={headingFont}>
                                 {effectivelyActive ? "Live" : b.is_active ? "Scheduled" : "Draft"}
                               </button>
                             </div>
-                            <p className="text-[9px] text-muted-foreground mt-1" style={bodyFont}>
+                            <p className="text-[11px] text-muted-foreground mt-1" style={bodyFont}>
                               #{index + 1} · {b.created_at ? new Date(b.created_at).toLocaleDateString() : "—"}
                             </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-1 mt-2">
-                          <button onClick={() => reAnalyzeBanner(b)} className="p-1.5 text-amber-500 hover:bg-amber-500/10 rounded-sm"><Sparkles className="h-3.5 w-3.5" /></button>
-                          <button onClick={() => startEdit(b)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-sm"><Pencil className="h-3.5 w-3.5" /></button>
-                          <button onClick={() => toggleActive(b.id, b.is_active)} className={`p-1.5 rounded-sm ${b.is_active ? "text-primary hover:bg-primary/10" : "text-muted-foreground hover:bg-muted"}`}>
+                          <button onClick={() => reAnalyzeBanner(b)} className="p-1.5 text-amber-500 hover:bg-amber-500/10 rounded-md"><Sparkles className="h-3.5 w-3.5" /></button>
+                          <button onClick={() => startEdit(b)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md"><Pencil className="h-3.5 w-3.5" /></button>
+                          <button onClick={() => toggleActive(b.id, b.is_active)} className={`p-1.5 rounded-md ${b.is_active ? "text-primary hover:bg-primary/10" : "text-muted-foreground hover:bg-muted"}`}>
                             {b.is_active ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                           </button>
-                          <button onClick={() => deleteBanner(b.id, b.image_url)} className="p-1.5 text-destructive hover:bg-destructive/10 rounded-sm"><Trash2 className="h-3.5 w-3.5" /></button>
+                          <button onClick={() => deleteBanner(b.id, b.image_url)} className="p-1.5 text-destructive hover:bg-destructive/10 rounded-md"><Trash2 className="h-3.5 w-3.5" /></button>
                         </div>
                       </div>
                     </div>
@@ -664,7 +665,7 @@ const AdminBanners = ({ user }: { user: User | null }) => {
             </div>
           </>
         ) : (
-          <div className="text-center py-16 border border-dashed border-border rounded-sm">
+          <div className="text-center py-16 border border-dashed border-border rounded-md">
             <ImageIcon className="h-10 w-10 text-muted-foreground/30 mx-auto mb-4" />
             <p className="text-sm text-muted-foreground" style={bodyFont}>No banners yet. Upload your first batch above.</p>
             <p className="text-[10px] text-muted-foreground/60 mt-2" style={bodyFont}>

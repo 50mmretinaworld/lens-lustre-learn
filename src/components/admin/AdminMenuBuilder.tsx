@@ -12,6 +12,7 @@ import type { User } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
 import { safeRandomUUID } from "@/lib/safeUuid";
+import { Button } from "@/components/ui/button";
 
 const FILE = "src/components/admin/AdminMenuBuilder.tsx";
 
@@ -19,7 +20,7 @@ const headingFont = { fontFamily: "var(--font-heading)" } as const;
 const bodyFont = { fontFamily: "var(--font-body)" } as const;
 const displayFont = { fontFamily: "var(--font-display)" } as const;
 const inputClass = "w-full bg-transparent border-b border-border focus:border-primary outline-none py-2.5 text-sm transition-colors duration-500";
-const labelClass = "block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2";
+const labelClass = "block text-[10px]   text-muted-foreground mb-2";
 
 const ICON_OPTIONS = [
   "Home", "Trophy", "Newspaper", "BookOpen", "Award", "FileCheck", "Compass",
@@ -247,7 +248,7 @@ export default function AdminMenuBuilder({ user }: { user: User | null }) {
           ) : null}
 
           {/* Type badge */}
-          <span className={`text-[7px] tracking-[0.15em] uppercase px-1.5 py-0.5 rounded-sm border shrink-0 ${
+          <span className={`text-[10px]   px-1.5 py-0.5 rounded-md border shrink-0 ${
             item.type === "system" ? "text-blue-500 border-blue-500/30" :
             item.type === "external" ? "text-orange-500 border-orange-500/30" :
             "text-green-500 border-green-500/30"
@@ -263,7 +264,7 @@ export default function AdminMenuBuilder({ user }: { user: User | null }) {
 
           {/* Nav visibility indicator */}
           {item.show_in_nav && (
-            <span className="text-[7px] tracking-[0.15em] uppercase px-1.5 py-0.5 rounded-sm border border-primary/30 text-primary shrink-0" style={headingFont}>NAV</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded-md border border-primary/30 text-primary shrink-0" style={headingFont}>NAV</span>
           )}
 
           {/* Actions */}
@@ -371,44 +372,44 @@ export default function AdminMenuBuilder({ user }: { user: User | null }) {
     <div>
       <div className="flex items-center gap-3 mb-2">
         <div className="w-8 h-px bg-primary" />
-        <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={headingFont}>Navigation</span>
+        <span className="text-[10px] text-primary" style={headingFont}>Navigation</span>
       </div>
       <div className="flex items-center justify-between mb-8">
         <h2 className="text-2xl font-light tracking-tight" style={displayFont}>
           Menu <em className="italic text-primary">Builder</em>
         </h2>
         <div className="flex gap-2">
-          <button onClick={addManagedPage} className="inline-flex items-center gap-2 px-4 py-2 border border-border text-xs tracking-[0.15em] uppercase hover:border-primary hover:text-primary transition-all" style={headingFont}>
+          <Button variant="outline" size="sm" onClick={addManagedPage} className="h-8 gap-2 hover:border-primary hover:text-primary text-xs" style={headingFont}>
             <FileText className="h-3.5 w-3.5" /> Add Page
-          </button>
-          <button onClick={addExternalLink} className="inline-flex items-center gap-2 px-4 py-2 border border-border text-xs tracking-[0.15em] uppercase hover:border-primary hover:text-primary transition-all" style={headingFont}>
+          </Button>
+          <Button variant="outline" size="sm" onClick={addExternalLink} className="h-8 gap-2 hover:border-primary hover:text-primary text-xs" style={headingFont}>
             <ExternalLink className="h-3.5 w-3.5" /> Add Link
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <div className="border border-border p-4">
-          <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={headingFont}>Total Items</span>
+          <span className="text-[10px] text-muted-foreground block mb-1" style={headingFont}>Total Items</span>
           <span className="text-2xl font-light" style={displayFont}>{items.length}</span>
         </div>
         <div className="border border-border p-4">
-          <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={headingFont}>In Nav</span>
+          <span className="text-[10px] text-muted-foreground block mb-1" style={headingFont}>In Nav</span>
           <span className="text-2xl font-light text-primary" style={displayFont}>{items.filter((i) => i.show_in_nav).length}</span>
         </div>
         <div className="border border-border p-4">
-          <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={headingFont}>System</span>
+          <span className="text-[10px] text-muted-foreground block mb-1" style={headingFont}>System</span>
           <span className="text-2xl font-light text-blue-500" style={displayFont}>{items.filter((i) => i.type === "system").length}</span>
         </div>
         <div className="border border-border p-4">
-          <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={headingFont}>External</span>
+          <span className="text-[10px] text-muted-foreground block mb-1" style={headingFont}>External</span>
           <span className="text-2xl font-light text-orange-500" style={displayFont}>{items.filter((i) => i.type === "external").length}</span>
         </div>
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap gap-4 mb-6 text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={headingFont}>
+      <div className="flex flex-wrap gap-4 mb-6 text-[11px] text-muted-foreground" style={headingFont}>
         <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-500" /> System Pages</span>
         <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500" /> Managed Pages</span>
         <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-500" /> External Links</span>
@@ -419,7 +420,7 @@ export default function AdminMenuBuilder({ user }: { user: User | null }) {
         {topLevelItems.map((item) => renderItem(item))}
       </div>
 
-      <button onClick={handleSave} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+      <button onClick={handleSave} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
         {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Menu
       </button>
     </div>

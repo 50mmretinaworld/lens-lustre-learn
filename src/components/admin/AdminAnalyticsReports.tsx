@@ -106,7 +106,7 @@ const AdminAnalyticsReports = () => {
             <button
               key={r.startDate}
               onClick={() => setRangeIdx(i)}
-              className={`text-[10px] tracking-[0.12em] uppercase px-3 py-1.5 rounded-sm border transition-colors ${
+              className={`text-[10px]   px-3 py-1.5 rounded-md border transition-colors ${
                 i === rangeIdx
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-transparent text-muted-foreground border-border hover:border-primary/50"
@@ -127,7 +127,7 @@ const AdminAnalyticsReports = () => {
           <button
             onClick={() => load(rangeIdx)}
             disabled={loading}
-            className="flex items-center gap-1.5 text-[10px] tracking-[0.12em] uppercase text-muted-foreground hover:text-primary transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 text-[10px] text-muted-foreground hover:text-primary transition-colors disabled:opacity-50"
             style={headingFont}
           >
             <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -143,7 +143,7 @@ const AdminAnalyticsReports = () => {
       )}
 
       {notConfigured && (
-        <div className="border border-dashed border-border rounded-sm p-8 text-center space-y-2">
+        <div className="border border-dashed border-border rounded-md p-8 text-center space-y-2">
           <p className="text-sm text-foreground" style={headingFont}>Google Analytics not connected yet</p>
           <p className="text-[11px] text-muted-foreground max-w-md mx-auto" style={bodyFont}>
             Once the GA4 service-account credentials are set on the server, live reports appear here automatically — sessions, users, top pages, sources, countries and devices.
@@ -152,7 +152,7 @@ const AdminAnalyticsReports = () => {
       )}
 
       {error && !notConfigured && (
-        <div className="border border-destructive/30 bg-destructive/5 rounded-sm p-4">
+        <div className="border border-destructive/30 bg-destructive/5 rounded-md p-4">
           <p className="text-[11px] text-destructive" style={bodyFont}>Couldn't load analytics: {error}</p>
         </div>
       )}
@@ -162,10 +162,10 @@ const AdminAnalyticsReports = () => {
           {/* KPI tiles */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
             {kpiTiles.map((k) => (
-              <div key={k.label} className="border border-border rounded-sm p-3 bg-muted/10">
+              <div key={k.label} className="border border-border rounded-md p-3 bg-muted/10">
                 <div className="flex items-center gap-1.5 mb-2">
                   <k.icon className="h-3 w-3 text-primary" />
-                  <span className="text-[8px] tracking-[0.12em] uppercase text-muted-foreground" style={headingFont}>{k.label}</span>
+                  <span className="text-[10px] text-muted-foreground" style={headingFont}>{k.label}</span>
                 </div>
                 <div className="text-lg font-bold text-foreground tabular-nums" style={headingFont}>{k.value}</div>
               </div>
@@ -173,8 +173,8 @@ const AdminAnalyticsReports = () => {
           </div>
 
           {/* Sessions over time — single series, area */}
-          <div className="border border-border rounded-sm p-4">
-            <h3 className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-3" style={headingFont}>Sessions over time</h3>
+          <div className="border border-border rounded-md p-4">
+            <h3 className="text-[10px] text-muted-foreground mb-3" style={headingFont}>Sessions over time</h3>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data.timeseries} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
@@ -210,7 +210,7 @@ const AdminAnalyticsReports = () => {
             <HBarCard title="Devices" data={data.devices.map((d) => ({ name: d.device, value: d.sessions }))} unit="sessions" />
           </div>
 
-          <p className="text-[9px] text-muted-foreground/60 text-right" style={bodyFont}>
+          <p className="text-[11px] text-muted-foreground/60 text-right" style={bodyFont}>
             Data from Google Analytics 4 · {new Date(data.generatedAt).toLocaleString()}
           </p>
         </>
@@ -224,8 +224,8 @@ const HBarCard = ({ title, data, unit }: { title: string; data: { name: string; 
   const rowH = 28;
   const height = Math.max(data.length * rowH, 60);
   return (
-    <div className="border border-border rounded-sm p-4">
-      <h3 className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-3" style={headingFont}>{title}</h3>
+    <div className="border border-border rounded-md p-4">
+      <h3 className="text-[10px] text-muted-foreground mb-3" style={headingFont}>{title}</h3>
       {data.length === 0 ? (
         <p className="text-[11px] text-muted-foreground py-6 text-center" style={bodyFont}>No data yet</p>
       ) : (

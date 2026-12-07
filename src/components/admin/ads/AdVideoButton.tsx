@@ -166,10 +166,10 @@ export default function AdVideoButton({ creativeId, videoState, onChanged, initi
 
   return (
     <div className="flex flex-wrap items-center gap-1.5" data-testid="ad-video-controls">
-      <button type="button" onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1 rounded-sm border border-border px-2 py-1 text-[10px] text-foreground hover:bg-muted/40">
+      <Button variant="outline" size="sm" type="button" onClick={() => setOpen(true)}
+        className="h-8 gap-1 text-foreground text-xs">
         <Film className="h-3 w-3" /> {videoState ? "Replace video" : "Add video"}
-      </button>
+      </Button>
       {videoState === "ready" && <span className="text-[10px] text-primary">Video live</span>}
       {videoState === "pending" && <span className="text-[10px] text-destructive">Video not available — upload a new one</span>}
       {videoState && (

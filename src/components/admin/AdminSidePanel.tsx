@@ -35,7 +35,7 @@ export default function AdminSidePanel({ open, onClose, title, subtitle, childre
 export function PanelField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-[11px] font-semibold text-muted-foreground">{label}</p>
       <div className="mt-0.5 text-sm">{children}</div>
     </div>
   );

@@ -35,7 +35,7 @@ import { AudiencePanel, PhonePreview } from "./pushUi";
 const TAG_TEXT = "{name}";
 /** The reminder starts as "Reminder: <title>" (80 letters at most), ready to edit. */
 const fillReminderTitle = (t: string) => `Reminder: ${t}`.slice(0, 80);
-const label = "mb-1 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground";
+const label = "mb-1 block text-[10px]   text-muted-foreground";
 const card = "rounded-xl border border-border bg-card p-3 sm:p-4 space-y-3";
 /** Pages that open on every app build (see broadcastTap.ts). */
 const QUICK_LINKS = ["/feed", "/competitions", "/journal", "/courses", "/dashboard"];
@@ -57,7 +57,7 @@ export function toLocalInput(iso: string): string {
 }
 const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : "");
 const NewAppTag = () => (
-  <span className="ml-1.5 rounded-full border border-primary/30 bg-primary/10 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-primary">new app</span>
+  <span className="ml-1.5 rounded-full border border-primary/30 bg-primary/10 px-1.5 py-px text-[11px] font-semibold text-primary">new app</span>
 );
 const AndroidOnlyTag = () => (
   <span className="ml-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-px text-[10px] font-medium text-amber-700 dark:text-amber-400">Android only · next app</span>
@@ -452,7 +452,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
             <div className="flex flex-wrap items-center gap-2">
               <Input type="datetime-local" value={toLocalInput(draft.countdown_until)} onChange={(e) => set("countdown_until", fromLocalInput(e.target.value))} className="h-9 w-auto text-xs" aria-label="Countdown ends" />
               {[["+1 hour", 1], ["+1 day", 24], ["+3 days", 72]].map(([t, h]) => (
-                <button key={t} type="button" onClick={() => setCountdown(h as number)} className="rounded border border-border px-2 py-1 text-[10px] hover:border-primary/60">{t}</button>
+                <Button variant="outline" size="sm" key={t} type="button" onClick={() => setCountdown(h as number)} className="h-8 hover:border-primary/60 text-xs">{t}</Button>
               ))}
               {draft.countdown_until && <button type="button" onClick={() => set("countdown_until", "")} className="text-[10px] text-muted-foreground underline">Clear</button>}
             </div>
@@ -577,7 +577,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
             {busy === "test" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Smartphone className="mr-1.5 h-3.5 w-3.5" />}Test on my phone
           </Button>
           <Button type="button" size="sm" disabled={!canSend || (when === "later" && count?.scheduling_on === false)}
-            onClick={() => { setTyped(""); setConfirm(true); }} className="ml-auto h-9 text-[11px] uppercase tracking-[0.12em]" data-testid="push-send">
+            onClick={() => { setTyped(""); setConfirm(true); }} className="ml-auto h-9 text-[11px]" data-testid="push-send">
             {busy === "send" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : when === "now" ? <Send className="mr-1.5 h-3.5 w-3.5" /> : <Clock className="mr-1.5 h-3.5 w-3.5" />}
             {when === "now" ? `Send to ${count?.reachable_members ?? "…"}` : "Schedule"}
           </Button>

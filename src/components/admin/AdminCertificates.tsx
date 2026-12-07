@@ -20,6 +20,7 @@ import {
   certTypeClass,
   isManualCertType,
 } from "@/components/admin/certificateTypes";
+import { Button } from "@/components/ui/button";
 
 interface CertRow {
   id: string;
@@ -63,12 +64,11 @@ const AdminCertificates = ({ user }: { user: User | null }) => {
           <button
             key={t}
             onClick={() => setActiveTab(t)}
-            className={`px-4 py-2 text-[10px] tracking-[0.2em] uppercase transition-colors border-b-2 ${
+            className={`px-4 py-2 text-[10px]   transition-colors border-b-2 ${
               activeTab === t
                 ? "border-primary text-primary"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             {t === "certificates" ? "Certificates" : "Signature"}
           </button>
@@ -462,14 +462,14 @@ const CertificatesList = ({ user }: { user: User | null }) => {
         <div className="flex items-center gap-3 flex-wrap">
           {/* totalCount, not certs.length — the latter is only this page and
               would have read "50 certificates" for ever. */}
-          <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground">
             {totalCount} certificate{totalCount !== 1 ? "s" : ""}
             {typeFilter ? ` · ${certTypeLabel(typeFilter)}` : ""}
           </span>
           <select
             value={typeFilter}
             onChange={(e) => { const v = e.target.value; setTypeFilter(v); void fetchCerts({ page: 0, type: v }); }}
-            className="bg-transparent border border-border rounded-sm px-2 py-1 text-[10px] outline-none cursor-pointer"
+            className="bg-transparent border border-border rounded-md px-2 py-1 text-[10px] outline-none cursor-pointer"
           >
             <option value="">All types</option>
             {CERT_TYPE_GROUPS.map((g) => (
@@ -482,16 +482,15 @@ const CertificatesList = ({ user }: { user: User | null }) => {
           </select>
         </div>
         <button onClick={() => { resetForm(); setShowForm(true); }}
-          className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-sm"
-          style={{ fontFamily: "var(--font-heading)" }}>
+          className="inline-flex items-center gap-1.5 text-[10px] px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-md">
           <Plus className="h-3 w-3" /> Issue Certificate
         </button>
       </div>
 
       {showForm && (
-        <div className="border border-border p-4 rounded-sm space-y-3">
+        <div className="border border-border p-4 rounded-md space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-primary font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-primary font-medium">
               {editingId ? "Edit Certificate" : "Issue New"}
             </span>
             <button onClick={resetForm} className="text-muted-foreground hover:text-foreground"><XCircle className="h-4 w-4" /></button>
@@ -506,7 +505,7 @@ const CertificatesList = ({ user }: { user: User | null }) => {
                     onChange={(e) => { setForm((f) => ({ ...f, user_search: e.target.value })); setResolvedUserId(null); }}
                     placeholder="Search recipient by name or email…"
                     autoComplete="off"
-                    className="w-full bg-transparent border border-border rounded-sm pl-7 pr-3 py-1.5 text-xs outline-none focus:border-primary"
+                    className="w-full bg-transparent border border-border rounded-md pl-7 pr-3 py-1.5 text-xs outline-none focus:border-primary"
                   />
                   {searching && <Loader2 className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3 w-3 animate-spin text-muted-foreground" />}
                 </div>
@@ -518,7 +517,7 @@ const CertificatesList = ({ user }: { user: User | null }) => {
               {/* Every match, with the email that tells two same-named members
                   apart. The old UI showed one name and no email. */}
               {!resolvedUserId && matches.length > 0 && (
-                <div className="border border-border rounded-sm divide-y divide-border max-h-56 overflow-y-auto">
+                <div className="border border-border rounded-md divide-y divide-border max-h-56 overflow-y-auto">
                   {matches.map((m) => (
                     <button
                       key={m.id}
@@ -549,7 +548,7 @@ const CertificatesList = ({ user }: { user: User | null }) => {
           )}
           <div className="flex items-center gap-2">
             <input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} placeholder="Certificate title *"
-              className="flex-1 bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary" />
+              className="flex-1 bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             {/* ⚠ ALL 16 TYPES, ALWAYS. A <select> whose value matches no
                 <option> silently shows the first one — that is how editing a
                 Runner-Up certificate rewrote it to a Course certificate and
@@ -557,7 +556,7 @@ const CertificatesList = ({ user }: { user: User | null }) => {
                 for NEW issues, because hand-issuing a competition award would
                 bypass the competition that earns it. */}
             <select value={form.type} onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
-              className="bg-transparent border border-border rounded-sm px-2 py-1.5 text-xs outline-none cursor-pointer max-w-[14rem]">
+              className="bg-transparent border border-border rounded-md px-2 py-1.5 text-xs outline-none cursor-pointer max-w-[14rem]">
               {CERT_TYPE_GROUPS.map((g) => (
                 <optgroup key={g} label={g}>
                   {CERT_TYPES.filter((t) => t.group === g).map((t) => (
@@ -574,8 +573,7 @@ const CertificatesList = ({ user }: { user: User | null }) => {
               ))}
             </select>
             <button onClick={handleSave} disabled={saving}
-              className="px-4 py-1.5 text-[10px] tracking-wider uppercase bg-primary text-primary-foreground hover:opacity-90 rounded-sm disabled:opacity-50"
-              style={{ fontFamily: "var(--font-heading)" }}>
+              className="px-4 py-1.5 text-[10px] bg-primary text-primary-foreground hover:opacity-90 rounded-md disabled:opacity-50">
               {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : editingId ? "Update" : "Issue"}
             </button>
           </div>
@@ -598,7 +596,7 @@ const CertificatesList = ({ user }: { user: User | null }) => {
                 spellCheck
                 lang="en"
                 maxLength={60}
-                className="w-full bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary tracking-[0.15em] uppercase"
+                className="w-full bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary"
               />
               <p className="text-[10px] text-muted-foreground">
                 {form.heading.trim()
@@ -631,7 +629,7 @@ const CertificatesList = ({ user }: { user: User | null }) => {
               spellCheck
               lang="en"
               maxLength={300}
-              className="w-full bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary resize-y leading-relaxed"
+              className="w-full bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary resize-y leading-relaxed"
             />
             <div className="flex items-center justify-between gap-2">
               <p className="text-[10px] text-muted-foreground">
@@ -651,7 +649,7 @@ const CertificatesList = ({ user }: { user: User | null }) => {
               document itself and not an impression of it. */}
           <div className="border-t border-border pt-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-muted-foreground">
                 Live preview
               </span>
               <span className="text-[10px] text-muted-foreground inline-flex items-center gap-1.5">
@@ -660,7 +658,7 @@ const CertificatesList = ({ user }: { user: User | null }) => {
               </span>
             </div>
 
-            <div className="relative bg-muted/20 rounded-sm overflow-hidden border border-border">
+            <div className="relative bg-muted/20 rounded-md overflow-hidden border border-border">
               {/* A4 landscape, so the box never jumps height between renders. */}
               <div style={{ aspectRatio: "297 / 210" }} className="w-full">
                 {previewPng ? (
@@ -689,18 +687,18 @@ const CertificatesList = ({ user }: { user: User | null }) => {
       )}
 
       {certs.length > 0 ? (
-        <div className="border border-border rounded-sm overflow-hidden divide-y divide-border">
+        <div className="border border-border rounded-md overflow-hidden divide-y divide-border">
           {certs.map((c) => (
             <div key={c.id} className={`flex items-center gap-3 px-3 py-2.5 hover:bg-muted/30 transition-colors group ${c.is_revoked ? "bg-destructive/5" : ""}`}>
               <Award className={`h-4 w-4 shrink-0 ${c.is_revoked ? "text-destructive" : "text-muted-foreground"}`} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`text-sm font-medium truncate ${c.is_revoked ? "line-through decoration-destructive/40 text-muted-foreground" : ""}`} style={{ fontFamily: "var(--font-body)" }}>{c.title}</span>
-                  <span className={`text-[8px] px-1.5 py-0.5 border rounded-sm uppercase tracking-wider shrink-0 ${certTypeClass(c.type)}`}>
+                  <span className={`text-sm font-medium truncate ${c.is_revoked ? "line-through decoration-destructive/40 text-muted-foreground" : ""}`}>{c.title}</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 border rounded-md   shrink-0 ${certTypeClass(c.type)}`}>
                     {certTypeLabel(c.type)}
                   </span>
                   {c.is_revoked && (
-                    <span className="text-[8px] px-1.5 py-0.5 border border-destructive/40 bg-destructive/10 text-destructive rounded-sm uppercase tracking-wider shrink-0 inline-flex items-center gap-1">
+                    <span className="text-[10px] px-1.5 py-0.5 border border-destructive/40 bg-destructive/10 text-destructive rounded-md shrink-0 inline-flex items-center gap-1">
                       <Ban className="h-2.5 w-2.5" /> Revoked
                     </span>
                   )}
@@ -721,26 +719,26 @@ const CertificatesList = ({ user }: { user: User | null }) => {
                 <button
                   onClick={() => void downloadPdf(c)}
                   disabled={c.is_revoked || downloadingId === c.id}
-                  className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed"
                   title={c.is_revoked ? "Revoked certificates cannot be downloaded" : "Download the member's PDF"}
                 >
                   {downloadingId === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                 </button>
-                <button onClick={() => openEdit(c)} className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10" title="Edit"><Pencil className="h-3.5 w-3.5" /></button>
+                <button onClick={() => openEdit(c)} className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10" title="Edit"><Pencil className="h-3.5 w-3.5" /></button>
                 <button
                   onClick={() => revokeCert(c.id, c.is_revoked)}
-                  className={`p-1.5 transition-colors rounded-sm ${c.is_revoked ? "hover:text-emerald-500 hover:bg-emerald-500/10" : "hover:text-destructive hover:bg-destructive/10"}`}
+                  className={`p-1.5 transition-colors rounded-md ${c.is_revoked ? "hover:text-emerald-500 hover:bg-emerald-500/10" : "hover:text-destructive hover:bg-destructive/10"}`}
                   title={c.is_revoked ? "Restore (un-revoke)" : "Revoke"}
                 >
                   {c.is_revoked ? <ShieldCheck className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
                 </button>
-                <button onClick={() => deleteCert(c)} className="p-1.5 hover:text-destructive transition-colors rounded-sm hover:bg-destructive/10" title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
+                <button onClick={() => deleteCert(c)} className="p-1.5 hover:text-destructive transition-colors rounded-md hover:bg-destructive/10" title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 border border-dashed border-border rounded-sm">
+        <div className="text-center py-12 border border-dashed border-border rounded-md">
           <Award className="h-5 w-5 text-muted-foreground mx-auto mb-2" />
           <p className="text-xs text-muted-foreground">
             {typeFilter ? `No ${certTypeLabel(typeFilter)} certificates` : "No certificates yet"}
@@ -759,30 +757,30 @@ const CertificatesList = ({ user }: { user: User | null }) => {
         for (let i = Math.max(0, start); i < end; i++) nums.push(i);
         return (
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
-            <p className="text-[10px] tracking-wider uppercase text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-[10px] text-muted-foreground">
               Page {page + 1} of {pageCount} — {totalCount.toLocaleString()} certificates
             </p>
             <div className="flex items-center gap-1">
-              <button onClick={() => go(page - 1)} disabled={page === 0 || loading}
-                className="px-2 py-1 text-[10px] tracking-wider uppercase border border-border rounded-sm hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">Prev</button>
+              <Button variant="outline" size="sm" onClick={() => go(page - 1)} disabled={page === 0 || loading}
+                className="h-8 text-xs">Prev</Button>
               {nums[0] > 0 && (
                 <>
-                  <button onClick={() => go(0)} className="px-2 py-1 text-[10px] border border-border rounded-sm hover:bg-primary/10 transition-colors">1</button>
+                  <Button variant="outline" size="sm" onClick={() => go(0)} className="h-8 text-xs">1</Button>
                   {nums[0] > 1 && <span className="px-1 text-[10px] text-muted-foreground">…</span>}
                 </>
               )}
               {nums.map((n) => (
                 <button key={n} onClick={() => go(n)} disabled={loading}
-                  className={`px-2 py-1 text-[10px] border rounded-sm transition-colors ${n === page ? "bg-primary/15 border-primary/40 text-primary font-medium" : "border-border hover:bg-primary/10"}`}>{n + 1}</button>
+                  className={`px-2 py-1 text-[10px] border rounded-md transition-colors ${n === page ? "bg-primary/15 border-primary/40 text-primary font-medium" : "border-border hover:bg-primary/10"}`}>{n + 1}</button>
               ))}
               {nums[nums.length - 1] < pageCount - 1 && (
                 <>
                   {nums[nums.length - 1] < pageCount - 2 && <span className="px-1 text-[10px] text-muted-foreground">…</span>}
-                  <button onClick={() => go(pageCount - 1)} className="px-2 py-1 text-[10px] border border-border rounded-sm hover:bg-primary/10 transition-colors">{pageCount}</button>
+                  <Button variant="outline" size="sm" onClick={() => go(pageCount - 1)} className="h-8 text-xs">{pageCount}</Button>
                 </>
               )}
-              <button onClick={() => go(page + 1)} disabled={page >= pageCount - 1 || loading}
-                className="px-2 py-1 text-[10px] tracking-wider uppercase border border-border rounded-sm hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">Next</button>
+              <Button variant="outline" size="sm" onClick={() => go(page + 1)} disabled={page >= pageCount - 1 || loading}
+                className="h-8 text-xs">Next</Button>
             </div>
           </div>
         );
@@ -986,36 +984,34 @@ const AssetUploader = ({
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-[10px] tracking-[0.2em] uppercase text-foreground font-medium mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+        <h3 className="text-[10px] text-foreground font-medium mb-1">
           {title}
         </h3>
         <p className="text-xs text-muted-foreground">{description}</p>
       </div>
 
       {url ? (
-        <div className="border border-border rounded-sm p-6 bg-muted/20 flex flex-col items-center gap-4">
-          <p className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="border border-border rounded-md p-6 bg-muted/20 flex flex-col items-center gap-4">
+          <p className="text-[11px] text-muted-foreground">
             {previewLabel}
           </p>
-          <div className="bg-background border border-border rounded-sm p-4 max-w-[200px]">
+          <div className="bg-background border border-border rounded-md p-4 max-w-[200px]">
             <img loading="lazy" decoding="async" src={url} alt={title} className={`${maxPreviewH} w-auto object-contain`} />
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => fileRef.current?.click()} disabled={uploading}
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-4 py-2 border border-border hover:border-primary rounded-sm transition-colors disabled:opacity-50"
-              style={{ fontFamily: "var(--font-heading)" }}>
+            <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}
+              className="h-8 gap-1.5 hover:border-primary text-xs">
               {uploading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />} Replace
-            </button>
-            <button onClick={remove}
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-4 py-2 border border-destructive/30 text-destructive hover:bg-destructive/10 rounded-sm transition-colors"
-              style={{ fontFamily: "var(--font-heading)" }}>
+            </Button>
+            <Button variant="outline" size="sm" onClick={remove}
+              className="h-8 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10 text-xs hover:text-destructive">
               <Trash2 className="h-3 w-3" /> Remove
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
         <div onClick={() => fileRef.current?.click()}
-          className="border-2 border-dashed border-border rounded-sm p-10 flex flex-col items-center gap-3 cursor-pointer hover:border-primary/50 transition-colors">
+          className="border-2 border-dashed border-border rounded-md p-10 flex flex-col items-center gap-3 cursor-pointer hover:border-primary/50 transition-colors">
           <ImageIcon className="h-8 w-8 text-muted-foreground" />
           <p className="text-xs text-muted-foreground">{emptyText}</p>
           <p className="text-[10px] text-muted-foreground/60">{emptyHint}</p>
@@ -1055,11 +1051,11 @@ const CertificatePreviewCard = () => {
   }, []);
 
   return (
-    <div className="border border-border rounded-sm p-4 bg-muted/10">
-      <p className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+    <div className="border border-border rounded-md p-4 bg-muted/10">
+      <p className="text-[11px] text-muted-foreground mb-3">
         Certificate Preview
       </p>
-      <div className="bg-[#faf8f4] border border-[#c8c8c0] rounded-sm p-6 flex flex-col items-center gap-3 relative">
+      <div className="bg-[#faf8f4] border border-[#c8c8c0] rounded-md p-6 flex flex-col items-center gap-3 relative">
         {/* Logo */}
         {logoUrl ? (
           <img loading="lazy" decoding="async" src={logoUrl} alt="Logo" className="h-12 w-auto object-contain" />
@@ -1068,8 +1064,8 @@ const CertificatePreviewCard = () => {
             <ImageIcon className="h-5 w-5 text-[#b4a078]" />
           </div>
         )}
-        <p className="text-[9px] font-bold text-[#1e1e1e] tracking-[0.15em] uppercase">50MM RETINA WORLD</p>
-        <p className="text-[7px] text-[#6e6964] tracking-[0.25em] uppercase">Certificate of Completion</p>
+        <p className="text-[11px] font-bold text-[#1e1e1e]">50MM RETINA WORLD</p>
+        <p className="text-[10px] text-[#6e6964]">Certificate of Completion</p>
         <div className="w-16 h-px bg-[#b4a078]" />
         <p className="text-[10px] text-[#a09a94]">This is to certify that</p>
         <p className="text-lg font-bold text-[#1e1e1e]">John Doe</p>
@@ -1084,7 +1080,7 @@ const CertificatePreviewCard = () => {
             <div className="h-8 w-24 border-b border-dashed border-[#b4a078]" />
           )}
           <div className="w-20 h-px bg-[#b4a078]" />
-          <p className="text-[7px] text-[#6e6964] tracking-wider uppercase">Authorized Signatory</p>
+          <p className="text-[10px] text-[#6e6964]">Authorized Signatory</p>
         </div>
       </div>
     </div>

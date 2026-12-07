@@ -27,6 +27,7 @@ import { feedAdPositionsLabel } from "@/lib/ads/feedAdPlacement";
 import AdCreativeLibrary from "./AdCreativeLibrary";
 import { AdLinkProblem, AdStoredLinkWarning } from "./AdLinkInput";
 import { adLinkProblem, adLinkToSave } from "@/lib/ads/adLink";
+import { Button } from "@/components/ui/button";
 
 /**
  * The one line under each slot name telling the admin EXACTLY where and how
@@ -58,8 +59,8 @@ const zonePlacementNote = (zone: AdZoneId): string => {
 
 const hFont = { fontFamily: "var(--font-heading)" };
 const bFont = { fontFamily: "var(--font-body)" };
-const label = "block text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1";
-const input = "w-full bg-background border border-border rounded-sm px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary";
+const label = "block text-[10px]   text-muted-foreground mb-1";
+const input = "w-full bg-background border border-border rounded-md px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary";
 
 const DEVICES: { key: AdDevice; label: string }[] = [
   { key: "mobile", label: "📱 Phone" },
@@ -147,21 +148,21 @@ const ImageUploader = ({ zone, value, onChange }: { zone: AdZoneId; value: strin
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
       {value ? (
         <div className="flex items-center gap-3">
-          <img src={value} alt="Your ad" className="h-24 w-24 object-cover rounded-sm border border-border bg-muted/20" />
+          <img src={value} alt="Your ad" className="h-24 w-24 object-cover rounded-md border border-border bg-muted/20" />
           <div className="flex flex-col gap-2">
-            <button type="button" onClick={() => inputRef.current?.click()} disabled={busy}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-border text-[11px] text-foreground hover:border-primary disabled:opacity-50" style={hFont}>
+            <Button variant="outline" size="sm" type="button" onClick={() => inputRef.current?.click()} disabled={busy}
+              className="h-8 gap-1.5 text-foreground hover:border-primary text-xs" style={hFont}>
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Change picture
-            </button>
-            <button type="button" onClick={() => onChange("")} disabled={busy}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-border text-[11px] text-muted-foreground hover:text-destructive hover:border-destructive/50 disabled:opacity-50" style={hFont}>
+            </Button>
+            <Button variant="outline" size="sm" type="button" onClick={() => onChange("")} disabled={busy}
+              className="h-8 gap-1.5 text-muted-foreground hover:text-destructive hover:border-destructive/50 text-xs" style={hFont}>
               <Trash2 className="h-3.5 w-3.5" /> Remove
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
         <button type="button" onClick={() => inputRef.current?.click()} disabled={busy}
-          className="w-full border-2 border-dashed border-border rounded-sm py-7 flex flex-col items-center justify-center gap-1.5 hover:border-primary/60 hover:bg-primary/5 transition-colors disabled:opacity-60">
+          className="w-full border-2 border-dashed border-border rounded-md py-7 flex flex-col items-center justify-center gap-1.5 hover:border-primary/60 hover:bg-primary/5 transition-colors disabled:opacity-60">
           {busy ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> : <Upload className="h-5 w-5 text-primary" />}
           <span className="text-xs font-medium text-foreground" style={hFont}>{busy ? "Uploading…" : "Upload a picture from your computer"}</span>
           <span className="text-[10px] text-muted-foreground" style={bFont}>Tap here and pick an image (jpg, png or webp)</span>
@@ -286,7 +287,7 @@ const AdminAdsV2 = () => {
   return (
     <div className="space-y-5">
       {/* Master switch */}
-      <div className={`border rounded-sm p-4 flex items-center justify-between gap-4 ${enabled ? "border-primary/40 bg-primary/5" : "border-border bg-muted/10"}`}>
+      <div className={`border rounded-md p-4 flex items-center justify-between gap-4 ${enabled ? "border-primary/40 bg-primary/5" : "border-border bg-muted/10"}`}>
         <div className="flex items-center gap-3">
           <Power className={`h-4 w-4 ${enabled ? "text-primary" : "text-muted-foreground"}`} />
           <div>
@@ -297,7 +298,7 @@ const AdminAdsV2 = () => {
           </div>
         </div>
         <button onClick={() => toggleMaster(!enabled)} disabled={saving === "flag"}
-          className={`px-4 py-2 rounded-sm text-[10px] uppercase tracking-[0.15em] font-semibold ${enabled ? "bg-primary text-primary-foreground" : "bg-muted text-foreground border border-border"}`} style={hFont}>
+          className={`px-4 py-2 rounded-md text-[10px]   font-semibold ${enabled ? "bg-primary text-primary-foreground" : "bg-muted text-foreground border border-border"}`} style={hFont}>
           {saving === "flag" ? "…" : enabled ? "Turn OFF" : "Turn ON"}
         </button>
       </div>
@@ -305,7 +306,7 @@ const AdminAdsV2 = () => {
       {/* Sub-tabs */}
       <div className="flex gap-1.5 flex-wrap">
         {([["zones", "Ad Spots", LayoutGrid], ["fullscreen", "Full-screen & Rewards", Megaphone], ["performance", "Performance", BarChart3], ["networks", "Networks", Radio]] as const).map(([k, l, Icon]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[10px] uppercase tracking-[0.12em] border ${tab === k ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary/50"}`} style={hFont}>
+          <button key={k} onClick={() => setTab(k)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px]   border ${tab === k ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary/50"}`} style={hFont}>
             <Icon className="h-3 w-3" /> {l}
           </button>
         ))}
@@ -314,7 +315,7 @@ const AdminAdsV2 = () => {
       {/* ── AD SPOTS ── */}
       {tab === "zones" && (
         <div className="space-y-3">
-          <div className="rounded-sm border border-primary/20 bg-primary/5 p-3 text-[11px] text-foreground" style={bFont}>
+          <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-[11px] text-foreground" style={bFont}>
             <strong>How it works:</strong> for each spot below, choose <em>My picture</em> and upload an image (or <em>Google ad</em>), then press <em>Save</em>. When you’re ready, flip the big <strong>ON</strong> switch at the top.
           </div>
 
@@ -329,7 +330,7 @@ const AdminAdsV2 = () => {
               { key: "google", label: "Google ad" },
             ];
             return (
-              <div key={zone} className="border border-border rounded-sm p-4 space-y-3">
+              <div key={zone} className="border border-border rounded-md p-4 space-y-3">
                 <div>
                   <p className="text-sm font-semibold text-foreground" style={hFont}>{meta.label}</p>
                   <p className="text-[11px] text-muted-foreground" style={bFont}>{guide.where}</p>
@@ -341,7 +342,7 @@ const AdminAdsV2 = () => {
                 <div className="flex gap-1.5">
                   {modes.map((m) => (
                     <button key={m.key} onClick={() => patchZone(zone, { mode: m.key })}
-                      className={`px-3 py-1.5 rounded-sm text-[11px] border ${c.mode === m.key ? "bg-primary text-primary-foreground border-primary" : "border-border text-foreground hover:border-primary/50"}`} style={hFont}>
+                      className={`px-3 py-1.5 rounded-md text-[11px] border ${c.mode === m.key ? "bg-primary text-primary-foreground border-primary" : "border-border text-foreground hover:border-primary/50"}`} style={hFont}>
                       {m.label}
                     </button>
                   ))}
@@ -364,7 +365,7 @@ const AdminAdsV2 = () => {
                     </div>
 
                     <details className="group">
-                      <summary className="cursor-pointer text-[10px] uppercase tracking-[0.15em] text-primary/80 hover:text-primary select-none" style={hFont}>More options (not needed)</summary>
+                      <summary className="cursor-pointer text-[10px] text-primary/80 hover:text-primary select-none" style={hFont}>More options (not needed)</summary>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3">
                         <div><label className={label}>Small text on top (optional)</label><input className={input} style={bFont} value={c.own.creative_headline} onChange={(e) => patchOwn(zone, { creative_headline: e.target.value })} /></div>
                         <div><label className={label}>Smaller text (optional)</label><input className={input} style={bFont} value={c.own.creative_subtext} onChange={(e) => patchOwn(zone, { creative_subtext: e.target.value })} /></div>
@@ -399,7 +400,7 @@ const AdminAdsV2 = () => {
                           const set = new Set(c.devices);
                           on ? set.delete(d.key) : set.add(d.key);
                           patchZone(zone, { devices: Array.from(set) as AdDevice[] });
-                        }} className={`px-2.5 py-1 rounded-sm text-[11px] border ${on ? "bg-primary/10 border-primary/50 text-foreground" : "border-border text-muted-foreground"}`} style={bFont}>
+                        }} className={`px-2.5 py-1 rounded-md text-[11px] border ${on ? "bg-primary/10 border-primary/50 text-foreground" : "border-border text-muted-foreground"}`} style={bFont}>
                           {d.label}
                         </button>
                       );
@@ -410,7 +411,7 @@ const AdminAdsV2 = () => {
             );
           })}
 
-          <button onClick={saveZones} disabled={saving === "zones"} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs uppercase tracking-[0.15em] rounded-sm disabled:opacity-50" style={hFont}>
+          <button onClick={saveZones} disabled={saving === "zones"} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs rounded-md disabled:opacity-50" style={hFont}>
             {saving === "zones" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save
           </button>
         </div>
@@ -419,7 +420,7 @@ const AdminAdsV2 = () => {
       {/* ── FULL-SCREEN & REWARDS ── */}
       {tab === "fullscreen" && (
         <div className="space-y-4">
-          <div className="border border-border rounded-sm p-4 space-y-3">
+          <div className="border border-border rounded-md p-4 space-y-3">
             <p className="text-xs font-semibold text-foreground" style={hFont}>When should the full-screen ad appear?</p>
             {[["interstitial_after_post", "After a user posts a photo"], ["interstitial_feed_to_competition", "When they open a competition from the feed"], ["interstitial_on_app_open", "When the app first opens"]].map(([k, l]) => (
               <label key={k} className="flex items-center gap-2 text-[11px] text-foreground" style={bFont}>
@@ -438,7 +439,7 @@ const AdminAdsV2 = () => {
             <p className="text-[10px] text-muted-foreground" style={bFont}>Upload the full-screen picture itself under <strong>Ad Spots → Interstitial / App Open</strong>.</p>
           </div>
 
-          <div className="border border-border rounded-sm p-4 space-y-3">
+          <div className="border border-border rounded-md p-4 space-y-3">
             <p className="text-xs font-semibold text-foreground" style={hFont}>Reward: pay wallet credits for watching an ad</p>
             <p className="text-[10px] text-muted-foreground" style={bFont}>A person looks at a still ad for the seconds below, then earns credits. Set the amount to <strong>0</strong> to give no reward (the “watch to earn” button then hides). Upload the reward picture under <strong>Ad Spots → Rewarded</strong>.</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -450,7 +451,7 @@ const AdminAdsV2 = () => {
             <p className="text-[10px] text-muted-foreground" style={bFont}>Most a single person can earn per day = amount × most/day = <strong className="text-foreground">{(freq.rewarded_credit_amount * freq.rewarded_max_per_day).toFixed(2)}</strong> credits.</p>
           </div>
 
-          <button onClick={saveFreq} disabled={saving === "freq"} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs uppercase tracking-[0.15em] rounded-sm disabled:opacity-50" style={hFont}>
+          <button onClick={saveFreq} disabled={saving === "freq"} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs rounded-md disabled:opacity-50" style={hFont}>
             {saving === "freq" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save
           </button>
         </div>
@@ -462,15 +463,15 @@ const AdminAdsV2 = () => {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[11px] text-muted-foreground" style={bFont}>Show the last</span>
             {[7, 30, 90].map((d) => (
-              <button key={d} onClick={() => setPerfDays(d)} className={`px-3 py-1.5 rounded-sm text-[11px] border ${perfDays === d ? "bg-primary text-primary-foreground border-primary" : "border-border text-foreground hover:border-primary/50"}`} style={hFont}>{d} days</button>
+              <button key={d} onClick={() => setPerfDays(d)} className={`px-3 py-1.5 rounded-md text-[11px] border ${perfDays === d ? "bg-primary text-primary-foreground border-primary" : "border-border text-foreground hover:border-primary/50"}`} style={hFont}>{d} days</button>
             ))}
-            <button onClick={loadPerf} disabled={perfLoading} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-border text-[11px] text-foreground hover:border-primary disabled:opacity-50 ml-auto" style={hFont}>
+            <Button variant="outline" size="sm" onClick={loadPerf} disabled={perfLoading} className="h-8 gap-1.5 text-foreground hover:border-primary ml-auto text-xs" style={hFont}>
               <RefreshCw className={`h-3.5 w-3.5 ${perfLoading ? "animate-spin" : ""}`} /> Refresh
-            </button>
+            </Button>
           </div>
 
-          <div className="border border-border rounded-sm overflow-hidden">
-            <div className="grid grid-cols-[1.4fr_1fr_1fr_1fr] bg-muted/30 px-4 py-2 text-[10px] uppercase tracking-[0.12em] text-muted-foreground" style={hFont}>
+          <div className="border border-border rounded-md overflow-hidden">
+            <div className="grid grid-cols-[1.4fr_1fr_1fr_1fr] bg-muted/30 px-4 py-2 text-[10px] text-muted-foreground" style={hFont}>
               <span>Ad spot</span><span className="text-right">Times shown</span><span className="text-right">Clicks</span><span className="text-right">Click rate</span>
             </div>
             {perfLoading ? (
@@ -500,7 +501,7 @@ const AdminAdsV2 = () => {
       {/* ── NETWORKS ── */}
       {tab === "networks" && (
         <div className="space-y-4">
-          <div className="border border-border rounded-sm p-4 space-y-3">
+          <div className="border border-border rounded-md p-4 space-y-3">
             <p className="text-xs font-semibold text-foreground" style={hFont}>Google AdSense (for the website)</p>
             <div><label className={label}>Your Publisher ID</label><input className={input} style={bFont} value={publisherId} onChange={(e) => setPublisherId(e.target.value)} placeholder="ca-pub-XXXXXXXXXXXXXXXX" /></div>
             <p className="text-[10px] text-muted-foreground" style={bFont}>You only enter this once. It lets any spot set to “Google ad” show Google ads on the website. (Inside the phone app, Google ads need AdMob — that comes later.)</p>

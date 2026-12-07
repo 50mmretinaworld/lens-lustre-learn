@@ -24,6 +24,7 @@ import { PAGE_TEMPLATES } from "./pages/PageTemplates";
 
 import { logger } from "@/lib/logger";
 import { safeRandomUUID } from "@/lib/safeUuid";
+import { Button } from "@/components/ui/button";
 
 const FILE = "src/components/admin/AdminPageManagement.tsx";
 
@@ -64,7 +65,7 @@ const headingFont = { fontFamily: "var(--font-heading)" } as const;
 const bodyFont = { fontFamily: "var(--font-body)" } as const;
 const displayFont = { fontFamily: "var(--font-display)" } as const;
 const inputClass = "w-full bg-transparent border-b border-border focus:border-primary outline-none py-2.5 text-sm transition-colors duration-500";
-const labelClass = "block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2";
+const labelClass = "block text-[10px]   text-muted-foreground mb-2";
 
 /* ── Mini Rich Text Toolbar ── */
 const RichTextToolbar = ({ editorRef, onInput }: { editorRef: React.RefObject<HTMLDivElement | null>; onInput: () => void }) => {
@@ -74,7 +75,7 @@ const RichTextToolbar = ({ editorRef, onInput }: { editorRef: React.RefObject<HT
     onInput();
   }, [editorRef, onInput]);
 
-  const btnClass = "p-1.5 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors";
+  const btnClass = "p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors";
 
   return (
     <div className="flex flex-wrap items-center gap-0.5 border-b border-border pb-2 mb-2">
@@ -342,11 +343,11 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
       {/* Header */}
       <div className="flex items-center gap-3 mb-2">
         <div className="w-8 h-px bg-primary" />
-        <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={headingFont}>Management</span>
+        <span className="text-[10px] text-primary" style={headingFont}>Management</span>
       </div>
       <div className="flex items-center justify-between mb-8">
         <h2 className="text-2xl font-light tracking-tight" style={displayFont}>Page <em className="italic text-primary">Management</em></h2>
-        <button onClick={addNewPage} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity" style={headingFont}>
+        <button onClick={addNewPage} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity" style={headingFont}>
           <Plus className="h-3.5 w-3.5" /> New Page
         </button>
       </div>
@@ -361,7 +362,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
             { label: "Total Views", value: pages.reduce((sum, p) => sum + (p.view_count || 0), 0).toLocaleString(), color: "" },
           ].map((s) => (
             <div key={s.label} className="border border-border p-4">
-              <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={headingFont}>{s.label}</span>
+              <span className="text-[10px] text-muted-foreground block mb-1" style={headingFont}>{s.label}</span>
               <span className={`text-2xl font-light ${s.color}`} style={displayFont}>{s.value}</span>
             </div>
           ))}
@@ -372,7 +373,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
       {showForm && editingPage && (
         <div className="border border-border p-6 mb-8 space-y-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs tracking-[0.2em] uppercase text-primary" style={headingFont}>
+            <span className="text-xs text-primary" style={headingFont}>
               {pages.find((p) => p.id === editingPage.id) ? "Edit Page" : "New Page"}
             </span>
             <button onClick={() => { setShowForm(false); setEditingPage(null); }} className="text-muted-foreground hover:text-foreground text-xs" style={headingFont}>Cancel</button>
@@ -385,9 +386,9 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {PAGE_TEMPLATES.map((tmpl) => (
                   <button key={tmpl.key} onClick={() => applyTemplate(tmpl.key)}
-                    className={`text-left p-3 border rounded-sm transition-all ${selectedTemplate === tmpl.key ? "border-primary bg-primary/5 text-primary" : "border-border hover:border-primary/40"}`}>
+                    className={`text-left p-3 border rounded-md transition-all ${selectedTemplate === tmpl.key ? "border-primary bg-primary/5 text-primary" : "border-border hover:border-primary/40"}`}>
                     <span className="text-xs font-medium block" style={headingFont}>{tmpl.label}</span>
-                    <span className="text-[9px] text-muted-foreground" style={bodyFont}>{tmpl.description}</span>
+                    <span className="text-[11px] text-muted-foreground" style={bodyFont}>{tmpl.description}</span>
                   </button>
                 ))}
               </div>
@@ -417,19 +418,19 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className={labelClass} style={headingFont}>Page Content</label>
-              <div className="flex border border-border rounded-sm overflow-hidden">
+              <div className="flex border border-border rounded-md overflow-hidden">
                 <button onClick={() => { if (editorMode === "code" && editorRef.current && editingPage) editorRef.current.innerHTML = DOMPurify.sanitize(editingPage.content || ""); setEditorMode("visual"); }}
-                  className={`px-3 py-1 text-[9px] tracking-[0.15em] uppercase transition-colors ${editorMode === "visual" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`} style={headingFont}>
+                  className={`px-3 py-1 text-[11px]   transition-colors ${editorMode === "visual" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`} style={headingFont}>
                   <Type className="h-3 w-3 inline mr-1" /> Visual
                 </button>
                 <button onClick={() => { if (editorMode === "visual" && editorRef.current) syncEditorToState(); setEditorMode("code"); }}
-                  className={`px-3 py-1 text-[9px] tracking-[0.15em] uppercase transition-colors ${editorMode === "code" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`} style={headingFont}>
+                  className={`px-3 py-1 text-[11px]   transition-colors ${editorMode === "code" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`} style={headingFont}>
                   <Code className="h-3 w-3 inline mr-1" /> HTML
                 </button>
               </div>
             </div>
             {editorMode === "visual" ? (
-              <div className="border border-border rounded-sm">
+              <div className="border border-border rounded-md">
                 <div className="p-2 bg-muted/20"><RichTextToolbar editorRef={editorRef} onInput={syncEditorToState} /></div>
                 <div ref={editorRef} contentEditable suppressContentEditableWarning
                   className="min-h-[300px] p-4 outline-none prose prose-sm max-w-none text-foreground [&_h1]:text-xl [&_h1]:font-light [&_h1]:mb-3 [&_h2]:text-lg [&_h2]:font-light [&_h2]:mb-2 [&_h3]:text-base [&_h3]:font-medium [&_h3]:mb-2 [&_p]:mb-2 [&_p]:text-sm [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-2 [&_li]:text-sm [&_li]:mb-1 [&_a]:text-primary [&_a]:underline [&_img]:max-w-full [&_img]:rounded-sm [&_img]:my-3 [&_hr]:my-4 [&_hr]:border-border"
@@ -446,7 +447,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
           <div className="border-t border-border pt-5">
             <div className="flex items-center gap-2 mb-4">
               <Globe className="h-4 w-4 text-primary" />
-              <span className="text-[10px] tracking-[0.2em] uppercase text-primary" style={headingFont}>SEO & Meta</span>
+              <span className="text-[10px] text-primary" style={headingFont}>SEO & Meta</span>
             </div>
             <div className="grid md:grid-cols-2 gap-5">
               <div>
@@ -470,7 +471,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
           <div className="border-t border-border pt-5">
             <div className="flex items-center gap-2 mb-4">
               <Code className="h-4 w-4 text-primary" />
-              <span className="text-[10px] tracking-[0.2em] uppercase text-primary" style={headingFont}>Structured Data / JSON-LD</span>
+              <span className="text-[10px] text-primary" style={headingFont}>Structured Data / JSON-LD</span>
             </div>
             <textarea value={editingPage.json_ld || ""} onChange={(e) => setEditingPage((p) => p ? ({ ...p, json_ld: e.target.value }) : null)}
               className="w-full bg-muted/20 border border-border focus:border-primary outline-none p-4 text-sm font-mono transition-colors duration-500 rounded resize-y"
@@ -482,13 +483,13 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
           <div className="border-t border-border pt-5">
             <div className="flex items-center gap-2 mb-4">
               <Globe className="h-4 w-4 text-primary" />
-              <span className="text-[10px] tracking-[0.2em] uppercase text-primary" style={headingFont}>Multi-Language Versions</span>
+              <span className="text-[10px] text-primary" style={headingFont}>Multi-Language Versions</span>
             </div>
             <p className="text-[10px] text-muted-foreground mb-3" style={bodyFont}>
               Add translated versions of this page. These tie into the platform's language system.
             </p>
             {Object.entries(editingPage.translations || {}).map(([lang, trans]) => (
-              <div key={lang} className="border border-border rounded-sm p-4 mb-3 space-y-3">
+              <div key={lang} className="border border-border rounded-md p-4 mb-3 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-primary" style={headingFont}>{lang}</span>
                   <button onClick={() => {
@@ -520,14 +521,14 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
                   .filter((l) => !editingPage.translations?.[l])
                   .map((l) => <option key={l} value={l}>{l}</option>)}
               </select>
-              <button onClick={() => {
+              <Button variant="outline" size="sm" onClick={() => {
                 const sel = (document.getElementById("add-lang-select") as HTMLSelectElement)?.value;
                 if (!sel) return;
                 const updated = { ...editingPage.translations, [sel]: { title: "", content: "", meta_title: "", meta_description: "" } };
                 setEditingPage((p) => p ? ({ ...p, translations: updated }) : null);
-              }} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs border border-border hover:border-primary hover:text-primary transition-all rounded-sm" style={headingFont}>
+              }} className="h-8 gap-1 hover:border-primary hover:text-primary text-xs" style={headingFont}>
                 <Plus className="h-3 w-3" /> Add Language
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -535,7 +536,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
           <div className="border-t border-border pt-5">
             <div className="flex items-center gap-2 mb-4">
               <Clock className="h-4 w-4 text-primary" />
-              <span className="text-[10px] tracking-[0.2em] uppercase text-primary" style={headingFont}>Publishing Options</span>
+              <span className="text-[10px] text-primary" style={headingFont}>Publishing Options</span>
             </div>
             <div className="grid md:grid-cols-2 gap-5">
               <div>
@@ -563,7 +564,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
                           className="border border-border rounded px-2 py-1 text-xs" />
                       )}
                       <button onClick={() => setEditingPage((p) => p ? ({ ...p, scheduled_at: null }) : null)}
-                        className="text-[9px] uppercase tracking-[0.15em] text-muted-foreground hover:text-destructive" style={headingFont}>Clear</button>
+                        className="text-[11px] text-muted-foreground hover:text-destructive" style={headingFont}>Clear</button>
                     </div>
                   </PopoverContent>
                 </Popover>
@@ -579,7 +580,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
                   <div className="flex flex-wrap gap-2">
                     {(["none", "header", "footer", "both"] as NavPlacement[]).map((opt) => (
                       <button key={opt} type="button" onClick={() => setEditingPage((p) => p ? ({ ...p, nav_placement: opt, show_in_nav: opt === "header" || opt === "both" }) : null)}
-                        className={cn("px-3 py-1.5 text-[10px] tracking-[0.12em] uppercase border transition-all",
+                        className={cn("px-3 py-1.5 text-[10px]   border transition-all",
                           editingPage.nav_placement === opt ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/40"
                         )} style={headingFont}>
                         {opt === "none" ? "None" : opt === "header" ? "Header Nav" : opt === "footer" ? "Footer Nav" : "Both"}
@@ -596,7 +597,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
             </div>
           </div>
 
-          <button onClick={handleSavePage} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+          <button onClick={handleSavePage} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
             Save Page
           </button>
@@ -609,9 +610,9 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
           <FileText className="h-10 w-10 text-muted-foreground/20 mx-auto mb-4" />
           <p className="text-sm text-muted-foreground mb-2" style={bodyFont}>No pages created yet</p>
           <p className="text-xs text-muted-foreground/60 mb-6" style={bodyFont}>Create custom pages like About, Terms, Privacy, FAQ, and more.</p>
-          <button onClick={addNewPage} className="inline-flex items-center gap-2 px-5 py-2.5 border border-primary text-primary text-xs tracking-[0.15em] uppercase hover:bg-primary/10 transition-all" style={headingFont}>
+          <Button variant="outline" onClick={addNewPage} className="gap-2 border-primary text-primary text-sm hover:text-primary" style={headingFont}>
             <Plus className="h-3.5 w-3.5" /> Create Your First Page
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="space-y-2">
@@ -621,21 +622,21 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className="text-sm font-medium truncate" style={headingFont}>{page.title}</span>
-                  <span className={`text-[8px] tracking-[0.15em] uppercase px-1.5 py-0.5 rounded-sm border ${page.is_published ? "text-green-500 border-green-500/40" : "text-muted-foreground border-border"}`} style={headingFont}>
+                  <span className={`text-[10px]   px-1.5 py-0.5 rounded-md border ${page.is_published ? "text-green-500 border-green-500/40" : "text-muted-foreground border-border"}`} style={headingFont}>
                     {page.is_published ? "Live" : "Draft"}
                   </span>
                   {page.nav_placement && page.nav_placement !== "none" && (
-                    <span className="text-[8px] tracking-[0.15em] uppercase px-1.5 py-0.5 rounded-sm border border-primary/30 text-primary" style={headingFont}>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md border border-primary/30 text-primary" style={headingFont}>
                       {page.nav_placement === "header" ? "Header" : page.nav_placement === "footer" ? "Footer" : page.nav_placement === "both" ? "Header + Footer" : "Nav"}
                     </span>
                   )}
                   {page.scheduled_at && !page.is_published && (
-                    <span className="text-[8px] tracking-[0.15em] uppercase px-1.5 py-0.5 rounded-sm border border-yellow-500/40 text-yellow-500" style={headingFont}>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md border border-yellow-500/40 text-yellow-500" style={headingFont}>
                       <Clock className="h-2.5 w-2.5 inline mr-0.5" /> Scheduled
                     </span>
                   )}
                   {page.template && page.template !== "blank" && (
-                    <span className="text-[8px] tracking-[0.15em] uppercase px-1.5 py-0.5 rounded-sm border border-border text-muted-foreground" style={headingFont}>{page.template}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md border border-border text-muted-foreground" style={headingFont}>{page.template}</span>
                   )}
                 </div>
                 <div className="flex items-center gap-3 text-[10px] text-muted-foreground" style={bodyFont}>
@@ -663,7 +664,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
       {/* Quick Create */}
       {!showForm && (
         <div className="mt-10 border border-dashed border-border p-6">
-          <h3 className="text-xs tracking-[0.2em] uppercase text-primary mb-4" style={headingFont}>💡 Quick Create from Template</h3>
+          <h3 className="text-xs text-primary mb-4" style={headingFont}>💡 Quick Create from Template</h3>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
             {PAGE_TEMPLATES.filter((t) => t.key !== "blank").map((tmpl) => {
               const exists = pages.some((p) => p.slug === generateSlug(tmpl.label));
@@ -674,10 +675,10 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
                   setSelectedTemplate(tmpl.key);
                   setEditorMode("visual");
                   setShowForm(true);
-                }} className={`text-left p-3 border rounded-sm transition-all ${exists ? "opacity-40 cursor-not-allowed border-border" : "border-border hover:border-primary/50 hover:bg-muted/20"}`}>
+                }} className={`text-left p-3 border rounded-md transition-all ${exists ? "opacity-40 cursor-not-allowed border-border" : "border-border hover:border-primary/50 hover:bg-muted/20"}`}>
                   <span className="text-xs font-medium block" style={headingFont}>{tmpl.label}</span>
                   <span className="text-[10px] text-muted-foreground" style={bodyFont}>{tmpl.description}</span>
-                  {exists && <span className="text-[8px] text-primary block mt-1" style={headingFont}>Already created</span>}
+                  {exists && <span className="text-[10px] text-primary block mt-1" style={headingFont}>Already created</span>}
                 </button>
               );
             })}

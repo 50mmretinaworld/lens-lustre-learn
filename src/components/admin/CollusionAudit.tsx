@@ -10,6 +10,7 @@ import { resolveJudgeDisplay, useJudgeReveal } from "@/lib/judgeAnonymizer";
 import JudgeRevealToggle from "@/components/admin/JudgeRevealToggle";
 import AutoBadge from "@/components/AutoBadge";
 import { cachedFetchProfilesByIds } from "@/lib/profileBatch";
+import { Button } from "@/components/ui/button";
 
 interface Pair {
   competition_id: string;
@@ -72,7 +73,7 @@ const CollusionAudit = ({ competitionId }: Props) => {
       <div className="px-4 py-3 bg-muted/20 border-b border-border flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <ShieldAlert className="h-3.5 w-3.5 text-primary" />
-          <span className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground font-semibold">
             Collusion Detector {ran && !error ? `(${pairs.length})` : ""}
           </span>
           <JudgeRevealToggle />
@@ -101,15 +102,14 @@ const CollusionAudit = ({ competitionId }: Props) => {
               className="w-14 bg-transparent border border-border px-1 py-0.5 text-[10px]"
             />
           </label>
-          <button
+          <Button variant="outline" size="sm"
             onClick={run}
             disabled={loading}
-            className="inline-flex items-center gap-1 px-2 py-1 border border-primary/40 text-primary text-[9px] tracking-[0.1em] uppercase hover:bg-primary/10 transition-colors disabled:opacity-50"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="h-8 gap-1 border-primary/40 text-primary text-xs hover:text-primary"
           >
             {loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
             Scan
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -120,13 +120,13 @@ const CollusionAudit = ({ competitionId }: Props) => {
       )}
 
       {!ran && !loading && (
-        <div className="px-4 py-6 text-center text-[11px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+        <div className="px-4 py-6 text-center text-[11px] text-muted-foreground">
           Run a scan to detect judge pairs with abnormally correlated scores.
         </div>
       )}
 
       {ran && pairs.length === 0 && !loading && !error && (
-        <div className="px-4 py-6 text-center text-[11px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+        <div className="px-4 py-6 text-center text-[11px] text-muted-foreground">
           No collusion patterns detected at current thresholds.
         </div>
       )}
@@ -135,16 +135,16 @@ const CollusionAudit = ({ competitionId }: Props) => {
         <div className="divide-y divide-border max-h-[400px] overflow-y-auto">
           {pairs.map((p, i) => (
             <div key={`${p.judge_a}-${p.judge_b}-${i}`} className="px-4 py-2.5 flex items-center gap-3 text-xs">
-              <span className={`text-[8px] tracking-[0.15em] uppercase px-1.5 py-0.5 border shrink-0 ${sevColor[p.severity]}`} style={{ fontFamily: "var(--font-heading)" }}>
+              <span className={`text-[10px]   px-1.5 py-0.5 border shrink-0 ${sevColor[p.severity]}`}>
                 {p.severity}
               </span>
-              <span className="text-foreground font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-foreground font-medium truncate">
                 {resolveJudgeDisplay(p.competition_id, p.judge_a, nameMap.get(p.judge_a) || null, reveal)}
               </span>
               {/* Badge only with the real name: on the anonymous handle it would give the judge away. */}
               {reveal && nameMap.get(p.judge_a) && <AutoBadge userId={p.judge_a} only="verified" />}
               <span className="text-muted-foreground/50 shrink-0">×</span>
-              <span className="text-foreground font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-foreground font-medium truncate">
                 {resolveJudgeDisplay(p.competition_id, p.judge_b, nameMap.get(p.judge_b) || null, reveal)}
               </span>
               {reveal && nameMap.get(p.judge_b) && <AutoBadge userId={p.judge_b} only="verified" />}

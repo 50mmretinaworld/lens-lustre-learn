@@ -4,6 +4,7 @@ import { toast } from "@/hooks/core/use-toast";
 import { Loader2, ArrowRightLeft, CheckCircle, XCircle, FolderSync, AlertTriangle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
 
 const ALL_BUCKETS = [
   "competition-photos",
@@ -184,32 +185,31 @@ export default function StorageMigrationPanel() {
     }
   };
 
-  const labelClass = "text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1.5";
+  const labelClass = "text-[10px]   text-muted-foreground block mb-1.5";
   const totalScanned = Object.values(bucketCounts).reduce((s, c) => s + c, 0);
 
   return (
     <div className="border-t border-border pt-5 mt-5">
       <div className="flex items-center gap-2 mb-3">
         <FolderSync className="h-3.5 w-3.5 text-primary" />
-        <span className="text-[10px] tracking-[0.2em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[10px] text-primary">
           Bulk Storage Migration
         </span>
       </div>
-      <p className="text-[11px] text-muted-foreground mb-4" style={{ fontFamily: "var(--font-body)" }}>
+      <p className="text-[11px] text-muted-foreground mb-4">
         Copy existing files from default storage to your configured external storage provider. Original files are preserved.
       </p>
 
       {/* Step 1: Scan */}
       <div className="flex items-center gap-3 mb-4">
-        <button
+        <Button variant="outline"
           onClick={scanBuckets}
           disabled={scanning || migrating}
-          className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase px-4 py-2.5 border border-border bg-muted/30 text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50 rounded-sm"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="gap-2 bg-muted/30 text-foreground text-sm"
         >
           {scanning ? <Loader2 className="h-3 w-3 animate-spin" /> : <ArrowRightLeft className="h-3 w-3" />}
           Scan Buckets
-        </button>
+        </Button>
         {totalScanned > 0 && !scanning && (
           <span className="text-[10px] text-muted-foreground">
             {totalScanned} total files found across {Object.values(bucketCounts).filter(c => c > 0).length} buckets
@@ -220,7 +220,7 @@ export default function StorageMigrationPanel() {
       {/* Step 2: Bucket selection */}
       {Object.keys(bucketCounts).length > 0 && (
         <div className="mb-4">
-          <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Select Buckets to Migrate</label>
+          <label className={labelClass}>Select Buckets to Migrate</label>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
             {ALL_BUCKETS.map((b) => {
               const count = bucketCounts[b] || 0;
@@ -231,17 +231,16 @@ export default function StorageMigrationPanel() {
                   type="button"
                   disabled={count === 0 || migrating}
                   onClick={() => toggleBucket(b)}
-                  className={`text-[9px] tracking-[0.1em] uppercase px-3 py-2.5 border rounded-sm transition-colors text-left ${
+                  className={`text-[11px]   px-3 py-2.5 border rounded-md transition-colors text-left ${
                     selected
                       ? "border-primary bg-primary/10 text-primary"
                       : count === 0
                         ? "border-border/50 text-muted-foreground/40 cursor-not-allowed"
                         : "border-border text-muted-foreground hover:border-primary/50"
                   }`}
-                  style={{ fontFamily: "var(--font-heading)" }}
                 >
                   {b}
-                  <span className="block text-[8px] mt-0.5 opacity-70">{count} files</span>
+                  <span className="block text-[10px] mt-0.5 opacity-70">{count} files</span>
                 </button>
               );
             })}
@@ -254,14 +253,13 @@ export default function StorageMigrationPanel() {
         <div className="flex items-center gap-3 mb-4">
           <button
             onClick={startMigration}
-            className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-sm"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="inline-flex items-center gap-2 text-[10px] px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity rounded-md"
           >
             <FolderSync className="h-3 w-3" />
             Start Migration ({selectedBuckets.length} buckets)
           </button>
-          <div className="border border-border/50 rounded-sm px-3 py-1.5 bg-muted/20">
-            <span className="text-[9px] text-muted-foreground flex items-center gap-1.5">
+          <div className="border border-border/50 rounded-md px-3 py-1.5 bg-muted/20">
+            <span className="text-[11px] text-muted-foreground flex items-center gap-1.5">
               <AlertTriangle className="h-3 w-3 text-yellow-500" />
               This may take several minutes for large collections
             </span>
@@ -273,13 +271,12 @@ export default function StorageMigrationPanel() {
       {migrating && (
         <div className="space-y-3 mb-4">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-muted-foreground">
               Migrating… {migratedCount} done, {failedCount} failed
             </span>
             <button
               onClick={() => { abortRef.current = true; }}
-              className="text-[9px] uppercase tracking-wider text-destructive hover:underline"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="text-[11px] text-destructive hover:underline"
             >
               Abort
             </button>
@@ -290,11 +287,11 @@ export default function StorageMigrationPanel() {
 
       {/* Completed summary */}
       {!migrating && progress === 100 && (
-        <div className={`flex items-center gap-2 px-4 py-3 border rounded-sm text-xs mb-4 ${
+        <div className={`flex items-center gap-2 px-4 py-3 border rounded-md text-xs mb-4 ${
           failedCount > 0
             ? "border-destructive/40 bg-destructive/5 text-destructive"
             : "border-primary/40 bg-primary/5 text-primary"
-        }`} style={{ fontFamily: "var(--font-body)" }}>
+        }`}>
           {failedCount > 0 ? <XCircle className="h-3.5 w-3.5 shrink-0" /> : <CheckCircle className="h-3.5 w-3.5 shrink-0" />}
           <span>Migration complete: {migratedCount} files migrated, {failedCount} failed</span>
         </div>
@@ -302,9 +299,9 @@ export default function StorageMigrationPanel() {
 
       {/* Logs */}
       {logs.length > 0 && (
-        <div className="border border-border rounded-sm overflow-hidden bg-card">
+        <div className="border border-border rounded-md overflow-hidden bg-card">
           <div className="px-4 py-2 border-b border-border bg-muted/30 flex items-center justify-between">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-muted-foreground">
               Migration Log
             </span>
             <span className="text-[10px] text-muted-foreground font-mono">
@@ -319,10 +316,10 @@ export default function StorageMigrationPanel() {
                    entry.status === "error" ? <XCircle className="h-3 w-3 text-destructive shrink-0 mt-0.5" /> :
                    <ArrowRightLeft className="h-3 w-3 text-muted-foreground shrink-0 mt-0.5" />}
                   <div className="flex-1 min-w-0">
-                    <span className="font-medium text-foreground text-[10px] uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="font-medium text-foreground text-[10px]">
                       {entry.bucket}
                     </span>
-                    <p className="text-muted-foreground break-all leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                    <p className="text-muted-foreground break-all leading-relaxed">
                       {entry.message}
                     </p>
                   </div>

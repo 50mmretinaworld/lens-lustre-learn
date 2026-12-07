@@ -6,6 +6,7 @@ import { formatUSDFixed } from "@/lib/currencyFormat";
 import type { User } from "@supabase/supabase-js";
 import { useT } from "@/i18n/I18nContext";
 import AutoBadge from "@/components/AutoBadge";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   user: User | null;
@@ -280,26 +281,25 @@ const AdminGiftCredit = ({ user }: Props) => {
     <div className="space-y-6">
       {/* Active Auto-Gift Banner */}
       {activeAutoGift?.active && (
-        <div className="border border-primary/40 bg-primary/5 p-4 rounded-sm flex items-center justify-between flex-wrap gap-3">
+        <div className="border border-primary/40 bg-primary/5 p-4 rounded-md flex items-center justify-between flex-wrap gap-3">
           <div>
-            <span className="text-[10px] tracking-[0.2em] uppercase text-primary block mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-primary block mb-1">
               {t("gc.autoGiftActive")}
             </span>
             <p className="text-xs text-muted-foreground">
               {t("gc.everyNewUser")} <strong>${activeAutoGift.amount}</strong> — "{activeAutoGift.reason}"
             </p>
           </div>
-          <button onClick={disableAutoGift}
-            className="px-3 py-1.5 border border-destructive text-destructive text-[10px] tracking-[0.15em] uppercase hover:bg-destructive hover:text-destructive-foreground transition-all rounded-sm"
-            style={{ fontFamily: "var(--font-heading)" }}>
+          <Button variant="outline" size="sm" onClick={disableAutoGift}
+            className="h-8 border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs">
             {t("gc.disable")}
-          </button>
+          </Button>
         </div>
       )}
 
       {/* Gift Credit Form */}
-      <div className="border border-border p-5 rounded-sm space-y-4">
-        <span className="text-[10px] tracking-[0.2em] uppercase text-primary block" style={{ fontFamily: "var(--font-heading)" }}>
+      <div className="border border-border p-5 rounded-md space-y-4">
+        <span className="text-[10px] text-primary block">
           <Gift className="h-3.5 w-3.5 inline mr-2" />Bulk Gift Credit
         </span>
 
@@ -307,9 +307,9 @@ const AdminGiftCredit = ({ user }: Props) => {
         <div className="flex flex-wrap gap-2">
           {targetTypeOptions.map(opt => (
             <button key={opt.value} onClick={() => setTargetType(opt.value)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 text-[10px] tracking-[0.15em] uppercase border transition-all rounded-sm ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 text-[10px]   border transition-all rounded-md ${
                 targetType === opt.value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-foreground/50"
-              }`} style={{ fontFamily: "var(--font-heading)" }}>
+              }`}>
               <opt.icon className="h-3 w-3" /> {opt.label}
             </button>
           ))}
@@ -320,22 +320,22 @@ const AdminGiftCredit = ({ user }: Props) => {
           <div className="space-y-2">
             {/* Selected user preview */}
             {selectedUser ? (
-              <div className="flex items-center gap-3 border border-primary/40 bg-primary/5 rounded-sm px-3 py-2.5">
+              <div className="flex items-center gap-3 border border-primary/40 bg-primary/5 rounded-md px-3 py-2.5">
                 {selectedUser.avatar_url ? (
                   <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={selectedUser.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover border border-border" />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold text-muted-foreground uppercase">
+                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold text-muted-foreground">
                     {(selectedUser.full_name || selectedUser.email)?.[0] || "?"}
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="flex items-center gap-1 text-sm font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                  <p className="flex items-center gap-1 text-sm font-medium">
                     <span className="truncate">{selectedUser.full_name || t("gc.noName")}</span>
                     <AutoBadge userId={selectedUser.id} only="verified" />
                   </p>
                   <p className="text-[10px] text-muted-foreground truncate">{selectedUser.email}</p>
                 </div>
-                <button onClick={clearSelectedUser} className="p-1 hover:bg-muted rounded-sm transition-colors">
+                <button onClick={clearSelectedUser} className="p-1 hover:bg-muted rounded-md transition-colors">
                   <X className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>
               </div>
@@ -347,13 +347,13 @@ const AdminGiftCredit = ({ user }: Props) => {
                   onChange={e => handleEmailChange(e.target.value)}
                   onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
                   placeholder={t("gc.phEmailSearch")}
-                  className="w-full bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary"
+                  className="w-full bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary"
                 />
                 {searchingUsers && (
                   <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 animate-spin text-muted-foreground" />
                 )}
                 {showSuggestions && suggestions.length > 0 && (
-                  <div className="absolute z-50 top-full left-0 right-0 mt-1 border border-border bg-background rounded-sm shadow-lg max-h-48 overflow-y-auto">
+                  <div className="absolute z-50 top-full left-0 right-0 mt-1 border border-border bg-background rounded-md shadow-lg max-h-48 overflow-y-auto">
                     {suggestions.map(u => (
                       <button
                         key={u.id}
@@ -363,7 +363,7 @@ const AdminGiftCredit = ({ user }: Props) => {
                         {u.avatar_url ? (
                           <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={u.avatar_url} alt="" className="w-7 h-7 rounded-full object-cover border border-border" />
                         ) : (
-                          <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-[9px] font-bold text-muted-foreground uppercase">
+                          <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold text-muted-foreground">
                             {(u.full_name || u.email)?.[0] || "?"}
                           </div>
                         )}
@@ -381,7 +381,7 @@ const AdminGiftCredit = ({ user }: Props) => {
         )}
         {targetType === "role" && (
           <select value={selectedRole} onChange={e => setSelectedRole(e.target.value)}
-            className="w-full bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary cursor-pointer">
+            className="w-full bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary cursor-pointer">
             {roleOptions.map(r => <option key={r.value} value={r.value}>{r.value === "user" ? t("gc.allUsers") : r.value === "registered_photographer" ? t("gc.regPhotographers") : r.value === "student" ? t("gc.students") : r.value === "judge" ? t("cm.thJudges") : r.value === "content_editor" ? t("gc.contentEditors") : r.label}</option>)}
           </select>
         )}
@@ -394,9 +394,9 @@ const AdminGiftCredit = ({ user }: Props) => {
             {!autoApplyFuture && (
               <div className="grid grid-cols-2 gap-3">
                 <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} placeholder="From"
-                  className="bg-transparent border border-border rounded-sm px-3 py-2 text-xs outline-none focus:border-primary" />
+                  className="bg-transparent border border-border rounded-md px-3 py-2 text-xs outline-none focus:border-primary" />
                 <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} placeholder="To"
-                  className="bg-transparent border border-border rounded-sm px-3 py-2 text-xs outline-none focus:border-primary" />
+                  className="bg-transparent border border-border rounded-md px-3 py-2 text-xs outline-none focus:border-primary" />
               </div>
             )}
           </div>
@@ -405,9 +405,9 @@ const AdminGiftCredit = ({ user }: Props) => {
         {/* Amount, Reason, Expiry */}
         <div className="grid md:grid-cols-2 gap-3">
           <input type="number" min="0.01" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder={t("aw.amountUsd")}
-            className="bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary" />
+            className="bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary" />
           <input type="text" value={reason} onChange={e => setReason(e.target.value)} placeholder={t("gc.phReason")}
-            className="bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary" />
+            className="bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary" />
         </div>
 
         {/* Expiry Option */}
@@ -421,7 +421,7 @@ const AdminGiftCredit = ({ user }: Props) => {
               <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
               <input type="date" value={expiryDate} onChange={e => setExpiryDate(e.target.value)}
                 min={new Date().toISOString().split("T")[0]}
-                className="bg-transparent border border-border rounded-sm px-3 py-1.5 text-xs outline-none focus:border-primary" />
+                className="bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             </div>
           )}
           {!hasExpiry && (
@@ -430,8 +430,7 @@ const AdminGiftCredit = ({ user }: Props) => {
         </div>
 
         <button onClick={handleSendGift} disabled={processing}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-[10px] tracking-[0.2em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50 rounded-sm"
-          style={{ fontFamily: "var(--font-heading)" }}>
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-[10px] hover:opacity-90 transition-opacity disabled:opacity-50 rounded-md">
           {processing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Gift className="h-3.5 w-3.5" />}
           {t("gc.sendGift")}
         </button>
@@ -440,22 +439,22 @@ const AdminGiftCredit = ({ user }: Props) => {
       {/* Gift History */}
       {history.length > 0 && (
         <div>
-          <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground block mb-3">
             {t("gc.giftHistory")} ({history.length})
           </span>
-          <div className="border border-border rounded-sm divide-y divide-border">
+          <div className="border border-border rounded-md divide-y divide-border">
             {history.map((g: any) => (
               <div key={g.id} className="px-4 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="text-sm font-medium">
                       {formatUSDFixed(Number(g.amount))}
                     </span>
                     <span className="text-[10px] text-muted-foreground">→</span>
                     <span className="text-[10px] text-muted-foreground">
                       {g.target_type === "all" ? t("gc.allUsers") : g.target_type === "role" ? `${t("gc.roleLabel")} ${g.target_value}` : g.target_type === "email" ? g.target_value : t("gc.newRegistrations")}
                     </span>
-                    <span className="text-[8px] px-1.5 py-0.5 border border-primary/30 text-primary rounded-sm uppercase tracking-wider">{g.status}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 border border-primary/30 text-primary rounded-md">{g.status}</span>
                   </div>
                   <div className="flex items-center gap-2 mt-0.5 text-[10px] text-muted-foreground">
                     <span>"{g.reason}"</span>

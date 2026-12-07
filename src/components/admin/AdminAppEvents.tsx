@@ -48,6 +48,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { ERROR_CATALOG, getErrorCode } from "@/lib/errorCodes";
+import { Button } from "@/components/ui/button";
 
 interface CountRow {
   code: string;
@@ -81,7 +82,7 @@ interface EventRow {
   detail: Record<string, unknown> | null;
 }
 
-const labelCls = "text-[8px] tracking-[0.15em] uppercase text-muted-foreground/70";
+const labelCls = "text-[10px]   text-muted-foreground/70";
 
 /** Colour by how much it should worry you. Fatal and error read as red. */
 const severityClass = (s: string | null): string => {
@@ -212,14 +213,14 @@ const AdminAppEvents = () => {
           </select>
         </div>
 
-        <button
+        <Button variant="outline" size="sm"
           onClick={load}
           disabled={loading}
-          className="h-8 inline-flex items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium hover:bg-muted/50 disabled:opacity-50"
+          className="h-8 gap-1.5 text-xs"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
-        </button>
+        </Button>
 
         {(code || severity || correlation) && (
           <button
@@ -252,7 +253,7 @@ const AdminAppEvents = () => {
       {/* ── What is failing most ── */}
       <section>
         <div className="flex items-baseline justify-between">
-          <h3 className="text-sm font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-sm font-semibold">
             What is failing
           </h3>
           <span className="text-[11px] text-muted-foreground tabular-nums">
@@ -282,7 +283,7 @@ const AdminAppEvents = () => {
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold">{row.code}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase ${severityClass(
+                      className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold  ${severityClass(
                         row.severity,
                       )}`}
                     >
@@ -311,7 +312,7 @@ const AdminAppEvents = () => {
       {/* ── The events themselves ── */}
       <section>
         <div className="flex items-baseline justify-between">
-          <h3 className="text-sm font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-sm font-semibold">
             {correlation ? "One member action, in order" : "Events"}
           </h3>
           <span className="text-[11px] text-muted-foreground tabular-nums">
@@ -340,7 +341,7 @@ const AdminAppEvents = () => {
               <article key={row.id} className="rounded-md border border-border p-2.5">
                 <header className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase ${severityClass(
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold  ${severityClass(
                       row.severity,
                     )}`}
                   >

@@ -73,8 +73,7 @@ const ClientFailuresAudit = () => {
     <div className="border border-border p-4">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
         <h3
-          className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground flex items-center gap-2"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="text-[10px] text-muted-foreground flex items-center gap-2"
         >
           <AlertTriangle className="h-3.5 w-3.5" />
           Client failures
@@ -85,12 +84,11 @@ const ClientFailuresAudit = () => {
               key={w.hours}
               type="button"
               onClick={() => setHours(w.hours)}
-              className={`text-[9px] tracking-[0.15em] uppercase px-2.5 py-1 border transition-colors ${
+              className={`text-[11px]   px-2.5 py-1 border transition-colors ${
                 hours === w.hours
                   ? "border-primary text-primary"
                   : "border-border text-muted-foreground hover:text-foreground"
               }`}
-              style={{ fontFamily: "var(--font-heading)" }}
             >
               {w.label}
             </button>
@@ -107,7 +105,7 @@ const ClientFailuresAudit = () => {
       </div>
 
       {error && (
-        <p className="text-[11px] text-destructive" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-[11px] text-destructive">
           {error}
         </p>
       )}
@@ -115,7 +113,7 @@ const ClientFailuresAudit = () => {
       {!error && rows !== null && rows.length === 0 && (
         // Deliberately a sentence, not an empty box — "nothing is failing" is a
         // real answer and it is the one that redirects the search.
-        <p className="text-[11px] text-muted-foreground flex items-center gap-2" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-[11px] text-muted-foreground flex items-center gap-2">
           <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
           No client failures recorded in the last {WINDOWS.find((w) => w.hours === hours)?.label}.
         </p>
@@ -123,11 +121,11 @@ const ClientFailuresAudit = () => {
 
       {!error && rows !== null && rows.length > 0 && (
         <>
-          <p className="text-[11px] text-muted-foreground mb-2" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] text-muted-foreground mb-2">
             {total} failure{total === 1 ? "" : "s"} recorded.
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full text-[11px]" style={{ fontFamily: "var(--font-body)" }}>
+            <table className="w-full text-[11px]">
               <thead>
                 <tr className="text-muted-foreground text-left">
                   <th className="py-1 pr-3 font-normal">When</th>
