@@ -46,17 +46,17 @@ const IdleOverlay = ({ idleState, elapsedSeconds, onResume, onPause }: IdleOverl
         </button>
 
         <div>
-          <h2 className="text-lg font-bold text-foreground" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-lg font-bold text-foreground">
             {idleState === "paused" ? "Session Paused" : "Still judging?"}
           </h2>
-          <p className="text-sm text-muted-foreground mt-2" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-muted-foreground mt-2">
             {idleState === "paused"
               ? "Your session was auto-paused after inactivity. Your progress has been saved — you can resume from exactly where you left off."
               : "No activity detected for 2 minutes. Your session will auto-pause in 30 seconds to save your progress."}
           </p>
         </div>
 
-        <div className="text-xs text-muted-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="text-xs text-muted-foreground/60">
           Session time: {formatTime(elapsedSeconds)}
         </div>
 
@@ -73,7 +73,6 @@ const IdleOverlay = ({ idleState, elapsedSeconds, onResume, onPause }: IdleOverl
           <button
             onClick={onPause}
             className="w-full text-xs text-muted-foreground/60 hover:text-foreground transition-colors py-2"
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             Pause Now
           </button>

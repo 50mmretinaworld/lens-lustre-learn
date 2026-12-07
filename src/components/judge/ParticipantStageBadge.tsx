@@ -68,7 +68,7 @@ const ParticipantStageBadge = ({ status: rawStatus, tags, compact = false }: Par
 
   if (compact) {
     return (
-      <span className={`inline-flex items-center gap-1 text-[8px] tracking-[0.1em] uppercase px-1.5 py-0.5 rounded-full border font-semibold ${style.bg} ${style.color}`} style={{ fontFamily: "var(--font-heading)" }}>
+      <span className={`inline-flex items-center gap-1 text-[10px]   px-1.5 py-0.5 rounded-full border font-semibold ${style.bg} ${style.color}`}>
         <Icon className="h-2.5 w-2.5" />
         {label}
       </span>
@@ -78,7 +78,7 @@ const ParticipantStageBadge = ({ status: rawStatus, tags, compact = false }: Par
   return (
     <div className="space-y-1.5">
       {/* Main status badge */}
-      <div className={`inline-flex items-center gap-1.5 text-[9px] tracking-[0.1em] uppercase px-2 py-1 rounded-md border font-semibold ${style.bg} ${style.color}`} style={{ fontFamily: "var(--font-heading)" }}>
+      <div className={`inline-flex items-center gap-1.5 text-[11px]   px-2 py-1 rounded-md border font-semibold ${style.bg} ${style.color}`}>
         <Icon className="h-3 w-3" />
         {label}
       </div>
@@ -89,7 +89,7 @@ const ParticipantStageBadge = ({ status: rawStatus, tags, compact = false }: Par
           {tags.map(tag => (
             <span
               key={tag.label}
-              className="inline-flex items-center gap-1 text-[7px] tracking-[0.1em] uppercase px-1.5 py-0.5 border rounded-sm font-semibold"
+              className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 border rounded-md font-semibold"
               style={{ borderColor: tag.color, color: tag.color, fontFamily: "var(--font-heading)" }}
             >
               <Award className="h-2.5 w-2.5" />
@@ -170,8 +170,7 @@ export const ParticipantStageTimeline = ({ status: rawStatus, tags }: { status: 
             )}
           </div>
           <span
-            className={`text-[9px] -mt-0.5 ${stage.reached ? "text-foreground font-medium" : "text-muted-foreground/50"}`}
-            style={{ fontFamily: "var(--font-heading)" }}
+            className={`text-[11px] -mt-0.5 ${stage.reached ? "text-foreground font-medium" : "text-muted-foreground/50"}`}
           >
             {stage.label}
           </span>

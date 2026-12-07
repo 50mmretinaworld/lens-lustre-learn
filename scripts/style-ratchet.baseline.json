@@ -103,18 +103,6 @@
       "handBtn": 0,
       "tiny": 2
     },
-    "src/components/JudgingStampBadge.tsx": {
-      "caps": 2,
-      "sharp": 2,
-      "handBtn": 0,
-      "tiny": 1
-    },
-    "src/components/JuryImageViewer.tsx": {
-      "caps": 13,
-      "sharp": 0,
-      "handBtn": 3,
-      "tiny": 12
-    },
     "src/components/Lightbox.tsx": {
       "caps": 2,
       "sharp": 1,
@@ -871,12 +859,6 @@
       "handBtn": 0,
       "tiny": 0
     },
-    "src/components/competition/PublicJudgeScoresReveal.tsx": {
-      "caps": 2,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 0
-    },
     "src/components/discover/DiscoverCard.tsx": {
       "caps": 1,
       "sharp": 0,
@@ -900,150 +882,6 @@
       "sharp": 4,
       "handBtn": 0,
       "tiny": 3
-    },
-    "src/components/judge/BulkActionsBar.tsx": {
-      "caps": 8,
-      "sharp": 0,
-      "handBtn": 2,
-      "tiny": 4
-    },
-    "src/components/judge/CinemaDashboard.tsx": {
-      "caps": 11,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 6
-    },
-    "src/components/judge/CinemaFullView.tsx": {
-      "caps": 60,
-      "sharp": 0,
-      "handBtn": 1,
-      "tiny": 38
-    },
-    "src/components/judge/CinemaJudgeView.tsx": {
-      "caps": 14,
-      "sharp": 0,
-      "handBtn": 7,
-      "tiny": 9
-    },
-    "src/components/judge/CinemaListView.tsx": {
-      "caps": 0,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 1
-    },
-    "src/components/judge/CompleteRoundDialog.tsx": {
-      "caps": 22,
-      "sharp": 1,
-      "handBtn": 2,
-      "tiny": 9
-    },
-    "src/components/judge/ConflictBadge.tsx": {
-      "caps": 0,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 1
-    },
-    "src/components/judge/JudgeDuplicatesPanel.tsx": {
-      "caps": 4,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 4
-    },
-    "src/components/judge/JudgeGuideModal.tsx": {
-      "caps": 1,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 0
-    },
-    "src/components/judge/JudgeProgressPanel.tsx": {
-      "caps": 2,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 2
-    },
-    "src/components/judge/JudgeRawSubmissionsPanel.tsx": {
-      "caps": 6,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 5
-    },
-    "src/components/judge/JudgeRoundSidebar.tsx": {
-      "caps": 14,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 17
-    },
-    "src/components/judge/JudgeSessionTimer.tsx": {
-      "caps": 0,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 1
-    },
-    "src/components/judge/MobileJudgeView.tsx": {
-      "caps": 12,
-      "sharp": 0,
-      "handBtn": 1,
-      "tiny": 10
-    },
-    "src/components/judge/ParticipantStageBadge.tsx": {
-      "caps": 6,
-      "sharp": 1,
-      "handBtn": 0,
-      "tiny": 4
-    },
-    "src/components/judge/PhotoExifAuditTrail.tsx": {
-      "caps": 10,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 16
-    },
-    "src/components/judge/PreflightStatusBadge.tsx": {
-      "caps": 6,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 3
-    },
-    "src/components/judge/RoundDecisionButtons.tsx": {
-      "caps": 4,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 2
-    },
-    "src/components/judge/SeatModeBar.tsx": {
-      "caps": 4,
-      "sharp": 2,
-      "handBtn": 1,
-      "tiny": 0
-    },
-    "src/components/judge/StartJudgingPrompt.tsx": {
-      "caps": 0,
-      "sharp": 0,
-      "handBtn": 1,
-      "tiny": 0
-    },
-    "src/components/judge/StartRoundDialog.tsx": {
-      "caps": 4,
-      "sharp": 0,
-      "handBtn": 1,
-      "tiny": 0
-    },
-    "src/components/judge/TagDecisionPanel.tsx": {
-      "caps": 4,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 2
-    },
-    "src/components/judge/UnsavedChangesDialog.tsx": {
-      "caps": 6,
-      "sharp": 0,
-      "handBtn": 2,
-      "tiny": 0
-    },
-    "src/components/judge/VirtualizedPhotoGrid.tsx": {
-      "caps": 0,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 5
     },
     "src/components/messages/MessagesNavButtonInner.tsx": {
       "caps": 0,
@@ -1293,12 +1131,6 @@
     },
     "src/pages/IDVerification.tsx": {
       "caps": 9,
-      "sharp": 0,
-      "handBtn": 0,
-      "tiny": 0
-    },
-    "src/pages/JudgePanel.tsx": {
-      "caps": 2,
       "sharp": 0,
       "handBtn": 0,
       "tiny": 0

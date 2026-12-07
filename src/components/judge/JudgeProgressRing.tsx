@@ -35,22 +35,22 @@ const JudgeProgressRing = ({ total, marked, size = 80, strokeWidth = 6, darkMode
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className={`text-xs font-bold tabular-nums ${textColor}`} style={{ fontFamily: "var(--font-heading)" }}>
+          <span className={`text-xs font-bold tabular-nums ${textColor}`}>
             {Math.round(progress)}%
           </span>
         </div>
       </div>
 
       <div className="space-y-0.5 min-w-0">
-        <div className="flex items-center justify-between gap-3 text-[10px]" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="flex items-center justify-between gap-3 text-[10px]">
           <span className={mutedColor}>Total</span>
           <span className={`font-bold tabular-nums ${textColor}`}>{total}</span>
         </div>
-        <div className="flex items-center justify-between gap-3 text-[10px]" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="flex items-center justify-between gap-3 text-[10px]">
           <span className={darkMode ? "text-white/70" : ""} style={darkMode ? undefined : { color: "hsl(var(--progress-marked))" }}>Marked</span>
           <span className={`font-bold tabular-nums ${darkMode ? "text-white/70" : ""}`} style={darkMode ? undefined : { color: "hsl(var(--progress-marked))" }}>{marked}</span>
         </div>
-        <div className="flex items-center justify-between gap-3 text-[10px]" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="flex items-center justify-between gap-3 text-[10px]">
           <span className={darkMode ? "text-white/50" : ""} style={darkMode ? undefined : { color: "hsl(var(--progress-remaining))" }}>Remaining</span>
           <span className={`font-bold tabular-nums ${darkMode ? "text-white/50" : ""}`} style={darkMode ? undefined : { color: "hsl(var(--progress-remaining))" }}>{remaining}</span>
         </div>

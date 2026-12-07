@@ -48,7 +48,7 @@ export const PhotoExifAuditTrail = ({ entryId, photoIndex, photoMeta }: Props) =
         aria-expanded={open}
         className="w-full flex items-center justify-between gap-2 text-left group focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none rounded"
       >
-        <span className="flex items-center gap-1.5 text-[9px] font-bold tracking-[0.25em] uppercase text-muted-foreground/60 group-hover:text-muted-foreground/90 transition-colors" style={HEAD}>
+        <span className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground/60 group-hover:text-muted-foreground/90 transition-colors" style={HEAD}>
           <ShieldCheck className="h-3 w-3" />
           Audit Trail
         </span>
@@ -68,25 +68,25 @@ export const PhotoExifAuditTrail = ({ entryId, photoIndex, photoMeta }: Props) =
             <div className="pt-3 space-y-3">
               {/* Fingerprint block */}
               <div className="rounded-lg border border-border/40 bg-muted/10 p-3 space-y-2">
-                <p className="text-[9px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 flex items-center gap-1" style={HEAD}>
+                <p className="text-[11px] font-bold text-muted-foreground/60 flex items-center gap-1" style={HEAD}>
                   <Hash className="h-3 w-3" /> Fingerprints
                 </p>
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] text-muted-foreground/50" style={HEAD}>SHA-256</span>
-                    <code className="text-[9px] font-mono text-foreground/80 truncate" title={sha256 ?? "not captured"}>
+                    <span className="text-[11px] text-muted-foreground/50" style={HEAD}>SHA-256</span>
+                    <code className="text-[11px] font-mono text-foreground/80 truncate" title={sha256 ?? "not captured"}>
                       {sha256 ? truncateHash(sha256) : "—"}
                     </code>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] text-muted-foreground/50" style={HEAD}>pHash</span>
-                    <code className="text-[9px] font-mono text-foreground/80 truncate" title={phash ?? "not captured"}>
+                    <span className="text-[11px] text-muted-foreground/50" style={HEAD}>pHash</span>
+                    <code className="text-[11px] font-mono text-foreground/80 truncate" title={phash ?? "not captured"}>
                       {phash ? truncateHash(phash) : "—"}
                     </code>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] text-muted-foreground/50" style={HEAD}>EXIF status</span>
-                    <span className={`text-[9px] font-bold uppercase tracking-wider ${exifAvailable ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`} style={HEAD}>
+                    <span className="text-[11px] text-muted-foreground/50" style={HEAD}>EXIF status</span>
+                    <span className={`text-[11px] font-bold   ${exifAvailable ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`} style={HEAD}>
                       {exifAvailable ? "Available" : "Missing — RAW required"}
                     </span>
                   </div>
@@ -95,7 +95,7 @@ export const PhotoExifAuditTrail = ({ entryId, photoIndex, photoMeta }: Props) =
 
               {/* Timeline */}
               <div className="space-y-2">
-                <p className="text-[9px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 flex items-center gap-1" style={HEAD}>
+                <p className="text-[11px] font-bold text-muted-foreground/60 flex items-center gap-1" style={HEAD}>
                   <Clock className="h-3 w-3" /> RAW Commitment Timeline
                 </p>
 
@@ -108,12 +108,12 @@ export const PhotoExifAuditTrail = ({ entryId, photoIndex, photoMeta }: Props) =
                 {error && (
                   <div className="flex items-start gap-2 p-2 rounded-md bg-destructive/5 border border-destructive/20">
                     <AlertCircle className="h-3 w-3 text-destructive shrink-0 mt-0.5" />
-                    <p className="text-[9px] text-destructive">{(error as Error).message}</p>
+                    <p className="text-[11px] text-destructive">{(error as Error).message}</p>
                   </div>
                 )}
 
                 {!isLoading && !error && data && data.length === 0 && (
-                  <p className="text-[9px] text-muted-foreground/40 italic py-2">
+                  <p className="text-[11px] text-muted-foreground/40 italic py-2">
                     No RAW commitments recorded for this photo.
                   </p>
                 )}
@@ -134,27 +134,27 @@ export const PhotoExifAuditTrail = ({ entryId, photoIndex, photoMeta }: Props) =
                           <span className="absolute -left-[14px] top-1 h-2 w-2 rounded-full bg-primary/60 ring-2 ring-background" />
                           <div className={`rounded-md border px-2 py-1.5 ${meta.cls}`}>
                             <div className="flex items-center justify-between gap-2">
-                              <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider" style={HEAD}>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold" style={HEAD}>
                                 <Icon className="h-2.5 w-2.5" />
                                 {meta.label}
                               </span>
-                              <span className="text-[9px] tabular-nums opacity-80">
+                              <span className="text-[11px] tabular-nums opacity-80">
                                 {new Date(evt.committed_at).toLocaleString()}
                               </span>
                             </div>
                             {evt.raw_delivered_at && (
-                              <p className="text-[9px] mt-0.5 opacity-90">
+                              <p className="text-[11px] mt-0.5 opacity-90">
                                 Delivered {new Date(evt.raw_delivered_at).toLocaleString()}
                               </p>
                             )}
                             {evt.admin_verified_at && (
-                              <p className="text-[9px] mt-0.5 opacity-90 inline-flex items-center gap-1">
+                              <p className="text-[11px] mt-0.5 opacity-90 inline-flex items-center gap-1">
                                 <ShieldCheck className="h-2.5 w-2.5" />
                                 Admin verified {new Date(evt.admin_verified_at).toLocaleString()}
                               </p>
                             )}
                             {evt.notes && (
-                              <p className="text-[9px] mt-0.5 opacity-80 italic">"{evt.notes}"</p>
+                              <p className="text-[11px] mt-0.5 opacity-80 italic">"{evt.notes}"</p>
                             )}
                           </div>
                         </motion.li>

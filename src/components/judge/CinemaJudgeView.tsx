@@ -32,6 +32,9 @@ import { toast } from "@/hooks/core/use-toast";
 
 import type { Competition, JudgingTag, JudgingRound, JudgeComment, JudgeEntry, FlatPhoto, PhotoEvaluation, SidebarView, PhotoScoreData, PhotoTagData } from "@/hooks/judging/types";
 import { useT } from "@/i18n/I18nContext";
+import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const SCORE_BG_STYLE: Record<number, React.CSSProperties> = Object.fromEntries(
   Array.from({ length: 11 }, (_, i) => [i, { backgroundColor: `hsl(var(--score-${i}))` }])
@@ -183,8 +186,7 @@ const statusConfig: Record<string, { label: string; color: string }> = {
 const CinemaStatusBadge = ({ status }: { status: string }) => {
   const c = statusConfig[status] || statusConfig.submitted;
   return (
-    <span className={`text-[9px] px-2 py-0.5 rounded-full bg-foreground/10 backdrop-blur-sm ${c.color} font-bold uppercase tracking-wider whitespace-nowrap`}
-      style={{ fontFamily: "var(--font-heading)" }}>
+    <span className={`text-[11px] px-2 py-0.5 rounded-full bg-foreground/10 backdrop-blur-sm ${c.color} font-bold   whitespace-nowrap`}>
       {c.label}
     </span>
   );
@@ -453,7 +455,6 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
             }}
             aria-label={selectedPhoto ? "Back to grid" : selectedCompId ? "Back to dashboard" : "Exit cinema mode"}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-muted-foreground/70 hover:text-foreground hover:bg-muted/10 transition-all text-[12px] font-medium shrink-0"
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             <ChevronLeft className="h-4 w-4" />
             <span className="hidden sm:inline">
@@ -461,11 +462,11 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
             </span>
           </button>
           <div className="h-5 w-px bg-border/50" />
-          <h2 className="text-sm font-bold text-foreground truncate" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-sm font-bold text-foreground truncate">
             {selectedCompTitle}
           </h2>
           {selectedCompId && currentRound && (
-            <span className="text-[12px] font-medium text-primary border-b-2 border-primary pb-0.5 shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[12px] font-medium text-primary border-b-2 border-primary pb-0.5 shrink-0">
               {currentRound.name}: {roundMode === "decision" ? "Screening" : roundMode === "scoring" ? "Scoring" : "Tagging"}
             </span>
           )}
@@ -498,7 +499,6 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                   ? "bg-primary/15 text-primary border-primary/50 shadow-[0_0_8px_hsl(var(--primary)/0.2)]"
                   : "text-primary hover:text-primary/80 hover:bg-primary/10 border-primary/30 hover:border-primary/50"
               }`}
-              style={{ fontFamily: "var(--font-heading)" }}
               aria-label={props.isCurrentEntryBookmarked ? "Remove bookmark" : "Bookmark current entry"}
             >
               {props.isCurrentEntryBookmarked
@@ -530,15 +530,16 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
             // 5) Round already finalized
             if (roundCompleted) {
               return (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   disabled
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-emerald-500 bg-emerald-500/10 border border-emerald-500/30 opacity-70 cursor-default"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="h-8 gap-1.5 text-xs text-emerald-500 bg-emerald-500/10 border-emerald-500/30"
                   aria-label="Round Completed"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Completed</span>
-                </button>
+                </Button>
               );
             }
 
@@ -547,45 +548,48 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
             // (setCompleteRoundConfirm) — never call handleCompleteRound directly.
             if (allJudged) {
               return (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => selectedRound && setCompleteRoundConfirm(selectedRound)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-emerald-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-all border border-emerald-500/30 hover:border-emerald-500/50 animate-pulse"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="h-8 gap-1.5 text-xs text-emerald-500 hover:text-emerald-400 hover:bg-emerald-500/10 border-emerald-500/30 hover:border-emerald-500/50 animate-pulse"
                   aria-label="Complete Round"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Complete Round</span>
-                </button>
+                </Button>
               );
             }
 
             // 1) Fresh start — no session yet
             if (!props.judgingStarted) {
               return (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => selectedRound && handleStartJudging(selectedRound)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-primary hover:text-primary/80 hover:bg-primary/10 transition-all border border-primary/30 hover:border-primary/50"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="h-8 gap-1.5 text-xs text-primary hover:text-primary/80 hover:bg-primary/10 border-primary/30 hover:border-primary/50"
                   aria-label="Begin Judging"
                 >
                   <Play className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Begin Judging</span>
-                </button>
+                </Button>
               );
             }
 
             // 2) Paused mid-round → Resume
             if (isPaused && props.onResumeSession) {
               return (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={async () => { await props.onResumeSession?.(); }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-primary hover:text-primary/80 hover:bg-primary/10 transition-all border border-primary/30 hover:border-primary/50"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="h-8 gap-1.5 text-xs text-primary hover:text-primary/80 hover:bg-primary/10 border-primary/30 hover:border-primary/50"
                   aria-label="Resume Judging"
                 >
                   <Play className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Resume Judging</span>
-                </button>
+                </Button>
               );
             }
 
@@ -599,21 +603,21 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                   {blockedHint && (
                     <span
                       className="hidden md:inline text-[10px] text-amber-500/80"
-                      style={{ fontFamily: "var(--font-heading)" }}
                       title="Resolve all 'Needs Review' photos to complete the round"
                     >
                       {blockedHint}
                     </span>
                   )}
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={async () => { await props.onPauseSession?.(); }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-amber-500 hover:text-amber-400 hover:bg-amber-500/10 transition-all border border-amber-500/30 hover:border-amber-500/50"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="h-8 gap-1.5 text-xs text-amber-500 hover:text-amber-400 hover:bg-amber-500/10 border-amber-500/30 hover:border-amber-500/50"
                     aria-label="Pause Judging"
                   >
                     <PauseCircle className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">Pause</span>
-                  </button>
+                  </Button>
                 </div>
               );
             }
@@ -637,7 +641,6 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                 }
               }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-muted-foreground/70 hover:text-foreground hover:bg-muted/10 transition-all border border-transparent hover:border-border"
-              style={{ fontFamily: "var(--font-heading)" }}
               aria-label="Need Help?"
             >
               <HelpCircle className="h-3.5 w-3.5" />
@@ -671,8 +674,8 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
           <div className="h-6 w-px bg-border" />
           <div className="flex items-center gap-2.5">
             <div className="text-right">
-              <span className="text-[9px] text-muted-foreground/50 block leading-none" style={{ fontFamily: "var(--font-heading)" }}>Active Judge</span>
-              <span className="text-[11px] font-semibold text-foreground leading-none mt-0.5 block" style={{ fontFamily: "var(--font-heading)" }}>{judgeName || "Judge"}</span>
+              <span className="text-[11px] text-muted-foreground/50 block leading-none">Active Judge</span>
+              <span className="text-[11px] font-semibold text-foreground leading-none mt-0.5 block">{judgeName || "Judge"}</span>
             </div>
             {judgeAvatarUrl ? (
               <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={judgeAvatarUrl} alt={judgeName || "Judge avatar"} className="w-8 h-8 rounded-full object-cover border border-border" />
@@ -761,7 +764,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                   const isJudgingPhase = comp?.phase === "judging";
                   if (isJudgingPhase) return null;
                   return (
-                    <div className="w-full text-center text-[11px] text-muted-foreground/60 py-3 rounded-xl border border-dashed border-border" style={{ fontFamily: "var(--font-heading)" }}>
+                    <div className="w-full text-center text-[11px] text-muted-foreground/60 py-3 rounded-xl border border-dashed border-border">
                       {comp?.phase === "voting" ? "⏳ Voting in progress — judging starts after" :
                        comp?.phase === "submission_open" ? "📥 Submissions open — view only" : "Judging not available"}
                     </div>
@@ -770,18 +773,15 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
 
                 {selectedCompId && currentRound && (
                   <div className="flex gap-1.5">
-                    <button onClick={handleExportCSV}
+                    <Button variant="outline" size="sm" onClick={handleExportCSV}
                       aria-label="Export CSV"
-                      className="flex-1 flex items-center justify-center gap-1 text-[9px] px-2 py-1.5 rounded-lg border border-border text-muted-foreground/60 hover:text-foreground hover:bg-muted/10 transition-all"
-                      style={{ fontFamily: "var(--font-heading)" }}>
+                      className="h-8 flex-1 gap-1 px-2 text-xs text-muted-foreground">
                       <Download className="h-3 w-3" /> Export
-                    </button>
+                    </Button>
                     <button onClick={() => { setBulkMode(!bulkMode); setBulkSelected(new Set()); }}
                       aria-label="Toggle bulk mode"
-                      className={`flex-1 flex items-center justify-center gap-1 text-[9px] px-2 py-1.5 rounded-lg border transition-all ${
-                        bulkMode ? "border-primary/50 bg-primary/10 text-primary" : "border-border text-muted-foreground/60 hover:text-foreground hover:bg-muted/10"
-                      }`}
-                      style={{ fontFamily: "var(--font-heading)" }}>
+                      aria-pressed={bulkMode}
+                      className={cn(chipCls(bulkMode), "h-8 flex-1 justify-center")}>
                       <CheckSquare className="h-3 w-3" /> Bulk
                     </button>
                   </div>
@@ -790,8 +790,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                 {isAdmin && selectedCompId && currentRound && currentRound.status === "pending" && (
                   <button onClick={() => handleActivateRound(currentRound.id)}
                     aria-label="Activate round"
-                    className="w-full flex items-center justify-center gap-1.5 text-[9px] px-3 py-1.5 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/90 transition-all"
-                    style={{ fontFamily: "var(--font-heading)" }}>
+                    className="w-full flex items-center justify-center gap-1.5 text-[11px] px-3 py-1.5 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/90 transition-all">
                     <Zap className="h-3 w-3" /> Activate Round
                   </button>
                 )}
@@ -799,8 +798,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                 <div className="space-y-1 pt-1">
                   <button onClick={openGuide}
                     aria-label="Judge Guide"
-                    className="w-full text-left px-2 py-1.5 text-[12px] flex items-center gap-2.5 text-muted-foreground/60 hover:text-foreground transition-colors rounded-md hover:bg-muted/10"
-                    style={{ fontFamily: "var(--font-heading)" }}>
+                    className="w-full text-left px-2 py-1.5 text-[12px] flex items-center gap-2.5 text-muted-foreground/60 hover:text-foreground transition-colors rounded-md hover:bg-muted/10">
                     <BookOpen className="w-4 h-4" />
                     {t("jg.judgeGuide")}
                   </button>
@@ -816,8 +814,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                       }
                     }}
                     aria-label="Support"
-                    className="w-full text-left px-2 py-1.5 text-[12px] flex items-center gap-2.5 text-muted-foreground/60 hover:text-foreground transition-colors rounded-md hover:bg-muted/10"
-                    style={{ fontFamily: "var(--font-heading)" }}>
+                    className="w-full text-left px-2 py-1.5 text-[12px] flex items-center gap-2.5 text-muted-foreground/60 hover:text-foreground transition-colors rounded-md hover:bg-muted/10">
                     <HelpCircle className="w-4 h-4" />
                     {t("jg.support")}
                   </button>
@@ -831,8 +828,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                       }
                     }}
                     aria-label="Logout"
-                    className="w-full text-left px-2 py-1.5 text-[12px] flex items-center gap-2.5 text-muted-foreground/60 hover:text-foreground transition-colors rounded-md hover:bg-muted/10"
-                    style={{ fontFamily: "var(--font-heading)" }}>
+                    className="w-full text-left px-2 py-1.5 text-[12px] flex items-center gap-2.5 text-muted-foreground/60 hover:text-foreground transition-colors rounded-md hover:bg-muted/10">
                     <LogOut className="w-4 h-4" />
                     {t("menu.logout")}
                   </button>
@@ -971,7 +967,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                 <div ref={gridScrollRef} className="flex-1 overflow-y-auto px-6 pt-6 pb-24" style={{ scrollbarGutter: "stable" }}>
                   {/* Competition title + view toggle */}
                   <div className="flex items-center justify-between mb-1">
-                    <h1 className="text-2xl font-bold text-foreground" style={{ fontFamily: "var(--font-display)" }}>
+                    <h1 className="text-2xl font-bold text-foreground">
                       {selectedCompTitle}
                     </h1>
                     <div className="flex items-center gap-1 bg-muted/20 rounded-lg p-0.5">
@@ -991,7 +987,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                       </button>
                     </div>
                   </div>
-                  <p className="text-[13px] text-muted-foreground/60 mb-5" style={{ fontFamily: "var(--font-heading)" }}>
+                  <p className="text-[13px] text-muted-foreground/60 mb-5">
                     Filtering by: <span className="text-primary font-medium">
                       {sidebarView === "round" ? "All Photos" : sidebarView === "rejected" ? "Rejected" : sidebarView === "accepted" ? (props.roundNumber === 2 ? "Accepted in Round 2" : props.roundNumber === 3 ? "Accepted in Round 3" : "Passed Round 1") : sidebarView === "shortlisted" ? (props.roundNumber === 2 ? "Qualified for R3" : props.roundNumber === 3 ? "Shortlisted for Final" : "Shortlisted") : sidebarView === "needs_review" ? "Needs Review" : sidebarView === "completed" ? "Reviewed by You" : sidebarView.startsWith("shortlisted_tag_") ? availableTags.find(t => `shortlisted_tag_${t.id}` === sidebarView)?.label || "Tagged" : "All Photos"}
                     </span>{" · "}<span className="text-muted-foreground/40">{filteredPhotos.length} images</span>
@@ -1002,10 +998,10 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                     <div className="mb-4 px-4 py-3 rounded-xl border border-primary/30 bg-primary/5 flex items-center gap-3">
                       <AlertCircle className="h-4 w-4 text-primary shrink-0" />
                       <div>
-                        <p className="text-[12px] font-bold text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                        <p className="text-[12px] font-bold text-foreground">
                           {selectedComp?.phase === "voting" ? "Voting in Progress — View Only" : "Submissions Open — View Only"}
                         </p>
-                        <p className="text-[10px] text-muted-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>
+                        <p className="text-[10px] text-muted-foreground/60">
                           {t("jg.previewOnly")}
                         </p>
                       </div>
@@ -1031,8 +1027,8 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                     <div className="flex items-center justify-center h-full min-h-[300px]">
                       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center">
                         <Camera className="h-12 w-12 text-muted-foreground/10 mx-auto mb-4" />
-                        <p className="text-sm text-muted-foreground/40 mb-1" style={{ fontFamily: "var(--font-display)" }}>No images in this filter</p>
-                        <p className="text-[11px] text-muted-foreground/25" style={{ fontFamily: "var(--font-heading)" }}>
+                        <p className="text-sm text-muted-foreground/40 mb-1">No images in this filter</p>
+                        <p className="text-[11px] text-muted-foreground/25">
                           {sidebarView === "rejected" ? "No entries in this bucket yet" :
                            sidebarView === "accepted" ? (props.roundNumber === 2 ? "No entries accepted in Round 2 yet" : props.roundNumber === 3 ? "No entries accepted in Round 3 yet" : "No entries have passed Round 1 yet") :
                            sidebarView === "shortlisted" ? "No entries in this bucket yet" :
@@ -1041,7 +1037,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                            "Try selecting a different filter"}
                         </p>
                         {sidebarView !== "round" && (
-                          <button onClick={() => setSidebarView("round")} aria-label="Show all photos" className="mt-2 text-[10px] text-primary hover:text-primary/80" style={{ fontFamily: "var(--font-heading)" }}>
+                          <button onClick={() => setSidebarView("round")} aria-label="Show all photos" className="mt-2 text-[10px] text-primary hover:text-primary/80">
                             ← Show all
                           </button>
                         )}
@@ -1105,8 +1101,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                             onClick={handleLoadMore}
                             disabled={loadingMore}
                             aria-label="Load more entries"
-                            className="flex items-center gap-2 px-6 py-2.5 text-[10px] font-semibold tracking-wider uppercase rounded-lg border border-border bg-muted/10 hover:bg-muted/20 text-muted-foreground transition-all disabled:opacity-40"
-                            style={{ fontFamily: "var(--font-heading)" }}
+                            className="flex items-center gap-2 px-6 py-2.5 text-[10px] font-semibold rounded-lg border border-border bg-muted/10 hover:bg-muted/20 text-muted-foreground transition-all disabled:opacity-40"
                           >
                             {loadingMore ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…</> : <><ChevronDown className="h-3.5 w-3.5" /> Load More</>}
                           </motion.button>
@@ -1125,23 +1120,23 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                 <div className="p-5 space-y-6">
                   {/* Current Round Mode (read-only display) */}
                   <div>
-                    <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+                    <h4 className="text-[10px] font-bold text-muted-foreground/60 mb-3">
                       {t("jg.activeMode")}
                     </h4>
                     <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-primary/40 bg-primary/5">
                       <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      <span className="text-[13px] font-semibold text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-[13px] font-semibold text-foreground">
                         {roundMode === "scoring" ? "Tag + Score (10 SOW criteria)" : "Tag-Only Decision"}
                       </span>
                     </div>
-                    <p className="text-[9px] text-muted-foreground/40 mt-1.5 px-1" style={{ fontFamily: "var(--font-heading)" }}>
+                    <p className="text-[11px] text-muted-foreground/40 mt-1.5 px-1">
                       {t("jg.modeByRound")}
                     </p>
                   </div>
 
                   {/* Quick Stats */}
                   <div>
-                    <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+                    <h4 className="text-[10px] font-bold text-muted-foreground/60 mb-3">
                       {t("jg.sessionProgress")}
                     </h4>
                     <div className="space-y-2">
@@ -1151,8 +1146,8 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                         { label: "Remaining", value: Math.max(0, totalEntries - markedEntries), color: "text-muted-foreground" },
                       ].map(s => (
                         <div key={s.label} className="flex items-center justify-between px-3 py-2 rounded-lg border border-border/50 bg-muted/5">
-                          <span className="text-[11px] text-muted-foreground/70" style={{ fontFamily: "var(--font-heading)" }}>{s.label}</span>
-                          <span className={`text-[14px] font-bold tabular-nums ${s.color}`} style={{ fontFamily: "var(--font-display)" }}>{s.value}</span>
+                          <span className="text-[11px] text-muted-foreground/70">{s.label}</span>
+                          <span className={`text-[14px] font-bold tabular-nums ${s.color}`}>{s.value}</span>
                         </div>
                       ))}
                     </div>
@@ -1162,7 +1157,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                           <div className="h-full rounded-full bg-primary transition-all duration-500"
                             style={{ width: `${Math.round((markedEntries / totalEntries) * 100)}%` }} />
                         </div>
-                        <span className="text-[9px] text-muted-foreground/40 mt-1 block text-right" style={{ fontFamily: "var(--font-heading)" }}>
+                        <span className="text-[11px] text-muted-foreground/40 mt-1 block text-right">
                           {Math.round((markedEntries / totalEntries) * 100)}% complete
                         </span>
                       </div>
@@ -1172,7 +1167,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                   {/* Available Tags — hidden in R1 per SOW. Click a tag to filter the grid to photos YOU tagged with it. */}
                   {availableTags.length > 0 && (props.roundNumber ?? 1) > 1 && (
                     <div>
-                      <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+                      <h4 className="text-[10px] font-bold text-muted-foreground/60 mb-3">
                         {t("jg.qualityTags")}
                       </h4>
                       <div className="space-y-1">
@@ -1186,12 +1181,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                               type="button"
                               onClick={() => setSidebarView(isActive ? "round" : filterKey)}
                               title={isActive ? "Clear filter" : `Show photos you tagged with "${tag.label}"`}
-                              className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-[11px] transition-colors text-left ${
-                                isActive
-                                  ? "bg-primary/15 text-primary border border-primary/30"
-                                  : "text-muted-foreground/70 border border-transparent hover:bg-muted/10 hover:text-foreground"
-                              }`}
-                              style={{ fontFamily: "var(--font-heading)" }}
+                              className={cn(chipCls(isActive), "w-full gap-2 text-left", !isActive && "border-transparent")}
                             >
                               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: tag.color }} />
                               <span className="truncate flex-1">{tag.label}</span>
@@ -1206,8 +1196,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                         <button
                           type="button"
                           onClick={() => setSidebarView("round")}
-                          className="mt-2 w-full text-[9px] tracking-[0.15em] uppercase text-muted-foreground/60 hover:text-primary transition-colors text-center py-1"
-                          style={{ fontFamily: "var(--font-heading)" }}
+                          className="mt-2 w-full text-[11px] text-muted-foreground/60 hover:text-primary transition-colors text-center py-1"
                         >
                           ✕ Clear tag filter
                         </button>
@@ -1219,7 +1208,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                 {/* Footer spacer — preserves the sidebar's bottom border/padding rhythm
                     after the redundant "Show All Photos" button was removed. */}
                 <div className="mt-auto border-t border-border/40 px-4 py-4">
-                  <p className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground/30 text-center" style={{ fontFamily: "var(--font-heading)" }}>
+                  <p className="text-[11px] text-muted-foreground/30 text-center">
                     50mm Retina · Judge Panel
                   </p>
                 </div>
