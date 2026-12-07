@@ -40,7 +40,7 @@ export const ANSWERS: Answer[] = [
     slug: "is-50mm-retina-world-an-indian-app",
     question: "Is 50mm Retina World an Indian app?",
     answer: [
-      "Yes. 50mm Retina World is made in India. It is an initiative of Payeliana, founded and led by Neil Basu, and is based in Kolkata, India.",
+      "Yes. 50mm Retina World is a made-in-India social media app for photographers, for the world. It is an initiative of Payeliana, founded and led by Neil Basu, and is based in Kolkata, India.",
       "It is India's curated photography social network and messaging app, for the world: photographers anywhere in the world can join free, on the web, on Android and on iPhone (iOS).",
     ],
     links: [["Competitions", "/competitions"], ["Journal", "/journal"]],
@@ -80,6 +80,15 @@ export const ANSWERS: Answer[] = [
       "It is India's curated photography social network and messaging app, for the world: photographers anywhere can join free, on the web, on Android and on iPhone (iOS).",
     ],
     links: [["Create a free account", "/signup"], ["Journal", "/journal"]],
+  },
+  {
+    slug: "instagram-alternative-for-photographers",
+    question: "Is 50mm Retina World an Instagram alternative for photographers?",
+    answer: [
+      "Yes. 50mm Retina World is a Made-in-India social network built only for photography, a focused alternative to general apps like Instagram. Members share photographs in a social feed, follow and message each other, enter juried competitions with cash prizes and certificates, and take photography courses. Photographers who know 500px or Flickr will find the same focus on the photograph, with competitions, courses and messaging in one app.",
+      "Every photograph belongs to the photographer who posted it, and photos are never used to train AI. Joining is free for photographers aged 18 or over, anywhere in the world, on the web, on Android and on iPhone (iOS).",
+    ],
+    links: [["Create a free account", "/signup"], ["Competitions", "/competitions"]],
   },
   {
     slug: "is-it-free-to-join",
@@ -158,6 +167,14 @@ export const ANSWERS: Answer[] = [
     links: [["Competitions", "/competitions"]],
   },
   {
+    slug: "earn-money-from-photography",
+    question: "Can I earn money from photography on 50mm Retina World?",
+    answer: [
+      "Yes, in two ways. Competition winners receive cash prizes and certificates; the prizes for each competition are listed on its page, and most competitions are free to enter. With Vote & Earn, members are rewarded for every vote they cast in competitions, credited instantly to their 50mm wallet.",
+    ],
+    links: [["Competitions", "/competitions"], ["Winners", "/winners"]],
+  },
+  {
     slug: "apps",
     question: "Is there a 50mm Retina World app?",
     answer: [
@@ -196,6 +213,45 @@ export const ANSWERS: Answer[] = [
 export const ANSWERS_TITLE = "Questions & answers";
 export const ANSWERS_INTRO =
   "Straight answers about 50mm Retina World: joining, competitions, prizes, judging, certificates, courses, Vote & Earn and the apps.";
+
+/** The /help list, grouped by topic (Owner 2026-12-07). Every answer sits in exactly one group (test). */
+export const ANSWER_GROUPS: Array<{ title: string; slugs: string[] }> = [
+  {
+    title: "About the app",
+    slugs: [
+      "what-is-50mm-retina-world", "is-50mm-retina-world-an-indian-app", "indian-app-for-photographers",
+      "is-50mm-retina-world-a-swadeshi-app", "instagram-alternative-for-photographers", "indian-chat-app-for-photographers",
+      "apps", "languages", "is-it-free-to-join", "contact",
+    ],
+  },
+  {
+    title: "Competitions",
+    slugs: [
+      "how-to-enter-a-photography-competition", "are-competitions-free", "what-do-winners-receive",
+      "are-ai-generated-images-allowed", "who-judges-the-competitions", "how-to-verify-a-certificate",
+    ],
+  },
+  { title: "Courses", slugs: ["photography-courses"] },
+  { title: "Earning", slugs: ["earn-money-from-photography", "vote-and-earn"] },
+  { title: "Your photos and portfolio", slugs: ["free-photography-portfolio", "who-owns-the-photos"] },
+];
+
+/**
+ * Search titles for the two page kinds that exist in hundreds (Owner 2026-12-07, approved keyword plan): every
+ * member profile is a photography portfolio; every competition is an online photography competition of its year.
+ * Used by the robots' head (seo-route-metadata) AND the app's own head, so both always say the same.
+ */
+export function portfolioTitle(name: string, handle?: string | null): string {
+  return handle ? `${name} (@${handle}) — Photography Portfolio` : `${name} — Photography Portfolio`;
+}
+export function portfolioDescription(name: string): string {
+  return `Photography portfolio of ${name} on 50mm Retina World.`;
+}
+/** `when` = the competition's end (or start) date, ISO; its year goes in the title. No date → this year. */
+export function competitionTitle(title: string, when?: string | null): string {
+  const year = when && /^\d{4}/.test(when) ? when.slice(0, 4) : String(new Date().getFullYear());
+  return `${title} — Online Photography Competition ${year}`;
+}
 
 export function answerBySlug(slug: string): Answer | undefined {
   return ANSWERS.find((a) => a.slug === slug);

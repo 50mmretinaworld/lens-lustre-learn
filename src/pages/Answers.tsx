@@ -6,11 +6,11 @@
  */
 import { Link, useParams } from "react-router-dom";
 import PageSEO from "@/components/PageSEO";
-import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, faqJsonLd, type Answer } from "@/lib/answers/answers";
+import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, ANSWER_GROUPS, answerBySlug, faqJsonLd, type Answer } from "@/lib/answers/answers";
 import { SITE_ORIGIN } from "@/lib/env";
 import NotFound from "@/pages/NotFound";
 
-function AnswerBlock({ a, headingLevel }: { a: Answer; headingLevel: "h1" | "h2" }) {
+function AnswerBlock({ a, headingLevel }: { a: Answer; headingLevel: "h1" | "h3" }) {
   const H = headingLevel;
   return (
     <article id={a.slug} className="scroll-mt-20">
@@ -18,7 +18,7 @@ function AnswerBlock({ a, headingLevel }: { a: Answer; headingLevel: "h1" | "h2"
         className={headingLevel === "h1" ? "text-2xl md:text-5xl font-light tracking-tight mb-4" : "text-lg md:text-2xl font-light mb-2"}
         style={{ fontFamily: "var(--font-display)" }}
       >
-        {headingLevel === "h2" ? <Link to={`/help/${a.slug}`} className="hover:text-primary transition-colors">{a.question}</Link> : a.question}
+        {headingLevel === "h3" ? <Link to={`/help/${a.slug}`} className="hover:text-primary transition-colors">{a.question}</Link> : a.question}
       </H>
       {a.answer.map((p, i) => (
         <p key={i} className="text-sm text-muted-foreground leading-relaxed mb-2" style={{ fontFamily: "var(--font-body)" }}>{p}</p>
@@ -70,8 +70,17 @@ export default function Answers() {
           <>
             <h1 className="text-2xl md:text-6xl font-light tracking-tight mb-3 md:mb-6" style={{ fontFamily: "var(--font-display)" }}>{ANSWERS_TITLE}</h1>
             <p className="text-xs md:text-sm text-muted-foreground max-w-lg leading-relaxed mb-8 md:mb-12" style={{ fontFamily: "var(--font-body)" }}>{ANSWERS_INTRO}</p>
-            <div className="space-y-8">
-              {ANSWERS.map((a) => <AnswerBlock key={a.slug} a={a} headingLevel="h2" />)}
+            <div className="space-y-12">
+              {ANSWER_GROUPS.map((g) => (
+                <section key={g.title}>
+                  <h2 className="text-[10px] tracking-[0.3em] uppercase text-primary mb-5" style={{ fontFamily: "var(--font-heading)" }}>{g.title}</h2>
+                  <div className="space-y-8">
+                    {g.slugs.map((s) => answerBySlug(s)).filter((a): a is Answer => !!a).map((a) => (
+                      <AnswerBlock key={a.slug} a={a} headingLevel="h3" />
+                    ))}
+                  </div>
+                </section>
+              ))}
             </div>
           </>
         )}

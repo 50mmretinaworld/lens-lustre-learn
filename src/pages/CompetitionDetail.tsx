@@ -11,6 +11,7 @@ import InfiniteScrollSentinel from "@/components/InfiniteScrollSentinel";
 
 import { motion } from "framer-motion";
 import PageSEO from "@/components/PageSEO";
+import { competitionTitle } from "@/lib/answers/answers";
 import CoverImage from "@/components/CoverImage";
 import { useState, useMemo, useCallback, useEffect } from "react";
 
@@ -191,7 +192,7 @@ const CompetitionDetail = () => {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <PageSEO
-        title={competition.title}
+        title={competitionTitle(competition.title, competition.ends_at)}
         description={competition.description || undefined}
         ogImage={competition.cover_image_url || undefined}
         jsonLd={{
