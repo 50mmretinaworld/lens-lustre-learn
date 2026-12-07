@@ -253,6 +253,11 @@ export function competitionTitle(title: string, when?: string | null): string {
   return `${title} — Online Photography Competition ${year}`;
 }
 
+/** Admin → SEO page titles may say {year}; it becomes this year, in the robots' head and the app's (Owner 2026-12-07). */
+export function fillYear(s: string): string {
+  return s.replace(/\{year\}/g, String(new Date().getFullYear()));
+}
+
 export function answerBySlug(slug: string): Answer | undefined {
   return ANSWERS.find((a) => a.slug === slug);
 }

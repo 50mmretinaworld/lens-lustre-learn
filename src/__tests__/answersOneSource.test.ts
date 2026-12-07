@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ANSWERS, ANSWER_GROUPS, OFFICIAL_PROFILES, POSITIONING, competitionTitle, faqJsonLd, portfolioDescription, portfolioTitle, withOfficialProfiles } from "@/lib/answers/answers";
+import { ANSWERS, ANSWER_GROUPS, OFFICIAL_PROFILES, POSITIONING, competitionTitle, faqJsonLd, fillYear, portfolioDescription, portfolioTitle, withOfficialProfiles } from "@/lib/answers/answers";
 import { ANSWERS as DENO_ANSWERS } from "../../supabase/functions/_shared/answers";
 import { answersBody } from "../../supabase/functions/seo-route-metadata/readable";
 
@@ -102,6 +102,10 @@ describe("answers — one source", () => {
     expect(edge).toMatch(/competitionTitle\(data\.title/);
     expect(readFileSync(join(ROOT, "src/pages/PublicProfile.tsx"), "utf8")).toMatch(/title=\{portfolioTitle\(/);
     expect(readFileSync(join(ROOT, "src/pages/CompetitionDetail.tsx"), "utf8")).toMatch(/title=\{competitionTitle\(/);
+    // Admin → SEO titles may say {year}: both heads fill it.
+    expect(fillYear("Competitions {year} — {year}")).toBe(`Competitions ${new Date().getFullYear()} — ${new Date().getFullYear()}`);
+    expect(edge).toMatch(/meta\.title = fillYear\(override\.title\)/);
+    expect(readFileSync(join(ROOT, "src/hooks/core/useSEO.ts"), "utf8")).toMatch(/base\.title = fillYear\(pageOverride\.title\)/);
   });
 
   it("/help is a reserved first segment, so no member handle can shadow it", () => {

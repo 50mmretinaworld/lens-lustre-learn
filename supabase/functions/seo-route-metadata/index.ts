@@ -17,7 +17,7 @@ import { isPostHandle, postPath } from "../_shared/postPath.ts"; // A3: one post
 import { answersBody, captionTags, listBody, pageBody, postBody, snippet } from "./readable.ts"; // B: readable pages
 import { hashtagKey, hashtagPattern } from "../_shared/hashtagRule.ts"; // H1: one hashtag rule
 import { authorCard, moderatedIds as sharedModeratedIds } from "../_shared/moderated.ts"; // B: one "not offered to search" rule
-import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, competitionTitle, faqJsonLd, portfolioDescription, portfolioTitle, withOfficialProfiles } from "../_shared/answers.ts"; // AEO: one answer list + official pages
+import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, competitionTitle, faqJsonLd, fillYear, portfolioDescription, portfolioTitle, withOfficialProfiles } from "../_shared/answers.ts"; // AEO: one answer list + official pages
 import { isAppPage, isAppRoute } from "../_shared/appRoutes.ts"; // S2: the one list of real addresses
 import { STATIC_PAGES, hideThinProfiles, profileIsThin } from "../_shared/staticPages.ts"; // S6: own title per page; S7: thin member page + admin switch
 const SITE_URL = () => canonicalOrigin();
@@ -743,8 +743,8 @@ async function resolve(path: string): Promise<Metadata> {
   // Admin-saved override titles in seo_pages are already final — do NOT re-apply title_template.
   const override = pages.find((p: any) => p.path === path);
   if (override) {
-    if (override.title) meta.title = override.title;
-    if (override.description) meta.description = clampDesc(override.description);
+    if (override.title) meta.title = fillYear(override.title);
+    if (override.description) meta.description = clampDesc(fillYear(override.description));
     if (override.og_image) meta.ogImage = override.og_image;
     if (override.noindex) meta.noindex = true;
     meta.source = "seo_pages-override";

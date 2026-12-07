@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { SITE_ORIGIN } from "@/lib/env";
+import { fillYear } from "@/lib/answers/answers";
 
 interface PageSEO {
   path: string;
@@ -85,8 +86,8 @@ export function useSEO(pageTitle?: string) {
     };
 
     if (pageOverride) {
-      if (pageOverride.title) base.title = pageOverride.title;
-      if (pageOverride.description) base.description = pageOverride.description;
+      if (pageOverride.title) base.title = fillYear(pageOverride.title);
+      if (pageOverride.description) base.description = fillYear(pageOverride.description);
       if (pageOverride.og_image) base.ogImage = pageOverride.og_image;
       if (pageOverride.noindex) base.noindex = true;
     }
