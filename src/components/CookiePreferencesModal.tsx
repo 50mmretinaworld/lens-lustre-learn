@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Shield, BarChart3, Lock } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface Props {
   open: boolean;
@@ -82,7 +84,7 @@ const CookiePreferencesModal = ({ open, onOpenChange }: Props) => {
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-foreground">{cat.label}</span>
                       {cat.locked && (
-                        <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-primary/10 text-primary">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-primary/10 text-primary">
                           Always On
                         </span>
                       )}
@@ -107,7 +109,7 @@ const CookiePreferencesModal = ({ open, onOpenChange }: Props) => {
           <DialogFooter className="mt-6 flex-col sm:flex-row gap-2.5">
             <button
               onClick={() => onOpenChange(false)}
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium hover:bg-muted/30 active:scale-[0.98] transition-all"
+              className={cn(buttonVariants({ variant: "outline" }), "h-auto rounded-xl px-5 py-2.5 active:scale-[0.98]")}
             >
               Cancel
             </button>

@@ -31,7 +31,7 @@ const AppVersionLabel = () => {
 
   return (
     <span
-      className="flex-1 px-4 text-[9px] tracking-[0.1em] uppercase text-muted-foreground"
+      className="flex-1 px-4 text-[11px] text-muted-foreground"
       style={headingFont}
     >
       {label}

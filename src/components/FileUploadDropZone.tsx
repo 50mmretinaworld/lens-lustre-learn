@@ -8,6 +8,8 @@ import { GpsPrivacyError, guardOriginalUpload } from "@/lib/gpsGuard";
 import { uploadImage } from "@/lib/imageUpload";
 import { storageSafeExtension } from "@/lib/storageSafeName";
 import { storageList, storageGetPublicUrl } from "@/lib/storageUpload";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export interface UploadedFile {
   url: string;
@@ -186,7 +188,7 @@ const FileUploadDropZone = ({
     <div className="space-y-2">
       {/* Drop zone */}
       <div
-        className={`border-2 border-dashed rounded-sm transition-colors ${
+        className={`border-2 border-dashed rounded-md transition-colors ${
           isDragOver ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
         } ${compact ? "p-3" : "p-6"}`}
         onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
@@ -202,10 +204,10 @@ const FileUploadDropZone = ({
           <div className={`flex ${compact ? "flex-row items-center gap-3" : "flex-col items-center gap-3"}`}>
             <Upload className={`${compact ? "h-4 w-4" : "h-6 w-6"} text-muted-foreground`} />
             <div className={`${compact ? "" : "text-center"}`}>
-              <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <p className="text-[10px] text-muted-foreground">
                 {label || `Drop ${typeLabels.join(", ")} here`}
               </p>
-              <p className="text-[9px] text-muted-foreground/60 mt-0.5">
+              <p className="text-[11px] text-muted-foreground/60 mt-0.5">
                 Max {Math.round(maxSize / 1024 / 1024)}MB
               </p>
             </div>
@@ -213,8 +215,7 @@ const FileUploadDropZone = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.1em] uppercase px-3 py-1.5 border border-border hover:border-primary text-muted-foreground hover:text-primary transition-colors rounded-sm"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 gap-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary")}
               >
                 <Upload className="h-3 w-3" /> Browse Device
               </button>
@@ -222,8 +223,7 @@ const FileUploadDropZone = ({
                 <button
                   type="button"
                   onClick={handleGalleryOpen}
-                  className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.1em] uppercase px-3 py-1.5 border border-border hover:border-primary text-muted-foreground hover:text-primary transition-colors rounded-sm"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 gap-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary")}
                 >
                   <FolderOpen className="h-3 w-3" /> Gallery
                 </button>
@@ -243,14 +243,14 @@ const FileUploadDropZone = ({
 
       {/* Gallery panel */}
       {showGalleryPanel && (
-        <div className="border border-border rounded-sm bg-card p-3">
+        <div className="border border-border rounded-md bg-card p-3">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-[10px] text-muted-foreground">
               File Gallery
             </p>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => fileInputRef.current?.click()}
-                className="text-[9px] uppercase tracking-wider text-primary hover:underline flex items-center gap-1">
+                className="text-[11px] text-primary hover:underline flex items-center gap-1">
                 <Upload className="h-3 w-3" /> Upload New
               </button>
               <button type="button" onClick={() => setShowGalleryPanel(false)} className="text-muted-foreground hover:text-foreground">
@@ -276,7 +276,7 @@ const FileUploadDropZone = ({
                     key={f.name}
                     type="button"
                     onClick={() => handleGallerySelect(f)}
-                    className="group relative aspect-square rounded-sm overflow-hidden border border-border hover:border-primary transition-colors flex items-center justify-center bg-muted/30"
+                    className="group relative aspect-square rounded-md overflow-hidden border border-border hover:border-primary transition-colors flex items-center justify-center bg-muted/30"
                     title={f.name}
                   >
                     {isImage ? (
@@ -284,11 +284,11 @@ const FileUploadDropZone = ({
                     ) : (
                       <div className="flex flex-col items-center gap-1 p-1">
                         {getFileIcon(f.name)}
-                        <span className="text-[7px] text-muted-foreground truncate w-full text-center">{f.name.split(".").pop()?.toUpperCase()}</span>
+                        <span className="text-[10px] text-muted-foreground truncate w-full text-center">{f.name.split(".").pop()?.toUpperCase()}</span>
                       </div>
                     )}
                     <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors flex items-center justify-center">
-                      <span className="text-[7px] uppercase tracking-wider text-transparent group-hover:text-primary-foreground bg-primary/80 px-1.5 py-0.5 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="text-[10px] text-transparent group-hover:text-primary-foreground bg-primary/80 px-1.5 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
                         Select
                       </span>
                     </div>

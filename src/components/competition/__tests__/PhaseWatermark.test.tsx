@@ -126,7 +126,7 @@ describe("PhaseWatermark — judging-phase contract", () => {
           class="px-6 py-3 rounded-lg bg-background/10 backdrop-blur-[2px]"
         >
           <span
-            class="text-[24px] md:text-[40px] font-bold uppercase tracking-[0.25em] text-foreground/[0.08] rotate-[-25deg] whitespace-nowrap block"
+            class="text-[24px] md:text-[40px] font-bold text-foreground/[0.08] rotate-[-25deg] whitespace-nowrap block"
             data-surface="cinema"
             style="font-family: var(--font-display); text-shadow: 0 1px 2px rgba(0,0,0,0.1);"
           >

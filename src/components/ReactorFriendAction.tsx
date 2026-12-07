@@ -76,7 +76,7 @@ const ReactorFriendAction = ({ targetUserId }: Props) => {
     setStatus("none");
   };
 
-  const base = "inline-flex items-center gap-1 text-[9px] tracking-wide uppercase font-semibold px-2 py-0.5 rounded-md border transition-colors whitespace-nowrap shrink-0";
+  const base = "inline-flex items-center gap-1 text-[11px]   font-semibold px-2 py-0.5 rounded-md border transition-colors whitespace-nowrap shrink-0";
 
   if (status === "accepted") {
     return (

@@ -54,8 +54,8 @@ const Lightbox = memo(({ images, currentIndex, isOpen, onClose, onPrev, onNext, 
         >
           <div className="absolute top-6 left-6 right-6 z-10 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>{current.category}</span>
-              <span className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{currentIndex + 1} / {images.length}</span>
+              <span className="text-[10px] text-primary">{current.category}</span>
+              <span className="text-xs text-muted-foreground">{currentIndex + 1} / {images.length}</span>
             </div>
             <div className="flex items-center gap-2">
               {imageType !== "competition_entry" && canDownload && (
@@ -96,12 +96,12 @@ const Lightbox = memo(({ images, currentIndex, isOpen, onClose, onPrev, onNext, 
                 src={current.src}
                 alt={`${current.title} — ${current.category}`}
                 wrapperClassName="max-w-full max-h-[65vh]"
-                className="max-w-full max-h-[65vh] object-contain rounded-sm shadow-2xl select-none"
+                className="max-w-full max-h-[65vh] object-contain rounded-md shadow-2xl select-none"
                 {...(imageType === "competition_entry"
                   ? { imgProps: { onContextMenu: (e: React.MouseEvent) => e.preventDefault() } }
                   : {})} />
               <div className="mt-4 text-center">
-                <h3 className="text-2xl md:text-3xl font-light text-foreground" style={{ fontFamily: "var(--font-display)" }}>{current.title}</h3>
+                <h3 className="text-2xl md:text-3xl font-light text-foreground">{current.title}</h3>
               </div>
               {current.id && (
                 <div className="mt-3 w-full max-w-md">

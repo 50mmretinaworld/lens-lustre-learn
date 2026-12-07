@@ -35,6 +35,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { categoryIcon, categoryLabelKey, MIN_POST_CATEGORIES, MAX_POST_CATEGORIES } from "@/lib/categories";
 import { useT } from "@/i18n/I18nContext";
 import { cn } from "@/lib/utils";
+import { chipCls } from "@/components/ui/page-kit";
 
 export interface CategoryChipsProps {
   /** Currently chosen slugs, in the member's own order. */
@@ -126,10 +127,9 @@ export default function CategoryChips({
                 if (next !== value) onChange(next);
               }}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-sm transition-colors",
-                isSelected
-                  ? "border-primary bg-primary text-primary-foreground font-medium"
-                  : "border-border bg-muted/40 text-foreground hover:border-primary/50",
+                chipCls(isSelected),
+                "gap-1.5 px-3 py-2 text-sm",
+                isSelected && "font-medium",
                 isDisabled && "cursor-not-allowed opacity-40 hover:border-border",
               )}
             >

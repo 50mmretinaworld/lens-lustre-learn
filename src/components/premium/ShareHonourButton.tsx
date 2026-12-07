@@ -7,6 +7,8 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import { useVerifiedHonour } from "@/hooks/profile/usePremiumHonour";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const ShareHonourSheet = lazy(() => import("@/components/premium/ShareHonourSheet"));
 
@@ -46,7 +48,7 @@ const ShareHonourButton = ({ userId, name, handle, isOwner, className = "" }: Pr
         data-testid="share-honour"
         // Tick blue tint as inline style: no new CSS in the shared stylesheet (P13 initial budget).
         style={{ borderColor: "rgba(29,155,240,0.4)", background: "rgba(29,155,240,0.1)" }}
-        className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-4 text-[13px] font-semibold text-foreground ${className}`}
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5 px-4 text-[13px] font-semibold text-foreground", className)}
       >
         <VerifiedBadge className="h-4 w-4" aria-hidden />
         {SHARE_HONOUR_TEXT}

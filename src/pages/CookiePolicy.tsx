@@ -62,7 +62,7 @@ const CookiePolicy = () => {
                 <div className="flex items-center gap-3 mb-2">
                   <Shield className="w-4 h-4 text-primary" />
                   <h3 className="text-sm font-semibold text-foreground">Essential Cookies</h3>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-primary/10 text-primary">
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-primary/10 text-primary">
                     Always Active
                   </span>
                 </div>
@@ -78,7 +78,7 @@ const CookiePolicy = () => {
                 <div className="flex items-center gap-3 mb-2">
                   <BarChart3 className="w-4 h-4 text-primary" />
                   <h3 className="text-sm font-semibold text-foreground">Analytics Cookies</h3>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-muted/60 text-muted-foreground">
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-muted/60 text-muted-foreground">
                     Optional
                   </span>
                 </div>

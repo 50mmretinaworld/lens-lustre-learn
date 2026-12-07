@@ -14,7 +14,7 @@ export default function MessagesNavButtonInner() {
     >
       <MessageCircle className="h-6 w-6" />
       {total > 0 && (
-        <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-bold leading-none">
+        <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[11px] font-bold leading-none">
           {total > 99 ? "99+" : total}
         </span>
       )}

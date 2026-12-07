@@ -178,7 +178,7 @@ const GiftCelebrationModal = () => {
           >
             <div className="flex items-center justify-center gap-2 mb-2">
               <Sparkles className="h-4 w-4 text-primary" />
-              <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-primary">
                 🎉 You've received a gift!
               </span>
               <Sparkles className="h-4 w-4 text-primary" />
@@ -186,12 +186,11 @@ const GiftCelebrationModal = () => {
 
             <h2
               className="text-3xl md:text-4xl font-light tracking-tight mb-3"
-              style={{ fontFamily: "var(--font-display)" }}
             >
               <span className="text-primary">{formatUSDFixed(totalAmount)}</span>
             </h2>
 
-            <p className="text-sm text-muted-foreground mb-6" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-sm text-muted-foreground mb-6">
               has been credited to your wallet
             </p>
 
@@ -206,14 +205,14 @@ const GiftCelebrationModal = () => {
                   transition={{ delay: 0.5 + i * 0.1 }}
                 >
                   <div>
-                    <p className="text-xs text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                    <p className="text-xs text-foreground">
                       {g.reason}
                     </p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5" style={{ fontFamily: "var(--font-body)" }}>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
                       {new Date(g.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                     </p>
                   </div>
-                  <span className="text-sm text-primary font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className="text-sm text-primary font-medium">
                     +{formatUSDFixed(Number(g.amount))}
                   </span>
                 </motion.div>
@@ -222,8 +221,7 @@ const GiftCelebrationModal = () => {
 
             <button
               onClick={dismiss}
-              className="inline-flex items-center gap-2 px-8 py-3 bg-primary text-primary-foreground text-xs tracking-[0.2em] uppercase hover:opacity-90 transition-opacity duration-500"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="inline-flex items-center gap-2 px-8 py-3 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500"
             >
               <Gift className="h-3.5 w-3.5" /> Awesome, Thanks!
             </button>

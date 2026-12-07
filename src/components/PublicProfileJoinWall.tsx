@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Camera, UserPlus } from "lucide-react";
 import { motion } from "framer-motion";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const displayFont = { fontFamily: "var(--font-display)" };
@@ -45,7 +47,7 @@ const PublicProfileJoinWall = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 to="/signup"
-                className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-8 py-3 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-300"
+                className="inline-flex items-center gap-2 text-xs px-8 py-3 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-300"
                 style={headingFont}
               >
                 <UserPlus className="h-3.5 w-3.5" />
@@ -53,7 +55,7 @@ const PublicProfileJoinWall = () => {
               </Link>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-8 py-3 border border-border text-foreground hover:border-foreground/40 transition-colors duration-300"
+                className={cn(buttonVariants({ variant: "outline" }), "h-auto gap-2 px-8 py-3 text-xs")}
                 style={headingFont}
               >
                 Log In
@@ -69,7 +71,7 @@ const PublicProfileJoinWall = () => {
           <div className="flex items-center gap-2 min-w-0">
             <Camera className="h-4 w-4 text-primary shrink-0" />
             <span
-              className="text-[10px] sm:text-xs tracking-[0.1em] uppercase text-foreground truncate"
+              className="text-[10px] sm:text-xs text-foreground truncate"
               style={headingFont}
             >
               Join 50mm Retina World
@@ -78,14 +80,14 @@ const PublicProfileJoinWall = () => {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/login"
-              className="text-[10px] tracking-[0.12em] uppercase px-4 py-2 border border-border text-foreground hover:border-foreground/40 transition-colors duration-300"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "px-4 text-xs")}
               style={headingFont}
             >
               Log In
             </Link>
             <Link
               to="/signup"
-              className="text-[10px] tracking-[0.12em] uppercase px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-300"
+              className="text-[10px] px-4 py-2 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-300"
               style={headingFont}
             >
               Sign Up

@@ -29,7 +29,7 @@ import { commentPlaceholderFor } from "@/components/comments/CommentThread";
 import { filterComments, countComments } from "@/lib/commentSearch";
 import { Textarea } from "@/components/ui/textarea";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import WallViewToggle, { type WallView } from "@/components/profile/WallViewToggle";
 import { Calendar } from "@/components/ui/calendar";
 import { PrivacyGapNotice } from "@/components/post/PrivacyGapNotice";
@@ -46,6 +46,7 @@ import { serverJob } from "./serverVideoFixtures";
 import landscapeVideoUrl from "./fixtures/video/landscape-1280x720.webm?url";
 import portraitVideoUrl from "./fixtures/video/portrait-360x640.webm?url";
 import ShareHonourSheet from "@/components/premium/ShareHonourSheet";
+import { cn } from "@/lib/utils";
 
 /**
  * VID-1 upload screen, opened with a real (3 s, synthetic) video already
@@ -262,7 +263,7 @@ function CommentComposerHarness() {
       {/* Pushed down so an upward-opening list has room, and so a list that
           escapes the row shows against plain background. */}
       <div className="h-64" />
-      <p className="px-4 pb-2 text-xs uppercase tracking-widest text-primary">Comment composer</p>
+      <p className="px-4 pb-2 text-xs text-primary">Comment composer</p>
       <div className="flex items-start gap-2 border-t border-border/60 px-3 py-2">
         <div className="mt-1 h-8 w-8 shrink-0 rounded-full bg-muted" />
         <TextComposer value={value} onChange={setValue} onSubmit={() => {}} placeholder="Write a comment..." />
@@ -784,7 +785,7 @@ export const SCENES: Record<string, () => JSX.Element> = {
    */
   "hashtag-list-below-box": () => (
     <div className="min-h-screen bg-background p-4">
-      <p className="mb-2 text-xs uppercase tracking-widest text-primary">Composer caption</p>
+      <p className="mb-2 text-xs text-primary">Composer caption</p>
       <div className="relative">
         {/* aria-label mirrors the product caption box (F-D3-10); a bare
             Textarea here was the axe `label` finding on all 4 hashtag scenes. */}
@@ -851,10 +852,10 @@ export const SCENES: Record<string, () => JSX.Element> = {
           <TextComposer variant="caption" value="reworking this caption #stre" onChange={() => {}} onSubmit={() => {}} ariaLabel="Caption" listPlacement="inline" />
         </div>
         <div className="flex items-center justify-end gap-2">
-          <button className="min-h-11 rounded-md border border-border px-4 text-[11px] uppercase tracking-wider text-muted-foreground">
+          <button className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 px-4 text-xs text-muted-foreground")}>
             Cancel
           </button>
-          <button className="min-h-11 rounded-md bg-primary px-5 text-[11px] font-medium uppercase tracking-wider text-primary-foreground">
+          <button className="min-h-11 rounded-md bg-primary px-5 text-[11px] font-medium text-primary-foreground">
             Save
           </button>
         </div>
@@ -1092,7 +1093,7 @@ export const SCENES: Record<string, () => JSX.Element> = {
    */
   "harness-selftest": () => (
     <div className="min-h-screen bg-background p-5 text-foreground">
-      <p className="mb-3 text-xs uppercase tracking-widest text-primary">Self test</p>
+      <p className="mb-3 text-xs text-primary">Self test</p>
       <h2 className="mb-2 text-xl font-bold">Theme tokens are loading</h2>
       <p className="mb-4 text-sm text-muted-foreground">
         If this block is dark with a blue label, index.css and the design tokens
