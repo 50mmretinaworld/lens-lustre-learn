@@ -87,7 +87,7 @@ export default function AdminVideoConversion() {
   };
 
   const card = "rounded-lg border border-border bg-card p-4";
-  const label = "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
+  const label = "text-[11px] font-semibold   text-muted-foreground";
 
   return (
     <div className="mx-auto max-w-2xl space-y-4" data-testid="video-conversion">
@@ -143,7 +143,7 @@ export default function AdminVideoConversion() {
 
       <details className="group rounded-lg border border-border bg-card px-4">
         {/* The whole row is the tap target (44px), not just the words. */}
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-muted-foreground [&::-webkit-details-marker]:hidden">
           History ({history.length})
           <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>

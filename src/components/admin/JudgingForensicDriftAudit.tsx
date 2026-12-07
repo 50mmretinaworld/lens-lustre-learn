@@ -74,7 +74,6 @@ const JudgingForensicDriftAudit = () => {
       <div className="flex items-center justify-between">
         <h3
           className="text-sm font-semibold text-foreground flex items-center gap-2"
-          style={{ fontFamily: "var(--font-heading)" }}
         >
           <Search className="h-3.5 w-3.5" />
           Judging Forensic Drift (Phase B0 — F1..F5)
@@ -82,16 +81,15 @@ const JudgingForensicDriftAudit = () => {
         <button
           onClick={fetchDrift}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
           {loading ? "Scanning…" : rows === null ? "Run Scan" : "Refresh"}
         </button>
       </div>
 
-      <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
-        Read-only surface from <code className="text-[9px]">v_judging_drift</code>. No writes,
+      <p className="text-[10px] text-muted-foreground">
+        Read-only surface from <code className="text-[11px]">v_judging_drift</code>. No writes,
         no fixes — diagnostic only.
       </p>
 
@@ -106,10 +104,9 @@ const JudgingForensicDriftAudit = () => {
       {rows !== null && !error && (
         <>
           <div
-            className={`flex items-center gap-2 text-[10px] tracking-[0.1em] uppercase ${
+            className={`flex items-center gap-2 text-[10px]   ${
               total === 0 ? "text-green-500" : "text-yellow-500"
             }`}
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             {total === 0 ? (
               <>
@@ -140,15 +137,14 @@ const JudgingForensicDriftAudit = () => {
                   }`}
                 >
                   <div
-                    className="text-[9px] tracking-[0.1em] uppercase text-muted-foreground"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="text-[11px] text-muted-foreground"
                   >
                     {code.split("_")[0]}
                   </div>
                   <div className={`text-lg font-semibold ${c === 0 ? "text-green-500" : "text-yellow-500"}`}>
                     {c}
                   </div>
-                  <div className="text-[9px] text-muted-foreground line-clamp-2">
+                  <div className="text-[11px] text-muted-foreground line-clamp-2">
                     {FINDING_DESCRIPTIONS[code]}
                   </div>
                 </button>
@@ -177,13 +173,13 @@ const JudgingForensicDriftAudit = () => {
                     .filter((r) => r.finding_code === expanded)
                     .map((r) => (
                       <tr key={`${r.finding_code}-${r.source_row_id}`} className="hover:bg-muted/40">
-                        <td className="p-2 font-mono text-[9px]" title={r.source_row_id}>
+                        <td className="p-2 font-mono text-[11px]" title={r.source_row_id}>
                           {r.source_row_id?.slice(0, 8) ?? "—"}
                         </td>
-                        <td className="p-2 font-mono text-[9px]" title={r.entry_id ?? ""}>
+                        <td className="p-2 font-mono text-[11px]" title={r.entry_id ?? ""}>
                           {r.entry_id ? r.entry_id.slice(0, 8) : "—"}
                         </td>
-                        <td className="p-2 font-mono text-[9px]" title={r.judge_id ?? ""}>
+                        <td className="p-2 font-mono text-[11px]" title={r.judge_id ?? ""}>
                           {r.judge_id ? r.judge_id.slice(0, 8) : "—"}
                         </td>
                         <td className="p-2 text-center">{r.round_number ?? "—"}</td>
@@ -210,7 +206,7 @@ const JudgingForensicDriftAudit = () => {
       )}
 
       {rows === null && !loading && !error && (
-        <p className="text-xs text-muted-foreground italic" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-xs text-muted-foreground italic">
           Click "Run Scan" to query the live forensic drift view.
         </p>
       )}

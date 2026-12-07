@@ -17,7 +17,7 @@ interface CourseModuleManagerProps {
   onModulesChange?: () => void;
 }
 
-const labelClass = "text-[10px] tracking-[0.2em] uppercase text-muted-foreground";
+const labelClass = "text-[10px]   text-muted-foreground";
 const headingFont = { fontFamily: "var(--font-heading)" };
 
 const CourseModuleManager = ({ courseId, onModulesChange }: CourseModuleManagerProps) => {
@@ -133,7 +133,7 @@ const CourseModuleManager = ({ courseId, onModulesChange }: CourseModuleManagerP
           {modules.map((mod, i) => (
             <div
               key={mod.id}
-              className="flex items-center gap-2 border border-border rounded-sm px-3 py-2 bg-card/50"
+              className="flex items-center gap-2 border border-border rounded-md px-3 py-2 bg-card/50"
             >
               {/* Reorder */}
               <div className="flex flex-col gap-0.5">
@@ -183,7 +183,7 @@ const CourseModuleManager = ({ courseId, onModulesChange }: CourseModuleManagerP
                   </button>
                 </div>
               ) : (
-                <span className="text-sm flex-1 truncate" style={{ fontFamily: "var(--font-body)" }}>
+                <span className="text-sm flex-1 truncate">
                   {mod.title}
                 </span>
               )}

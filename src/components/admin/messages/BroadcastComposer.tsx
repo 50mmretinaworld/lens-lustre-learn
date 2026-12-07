@@ -26,6 +26,7 @@ import { useBroadcastAudience, useRefreshBroadcasts } from "@/hooks/admin/useAdm
 import { TemplatesBar } from "./BroadcastExtras";
 import type { PushAudience } from "@/hooks/admin/usePushCentre";
 import { cn } from "@/lib/utils";
+import { chipCls } from "@/components/ui/page-kit";
 
 const MAX_PHOTOS = 10;
 const BATCH = 500;
@@ -184,7 +185,7 @@ export default function BroadcastComposer({ onBack, onSent }: { onBack: () => vo
             <div role="radiogroup" aria-label="Audience" className="flex flex-wrap gap-2">
               {AUDIENCES.map((a) => (
                 <button key={a.key} type="button" role="radio" aria-checked={keyOf(audience) === a.key} data-testid={`bc-aud-${a.key}`} onClick={() => setAudience(a.make())}
-                  className={cn("min-h-9 rounded-full border px-3 text-sm", keyOf(audience) === a.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/60")}>{a.label}</button>
+                  className={cn(chipCls(keyOf(audience) === a.key), "min-h-9 px-3 text-sm")}>{a.label}</button>
               ))}
             </div>
             {audience.kind === "role" && (
@@ -226,9 +227,9 @@ export default function BroadcastComposer({ onBack, onSent }: { onBack: () => vo
             </label>
             <div role="radiogroup" aria-label="When" className="flex flex-wrap items-center gap-2">
               <button type="button" role="radio" aria-checked={when === "now"} onClick={() => setWhen("now")}
-                className={cn("min-h-9 rounded-full border px-3 text-sm", when === "now" ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary/60")}>Send now</button>
+                className={cn(chipCls(when === "now"), "min-h-9 px-3 text-sm")}>Send now</button>
               <button type="button" role="radio" aria-checked={when === "later"} onClick={() => setWhen("later")}
-                className={cn("min-h-9 rounded-full border px-3 text-sm", when === "later" ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary/60")}>Schedule</button>
+                className={cn(chipCls(when === "later"), "min-h-9 px-3 text-sm")}>Schedule</button>
               {when === "later" && <Input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} className="h-9 w-auto" aria-label="Send at" />}
             </div>
             {laterBad && when === "later" && <p className="text-xs text-destructive">Pick a time in the future.</p>}

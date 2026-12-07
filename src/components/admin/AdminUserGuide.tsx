@@ -117,28 +117,28 @@ export default function AdminUserGuide() {
       <div>
         <div className="flex items-center gap-3 mb-1">
           <div className="w-8 h-px bg-primary" />
-          <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>Reference</span>
+          <span className="text-[10px] text-primary">Reference</span>
         </div>
-        <h2 className="text-2xl md:text-3xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="text-2xl md:text-3xl font-light tracking-tight">
           Admin <em className="italic text-primary">User Guide</em>
         </h2>
-        <p className="text-xs text-muted-foreground mt-2 max-w-lg" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-xs text-muted-foreground mt-2 max-w-lg">
           A quick reference for every section available in the Admin Panel. Use this guide to understand what each module does and how to use it effectively.
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         {sections.map((section) => (
-          <div key={section.title} className="border border-border rounded-sm p-5 space-y-3 hover:border-primary/30 transition-colors">
+          <div key={section.title} className="border border-border rounded-md p-5 space-y-3 hover:border-primary/30 transition-colors">
             <div className="flex items-center gap-2.5">
               <section.icon className="h-4.5 w-4.5 text-primary shrink-0" />
-              <h3 className="text-sm font-medium tracking-wide" style={{ fontFamily: "var(--font-heading)" }}>
+              <h3 className="text-sm font-medium">
                 {section.title}
               </h3>
             </div>
             <ul className="space-y-1.5">
               {section.items.map((item, i) => (
-                <li key={i} className="text-xs text-muted-foreground leading-relaxed pl-4 relative before:content-[''] before:absolute before:left-0 before:top-[7px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-primary/30" style={{ fontFamily: "var(--font-body)" }}>
+                <li key={i} className="text-xs text-muted-foreground leading-relaxed pl-4 relative before:content-[''] before:absolute before:left-0 before:top-[7px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-primary/30">
                   {item}
                 </li>
               ))}
@@ -147,9 +147,9 @@ export default function AdminUserGuide() {
         ))}
       </div>
 
-      <div className="border border-dashed border-border rounded-sm p-5 text-center">
+      <div className="border border-dashed border-border rounded-md p-5 text-center">
         <HelpCircle className="h-6 w-6 text-muted-foreground/30 mx-auto mb-2" />
-        <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-xs text-muted-foreground">
           Need more help? Visit <strong>Support Tickets</strong> to submit a request or check existing tickets.
         </p>
       </div>

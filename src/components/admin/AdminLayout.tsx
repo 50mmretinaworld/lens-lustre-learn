@@ -140,11 +140,11 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
         <div className="px-5 py-6 border-b border-border">
           <Link to="/" className="flex items-center gap-2 mb-1">
             <img src={siteLogo} alt="Logo" className="h-7 w-7 object-contain" />
-            <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-muted-foreground">
               50mm Retina World
             </span>
           </Link>
-          <h2 className="text-lg font-light mt-3" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-lg font-light mt-3">
             {t("msheet.admin")} <em className="italic text-primary">{t("adm.panel")}</em>
           </h2>
         </div>
@@ -156,7 +156,6 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
               type="text" value={sidebarSearch} onChange={e => setSidebarSearch(e.target.value)}
               placeholder={t("adm.searchSections")}
               className="w-full pl-8 pr-7 py-2 text-xs bg-muted/30 border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary/40 placeholder:text-muted-foreground/40"
-              style={{ fontFamily: "var(--font-body)" }}
             />
             {sidebarSearch && (
               <button onClick={() => setSidebarSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
@@ -180,7 +179,7 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
             const forceOpen = sq.length > 0;
             return (
               <Collapsible key={group.label} defaultOpen={isGroupActive || forceOpen} open={forceOpen ? true : undefined}>
-                <CollapsibleTrigger className="w-full flex items-center justify-between px-3 py-2 text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60 font-semibold hover:text-muted-foreground transition-colors group/collapsible" style={{ fontFamily: "var(--font-heading)" }}>
+                <CollapsibleTrigger className="w-full flex items-center justify-between px-3 py-2 text-[11px] text-muted-foreground/60 font-semibold hover:text-muted-foreground transition-colors group/collapsible">
                   <span className="truncate">{gl(group.label)}</span>
                   <ChevronDown className="h-3 w-3 shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
                 </CollapsibleTrigger>
@@ -188,18 +187,18 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
                   <div className="space-y-0.5 pb-2">
                     {filteredItems.map(([key, label, Icon]) => (
                       <button key={key} onClick={() => navigateToRoute(key)}
-                        className={`w-full flex items-center gap-2.5 text-[13px] px-3 py-2.5 rounded-sm transition-all duration-300 border-l-2 ${
+                        className={`w-full flex items-center gap-2.5 text-[13px] px-3 py-2.5 rounded-md transition-all duration-300 border-l-2 ${
                           currentRoute === key ? "bg-primary/10 text-primary border-primary" : "text-muted-foreground hover:text-primary hover:bg-primary/5 border-transparent"
-                        }`} style={{ fontFamily: "var(--font-body)" }}>
+                        }`}>
                         <Icon className="h-4 w-4 shrink-0" />
                         <span className="truncate">{t("adm.nav." + key, label)}</span>
                         {key === "support_tickets" && unresolvedTicketCount > 0 && (
-                          <span className="ml-auto bg-destructive text-destructive-foreground text-[9px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shrink-0">
+                          <span className="ml-auto bg-destructive text-destructive-foreground text-[11px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shrink-0">
                             {unresolvedTicketCount}
                           </span>
                         )}
                         {key === "admin_notifications" && unreadAdminNotificationCount > 0 && (
-                          <span className="ml-auto bg-primary text-primary-foreground text-[9px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shrink-0">
+                          <span className="ml-auto bg-primary text-primary-foreground text-[11px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shrink-0">
                             {unreadAdminNotificationCount}
                           </span>
                         )}
@@ -212,7 +211,7 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
           })}
         </nav>
         <div className="px-5 py-4 border-t border-border">
-          <Link to="/" className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground hover:text-primary transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link to="/" className="text-[11px] text-muted-foreground hover:text-primary transition-colors">
             {t("adm.backToSite")}
           </Link>
         </div>
@@ -225,8 +224,7 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
           <div className="px-4 md:px-0 mb-4">
             <button
               onClick={handleBackNavigation}
-              className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-muted-foreground hover:text-primary transition-colors"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="inline-flex items-center gap-1.5 text-[10px] text-muted-foreground hover:text-primary transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> {t("common.back")}
             </button>
@@ -236,7 +234,7 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
           {currentRoute !== "" && !canAccessTab(adminSubRoles, currentRoute as AdminTab) ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Shield className="h-10 w-10 text-muted-foreground/30 mb-4" />
-              <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-sm text-muted-foreground">
                 {t("adm.noPermission")}
               </p>
             </div>

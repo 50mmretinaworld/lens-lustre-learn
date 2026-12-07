@@ -122,7 +122,7 @@ export function PhonePreview(p: PreviewProps) {
           {actions.length > 0 && (
             <div className="mt-2 flex gap-4 border-t border-zinc-200 pt-2">
               {actions.map((a, k) => (
-                <span key={k} className="text-[11px] font-semibold uppercase tracking-wide text-primary">{a.label}</span>
+                <span key={k} className="text-[11px] font-semibold text-primary">{a.label}</span>
               ))}
             </div>
           )}
@@ -130,7 +130,7 @@ export function PhonePreview(p: PreviewProps) {
       </div>
 
       <div className="rounded-xl border border-dashed border-border p-2.5">
-        <p className="mb-1.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Phones on the older app see</p>
+        <p className="mb-1.5 text-[10px] text-muted-foreground">Phones on the older app see</p>
         <div className="flex gap-2.5">
           {p.image
             ? <OptimizedImage src={p.image} alt="" className="h-10 w-10 shrink-0 rounded object-cover" />

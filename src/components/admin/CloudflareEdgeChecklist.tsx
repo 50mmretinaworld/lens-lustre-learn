@@ -10,6 +10,7 @@ import {
   RefreshCw,
   XCircle,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 // Derived from the build environment — never a literal (isolation guard, 2026-08-21).
 const SUPA_REF = (import.meta.env.VITE_SUPABASE_PROJECT_ID as string) || (() => { try { return new URL(import.meta.env.VITE_SUPABASE_URL as string).hostname.split(".")[0]; } catch { return ""; } })();
@@ -37,19 +38,19 @@ interface CheckResult {
 function CopyBtn({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <button
+    <Button variant="outline" size="sm"
       onClick={() => {
         navigator.clipboard.writeText(value);
         setCopied(true);
         setTimeout(() => setCopied(false), 1200);
       }}
-      className="inline-flex items-center gap-1 px-2 py-1 text-[10px] tracking-[0.15em] uppercase border border-border hover:border-primary hover:text-primary transition-colors"
+      className="h-8 gap-1 hover:border-primary hover:text-primary text-xs"
       style={headingFont}
       type="button"
     >
       <Copy className="h-3 w-3" />
       {copied ? "Copied" : "Copy"}
-    </button>
+    </Button>
   );
 }
 
@@ -119,7 +120,7 @@ export default function CloudflareEdgeChecklist() {
     <div className="border border-primary/40 bg-primary/[0.03] p-6 space-y-5">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h3 className="text-sm tracking-[0.2em] uppercase text-primary mb-1" style={headingFont}>
+          <h3 className="text-sm text-primary mb-1" style={headingFont}>
             Cloudflare Edge Setup Checklist
           </h3>
           <p className="text-xs text-muted-foreground max-w-2xl" style={bodyFont}>
@@ -128,7 +129,7 @@ export default function CloudflareEdgeChecklist() {
           </p>
         </div>
         <div
-          className="text-[10px] tracking-[0.2em] uppercase px-3 py-1.5 border border-primary/40 text-primary"
+          className="text-[10px] px-3 py-1.5 border border-primary/40 text-primary"
           style={headingFont}
         >
           {completed}/5 Complete
@@ -147,7 +148,7 @@ export default function CloudflareEdgeChecklist() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => !done.open && toggle("open")}
-          className="inline-flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase hover:opacity-90"
+          className="inline-flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground text-[11px] hover:opacity-90"
           style={headingFont}
         >
           <ExternalLink className="h-3.5 w-3.5" />
@@ -219,7 +220,7 @@ export default function CloudflareEdgeChecklist() {
           <button
             onClick={runVerify}
             disabled={checking}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-[11px] tracking-[0.15em] uppercase hover:opacity-90 disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-[11px] hover:opacity-90 disabled:opacity-60"
             style={headingFont}
             type="button"
           >
@@ -269,7 +270,7 @@ export default function CloudflareEdgeChecklist() {
           )}
 
           <div className="border border-border p-3 space-y-2">
-            <div className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>
+            <div className="text-[10px] text-muted-foreground" style={headingFont}>
               Manual verify (curl / DevTools)
             </div>
             <div className="space-y-1.5">
@@ -321,7 +322,7 @@ function Step({
         </button>
         <div className="min-w-0 flex-1">
           <div
-            className={`text-[11px] tracking-[0.2em] uppercase mb-2 ${active ? "text-primary line-through opacity-70" : "text-foreground"}`}
+            className={`text-[11px]   mb-2 ${active ? "text-primary line-through opacity-70" : "text-foreground"}`}
             style={headingFont}
           >
             Step {n} — {title}

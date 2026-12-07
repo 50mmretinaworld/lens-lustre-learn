@@ -9,6 +9,7 @@ import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import EmailRichTextToolbar from "./EmailRichTextToolbar";
 import type { User } from "@supabase/supabase-js";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   user: User | null;
@@ -210,14 +211,14 @@ export default function AdminEmailTemplates({ user }: Props) {
 
   const filtered = filterCategory === "all" ? templates : templates.filter(t => t.category === filterCategory);
 
-  const inputClass = "w-full bg-background border border-border px-3 py-2.5 text-sm rounded-sm focus:outline-none focus:border-primary transition-colors";
-  const labelClass = "text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1.5";
+  const inputClass = "w-full bg-background border border-border px-3 py-2.5 text-sm rounded-md focus:outline-none focus:border-primary transition-colors";
+  const labelClass = "text-[10px]   text-muted-foreground block mb-1.5";
 
   if (loading) {
     return (
       <div className="flex items-center gap-2 py-20 justify-center text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
-        <span className="text-xs tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>Loading templates...</span>
+        <span className="text-xs">Loading templates...</span>
       </div>
     );
   }
@@ -227,18 +228,18 @@ export default function AdminEmailTemplates({ user }: Props) {
       <div>
         <div className="flex items-center gap-3 mb-1">
           <div className="w-8 h-px bg-primary" />
-          <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>Communication</span>
+          <span className="text-[10px] text-primary">Communication</span>
         </div>
-        <h2 className="text-2xl md:text-3xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="text-2xl md:text-3xl font-light tracking-tight">
           Email <em className="italic text-primary">Templates</em>
         </h2>
-        <p className="text-xs text-muted-foreground mt-2 max-w-md" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-xs text-muted-foreground mt-2 max-w-md">
           Manage email templates for notifications, welcome messages, and transactional emails.
         </p>
         {/* BUG-093: these DB rows are NOT read by any send path — outbound email is
             rendered from the built-in React Email template registry. Make that
             explicit so admins don't expect edits here to change live emails. */}
-        <div className="mt-3 max-w-2xl border border-yellow-500/30 bg-yellow-500/5 px-3 py-2 rounded" style={{ fontFamily: "var(--font-body)" }}>
+        <div className="mt-3 max-w-2xl border border-yellow-500/30 bg-yellow-500/5 px-3 py-2 rounded">
           <p className="text-[11px] text-yellow-600 leading-relaxed">
             <strong>Reference only —</strong> live outbound emails are rendered from the built-in
             template registry, not from these rows. Edits here do not change the emails your users
@@ -249,9 +250,9 @@ export default function AdminEmailTemplates({ user }: Props) {
 
       {/* Editor */}
       {editing ? (
-        <div className="border border-border rounded-sm overflow-hidden">
+        <div className="border border-border rounded-md overflow-hidden">
           <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-card/50">
-            <span className="text-sm font-medium tracking-wide uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-sm font-medium">
               {editing.id ? "Edit Template" : "New Template"}
             </span>
             <button onClick={() => setEditing(null)} className="text-muted-foreground hover:text-foreground"><XCircle className="h-4 w-4" /></button>
@@ -259,15 +260,15 @@ export default function AdminEmailTemplates({ user }: Props) {
           <div className="p-6 space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Template Name *</label>
+                <label className={labelClass}>Template Name *</label>
                 <input className={inputClass} value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} placeholder="Welcome Email" />
               </div>
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Template Key *</label>
+                <label className={labelClass}>Template Key *</label>
                 <input className={inputClass} value={editing.template_key} onChange={e => setEditing({ ...editing, template_key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_") })} placeholder="welcome_email" disabled={!!editing.id} />
               </div>
               <div>
-                <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Category</label>
+                <label className={labelClass}>Category</label>
                 <select className={inputClass} value={editing.category} onChange={e => setEditing({ ...editing, category: e.target.value })}>
                   {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
@@ -275,34 +276,33 @@ export default function AdminEmailTemplates({ user }: Props) {
             </div>
 
             <div>
-              <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Subject Line</label>
+              <label className={labelClass}>Subject Line</label>
               <input className={inputClass} value={editing.subject} onChange={e => setEditing({ ...editing, subject: e.target.value })} placeholder="Welcome to {{site_name}}!" />
             </div>
 
             {/* Variable Pills */}
             <div>
-              <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Insert Variable</label>
+              <label className={labelClass}>Insert Variable</label>
               <div className="flex flex-wrap gap-1.5">
                 {["user_name", "user_email", "site_name", "site_url", "amount", "competition_title", "entry_title", "course_title", "title", "message", "action_url", "action_text", "status", "reason", "placement", "new_balance", "admin_note", "expires_at", "certificate_url", "course_url", "result_url", "subject"].map(v => (
-                  <button key={v} onClick={() => insertVariable(v)}
-                    className="text-[9px] tracking-wider uppercase px-2 py-1 border border-border rounded-sm hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                  <Button variant="outline" size="sm" key={v} onClick={() => insertVariable(v)}
+                    className="h-8 hover:text-primary hover:border-primary/30 text-xs"
                   >
                     {`{{${v}}}`}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
 
             {/* Editor Mode Toggle */}
             <div className="flex items-center gap-2 border-b border-border pb-2">
-              <button onClick={() => setEditorMode("visual")} className={`inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-3 py-1.5 rounded-sm transition-colors ${editorMode === "visual" ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`} style={{ fontFamily: "var(--font-heading)" }}>
+              <button onClick={() => setEditorMode("visual")} className={`inline-flex items-center gap-1.5 text-[10px]   px-3 py-1.5 rounded-md transition-colors ${editorMode === "visual" ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`}>
                 <Type className="h-3 w-3" /> Visual
               </button>
-              <button onClick={() => { if (editorRef.current && editing) setEditing({ ...editing, body_html: editorRef.current.innerHTML }); setEditorMode("html"); }} className={`inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-3 py-1.5 rounded-sm transition-colors ${editorMode === "html" ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`} style={{ fontFamily: "var(--font-heading)" }}>
+              <button onClick={() => { if (editorRef.current && editing) setEditing({ ...editing, body_html: editorRef.current.innerHTML }); setEditorMode("html"); }} className={`inline-flex items-center gap-1.5 text-[10px]   px-3 py-1.5 rounded-md transition-colors ${editorMode === "html" ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`}>
                 <Code className="h-3 w-3" /> HTML
               </button>
-              <button onClick={() => setShowPreview(!showPreview)} className={`inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-3 py-1.5 rounded-sm transition-colors ml-auto ${showPreview ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`} style={{ fontFamily: "var(--font-heading)" }}>
+              <button onClick={() => setShowPreview(!showPreview)} className={`inline-flex items-center gap-1.5 text-[10px]   px-3 py-1.5 rounded-md transition-colors ml-auto ${showPreview ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`}>
                 <Eye className="h-3 w-3" /> Preview
               </button>
             </div>
@@ -320,14 +320,13 @@ export default function AdminEmailTemplates({ user }: Props) {
                       onInput={handleVisualInput}
                       dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(editing.body_html) }}
                       className="min-h-[300px] border border-border border-t-0 p-4 bg-background focus:outline-none focus:border-primary transition-colors prose prose-sm max-w-none [&_img]:cursor-pointer [&_img]:transition-all [&_img:hover]:opacity-90"
-                      style={{ fontFamily: "var(--font-body)" }}
                     />
                   </div>
                 ) : (
                   <textarea
                     value={editing.body_html}
                     onChange={e => setEditing({ ...editing, body_html: e.target.value })}
-                    className="w-full min-h-[300px] bg-background border border-border rounded-sm p-4 font-mono text-xs focus:outline-none focus:border-primary transition-colors resize-y"
+                    className="w-full min-h-[300px] bg-background border border-border rounded-md p-4 font-mono text-xs focus:outline-none focus:border-primary transition-colors resize-y"
                     spellCheck={false}
                   />
                 )}
@@ -335,10 +334,10 @@ export default function AdminEmailTemplates({ user }: Props) {
 
               {/* Preview */}
               {showPreview && (
-                <div className="border border-border rounded-sm overflow-hidden">
+                <div className="border border-border rounded-md overflow-hidden">
                   <div className="px-4 py-2 bg-muted/30 border-b border-border flex items-center justify-between">
-                    <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>Live Preview</span>
-                    <span className="text-[9px] text-muted-foreground/60 font-mono">Variables replaced with samples</span>
+                    <span className="text-[10px] text-muted-foreground">Live Preview</span>
+                    <span className="text-[11px] text-muted-foreground/60 font-mono">Variables replaced with samples</span>
                   </div>
                   <div className="bg-white p-4 min-h-[300px]">
                     <div className="text-xs text-muted-foreground mb-2 px-1 border-b border-border/30 pb-2">
@@ -352,7 +351,7 @@ export default function AdminEmailTemplates({ user }: Props) {
 
             {/* Plain Text Version */}
             <div>
-              <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>Plain Text Version (optional)</label>
+              <label className={labelClass}>Plain Text Version (optional)</label>
               <textarea
                 value={editing.body_text}
                 onChange={e => setEditing({ ...editing, body_text: e.target.value })}
@@ -365,7 +364,7 @@ export default function AdminEmailTemplates({ user }: Props) {
             <div className="flex items-center gap-3">
               <button onClick={() => setEditing({ ...editing, is_active: !editing.is_active })} className="flex items-center gap-2 text-xs">
                 {editing.is_active ? <ToggleRight className="h-5 w-5 text-primary" /> : <ToggleLeft className="h-5 w-5 text-muted-foreground" />}
-                <span className={`text-[10px] tracking-[0.15em] uppercase ${editing.is_active ? "text-primary" : "text-muted-foreground"}`} style={{ fontFamily: "var(--font-heading)" }}>
+                <span className={`text-[10px]   ${editing.is_active ? "text-primary" : "text-muted-foreground"}`}>
                   {editing.is_active ? "Active" : "Inactive"}
                 </span>
               </button>
@@ -373,13 +372,13 @@ export default function AdminEmailTemplates({ user }: Props) {
 
             {/* Save */}
             <div className="flex items-center gap-3 pt-2 border-t border-border">
-              <button onClick={saveTemplate} disabled={saving} className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50" style={{ fontFamily: "var(--font-heading)" }}>
+              <button onClick={saveTemplate} disabled={saving} className="inline-flex items-center gap-2 text-[10px] px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50">
                 {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
                 {editing.id ? "Update Template" : "Create Template"}
               </button>
-              <button onClick={() => setEditing(null)} className="text-[10px] tracking-[0.2em] uppercase px-5 py-2.5 border border-border text-muted-foreground hover:text-foreground transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+              <Button variant="outline" onClick={() => setEditing(null)} className="text-muted-foreground text-sm">
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -388,15 +387,15 @@ export default function AdminEmailTemplates({ user }: Props) {
           {/* Toolbar */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <select className="bg-background border border-border px-3 py-2 text-xs rounded-sm" value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
+              <select className="bg-background border border-border px-3 py-2 text-xs rounded-md" value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
                 <option value="all">All Categories</option>
                 {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
-              <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[11px] text-muted-foreground">
                 {filtered.length} template{filtered.length !== 1 ? "s" : ""}
               </span>
             </div>
-            <button onClick={startNew} className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase px-4 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity" style={{ fontFamily: "var(--font-heading)" }}>
+            <button onClick={startNew} className="inline-flex items-center gap-2 text-[10px] px-4 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity">
               <Plus className="h-3 w-3" /> New Template
             </button>
           </div>
@@ -404,16 +403,16 @@ export default function AdminEmailTemplates({ user }: Props) {
           {/* Template List */}
           <div className="space-y-2">
             {filtered.map(t => (
-              <div key={t.id} className="border border-border rounded-sm overflow-hidden hover:border-primary/30 transition-colors">
+              <div key={t.id} className="border border-border rounded-md overflow-hidden hover:border-primary/30 transition-colors">
                 <div className="flex items-center gap-4 px-5 py-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-sm font-medium truncate" style={{ fontFamily: "var(--font-heading)" }}>{t.name}</span>
-                      <span className={`text-[9px] tracking-wider uppercase px-2 py-0.5 rounded-sm ${categoryColor[t.category] || categoryColor.general}`} style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-sm font-medium truncate">{t.name}</span>
+                      <span className={`text-[11px]   px-2 py-0.5 rounded-md ${categoryColor[t.category] || categoryColor.general}`}>
                         {t.category}
                       </span>
                       {!t.is_active && (
-                        <span className="text-[9px] tracking-wider uppercase px-2 py-0.5 rounded-sm bg-destructive/10 text-destructive" style={{ fontFamily: "var(--font-heading)" }}>
+                        <span className="text-[11px] px-2 py-0.5 rounded-md bg-destructive/10 text-destructive">
                           Inactive
                         </span>
                       )}
@@ -426,9 +425,9 @@ export default function AdminEmailTemplates({ user }: Props) {
                     {t.variables.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1.5">
                         {t.variables.slice(0, 5).map(v => (
-                          <span key={v} className="text-[8px] font-mono px-1.5 py-0.5 bg-muted/50 text-muted-foreground rounded-sm">{`{{${v}}}`}</span>
+                          <span key={v} className="text-[10px] font-mono px-1.5 py-0.5 bg-muted/50 text-muted-foreground rounded-md">{`{{${v}}}`}</span>
                         ))}
-                        {t.variables.length > 5 && <span className="text-[8px] text-muted-foreground/60">+{t.variables.length - 5} more</span>}
+                        {t.variables.length > 5 && <span className="text-[10px] text-muted-foreground/60">+{t.variables.length - 5} more</span>}
                       </div>
                     )}
                   </div>
@@ -448,7 +447,7 @@ export default function AdminEmailTemplates({ user }: Props) {
             ))}
             {filtered.length === 0 && (
               <div className="text-center py-12 text-muted-foreground">
-                <p className="text-xs tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>No templates found</p>
+                <p className="text-xs">No templates found</p>
               </div>
             )}
           </div>

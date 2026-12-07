@@ -31,14 +31,12 @@ const UsersModule = ({ user }: Props) => {
     <div className="space-y-0">
       <div className="flex items-center gap-0 border-b border-border mb-6">
         <button onClick={() => setUsersSubTab("manage")}
-          className={`relative px-5 py-3 text-[10px] tracking-[0.15em] uppercase transition-colors ${usersSubTab === "manage" ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
-          style={{ fontFamily: "var(--font-heading)" }}>
+          className={`relative px-5 py-3 text-[10px]   transition-colors ${usersSubTab === "manage" ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
           Manage Users
           {usersSubTab === "manage" && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
         </button>
         <button onClick={() => setUsersSubTab("definitions")}
-          className={`relative px-5 py-3 text-[10px] tracking-[0.15em] uppercase transition-colors flex items-center gap-1.5 ${usersSubTab === "definitions" ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
-          style={{ fontFamily: "var(--font-heading)" }}>
+          className={`relative px-5 py-3 text-[10px]   transition-colors flex items-center gap-1.5 ${usersSubTab === "definitions" ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
           Badge & Role Types
           {usersSubTab === "definitions" && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
         </button>

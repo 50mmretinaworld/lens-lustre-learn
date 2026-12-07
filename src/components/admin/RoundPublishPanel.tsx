@@ -16,6 +16,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/core/use-toast";
 import { queryKeys } from "@/lib/queryKeys";
+import { Button } from "@/components/ui/button";
 
 interface PublishRow {
   competition_id: string;
@@ -135,21 +136,18 @@ export default function RoundPublishPanel({ competitionId }: Props) {
         <div className="flex items-center gap-3 mb-1">
           <div className="w-8 h-px bg-primary" />
           <span
-            className="text-[10px] tracking-[0.3em] uppercase text-primary"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[10px] text-primary"
           >
             Result Declaration
           </span>
         </div>
         <h3
           className="text-xl font-light tracking-tight"
-          style={{ fontFamily: "var(--font-display)" }}
         >
           Round <em className="italic text-primary">Lock & Declare</em> Gate
         </h3>
         <p
           className="text-xs text-muted-foreground mt-1.5 max-w-2xl"
-          style={{ fontFamily: "var(--font-body)" }}
         >
           <strong className="text-foreground">Locking ≠ Declaring.</strong>{" "}
           Judges <em>lock</em> a round when they finish judging it — that protects the data but
@@ -166,15 +164,15 @@ export default function RoundPublishPanel({ competitionId }: Props) {
 
           const stateChip =
             state === "declared" ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-primary/15 text-primary text-[9px] tracking-[0.18em] uppercase font-bold" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/15 text-primary text-[11px] font-bold">
                 <CheckCircle2 className="h-3 w-3" /> Declared
               </span>
             ) : state === "locked" ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9px] tracking-[0.18em] uppercase font-bold" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold">
                 <Lock className="h-3 w-3" /> Locked · awaiting declaration
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-muted text-muted-foreground text-[9px] tracking-[0.18em] uppercase font-bold" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-[11px] font-bold">
                 <AlertCircle className="h-3 w-3" /> Not locked yet
               </span>
             );
@@ -193,15 +191,13 @@ export default function RoundPublishPanel({ competitionId }: Props) {
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-2">
                   <div
-                    className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="text-[10px] text-muted-foreground"
                   >
                     {ROUND_LABELS[row.round_number]}
                   </div>
                   {stateChip}
                   <div
                     className="text-[10px] text-muted-foreground space-y-0.5"
-                    style={{ fontFamily: "var(--font-body)" }}
                   >
                     <div>
                       <span className="opacity-70">Locked:</span>{" "}
@@ -217,21 +213,19 @@ export default function RoundPublishPanel({ competitionId }: Props) {
 
               <div className="mt-3 flex items-center gap-2">
                 {state === "declared" ? (
-                  <button
+                  <Button variant="outline" size="sm"
                     onClick={() => toggle(row.round_number, "unpublish")}
                     disabled={busy}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border text-[10px] tracking-[0.15em] uppercase hover:border-destructive hover:text-destructive transition-colors disabled:opacity-40"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="h-8 gap-1.5 hover:border-destructive hover:text-destructive text-xs"
                   >
                     {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <EyeOff className="h-3 w-3" />}
                     Undeclare
-                  </button>
+                  </Button>
                 ) : state === "locked" ? (
                   <button
                     onClick={() => toggle(row.round_number, "publish")}
                     disabled={busy}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-[10px] tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-40"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-[10px] hover:opacity-90 transition-opacity disabled:opacity-40"
                   >
                     {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Eye className="h-3 w-3" />}
                     Declare Round {row.round_number}
@@ -240,8 +234,7 @@ export default function RoundPublishPanel({ competitionId }: Props) {
                   <button
                     disabled
                     title="Judges must complete (lock) this round before it can be declared."
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-muted text-muted-foreground text-[10px] tracking-[0.15em] uppercase cursor-not-allowed opacity-60"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-muted text-muted-foreground text-[10px] cursor-not-allowed opacity-60"
                   >
                     <Lock className="h-3 w-3" />
                     Awaiting judge lock

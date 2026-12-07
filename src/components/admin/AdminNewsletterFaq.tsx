@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import AutoBadge from "@/components/AutoBadge";
+import { Button } from "@/components/ui/button";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -38,9 +39,9 @@ const AdminNewsletterFaq = () => {
       <div>
         <div className="flex items-center gap-3 mb-1">
           <div className="w-8 h-px bg-primary" />
-          <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={headingFont}>Management</span>
+          <span className="text-[10px] text-primary" style={headingFont}>Management</span>
         </div>
-        <h2 className="text-2xl md:text-3xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="text-2xl md:text-3xl font-light tracking-tight">
           Newsletter & <em className="italic text-primary">FAQ</em>
         </h2>
       </div>
@@ -50,7 +51,7 @@ const AdminNewsletterFaq = () => {
           <button
             key={t}
             onClick={() => setSubTab(t)}
-            className={`px-4 py-2 text-[10px] tracking-[0.2em] uppercase border-b-2 transition-colors ${
+            className={`px-4 py-2 text-[10px]   border-b-2 transition-colors ${
               subTab === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
             style={headingFont}
@@ -168,7 +169,7 @@ const NewsletterSection = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search emails..."
-            className="w-full h-9 pl-9 pr-3 text-sm border border-border rounded-sm bg-background"
+            className="w-full h-9 pl-9 pr-3 text-sm border border-border rounded-md bg-background"
             style={bodyFont}
           />
         </div>
@@ -176,21 +177,21 @@ const NewsletterSection = () => {
           <span className="text-[10px] text-muted-foreground" style={headingFont}>
             {activeCount} active · {inactiveCount} unsubscribed
           </span>
-          <button onClick={exportCsv} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[9px] tracking-[0.15em] uppercase border border-border hover:bg-muted transition-colors" style={headingFont}>
+          <Button variant="outline" size="sm" onClick={exportCsv} className="h-8 gap-1.5 text-xs" style={headingFont}>
             <Download className="h-3 w-3" /> Export CSV
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="border border-border rounded-sm overflow-hidden">
+      <div className="border border-border rounded-md overflow-hidden">
         <table className="w-full text-sm" style={bodyFont}>
           <thead>
             <tr className="border-b border-border bg-muted/30">
-              <th className="px-4 py-2 text-left text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>Email</th>
-              <th className="px-4 py-2 text-left text-[9px] tracking-[0.2em] uppercase text-muted-foreground hidden md:table-cell" style={headingFont}>Name</th>
-              <th className="px-4 py-2 text-left text-[9px] tracking-[0.2em] uppercase text-muted-foreground hidden md:table-cell" style={headingFont}>Source</th>
-              <th className="px-4 py-2 text-left text-[9px] tracking-[0.2em] uppercase text-muted-foreground hidden md:table-cell" style={headingFont}>Date</th>
-              <th className="px-4 py-2 text-left text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>Status</th>
+              <th className="px-4 py-2 text-left text-[11px] text-muted-foreground" style={headingFont}>Email</th>
+              <th className="px-4 py-2 text-left text-[11px] text-muted-foreground hidden md:table-cell" style={headingFont}>Name</th>
+              <th className="px-4 py-2 text-left text-[11px] text-muted-foreground hidden md:table-cell" style={headingFont}>Source</th>
+              <th className="px-4 py-2 text-left text-[11px] text-muted-foreground hidden md:table-cell" style={headingFont}>Date</th>
+              <th className="px-4 py-2 text-left text-[11px] text-muted-foreground" style={headingFont}>Status</th>
               <th className="px-4 py-2" />
             </tr>
           </thead>
@@ -210,18 +211,18 @@ const NewsletterSection = () => {
                   </span>
                 </td>
                 <td className="px-4 py-2.5 hidden md:table-cell">
-                  <span className="text-[9px] tracking-[0.15em] uppercase px-2 py-0.5 border border-border text-muted-foreground" style={headingFont}>{s.source}</span>
+                  <span className="text-[11px] px-2 py-0.5 border border-border text-muted-foreground" style={headingFont}>{s.source}</span>
                 </td>
                 <td className="px-4 py-2.5 text-muted-foreground text-xs hidden md:table-cell">
                   {new Date(s.subscribed_at).toLocaleDateString()}
                 </td>
                 <td className="px-4 py-2.5">
                   {s.is_active ? (
-                    <span className="inline-flex items-center gap-1 text-[8px] tracking-[0.2em] uppercase px-1.5 py-0.5 bg-primary/10 text-primary" style={headingFont}>
+                    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary" style={headingFont}>
                       <Check className="h-2.5 w-2.5" /> Active
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[8px] tracking-[0.2em] uppercase px-1.5 py-0.5 bg-destructive/10 text-destructive" style={headingFont}>
+                    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 bg-destructive/10 text-destructive" style={headingFont}>
                       <UserX className="h-2.5 w-2.5" /> Unsubscribed
                     </span>
                   )}
@@ -348,54 +349,54 @@ const FaqSection = () => {
       <ConfirmDialog {...dialogProps} />
 
       {/* Add/Edit Form */}
-      <div className="border border-border rounded-sm p-4 space-y-3 bg-muted/10">
-        <p className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>
+      <div className="border border-border rounded-md p-4 space-y-3 bg-muted/10">
+        <p className="text-[10px] text-muted-foreground" style={headingFont}>
           {editingId ? "Edit FAQ" : "Add New FAQ"}
         </p>
         <input
           value={form.question}
           onChange={(e) => setForm((p) => ({ ...p, question: e.target.value }))}
           placeholder="Question (e.g., How do I submit a photo?)"
-          className="w-full h-9 px-3 text-sm border border-border rounded-sm bg-background"
+          className="w-full h-9 px-3 text-sm border border-border rounded-md bg-background"
           style={bodyFont}
         />
         <textarea
           value={form.answer}
           onChange={(e) => setForm((p) => ({ ...p, answer: e.target.value }))}
           placeholder="Answer (supports markdown)"
-          className="w-full min-h-[80px] px-3 py-2 text-sm border border-border rounded-sm bg-background resize-y"
+          className="w-full min-h-[80px] px-3 py-2 text-sm border border-border rounded-md bg-background resize-y"
           style={bodyFont}
         />
         <input
           value={form.keywords}
           onChange={(e) => setForm((p) => ({ ...p, keywords: e.target.value }))}
           placeholder="Keywords (comma separated: submit, upload, photo)"
-          className="w-full h-9 px-3 text-sm border border-border rounded-sm bg-background"
+          className="w-full h-9 px-3 text-sm border border-border rounded-md bg-background"
           style={bodyFont}
         />
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={headingFont}>Order</label>
+              <label className="text-[10px] text-muted-foreground" style={headingFont}>Order</label>
               <input
                 type="number"
                 value={form.sort_order}
                 onChange={(e) => setForm((p) => ({ ...p, sort_order: Number(e.target.value) }))}
-                className="w-16 h-8 px-2 text-sm border border-border rounded-sm bg-background"
+                className="w-16 h-8 px-2 text-sm border border-border rounded-md bg-background"
               />
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={headingFont}>Active</label>
+              <label className="text-[10px] text-muted-foreground" style={headingFont}>Active</label>
               <Switch checked={form.is_active} onCheckedChange={(c) => setForm((p) => ({ ...p, is_active: c }))} />
             </div>
           </div>
           <div className="flex items-center gap-2">
             {editingId && (
-              <button onClick={resetForm} className="px-3 py-1.5 text-[9px] tracking-[0.15em] uppercase border border-border hover:bg-muted transition-colors" style={headingFont}>
+              <Button variant="outline" size="sm" onClick={resetForm} className="h-8 text-xs" style={headingFont}>
                 Cancel
-              </button>
+              </Button>
             )}
-            <button onClick={saveFaq} className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[9px] tracking-[0.15em] uppercase bg-primary text-primary-foreground hover:bg-primary/90 transition-colors" style={headingFont}>
+            <button onClick={saveFaq} className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[11px] bg-primary text-primary-foreground hover:bg-primary/90 transition-colors" style={headingFont}>
               <Save className="h-3 w-3" /> {editingId ? "Update" : "Add"}
             </button>
           </div>
@@ -405,26 +406,26 @@ const FaqSection = () => {
       {/* FAQ List */}
       <div className="space-y-2">
         {faqs.map((faq) => (
-          <div key={faq.id} className="border border-border rounded-sm p-3 hover:bg-muted/10 transition-colors">
+          <div key={faq.id} className="border border-border rounded-md p-3 hover:bg-muted/10 transition-colors">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <HelpCircle className="h-3.5 w-3.5 text-primary shrink-0" />
                   <p className="text-sm font-medium truncate" style={bodyFont}>{faq.question}</p>
                   {!faq.is_active && faq.sort_order === 999 && (
-                    <span className="inline-flex items-center gap-1 text-[8px] tracking-[0.2em] uppercase px-1.5 py-0.5 border border-amber-500/30 text-amber-600" style={headingFont}>
+                    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 border border-amber-500/30 text-amber-600" style={headingFont}>
                       <Sparkles className="h-2.5 w-2.5" /> Auto-Generated
                     </span>
                   )}
                   {!faq.is_active && faq.sort_order !== 999 && (
-                    <span className="text-[8px] tracking-[0.2em] uppercase px-1.5 py-0.5 border border-destructive/30 text-destructive" style={headingFont}>Inactive</span>
+                    <span className="text-[10px] px-1.5 py-0.5 border border-destructive/30 text-destructive" style={headingFont}>Inactive</span>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground line-clamp-2 ml-5.5" style={bodyFont}>{faq.answer}</p>
                 {faq.keywords.length > 0 && (
                   <div className="flex gap-1 mt-1.5 ml-5.5 flex-wrap">
                     {faq.keywords.map((kw, i) => (
-                      <span key={i} className="text-[8px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded">{kw}</span>
+                      <span key={i} className="text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded">{kw}</span>
                     ))}
                   </div>
                 )}
@@ -441,7 +442,7 @@ const FaqSection = () => {
           </div>
         ))}
         {faqs.length === 0 && (
-          <div className="border border-dashed border-border rounded-sm py-10 text-center">
+          <div className="border border-dashed border-border rounded-md py-10 text-center">
             <HelpCircle className="h-8 w-8 text-muted-foreground/20 mx-auto mb-3" />
             <p className="text-sm text-muted-foreground" style={bodyFont}>No FAQ entries yet</p>
             <p className="text-xs text-muted-foreground/60 mt-1" style={bodyFont}>Add common questions to reduce AI token usage</p>
@@ -515,17 +516,17 @@ const TrendingQuestionsSection = () => {
 
       <div className="space-y-2">
         {questions.map((q) => (
-          <div key={q.id} className="border border-border rounded-sm p-3 hover:bg-muted/10 transition-colors">
+          <div key={q.id} className="border border-border rounded-md p-3 hover:bg-muted/10 transition-colors">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <TrendingUp className="h-3.5 w-3.5 text-primary shrink-0" />
                   <p className="text-sm font-medium truncate" style={bodyFont}>{q.question_text}</p>
-                  <span className="text-[9px] tracking-[0.15em] uppercase px-2 py-0.5 border border-border text-muted-foreground shrink-0" style={headingFont}>
+                  <span className="text-[11px] px-2 py-0.5 border border-border text-muted-foreground shrink-0" style={headingFont}>
                     {q.ask_count}× asked
                   </span>
                   {q.promoted_to_faq && (
-                    <span className="inline-flex items-center gap-1 text-[8px] tracking-[0.2em] uppercase px-1.5 py-0.5 bg-primary/10 text-primary" style={headingFont}>
+                    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary" style={headingFont}>
                       <Check className="h-2.5 w-2.5" /> In FAQ
                     </span>
                   )}
@@ -539,21 +540,21 @@ const TrendingQuestionsSection = () => {
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {!q.promoted_to_faq && (
-                  <button
+                  <Button variant="outline" size="sm"
                     onClick={() => promoteToFaq(q)}
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[9px] tracking-[0.15em] uppercase border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+                    className="h-8 gap-1 border-primary/30 text-primary text-xs hover:text-primary"
                     style={headingFont}
                     title="Add to FAQ as draft"
                   >
                     <Plus className="h-3 w-3" /> FAQ
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
           </div>
         ))}
         {questions.length === 0 && (
-          <div className="border border-dashed border-border rounded-sm py-10 text-center">
+          <div className="border border-dashed border-border rounded-md py-10 text-center">
             <TrendingUp className="h-8 w-8 text-muted-foreground/20 mx-auto mb-3" />
             <p className="text-sm text-muted-foreground" style={bodyFont}>No tracked questions yet</p>
             <p className="text-xs text-muted-foreground/60 mt-1" style={bodyFont}>Questions will appear here as users ask them via AI chat</p>

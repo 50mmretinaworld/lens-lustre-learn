@@ -10,6 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { invalidateRoleCache } from "@/components/AutoRole";
 import { useT } from "@/i18n/I18nContext";
+import { Button } from "@/components/ui/button";
 
 interface RoleApp {
   id: string;
@@ -45,7 +46,7 @@ const bodyStyle: React.CSSProperties = { fontFamily: "var(--font-body)" };
 
 const statusBadge = (status: string) => {
   const cls = status === "approved" ? "text-primary border-primary" : status === "rejected" ? "text-destructive border-destructive" : "text-yellow-500 border-yellow-500";
-  return <span className={`text-[9px] tracking-[0.15em] uppercase px-2 py-0.5 border rounded-full md:rounded-none ${cls}`} style={headStyle}>{status}</span>;
+  return <span className={`text-[11px]   px-2 py-0.5 border rounded-full md:rounded-md ${cls}`} style={headStyle}>{status}</span>;
 };
 
 const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
@@ -171,7 +172,7 @@ const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
     <div>
       {/* Header row with count + mobile sort */}
       <div className="flex items-center justify-between mb-3">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={headStyle}>
+        <span className="text-[11px] text-muted-foreground" style={headStyle}>
           {roleApps.length} {t("ar.applications")}
         </span>
         <div className="flex md:hidden items-center gap-1">
@@ -179,7 +180,7 @@ const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
             <button
               key={key}
               onClick={() => toggleSort(key)}
-              className={`text-[8px] uppercase tracking-wider px-1.5 py-0.5 rounded-full transition-colors ${sortKey === key ? "bg-primary/10 text-primary font-semibold" : "text-muted-foreground"}`}
+              className={`text-[10px]   px-1.5 py-0.5 rounded-full transition-colors ${sortKey === key ? "bg-primary/10 text-primary font-semibold" : "text-muted-foreground"}`}
               style={headStyle}
             >
               {key === "name" ? t("ar.name") : key === "requested_role" ? t("dash.role") : key === "status" ? t("ref.status") : t("at.thDate")}
@@ -191,20 +192,20 @@ const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
 
       {/* Bulk actions */}
       {selected.size > 0 && (
-        <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/20 rounded-xl md:rounded-none mb-3">
+        <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/20 rounded-xl md:rounded-md mb-3">
           <span className="text-[10px] font-semibold text-primary tabular-nums" style={headStyle}>{selected.size} {t("au.selected")}</span>
           <div className="w-px h-4 bg-border mx-1" />
-          <button onClick={() => handleBulk("approved")} className="inline-flex items-center gap-1 px-2.5 py-1 text-[9px] uppercase tracking-wider border border-primary text-primary hover:bg-primary/10 rounded-lg md:rounded-none transition-colors" style={headStyle}>
+          <Button variant="outline" size="sm" onClick={() => handleBulk("approved")} className="h-8 gap-1 border-primary text-primary md:rounded-md text-xs hover:text-primary" style={headStyle}>
             <CheckCircle className="h-3 w-3" /> {t("aw.approve")}
-          </button>
-          <button onClick={() => handleBulk("rejected")} className="inline-flex items-center gap-1 px-2.5 py-1 text-[9px] uppercase tracking-wider border border-destructive text-destructive hover:bg-destructive/10 rounded-lg md:rounded-none transition-colors" style={headStyle}>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => handleBulk("rejected")} className="h-8 gap-1 border-destructive text-destructive hover:bg-destructive/10 md:rounded-md text-xs hover:text-destructive" style={headStyle}>
             <XCircle className="h-3 w-3" /> {t("aw.reject")}
-          </button>
-          <button onClick={() => handleBulkDelete()} className="inline-flex items-center gap-1 px-2.5 py-1 text-[9px] uppercase tracking-wider border border-muted-foreground/40 text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive rounded-lg md:rounded-none transition-colors" style={headStyle}>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => handleBulkDelete()} className="h-8 gap-1 border-muted-foreground/40 text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive md:rounded-md text-xs" style={headStyle}>
             <Trash2 className="h-3 w-3" /> {t("common.delete")}
-          </button>
+          </Button>
           <div className="flex-1" />
-          <button onClick={() => setSelected(new Set())} className="text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors" style={headStyle}>{t("ast.clear")}</button>
+          <button onClick={() => setSelected(new Set())} className="text-[11px] text-muted-foreground hover:text-foreground transition-colors" style={headStyle}>{t("ast.clear")}</button>
         </div>
       )}
 
@@ -235,36 +236,36 @@ const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
             {/* Card body */}
             <div className="px-3.5 pb-2.5 space-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="text-[9px] uppercase tracking-wider text-muted-foreground w-14 shrink-0" style={headStyle}>{t("dash.role")}</span>
+                <span className="text-[11px] text-muted-foreground w-14 shrink-0" style={headStyle}>{t("dash.role")}</span>
                 <span className="text-xs text-foreground font-medium" style={bodyStyle}>{ROLE_LABELS[app.requested_role] || app.requested_role}</span>
               </div>
               {app.reason && (
                 <div className="flex gap-2">
-                  <span className="text-[9px] uppercase tracking-wider text-muted-foreground w-14 shrink-0 pt-0.5" style={headStyle}>{t("ar.reason")}</span>
+                  <span className="text-[11px] text-muted-foreground w-14 shrink-0 pt-0.5" style={headStyle}>{t("ar.reason")}</span>
                   <span className="text-[11px] text-muted-foreground leading-snug line-clamp-2" style={bodyStyle}>{app.reason}</span>
                 </div>
               )}
               {app.portfolio_url && (
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] uppercase tracking-wider text-muted-foreground w-14 shrink-0" style={headStyle}>{t("ar.link")}</span>
+                  <span className="text-[11px] text-muted-foreground w-14 shrink-0" style={headStyle}>{t("ar.link")}</span>
                   <a href={app.portfolio_url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-primary hover:underline truncate" style={bodyStyle}>{app.portfolio_url}</a>
                 </div>
               )}
               {app.experience && (
                 <div className="flex gap-2">
-                  <span className="text-[9px] uppercase tracking-wider text-muted-foreground w-14 shrink-0 pt-0.5" style={headStyle}>{t("ar.exp")}</span>
+                  <span className="text-[11px] text-muted-foreground w-14 shrink-0 pt-0.5" style={headStyle}>{t("ar.exp")}</span>
                   <span className="text-[11px] text-muted-foreground leading-snug line-clamp-2" style={bodyStyle}>{app.experience}</span>
                 </div>
               )}
               <div className="flex items-center gap-2">
-                <span className="text-[9px] uppercase tracking-wider text-muted-foreground w-14 shrink-0" style={headStyle}>{t("at.thDate")}</span>
+                <span className="text-[11px] text-muted-foreground w-14 shrink-0" style={headStyle}>{t("at.thDate")}</span>
                 <span className="text-[11px] text-muted-foreground" style={bodyStyle}>
                   {new Date(app.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                 </span>
               </div>
               {app.admin_message && (
                 <div className="flex gap-2">
-                  <span className="text-[9px] uppercase tracking-wider text-muted-foreground w-14 shrink-0 pt-0.5" style={headStyle}>Msg</span>
+                  <span className="text-[11px] text-muted-foreground w-14 shrink-0 pt-0.5" style={headStyle}>Msg</span>
                   <span className="text-[11px] text-muted-foreground leading-snug line-clamp-2" style={bodyStyle}>{app.admin_message}</span>
                 </div>
               )}
@@ -274,10 +275,10 @@ const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
             <div className="flex items-center gap-1.5 px-3.5 py-2.5 border-t border-border/60 bg-muted/30">
               {app.status === "pending" ? (
                 <>
-                  <button onClick={() => handleDecision(app.id, "approved")} className="flex-1 inline-flex items-center justify-center gap-1 py-2 text-[9px] uppercase tracking-wider bg-primary/10 text-primary rounded-lg font-semibold active:scale-95 transition-all" style={headStyle}>
+                  <button onClick={() => handleDecision(app.id, "approved")} className="flex-1 inline-flex items-center justify-center gap-1 py-2 text-[11px] bg-primary/10 text-primary rounded-lg font-semibold active:scale-95 transition-all" style={headStyle}>
                     <CheckCircle className="h-3.5 w-3.5" /> {t("aw.approve")}
                   </button>
-                  <button onClick={() => handleDecision(app.id, "rejected")} className="flex-1 inline-flex items-center justify-center gap-1 py-2 text-[9px] uppercase tracking-wider bg-destructive/10 text-destructive rounded-lg font-semibold active:scale-95 transition-all" style={headStyle}>
+                  <button onClick={() => handleDecision(app.id, "rejected")} className="flex-1 inline-flex items-center justify-center gap-1 py-2 text-[11px] bg-destructive/10 text-destructive rounded-lg font-semibold active:scale-95 transition-all" style={headStyle}>
                     <XCircle className="h-3.5 w-3.5" /> {t("aw.reject")}
                   </button>
                   <button onClick={() => setDetailApp(app)} className="px-3 py-2 text-muted-foreground bg-accent rounded-lg active:scale-95 transition-all" style={headStyle}>
@@ -289,7 +290,7 @@ const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
                 </>
               ) : (
                 <div className="flex items-center gap-1.5 flex-1">
-                  <button onClick={() => setDetailApp(app)} className="flex-1 inline-flex items-center justify-center gap-1 py-2 text-[9px] uppercase tracking-wider text-muted-foreground bg-accent rounded-lg font-medium active:scale-95 transition-all" style={headStyle}>
+                  <button onClick={() => setDetailApp(app)} className="flex-1 inline-flex items-center justify-center gap-1 py-2 text-[11px] text-muted-foreground bg-accent rounded-lg font-medium active:scale-95 transition-all" style={headStyle}>
                     View Details
                   </button>
                   <button onClick={() => handleSingleDelete(app.id)} className="px-3 py-2 text-muted-foreground hover:text-destructive bg-accent rounded-lg active:scale-95 transition-all" style={headStyle}>
@@ -309,22 +310,22 @@ const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
             <TableRow>
               <TableHead className="w-10"><Checkbox checked={allSelected} onCheckedChange={toggleAll} /></TableHead>
               <TableHead className="w-12">
-                <button onClick={() => toggleSort("sl")} className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.15em]" style={headStyle}>SL <SortIcon col="sl" /></button>
+                <button onClick={() => toggleSort("sl")} className="inline-flex items-center gap-1 text-[11px]" style={headStyle}>SL <SortIcon col="sl" /></button>
               </TableHead>
               <TableHead>
-                <button onClick={() => toggleSort("name")} className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.15em]" style={headStyle}>{t("ar.applicant")} <SortIcon col="name" /></button>
+                <button onClick={() => toggleSort("name")} className="inline-flex items-center gap-1 text-[11px]" style={headStyle}>{t("ar.applicant")} <SortIcon col="name" /></button>
               </TableHead>
               <TableHead>
-                <button onClick={() => toggleSort("requested_role")} className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.15em]" style={headStyle}>{t("dash.role")} <SortIcon col="requested_role" /></button>
+                <button onClick={() => toggleSort("requested_role")} className="inline-flex items-center gap-1 text-[11px]" style={headStyle}>{t("dash.role")} <SortIcon col="requested_role" /></button>
               </TableHead>
               <TableHead>{t("ar.reason")}</TableHead>
               <TableHead className="hidden lg:table-cell">{t("ar.portfolio")}</TableHead>
               <TableHead className="hidden lg:table-cell">{t("dash.experience")}</TableHead>
               <TableHead>
-                <button onClick={() => toggleSort("status")} className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.15em]" style={headStyle}>{t("ref.status")} <SortIcon col="status" /></button>
+                <button onClick={() => toggleSort("status")} className="inline-flex items-center gap-1 text-[11px]" style={headStyle}>{t("ref.status")} <SortIcon col="status" /></button>
               </TableHead>
               <TableHead>
-                <button onClick={() => toggleSort("created_at")} className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.15em]" style={headStyle}>{t("ar.applied")} <SortIcon col="created_at" /></button>
+                <button onClick={() => toggleSort("created_at")} className="inline-flex items-center gap-1 text-[11px]" style={headStyle}>{t("ar.applied")} <SortIcon col="created_at" /></button>
               </TableHead>
               <TableHead>{t("ar.adminMsg")}</TableHead>
               <TableHead className="w-20">{t("ar.action")}</TableHead>
@@ -366,7 +367,7 @@ const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
                     </div>
                   ) : (
                     <div className="flex items-center gap-1">
-                      <button onClick={() => setDetailApp(app)} className="text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground" style={headStyle}>{t("ar.view")}</button>
+                      <button onClick={() => setDetailApp(app)} className="text-[11px] text-muted-foreground hover:text-foreground" style={headStyle}>{t("ar.view")}</button>
                       <button onClick={() => handleSingleDelete(app.id)} className="p-1 hover:text-destructive transition-colors" title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>
                   )}
@@ -387,7 +388,7 @@ const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
             <div className="space-y-3 text-xs" style={bodyStyle}>
               <div className="flex items-center gap-2">
                 <span className="text-muted-foreground">{t("gc.roleLabel")}</span>
-                <span className="text-primary uppercase tracking-wider text-[10px]" style={headStyle}>{ROLE_LABELS[detailApp.requested_role] || detailApp.requested_role}</span>
+                <span className="text-primary text-[10px]" style={headStyle}>{ROLE_LABELS[detailApp.requested_role] || detailApp.requested_role}</span>
                 {statusBadge(detailApp.status)}
               </div>
               {detailApp.reason && <div><span className="text-muted-foreground block mb-0.5">{t("ar.reason")}:</span><p className="text-foreground/80 leading-relaxed">{detailApp.reason}</p></div>}
@@ -406,12 +407,12 @@ const AdminRoleApplications = ({ roleApps, onRefresh, userId }: Props) => {
                     style={bodyStyle}
                   />
                   <div className="flex gap-2">
-                    <button onClick={() => handleDecision(detailApp.id, "approved")} className="inline-flex items-center gap-1.5 px-4 py-2 text-[10px] tracking-[0.15em] uppercase bg-primary text-primary-foreground hover:opacity-90 transition-opacity" style={headStyle}>
+                    <button onClick={() => handleDecision(detailApp.id, "approved")} className="inline-flex items-center gap-1.5 px-4 py-2 text-[10px] bg-primary text-primary-foreground hover:opacity-90 transition-opacity" style={headStyle}>
                       <CheckCircle className="h-3 w-3" /> {t("aw.approve")}
                     </button>
-                    <button onClick={() => handleDecision(detailApp.id, "rejected")} className="inline-flex items-center gap-1.5 px-4 py-2 text-[10px] tracking-[0.15em] uppercase border border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground transition-all" style={headStyle}>
+                    <Button variant="outline" size="sm" onClick={() => handleDecision(detailApp.id, "rejected")} className="h-8 gap-1.5 border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs" style={headStyle}>
                       <XCircle className="h-3 w-3" /> {t("aw.reject")}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}

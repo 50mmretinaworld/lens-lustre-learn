@@ -167,7 +167,7 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl font-light mb-1" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="text-2xl font-light mb-1">
           Referral <em className="italic text-primary">Program</em>
         </h2>
         <p className="text-sm text-muted-foreground">Configure referral rewards, caps, and fraud controls.</p>
@@ -184,8 +184,8 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
           <Card key={s.label}>
             <CardContent className="pt-5 pb-4 text-center">
               <s.icon className="h-5 w-5 mx-auto mb-1.5 text-primary/50" />
-              <div className="text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{s.value}</div>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5" style={{ fontFamily: "var(--font-heading)" }}>{s.label}</p>
+              <div className="text-xl font-bold">{s.value}</div>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{s.label}</p>
             </CardContent>
           </Card>
         ))}
@@ -194,7 +194,7 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
       {/* Program Settings */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm tracking-[0.15em] uppercase flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+          <CardTitle className="text-sm flex items-center gap-2">
             <UserPlus className="h-4 w-4 text-primary" />
             Program Configuration
           </CardTitle>
@@ -214,7 +214,7 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
           {/* Reward Amounts */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wider text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>Referrer Reward ($)</Label>
+              <Label className="text-xs text-muted-foreground">Referrer Reward ($)</Label>
               <Input
                 type="number"
                 step="0.01"
@@ -226,7 +226,7 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
               <p className="text-[10px] text-muted-foreground">Amount credited to the user who invited the friend</p>
             </div>
             <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wider text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>Referee Welcome Bonus ($)</Label>
+              <Label className="text-xs text-muted-foreground">Referee Welcome Bonus ($)</Label>
               <Input
                 type="number"
                 step="0.01"
@@ -244,7 +244,7 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
           {/* Qualifying & Caps */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wider text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>Min Qualifying Transaction ($)</Label>
+              <Label className="text-xs text-muted-foreground">Min Qualifying Transaction ($)</Label>
               <Input
                 type="number"
                 step="0.01"
@@ -255,7 +255,7 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
               <p className="text-[10px] text-muted-foreground">Referee's first paid transaction must be at least this amount to trigger reward. Set 0 for any amount.</p>
             </div>
             <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wider text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>Monthly Referral Cap</Label>
+              <Label className="text-xs text-muted-foreground">Monthly Referral Cap</Label>
               <Input
                 type="number"
                 min="1"
@@ -270,7 +270,7 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
 
           {/* Security Controls */}
           <div className="space-y-4">
-            <h4 className="text-xs tracking-[0.15em] uppercase font-semibold flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+            <h4 className="text-xs font-semibold flex items-center gap-2">
               <Shield className="h-3.5 w-3.5 text-primary" />
               Security Controls
             </h4>
@@ -293,7 +293,7 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
           <div className="pt-2">
             <Button onClick={handleSave} disabled={saving} className="gap-2">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              <span className="text-xs uppercase tracking-wider">Save Settings</span>
+              <span className="text-xs">Save Settings</span>
             </Button>
           </div>
         </CardContent>
@@ -303,20 +303,20 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
       {settings.manual_approval && pendingReferrals.length > 0 && (
         <Card className="border-yellow-500/30">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm tracking-[0.15em] uppercase flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+            <CardTitle className="text-sm flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-yellow-500" />
               Pending Approvals
-              <Badge variant="secondary" className="ml-auto text-[9px]">{pendingReferrals.length}</Badge>
+              <Badge variant="secondary" className="ml-auto text-[11px]">{pendingReferrals.length}</Badge>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[10px] uppercase tracking-wider">Referrer</TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-wider">Referred</TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-wider">Date</TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-wider text-right">Actions</TableHead>
+                  <TableHead className="text-[10px]">Referrer</TableHead>
+                  <TableHead className="text-[10px]">Referred</TableHead>
+                  <TableHead className="text-[10px]">Date</TableHead>
+                  <TableHead className="text-[10px] text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -346,7 +346,7 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
       {/* All Referrals */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm tracking-[0.15em] uppercase flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+          <CardTitle className="text-sm flex items-center gap-2">
             <Users className="h-4 w-4 text-primary" />
             All Referrals
           </CardTitle>
@@ -358,11 +358,11 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[10px] uppercase tracking-wider">Referrer</TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-wider">Referred</TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-wider">Status</TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-wider">Reward</TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-wider">Date</TableHead>
+                  <TableHead className="text-[10px]">Referrer</TableHead>
+                  <TableHead className="text-[10px]">Referred</TableHead>
+                  <TableHead className="text-[10px]">Status</TableHead>
+                  <TableHead className="text-[10px]">Reward</TableHead>
+                  <TableHead className="text-[10px]">Date</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -373,7 +373,7 @@ const AdminReferrals = ({ user }: { user: User | null }) => {
                     <TableCell>
                       <Badge
                         variant={r.status === "rewarded" ? "default" : r.status === "rejected" ? "destructive" : "secondary"}
-                        className="text-[9px] uppercase tracking-wider"
+                        className="text-[11px]"
                       >
                         {r.status}
                       </Badge>

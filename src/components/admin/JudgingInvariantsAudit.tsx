@@ -20,6 +20,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw, ShieldCheck, Activity, Clock, Wrench, ExternalLink, ListChecks } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 interface DriftRow {
   entry_id: string;
@@ -197,32 +198,30 @@ const JudgingInvariantsAudit = () => {
         <div>
           <h3
             className="text-sm font-semibold text-foreground flex items-center gap-2"
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             <Activity className="h-3.5 w-3.5" />
             Judging Invariants
             {overallOk && (
-              <span className="inline-flex items-center gap-1 text-[10px] tracking-[0.15em] uppercase text-emerald-600 dark:text-emerald-400 font-semibold ml-2">
+              <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold ml-2">
                 <ShieldCheck className="h-3 w-3" />
                 All green
               </span>
             )}
             {!overallOk && rows !== null && (
-              <span className="inline-flex items-center gap-1 text-[10px] tracking-[0.15em] uppercase text-destructive font-semibold ml-2">
+              <span className="inline-flex items-center gap-1 text-[10px] text-destructive font-semibold ml-2">
                 <AlertTriangle className="h-3 w-3" />
                 Drift detected
               </span>
             )}
           </h3>
-          <p className="text-[11px] text-muted-foreground mt-1" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] text-muted-foreground mt-1">
             R4 — admin sees drift before users do. Live RPC + nightly cron audit log.
           </p>
         </div>
         <div className="flex items-center gap-3">
           {ranAt && (
             <span
-              className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground inline-flex items-center gap-1"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="text-[10px] text-muted-foreground inline-flex items-center gap-1"
             >
               <Clock className="h-3 w-3" /> {new Date(ranAt).toLocaleTimeString()}
             </span>
@@ -230,8 +229,7 @@ const JudgingInvariantsAudit = () => {
           <button
             onClick={fetchAll}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
             <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
             {loading ? "Checking…" : "Re-run now"}
@@ -240,13 +238,13 @@ const JudgingInvariantsAudit = () => {
       </div>
 
       {error && (
-        <div className="text-[11px] text-destructive mb-3" style={{ fontFamily: "var(--font-body)" }}>
+        <div className="text-[11px] text-destructive mb-3">
           {error}
         </div>
       )}
 
       {lastRepair && (
-        <div className="mb-3 rounded-md border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-[11px] text-foreground" style={{ fontFamily: "var(--font-body)" }}>
+        <div className="mb-3 rounded-md border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-[11px] text-foreground">
           <div className="flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
             <ShieldCheck className="h-3 w-3" />
             Repair proof · before {lastRepair.before} · scanned {lastRepair.scanned} · fixed {lastRepair.fixed} · now {lastRepair.after} fail
@@ -272,13 +270,12 @@ const JudgingInvariantsAudit = () => {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="text-[11px] font-semibold tracking-wide text-foreground"
-                    style={{ fontFamily: "var(--font-heading)" }}
+                    className="text-[11px] font-semibold text-foreground"
                   >
                     {meta.title}
                   </span>
                   <span
-                    className={`text-[10px] tracking-[0.15em] uppercase font-semibold ${
+                    className={`text-[10px]   font-semibold ${
                       ok ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"
                     }`}
                   >
@@ -287,7 +284,7 @@ const JudgingInvariantsAudit = () => {
                 </div>
                 <p className="text-[10.5px] text-muted-foreground mt-1.5 leading-relaxed">{meta.help}</p>
                 {ok && r.check_name === "tag_decision_drift" && (
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded border border-emerald-500/30 bg-emerald-500/5 px-2.5 py-1 text-[10px] tracking-[0.1em] uppercase text-emerald-600 dark:text-emerald-400" style={{ fontFamily: "var(--font-heading)" }}>
+                  <div className="mt-2 inline-flex items-center gap-1.5 rounded border border-emerald-500/30 bg-emerald-500/5 px-2.5 py-1 text-[10px] text-emerald-600 dark:text-emerald-400">
                     <ShieldCheck className="h-3 w-3" />
                     Repair not needed · live audit 0 fail
                   </div>
@@ -297,27 +294,25 @@ const JudgingInvariantsAudit = () => {
                     <button
                       onClick={runBackfill}
                       disabled={fixing}
-                      className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-2.5 py-1 bg-destructive text-destructive-foreground hover:opacity-90 disabled:opacity-50 transition-opacity rounded"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 bg-destructive text-destructive-foreground hover:opacity-90 disabled:opacity-50 transition-opacity rounded"
                     >
                       <Wrench className={`h-3 w-3 ${fixing ? "animate-spin" : ""}`} />
                       {fixing ? "Backfilling…" : "🔧 Backfill orphan tags"}
                     </button>
-                    <button
+                    <Button variant="outline" size="sm"
                       onClick={fetchDriftRows}
                       disabled={loadingDrift}
-                      className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-2.5 py-1 border border-destructive/40 text-destructive hover:bg-destructive/10 disabled:opacity-50 transition-colors rounded"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="h-8 gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 text-xs hover:text-destructive"
                     >
                       <ListChecks className={`h-3 w-3 ${loadingDrift ? "animate-pulse" : ""}`} />
                       {loadingDrift ? "Loading…" : `📋 List ${r.fail_count} drifting photo${r.fail_count === 1 ? "" : "s"}`}
-                    </button>
+                    </Button>
                   </div>
                 )}
                 {!ok && r.check_name === "tag_decision_drift" && showDrift && driftRows && (
                   <div className="mt-3 border border-destructive/30 rounded bg-background/60 max-h-96 overflow-y-auto">
                     <div className="sticky top-0 bg-background/95 backdrop-blur-sm border-b border-border px-2.5 py-1.5 flex items-center justify-between">
-                      <span className="text-[10px] tracking-[0.15em] uppercase font-semibold text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-[10px] font-semibold text-foreground">
                         {driftRows.length} drifting photo{driftRows.length === 1 ? "" : "s"} · click to fix
                       </span>
                       <button
@@ -328,7 +323,7 @@ const JudgingInvariantsAudit = () => {
                       </button>
                     </div>
                     {driftRows.length === 0 ? (
-                      <p className="p-3 text-[11px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                      <p className="p-3 text-[11px] text-muted-foreground">
                         No detailed rows returned. The cron may have just run; click Re-run now.
                       </p>
                     ) : (
@@ -341,11 +336,11 @@ const JudgingInvariantsAudit = () => {
                             <li key={`${d.entry_id}-${d.judge_id}-${d.tag_id}-${d.photo_index}-${i}`} className="px-2.5 py-2 hover:bg-muted/40 transition-colors">
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <div className="min-w-0 flex-1">
-                                  <div className="text-[11px] text-foreground truncate" style={{ fontFamily: "var(--font-body)" }}>
+                                  <div className="text-[11px] text-foreground truncate">
                                     <strong>{d.entry_title ?? "Untitled entry"}</strong>
                                     <span className="text-muted-foreground"> · photo #{d.photo_index}</span>
                                   </div>
-                                  <div className="text-[10px] text-muted-foreground mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5" style={{ fontFamily: "var(--font-body)" }}>
+                                  <div className="text-[10px] text-muted-foreground mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
                                     <span>{d.competition_title ?? "—"}</span>
                                     <span>·</span>
                                     <span>R{d.round_number}</span>
@@ -359,8 +354,7 @@ const JudgingInvariantsAudit = () => {
                                 </div>
                                 <Link
                                   to={photoLink}
-                                  className="shrink-0 inline-flex items-center gap-1 text-[10px] tracking-[0.1em] uppercase px-2 py-1 bg-primary text-primary-foreground rounded hover:opacity-90 transition-opacity"
-                                  style={{ fontFamily: "var(--font-heading)" }}
+                                  className="shrink-0 inline-flex items-center gap-1 text-[10px] px-2 py-1 bg-primary text-primary-foreground rounded hover:opacity-90 transition-opacity"
                                 >
                                   <ExternalLink className="h-3 w-3" />
                                   Open photo
@@ -388,13 +382,12 @@ const JudgingInvariantsAudit = () => {
       <div className="mt-2 border-t border-border pt-3">
         <div className="flex items-center justify-between mb-2">
           <span
-            className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground font-semibold"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[10px] text-muted-foreground font-semibold"
           >
             Nightly cron · last 24h
           </span>
           {lastCronAt && (
-            <span className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+            <span className="text-[10px] text-muted-foreground">
               latest: {new Date(lastCronAt).toLocaleString()}
             </span>
           )}
@@ -402,7 +395,6 @@ const JudgingInvariantsAudit = () => {
         {cronFailures.length === 0 ? (
           <p
             className="text-[11px] text-muted-foreground inline-flex items-center gap-1.5"
-            style={{ fontFamily: "var(--font-body)" }}
           >
             <ShieldCheck className="h-3 w-3 text-emerald-500" />
             No drift recorded by the cron in the last 24h.
@@ -423,7 +415,7 @@ const JudgingInvariantsAudit = () => {
                       : "border-destructive/30 bg-destructive/5"
                   }`}
                 >
-                  <span className="text-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                  <span className="text-foreground">
                     {isResolved ? (
                       <ShieldCheck className="h-3 w-3 inline mr-1.5 text-emerald-500" />
                     ) : (
@@ -440,7 +432,7 @@ const JudgingInvariantsAudit = () => {
           </ul>
         )}
         {resolvedCronFailures.length > 0 && activeCronFailures.length === 0 && (
-          <p className="mt-2 text-[10.5px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="mt-2 text-[10.5px] text-muted-foreground">
             Old cron warnings are shown as resolved because the current live audit is green. The repair button only appears when live drift exists.
           </p>
         )}

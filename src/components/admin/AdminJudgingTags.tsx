@@ -206,12 +206,12 @@ const AdminJudgingTags = ({ adminId }: Props) => {
       <div>
         <div className="flex items-center gap-3 mb-1">
           <div className="w-8 h-px bg-primary" />
-          <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>Configuration</span>
+          <span className="text-[10px] text-primary">Configuration</span>
         </div>
-        <h2 className="text-2xl md:text-3xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="text-2xl md:text-3xl font-light tracking-tight">
           Judging <em className="italic text-primary">Tags</em>
         </h2>
-        <p className="text-xs text-muted-foreground mt-2 max-w-md" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-xs text-muted-foreground mt-2 max-w-md">
           Create the tags judges assign in the <strong className="text-foreground">Final Round (Round 4)</strong>: Top 100, Top 50, Winner, Runner-Up, Honorary Mention, Special Jury, etc. Per Spec v3 Golden Rule #3, all judge-applied tags live in Round 4 only — R1/R2/R3 use decision buttons and 10-criteria scores instead.
         </p>
       </div>
@@ -230,7 +230,6 @@ const AdminJudgingTags = ({ adminId }: Props) => {
             value={newIcon}
             onChange={(e) => setNewIcon(e.target.value)}
             className="bg-transparent border border-border px-2 py-1.5 text-xs outline-none focus:border-primary"
-            style={{ fontFamily: "var(--font-body)" }}
             title="Tag icon"
           >
             {STAMP_ICONS.map((ic) => (
@@ -243,15 +242,13 @@ const AdminJudgingTags = ({ adminId }: Props) => {
             onChange={(e) => setNewLabel(e.target.value)}
             placeholder="New tag name (e.g. Top 100 Global Photographer)"
             className="flex-1 min-w-[200px] bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm transition-colors duration-500"
-            style={{ fontFamily: "var(--font-body)" }}
             maxLength={100}
             onKeyDown={(e) => e.key === "Enter" && addTag()}
           />
           <button
             onClick={addTag}
             disabled={!newLabel.trim() || adding}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground text-[10px] tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground text-[10px] hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             {adding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
             Add Tag
@@ -260,12 +257,12 @@ const AdminJudgingTags = ({ adminId }: Props) => {
 
         {/* Image upload for new tag */}
         <div className="flex items-center gap-3">
-          <span className="text-[9px] text-muted-foreground uppercase tracking-wider shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground shrink-0">
             Custom Image:
           </span>
           {newImageUrl ? (
             <div className="flex items-center gap-2">
-              <img loading="lazy" decoding="async" src={newImageUrl} alt="Tag preview" className="h-8 w-auto object-contain border border-border rounded-sm" />
+              <img loading="lazy" decoding="async" src={newImageUrl} alt="Tag preview" className="h-8 w-auto object-contain border border-border rounded-md" />
               <button
                 onClick={() => setNewImageUrl(null)}
                 className="p-1 hover:text-destructive transition-colors"
@@ -275,32 +272,30 @@ const AdminJudgingTags = ({ adminId }: Props) => {
               </button>
             </div>
           ) : (
-            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-dashed border-border text-[10px] tracking-[0.1em] uppercase text-muted-foreground hover:border-primary hover:text-primary cursor-pointer transition-colors"
-              style={{ fontFamily: "var(--font-heading)" }}
+            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-dashed border-border text-[10px] text-muted-foreground hover:border-primary hover:text-primary cursor-pointer transition-colors"
             >
               {uploading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />}
               {uploading ? "Uploading…" : "Upload Tag Image"}
               <input type="file" accept="image/*" className="hidden" onChange={handleNewTagImage} disabled={uploading} />
             </label>
           )}
-          <span className="text-[9px] text-muted-foreground italic" style={{ fontFamily: "var(--font-body)" }}>
+          <span className="text-[11px] text-muted-foreground italic">
             (overrides icon if set)
           </span>
         </div>
 
         {/* Round — LOCKED to Round 4 per Spec v3 Golden Rule #3 */}
         <div className="flex items-center gap-3">
-          <span className="text-[9px] text-muted-foreground uppercase tracking-wider shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground shrink-0">
             Round:
           </span>
           <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[9px] tracking-[0.1em] uppercase border border-primary bg-primary/10 text-primary"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] border border-primary bg-primary/10 text-primary"
             title="Per Spec v3, all judge-applied tags live in Round 4 only."
           >
             <Lock className="h-2.5 w-2.5" /> Round 4 (locked)
           </span>
-          <span className="text-[9px] text-muted-foreground italic" style={{ fontFamily: "var(--font-body)" }}>
+          <span className="text-[11px] text-muted-foreground italic">
             All judging tags are assigned in the Final Round only.
           </span>
         </div>
@@ -308,7 +303,7 @@ const AdminJudgingTags = ({ adminId }: Props) => {
         {/* Live preview */}
         {newLabel.trim() && (
           <div className="flex items-center gap-3">
-            <span className="text-[9px] text-muted-foreground uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>Preview:</span>
+            <span className="text-[11px] text-muted-foreground">Preview:</span>
             <JudgingStampBadge label={newLabel} color={newColor} icon={newIcon} imageUrl={newImageUrl} size="sm" />
             <JudgingStampBadge label={newLabel} color={newColor} icon={newIcon} imageUrl={newImageUrl} size="md" />
           </div>
@@ -316,12 +311,12 @@ const AdminJudgingTags = ({ adminId }: Props) => {
       </div>
 
       {/* System tag request form — collapsed by default; drafts a migration, never writes directly */}
-      <Collapsible className="border border-border rounded-sm">
+      <Collapsible className="border border-border rounded-md">
         <CollapsibleTrigger className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-muted/40 transition-colors group">
           <div className="flex items-center gap-3">
             <FileText className="h-4 w-4 text-muted-foreground" />
             <div>
-              <div className="text-xs font-semibold tracking-wide uppercase">Request a System Tag</div>
+              <div className="text-xs font-semibold">Request a System Tag</div>
               <div className="text-[10px] text-muted-foreground mt-0.5">Drafts a migration request for engineering review — never writes to the DB directly.</div>
             </div>
           </div>
@@ -343,8 +338,8 @@ const AdminJudgingTags = ({ adminId }: Props) => {
                 <JudgingStampBadge label={tag.label} color={tag.color} icon={tag.icon || "award"} imageUrl={tag.image_url} size="sm" />
                 {/* Hover preview */}
                 <div className="absolute left-0 bottom-full mb-3 z-50 hidden group-hover:flex flex-col items-start pointer-events-none">
-                  <div className="bg-card border border-border shadow-lg p-4 rounded-sm">
-                    <span className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground block mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+                  <div className="bg-card border border-border shadow-lg p-4 rounded-md">
+                    <span className="text-[10px] text-muted-foreground block mb-2">
                       Preview
                     </span>
                     <JudgingStampBadge label={tag.label} color={tag.color} icon={tag.icon || "award"} imageUrl={tag.image_url} size="md" className={tag.image_url ? "scale-[2] origin-top-left" : "scale-150 origin-top-left"} />
@@ -354,8 +349,7 @@ const AdminJudgingTags = ({ adminId }: Props) => {
               </div>
               {tag.is_system && (
                 <span
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-primary/40 text-primary text-[8px] tracking-[0.2em] uppercase shrink-0"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-primary/40 text-primary text-[10px] shrink-0"
                   title="System tag — cannot be renamed, moved, or deleted"
                 >
                   <Lock className="h-2.5 w-2.5" /> System
@@ -385,12 +379,11 @@ const AdminJudgingTags = ({ adminId }: Props) => {
               {/* Round — display-only. System tags show their fixed round; custom tags are R4-locked. */}
               <div className="flex items-center gap-1 shrink-0">
                 <span
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-[7px] tracking-[0.1em] uppercase border ${
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px]   border ${
                     tag.is_system
                       ? "border-border/60 text-muted-foreground"
                       : "border-primary/60 bg-primary/10 text-primary"
                   }`}
-                  style={{ fontFamily: "var(--font-heading)" }}
                   title={
                     tag.is_system
                       ? `System tag — locked to Round ${currentRound}`
@@ -424,7 +417,7 @@ const AdminJudgingTags = ({ adminId }: Props) => {
           );
         })}
         {tags.length === 0 && (
-          <div className="px-4 py-10 text-center text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+          <div className="px-4 py-10 text-center text-sm text-muted-foreground">
             No judging tags created yet
           </div>
         )}

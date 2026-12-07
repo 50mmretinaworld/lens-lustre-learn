@@ -8,6 +8,8 @@ import BadgePopupFields, { EMPTY_POPUP, popupColumns, popupValues, type PopupVal
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import { invalidateBadgeDefs } from "@/hooks/profile/useBadgeDefinitions";
 import { invalidateRoleDefs } from "@/hooks/profile/useRoleDefinitions";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const ICON_OPTIONS = ["⭐", "✓", "🔥", "🛡", "🚀", "💎", "🏆", "👑", "🎯", "💫", "🌟", "⚡", "🎖", "📷", "🎓", "⚖", "✎", "🎨", "🎵", "❤️", "👤", "🎁", "🔰", "🏅", "🌈", "✨", "🔱", "🦅"];
 
@@ -261,22 +263,20 @@ const AdminBadgeRoleDefinitions = () => {
   return (
     <div className="space-y-4">
       {/* Tab Switcher */}
-      <div className="flex items-center gap-1 border border-border rounded-sm overflow-hidden w-fit">
+      <div className="flex items-center gap-1 border border-border rounded-md overflow-hidden w-fit">
         <button
           onClick={() => { setTab("badges"); cancelForm(); }}
-          className={`px-4 py-2 text-[10px] tracking-[0.15em] uppercase flex items-center gap-1.5 transition-colors ${
+          className={`px-4 py-2 text-[10px]   flex items-center gap-1.5 transition-colors ${
             tab === "badges" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
-          style={{ fontFamily: "var(--font-heading)" }}
         >
           <Award className="h-3.5 w-3.5" /> Badge Types
         </button>
         <button
           onClick={() => { setTab("roles"); cancelForm(); }}
-          className={`px-4 py-2 text-[10px] tracking-[0.15em] uppercase flex items-center gap-1.5 transition-colors ${
+          className={`px-4 py-2 text-[10px]   flex items-center gap-1.5 transition-colors ${
             tab === "roles" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
-          style={{ fontFamily: "var(--font-heading)" }}
         >
           <Shield className="h-3.5 w-3.5" /> Role Types
         </button>
@@ -286,21 +286,20 @@ const AdminBadgeRoleDefinitions = () => {
       {tab === "badges" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-muted-foreground">
               {badges.length} badge type{badges.length !== 1 ? "s" : ""}
             </span>
             <button onClick={startNewBadge}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] tracking-wider uppercase bg-primary text-primary-foreground hover:opacity-90 rounded-sm"
-              style={{ fontFamily: "var(--font-heading)" }}>
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] bg-primary text-primary-foreground hover:opacity-90 rounded-md">
               <Plus className="h-3 w-3" /> Add Badge
             </button>
           </div>
 
           {/* Badge Form (New / Edit) */}
           {(newBadge || editBadge) && (
-            <div className="border border-primary/30 bg-primary/5 p-4 rounded-sm space-y-4">
+            <div className="border border-primary/30 bg-primary/5 p-4 rounded-md space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] tracking-[0.2em] uppercase text-primary font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-[10px] text-primary font-medium">
                   {editBadge ? `Edit: ${editBadge.label}` : "New Badge Type"}
                 </span>
                 <button onClick={cancelForm} className="text-muted-foreground hover:text-foreground"><XCircle className="h-4 w-4" /></button>
@@ -309,7 +308,7 @@ const AdminBadgeRoleDefinitions = () => {
               {/* Key + Label */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[9px] tracking-wider uppercase text-muted-foreground mb-1 block" style={{ fontFamily: "var(--font-heading)" }}>
+                  <label className="text-[11px] text-muted-foreground mb-1 block">
                     Key (unique identifier)
                   </label>
                   <input
@@ -317,25 +316,25 @@ const AdminBadgeRoleDefinitions = () => {
                     onChange={(e) => setBadgeForm({ ...badgeForm, type_key: e.target.value })}
                     disabled={!!editBadge}
                     placeholder="e.g. featured_creator"
-                    className="w-full bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary disabled:opacity-50"
+                    className="w-full bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary disabled:opacity-50"
                   />
                 </div>
                 <div>
-                  <label className="text-[9px] tracking-wider uppercase text-muted-foreground mb-1 block" style={{ fontFamily: "var(--font-heading)" }}>
+                  <label className="text-[11px] text-muted-foreground mb-1 block">
                     Display Name
                   </label>
                   <input
                     value={badgeForm.label}
                     onChange={(e) => setBadgeForm({ ...badgeForm, label: e.target.value })}
                     placeholder="e.g. Featured Creator"
-                    className="w-full bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary"
+                    className="w-full bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary"
                   />
                 </div>
               </div>
 
               {/* Icon Picker */}
               <div>
-                <label className="text-[9px] tracking-wider uppercase text-muted-foreground mb-1.5 block" style={{ fontFamily: "var(--font-heading)" }}>
+                <label className="text-[11px] text-muted-foreground mb-1.5 block">
                   Choose Icon
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -343,7 +342,7 @@ const AdminBadgeRoleDefinitions = () => {
                     <button
                       key={ico}
                       onClick={() => setBadgeForm({ ...badgeForm, icon: ico })}
-                      className={`w-8 h-8 flex items-center justify-center text-base rounded-sm border transition-all ${
+                      className={`w-8 h-8 flex items-center justify-center text-base rounded-md border transition-all ${
                         badgeForm.icon === ico ? "border-primary bg-primary/10 scale-110" : "border-border hover:border-primary/50"
                       }`}
                     >
@@ -355,7 +354,7 @@ const AdminBadgeRoleDefinitions = () => {
 
               {/* Color Picker */}
               <div>
-                <label className="text-[9px] tracking-wider uppercase text-muted-foreground mb-1.5 block" style={{ fontFamily: "var(--font-heading)" }}>
+                <label className="text-[11px] text-muted-foreground mb-1.5 block">
                   Choose Color
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -363,9 +362,7 @@ const AdminBadgeRoleDefinitions = () => {
                     <button
                       key={c.name}
                       onClick={() => setBadgeForm({ ...badgeForm, badge_class: c.badge, ribbon_class: c.ribbon })}
-                      className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[9px] uppercase tracking-wider border rounded-sm transition-all ${
-                        badgeForm.badge_class === c.badge ? "ring-2 ring-primary ring-offset-1" : "hover:opacity-80"
-                      }`}
+                      className={cn(chipCls(badgeForm.badge_class === c.badge), "gap-1.5")}
                     >
                       <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: c.dot }} />
                       {c.name}
@@ -378,19 +375,18 @@ const AdminBadgeRoleDefinitions = () => {
 
               {/* Preview */}
               <div className="flex items-center gap-3">
-                <span className="text-[9px] tracking-wider uppercase text-muted-foreground shrink-0" style={{ fontFamily: "var(--font-heading)" }}>Preview:</span>
+                <span className="text-[11px] text-muted-foreground shrink-0">Preview:</span>
                 <span className={solidPillClass(badgeForm.badge_class, "full")}>
-                  <span className="text-[8px]">{badgeForm.icon}</span>
+                  <span className="text-[10px]">{badgeForm.icon}</span>
                   {badgeForm.label || "Badge"}
                 </span>
-                <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-[9px] font-semibold rounded-sm shadow-sm ${badgeForm.ribbon_class}`}>
+                <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md shadow-sm ${badgeForm.ribbon_class}`}>
                   {badgeForm.icon} {badgeForm.label || "Badge"}
                 </span>
               </div>
 
               <button onClick={saveBadge} disabled={saving}
-                className="flex items-center gap-1.5 px-4 py-2 text-[10px] tracking-wider uppercase bg-primary text-primary-foreground hover:opacity-90 rounded-sm disabled:opacity-50"
-                style={{ fontFamily: "var(--font-heading)" }}>
+                className="flex items-center gap-1.5 px-4 py-2 text-[10px] bg-primary text-primary-foreground hover:opacity-90 rounded-md disabled:opacity-50">
                 {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
                 {editBadge ? "Update Badge" : "Create Badge"}
               </button>
@@ -398,7 +394,7 @@ const AdminBadgeRoleDefinitions = () => {
           )}
 
           {/* Badge List */}
-          <div className="border border-border rounded-sm overflow-hidden divide-y divide-border">
+          <div className="border border-border rounded-md overflow-hidden divide-y divide-border">
             {badges.map((b) => (
               <div key={b.id} className={`flex items-center gap-3 px-3 py-2.5 hover:bg-muted/30 transition-colors ${!b.is_active ? "opacity-50" : ""}`}>
                 <span className="text-lg shrink-0">{b.icon}</span>
@@ -411,13 +407,13 @@ const AdminBadgeRoleDefinitions = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-0.5 shrink-0">
-                  <button onClick={() => toggleBadgeActive(b)} className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10" title={b.is_active ? "Deactivate" : "Activate"}>
+                  <button onClick={() => toggleBadgeActive(b)} className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10" title={b.is_active ? "Deactivate" : "Activate"}>
                     {b.is_active ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                   </button>
-                  <button onClick={() => startEditBadge(b)} className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10" title="Edit">
+                  <button onClick={() => startEditBadge(b)} className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10" title="Edit">
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button onClick={() => deleteBadge(b)} className="p-1.5 hover:text-destructive transition-colors rounded-sm hover:bg-destructive/10" title="Delete">
+                  <button onClick={() => deleteBadge(b)} className="p-1.5 hover:text-destructive transition-colors rounded-md hover:bg-destructive/10" title="Delete">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -434,21 +430,20 @@ const AdminBadgeRoleDefinitions = () => {
       {tab === "roles" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-muted-foreground">
               {roles.length} role type{roles.length !== 1 ? "s" : ""}
             </span>
             <button onClick={startNewRole}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] tracking-wider uppercase bg-primary text-primary-foreground hover:opacity-90 rounded-sm"
-              style={{ fontFamily: "var(--font-heading)" }}>
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] bg-primary text-primary-foreground hover:opacity-90 rounded-md">
               <Plus className="h-3 w-3" /> Add Role
             </button>
           </div>
 
           {/* Role Form (New / Edit) */}
           {(newRole || editRole) && (
-            <div className="border border-primary/30 bg-primary/5 p-4 rounded-sm space-y-4">
+            <div className="border border-primary/30 bg-primary/5 p-4 rounded-md space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] tracking-[0.2em] uppercase text-primary font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-[10px] text-primary font-medium">
                   {editRole ? `Edit: ${editRole.label}` : "New Role Type"}
                 </span>
                 <button onClick={cancelForm} className="text-muted-foreground hover:text-foreground"><XCircle className="h-4 w-4" /></button>
@@ -457,7 +452,7 @@ const AdminBadgeRoleDefinitions = () => {
               {/* Key + Label */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[9px] tracking-wider uppercase text-muted-foreground mb-1 block" style={{ fontFamily: "var(--font-heading)" }}>
+                  <label className="text-[11px] text-muted-foreground mb-1 block">
                     Key (unique identifier)
                   </label>
                   <input
@@ -465,25 +460,25 @@ const AdminBadgeRoleDefinitions = () => {
                     onChange={(e) => setRoleForm({ ...roleForm, role_key: e.target.value })}
                     disabled={!!editRole}
                     placeholder="e.g. moderator"
-                    className="w-full bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary disabled:opacity-50"
+                    className="w-full bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary disabled:opacity-50"
                   />
                 </div>
                 <div>
-                  <label className="text-[9px] tracking-wider uppercase text-muted-foreground mb-1 block" style={{ fontFamily: "var(--font-heading)" }}>
+                  <label className="text-[11px] text-muted-foreground mb-1 block">
                     Display Name
                   </label>
                   <input
                     value={roleForm.label}
                     onChange={(e) => setRoleForm({ ...roleForm, label: e.target.value })}
                     placeholder="e.g. Moderator"
-                    className="w-full bg-transparent border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-primary"
+                    className="w-full bg-transparent border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary"
                   />
                 </div>
               </div>
 
               {/* Icon Picker */}
               <div>
-                <label className="text-[9px] tracking-wider uppercase text-muted-foreground mb-1.5 block" style={{ fontFamily: "var(--font-heading)" }}>
+                <label className="text-[11px] text-muted-foreground mb-1.5 block">
                   Choose Icon
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -491,7 +486,7 @@ const AdminBadgeRoleDefinitions = () => {
                     <button
                       key={ico}
                       onClick={() => setRoleForm({ ...roleForm, icon: ico })}
-                      className={`w-8 h-8 flex items-center justify-center text-base rounded-sm border transition-all ${
+                      className={`w-8 h-8 flex items-center justify-center text-base rounded-md border transition-all ${
                         roleForm.icon === ico ? "border-primary bg-primary/10 scale-110" : "border-border hover:border-primary/50"
                       }`}
                     >
@@ -503,7 +498,7 @@ const AdminBadgeRoleDefinitions = () => {
 
               {/* Color Picker */}
               <div>
-                <label className="text-[9px] tracking-wider uppercase text-muted-foreground mb-1.5 block" style={{ fontFamily: "var(--font-heading)" }}>
+                <label className="text-[11px] text-muted-foreground mb-1.5 block">
                   Choose Color
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -511,9 +506,7 @@ const AdminBadgeRoleDefinitions = () => {
                     <button
                       key={c.name}
                       onClick={() => setRoleForm({ ...roleForm, pill_class: c.badge })}
-                      className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[9px] uppercase tracking-wider border rounded-sm transition-all ${
-                        roleForm.pill_class === c.badge ? "ring-2 ring-primary ring-offset-1" : "hover:opacity-80"
-                      }`}
+                      className={cn(chipCls(roleForm.pill_class === c.badge), "gap-1.5")}
                     >
                       <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: c.dot }} />
                       {c.name}
@@ -537,16 +530,15 @@ const AdminBadgeRoleDefinitions = () => {
 
               {/* Preview */}
               <div className="flex items-center gap-3">
-                <span className="text-[9px] tracking-wider uppercase text-muted-foreground shrink-0" style={{ fontFamily: "var(--font-heading)" }}>Preview:</span>
+                <span className="text-[11px] text-muted-foreground shrink-0">Preview:</span>
                 <span className={solidPillClass(roleForm.pill_class, "full")}>
-                  {roleForm.icon && <span className="text-[8px]">{roleForm.icon}</span>}
+                  {roleForm.icon && <span className="text-[10px]">{roleForm.icon}</span>}
                   {roleForm.label || "Role"}
                 </span>
               </div>
 
               <button onClick={saveRole} disabled={saving}
-                className="flex items-center gap-1.5 px-4 py-2 text-[10px] tracking-wider uppercase bg-primary text-primary-foreground hover:opacity-90 rounded-sm disabled:opacity-50"
-                style={{ fontFamily: "var(--font-heading)" }}>
+                className="flex items-center gap-1.5 px-4 py-2 text-[10px] bg-primary text-primary-foreground hover:opacity-90 rounded-md disabled:opacity-50">
                 {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
                 {editRole ? "Update Role" : "Create Role"}
               </button>
@@ -554,25 +546,25 @@ const AdminBadgeRoleDefinitions = () => {
           )}
 
           {/* Role List */}
-          <div className="border border-border rounded-sm overflow-hidden divide-y divide-border">
+          <div className="border border-border rounded-md overflow-hidden divide-y divide-border">
             {roles.map((r) => (
               <div key={r.id} className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted/30 transition-colors">
                 <span className="text-lg shrink-0">{r.icon || "👤"}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className={solidPillClass(r.pill_class, "full")}>
-                      {r.icon && <span className="text-[8px]">{r.icon}</span>}
+                      {r.icon && <span className="text-[10px]">{r.icon}</span>}
                       {r.label}
                     </span>
                     <span className="text-[10px] text-muted-foreground font-mono">{r.role_key}</span>
-                    {!r.show_inline && <span className="text-[8px] text-muted-foreground italic">hidden</span>}
+                    {!r.show_inline && <span className="text-[10px] text-muted-foreground italic">hidden</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-0.5 shrink-0">
-                  <button onClick={() => startEditRole(r)} className="p-1.5 hover:text-primary transition-colors rounded-sm hover:bg-primary/10" title="Edit">
+                  <button onClick={() => startEditRole(r)} className="p-1.5 hover:text-primary transition-colors rounded-md hover:bg-primary/10" title="Edit">
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button onClick={() => deleteRole(r)} className="p-1.5 hover:text-destructive transition-colors rounded-sm hover:bg-destructive/10" title="Delete">
+                  <button onClick={() => deleteRole(r)} className="p-1.5 hover:text-destructive transition-colors rounded-md hover:bg-destructive/10" title="Delete">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>

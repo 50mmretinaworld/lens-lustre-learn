@@ -21,7 +21,7 @@ const headingFont = { fontFamily: "var(--font-heading)" } as const;
 const bodyFont = { fontFamily: "var(--font-body)" } as const;
 const displayFont = { fontFamily: "var(--font-display)" } as const;
 const inputClass = "w-full bg-transparent border-b border-border focus:border-primary outline-none py-2.5 text-sm transition-colors duration-500";
-const labelClass = "block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2";
+const labelClass = "block text-[10px]   text-muted-foreground mb-2";
 
 export default function AdminRedirects({ user }: { user: User | null }) {
   const qc = useQueryClient();
@@ -114,13 +114,13 @@ export default function AdminRedirects({ user }: { user: User | null }) {
     <div>
       <div className="flex items-center gap-3 mb-2">
         <div className="w-8 h-px bg-primary" />
-        <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={headingFont}>SEO</span>
+        <span className="text-[10px] text-primary" style={headingFont}>SEO</span>
       </div>
       <div className="flex items-center justify-between mb-8">
         <h2 className="text-2xl font-light tracking-tight" style={displayFont}>
           URL <em className="italic text-primary">Redirects</em>
         </h2>
-        <button onClick={addRedirect} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity" style={headingFont}>
+        <button onClick={addRedirect} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity" style={headingFont}>
           <Plus className="h-3.5 w-3.5" /> Add Redirect
         </button>
       </div>
@@ -129,15 +129,15 @@ export default function AdminRedirects({ user }: { user: User | null }) {
       {redirects.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           <div className="border border-border p-4">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={headingFont}>Total Rules</span>
+            <span className="text-[10px] text-muted-foreground block mb-1" style={headingFont}>Total Rules</span>
             <span className="text-2xl font-light" style={displayFont}>{redirects.length}</span>
           </div>
           <div className="border border-border p-4">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={headingFont}>Active</span>
+            <span className="text-[10px] text-muted-foreground block mb-1" style={headingFont}>Active</span>
             <span className="text-2xl font-light text-green-500" style={displayFont}>{redirects.filter((r) => r.is_active).length}</span>
           </div>
           <div className="border border-border p-4">
-            <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={headingFont}>Total Hits</span>
+            <span className="text-[10px] text-muted-foreground block mb-1" style={headingFont}>Total Hits</span>
             <span className="text-2xl font-light" style={displayFont}>{redirects.reduce((s, r) => s + (r.hit_count || 0), 0).toLocaleString()}</span>
           </div>
         </div>
@@ -214,7 +214,7 @@ export default function AdminRedirects({ user }: { user: User | null }) {
       )}
 
       {redirects.length > 0 && (
-        <button onClick={() => saveRedirects(redirects)} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
+        <button onClick={() => saveRedirects(redirects)} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50" style={headingFont}>
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Redirects
         </button>
       )}
