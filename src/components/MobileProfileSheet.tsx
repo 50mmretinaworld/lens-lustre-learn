@@ -19,6 +19,7 @@ import {
   Sun, Moon, Globe, BookOpen, Award, FileText, Download, Image as ImageLucide, Crown, Bell, Aperture,
 } from "lucide-react";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
+import { storeUrlForThisDevice } from "@/lib/native/appLinks";
 import { useTheme } from "@/hooks/core/useTheme";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/I18nContext";
@@ -37,9 +38,6 @@ const MSHEET_LABEL_KEYS: Record<string, string> = {
   "Settings": "profile.settings", "Help": "msheet.help", "Get App": "msheet.getApp",
 };
 
-// Google Play listing for the published Android app. The old PWA "Install App"
-// prompt has been replaced by this store link now that the app is live.
-const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.fiftymmretina.app";
 
 interface Props {
   open: boolean;
@@ -87,9 +85,9 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
     navigate("/");
   };
 
-  // Open the Google Play listing for the published Android app.
+  // Open this device's store page (iPhone/iPad → App Store, else Google Play).
   const handleGetApp = () => {
-    window.open(PLAY_STORE_URL, "_blank", "noopener,noreferrer");
+    window.open(storeUrlForThisDevice(), "_blank", "noopener,noreferrer");
   };
 
   // Hide the "Get App" action when we're already running INSIDE the native

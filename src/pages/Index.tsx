@@ -36,6 +36,7 @@ import { fetchPostAttachments, attachmentsFor } from "@/lib/posts/postAttachment
 import { postMedia } from "@/lib/posts/subjectMedia";
 import type { FeedVideo } from "@/lib/video/postVideoRead";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
+import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/native/appLinks";
 import { photoSetMarker } from "@/lib/imageLadder";
 import { memberPhotoSrc } from "@/lib/photoProtection";
 import { displayName } from "@/lib/displayName";
@@ -1300,35 +1301,49 @@ const Index = () => {
                 );
               })()}
 
-              {/* Google Play badge — sits directly under the social icons.
-                  Rendered as inline SVG (no external image) so it can never
-                  become a broken image and costs no extra network request.
+              {/* Store badges (Google Play + App Store) — directly under the social
+                  icons. URLs from the ONE place, src/lib/native/appLinks.ts.
+                  Inline SVG (no external image): can never break, no extra request.
                   Never in the iOS app (App Store 2.3.10: no other platforms). */}
               {!isNativeIOSApp() && (
-              <a
-                href="https://play.google.com/store/apps/details?id=com.fiftymmretina.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Get 50mm Retina World on Google Play"
-                title="Get it on Google Play"
-                onClick={() => fireConversion("cta_click", { source: "footer", action: "google_play" })}
-                className={cn(buttonVariants({ variant: "outline" }), "mt-4 h-auto gap-3 rounded-lg bg-background/60 px-4 py-2.5 hover:border-primary hover:bg-primary/5")}
-              >
-                <svg viewBox="0 0 512 512" className="h-7 w-7 shrink-0" aria-hidden="true">
-                  <path fill="#00D4FF" d="M47 21.6C40.3 28.7 36.4 39.7 36.4 54v404c0 14.3 3.9 25.3 10.6 32.4l1.4 1.3 226.3-226.3v-5.3L48.4 20.2 47 21.6z" />
-                  <path fill="#FFD500" d="M349.6 331.9l-75.4-75.5v-5.3l75.5-75.5 1.7 1 89.4 50.8c25.5 14.5 25.5 38.2 0 52.7l-89.4 50.8-1.8 1z" />
-                  <path fill="#FF3A44" d="M351.4 330.9L274.2 253.7 47 480.9c8.4 8.9 22.3 10 38 1.1l266.4-151.1z" />
-                  <path fill="#00F076" d="M351.4 176.5L85 25.4C69.3 16.5 55.4 17.6 47 26.5l227.2 227.2 77.2-77.2z" />
-                </svg>
-                <span className="text-left leading-tight">
-                  <span className="block text-[10px] text-muted-foreground">
-                    Get it on
+              <div className="mt-4 flex flex-wrap gap-2">
+                {([
+                  { href: PLAY_STORE_URL, store: "Google Play", top: "Get it on", action: "google_play" },
+                  { href: APP_STORE_URL, store: "App Store", top: "Download on the", action: "app_store" },
+                ] as const).map((b) => (
+                <a
+                  key={b.action}
+                  href={b.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Get 50mm Retina World on ${b.store}`}
+                  title={`${b.top} ${b.store}`}
+                  onClick={() => fireConversion("cta_click", { source: "footer", action: b.action })}
+                  className={cn(buttonVariants({ variant: "outline" }), "h-auto gap-3 rounded-lg bg-background/60 px-4 py-2.5 hover:border-primary hover:bg-primary/5")}
+                >
+                  {b.action === "google_play" ? (
+                  <svg viewBox="0 0 512 512" className="h-7 w-7 shrink-0" aria-hidden="true">
+                    <path fill="#00D4FF" d="M47 21.6C40.3 28.7 36.4 39.7 36.4 54v404c0 14.3 3.9 25.3 10.6 32.4l1.4 1.3 226.3-226.3v-5.3L48.4 20.2 47 21.6z" />
+                    <path fill="#FFD500" d="M349.6 331.9l-75.4-75.5v-5.3l75.5-75.5 1.7 1 89.4 50.8c25.5 14.5 25.5 38.2 0 52.7l-89.4 50.8-1.8 1z" />
+                    <path fill="#FF3A44" d="M351.4 330.9L274.2 253.7 47 480.9c8.4 8.9 22.3 10 38 1.1l266.4-151.1z" />
+                    <path fill="#00F076" d="M351.4 176.5L85 25.4C69.3 16.5 55.4 17.6 47 26.5l227.2 227.2 77.2-77.2z" />
+                  </svg>
+                  ) : (
+                  <svg viewBox="0 0 384 512" className="h-7 w-7 shrink-0 fill-foreground" aria-hidden="true">
+                    <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
+                  </svg>
+                  )}
+                  <span className="text-left leading-tight">
+                    <span className="block text-[10px] text-muted-foreground">
+                      {b.top}
+                    </span>
+                    <span className="block text-sm text-foreground">
+                      {b.store}
+                    </span>
                   </span>
-                  <span className="block text-sm text-foreground">
-                    Google Play
-                  </span>
-                </span>
-              </a>
+                </a>
+                ))}
+              </div>
               )}
             </div>
             <nav aria-label={t("home.aria.footerNav", "Footer navigation")}>

@@ -64,12 +64,13 @@ describe("App Store review compliance — final iOS round", () => {
 
   it("2 — no Google Play badge or Get App action in the iOS app", () => {
     const index = read("src/pages/Index.tsx");
-    const badge = index.indexOf("play.google.com");
+    // Store URLs come from src/lib/native/appLinks.ts (storeLinksOneSource.test.ts).
+    const badge = index.indexOf("href: PLAY_STORE_URL");
     expect(badge).toBeGreaterThan(0);
     expect(index.lastIndexOf("{!isNativeIOSApp() && (", badge)).toBeGreaterThan(badge - 600);
     expect(read("src/components/MobileProfileSheet.tsx")).toMatch(/showInstallAction = !isNativeApp && !isNativeIOSApp\(\)/);
     for (const f of ["src/components/SiteFooter.tsx", "src/components/Layout.tsx", "src/components/UserMenu.tsx"]) {
-      expect(read(f), f).not.toMatch(/play\.google\.com/);
+      expect(read(f), f).not.toMatch(/play\.google\.com|PLAY_STORE_URL/);
     }
   });
 
