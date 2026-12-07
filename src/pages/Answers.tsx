@@ -73,7 +73,7 @@ export default function Answers() {
             <div className="space-y-12">
               {ANSWER_GROUPS.map((g) => (
                 <section key={g.title}>
-                  <h2 className="text-[10px] tracking-[0.3em] uppercase text-primary mb-5" style={{ fontFamily: "var(--font-heading)" }}>{g.title}</h2>
+                  <h2 className="text-base md:text-lg font-medium text-primary mb-5" style={{ fontFamily: "var(--font-heading)" }}>{g.title}</h2>
                   <div className="space-y-8">
                     {g.slugs.map((s) => answerBySlug(s)).filter((a): a is Answer => !!a).map((a) => (
                       <AnswerBlock key={a.slug} a={a} headingLevel="h3" />
