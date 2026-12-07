@@ -32,6 +32,7 @@ import PublicProfileJoinWall from "@/components/PublicProfileJoinWall";
 import { useProfileCore, useProfileExtended } from "@/hooks/profile/useProfileData";
 import ProfileSkeleton from "@/components/ProfileSkeleton";
 import PageSEO from "@/components/PageSEO";
+import { portfolioDescription, portfolioTitle } from "@/lib/answers/answers";
 import { useEntryPublicStatus } from "@/hooks/judging/useEntryPublicStatus";
 import { startVisibilityInterval } from "@/lib/timers/visibilityInterval";
 import { recordProfileVisit } from "@/lib/feed/feedSignals";
@@ -642,8 +643,8 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
     return (
     <main className="min-h-screen bg-background text-foreground">
       <PageSEO
-        title={displayName}
-        description={profile.bio ? profile.bio.slice(0, 155) : `${displayName}'s photography profile on 50mm Retina World.`}
+        title={portfolioTitle(displayName, handle || null)}
+        description={profile.bio ? profile.bio.slice(0, 155) : portfolioDescription(displayName)}
         ogImage={profile.avatar_url || undefined}
       />
       {/* ═══ INSTAGRAM-STYLE PROFILE HEADER (no cover) ═══ */}

@@ -17,7 +17,7 @@ import { isPostHandle, postPath } from "../_shared/postPath.ts"; // A3: one post
 import { answersBody, captionTags, listBody, pageBody, postBody, snippet } from "./readable.ts"; // B: readable pages
 import { hashtagKey, hashtagPattern } from "../_shared/hashtagRule.ts"; // H1: one hashtag rule
 import { authorCard, moderatedIds as sharedModeratedIds } from "../_shared/moderated.ts"; // B: one "not offered to search" rule
-import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, faqJsonLd, withOfficialProfiles } from "../_shared/answers.ts"; // AEO: one answer list + official pages
+import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, competitionTitle, faqJsonLd, fillYear, portfolioDescription, portfolioTitle, withOfficialProfiles } from "../_shared/answers.ts"; // AEO: one answer list + official pages
 import { isAppPage, isAppRoute } from "../_shared/appRoutes.ts"; // S2: the one list of real addresses
 import { STATIC_PAGES, hideThinProfiles, profileIsThin } from "../_shared/staticPages.ts"; // S6: own title per page; S7: thin member page + admin switch
 const SITE_URL = () => canonicalOrigin();
@@ -211,8 +211,8 @@ async function resolveCompetition(slugOrId: string, meta: Metadata, global: any)
     plainText(data.description), when ? `${when}.` : "", data.category ? `Category: ${data.category}.` : "",
     plainText(typeof data.prize_info === "string" ? data.prize_info : "", 600),
   ], [["All competitions", "/competitions"]], SITE_URL());
-  meta.title = applyTitleTemplate(data.title, global);
-  meta.description = clampDesc(data.description || `${data.title} — photo competition on ${SITE_NAME_FALLBACK}.`);
+  meta.title = applyTitleTemplate(competitionTitle(data.title, data.ends_at || data.starts_at), global);
+  meta.description = clampDesc(data.description || `${data.title} — online photography competition on ${SITE_NAME_FALLBACK}.`);
   if (data.cover_image_url) meta.ogImage = data.cover_image_url;
   meta.ogType = "website";
   meta.jsonLd = [{
@@ -366,8 +366,8 @@ async function resolveProfile(customUrl: string, meta: Metadata, global: any) {
     meta.noindex = true;
   }
   const name = (data as any).full_name || customUrl;
-  meta.title = applyTitleTemplate(name, global);
-  meta.description = clampDesc(data.bio || `${name} on ${SITE_NAME_FALLBACK} — photographer profile.`);
+  meta.title = applyTitleTemplate(portfolioTitle(name), global);
+  meta.description = clampDesc(data.bio || portfolioDescription(name));
   if (data.avatar_url) meta.ogImage = data.avatar_url;
   // B: a banned or suspended member's page is not offered to search.
   const moderated = await moderatedIds([(data as any).id]);
@@ -383,7 +383,7 @@ async function resolveProfile(customUrl: string, meta: Metadata, global: any) {
   const { data: vb } = await supabase.from("user_badges").select("id")
     .eq("user_id", (data as any).id).eq("badge_type", "verified").maybeSingle();
   const award = vb ? { award: `Verified Photographer, honoured by the ${SITE_NAME_FALLBACK} curators` } : {};
-  meta.title = applyTitleTemplate(`${name} (@${customUrl}) — photographer`, global);
+  meta.title = applyTitleTemplate(portfolioTitle(name, customUrl), global);
   meta.jsonLd = [
     {
       "@context": "https://schema.org",
@@ -743,8 +743,8 @@ async function resolve(path: string): Promise<Metadata> {
   // Admin-saved override titles in seo_pages are already final — do NOT re-apply title_template.
   const override = pages.find((p: any) => p.path === path);
   if (override) {
-    if (override.title) meta.title = override.title;
-    if (override.description) meta.description = clampDesc(override.description);
+    if (override.title) meta.title = fillYear(override.title);
+    if (override.description) meta.description = clampDesc(fillYear(override.description));
     if (override.og_image) meta.ogImage = override.og_image;
     if (override.noindex) meta.noindex = true;
     meta.source = "seo_pages-override";
