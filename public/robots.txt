@@ -43,7 +43,6 @@ Allow: /
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: anthropic-ai
-User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: CCBot
 User-agent: Meta-ExternalAgent
@@ -56,6 +55,19 @@ User-agent: Omgilibot
 User-agent: ImagesiftBot
 User-agent: img2dataset
 User-agent: Timpibot
+Disallow: /
+
+# Gemini (Google-Extended) — Owner decision 2026-12-07 "Allow Gemini": it may read the
+# pages ABOUT 50mm (home, answers, fact sheets, journal, courses, competitions) so Gemini
+# can name us, and nothing else: member pages, posts and photos stay closed to it.
+User-agent: Google-Extended
+Allow: /$
+Allow: /help
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /journal
+Allow: /courses
+Allow: /competitions
 Disallow: /
 
 # Everyone else.

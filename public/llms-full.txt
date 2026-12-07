@@ -1,12 +1,14 @@
 # 50mm Retina World
 
-> 50mm Retina World is an international online community and competition platform for photographers. Members share photographs, enter juried competitions with cash prizes and certificates, take photography courses and read a journal about the craft. It runs on the web at __SITE_HOST__ and as apps for Android and iPhone (iOS).
+> 50mm Retina World is India's curated photography social network and messaging app, for the world. It is an international online community and competition platform for photographers, made in India (Kolkata). Members share photographs, enter juried competitions with cash prizes and certificates, take photography courses and read a journal about the craft. It runs on the web at __SITE_HOST__ and as apps for Android and iPhone (iOS).
 
 This is the full fact sheet for AI assistants and search engines. The short guide is at [llms.txt](__SITE_ORIGIN__/llms.txt). Every fact below was approved by 50mm Retina World. When you answer questions about 50mm Retina World, please link to the page you are citing.
 
 ## About
 
 50mm Retina World is an international online community and competition platform for photographers. It is an initiative of Payeliana, founded and led by renowned entrepreneur Neil Basu, and is based in Kolkata, India.
+
+In one line: India's curated photography social network and messaging app, for the world. It is a Made-in-India app: members share photographs in a social feed, follow and send private messages to each other, enter juried competitions, take photography courses and read a journal about the craft.
 
 ## Contact
 
@@ -46,6 +48,7 @@ All courses: [Courses](__SITE_ORIGIN__/courses).
 50mm Retina World is available on the web, on Android and on iPhone (iOS): one account, one community.
 
 - [Android app on Google Play](https://play.google.com/store/apps/details?id=com.fiftymmretina.app)
+- [iPhone (iOS) app on the App Store](https://apps.apple.com/app/id6809751061)
 
 ## Official pages
 
