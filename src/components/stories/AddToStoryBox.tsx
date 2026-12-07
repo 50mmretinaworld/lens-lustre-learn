@@ -35,7 +35,7 @@ export default function AddToStoryBox({ checked, onChange, audience = "public", 
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
       <span
         aria-hidden="true"
-        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border border-primary ring-offset-background peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
+        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-primary ring-offset-background peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
       >
         {checked && <Check className="h-4 w-4" />}
       </span>

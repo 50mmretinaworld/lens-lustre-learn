@@ -710,7 +710,7 @@ const SingleImagePost = ({ src, thumb, frameAspect, fit, onNaturalSize, onDouble
   const gestures = useFeedPhotoGestures({ onDoubleTap: onDoubleTapLike, onSingleTap: useCallback(() => { interceptFirstTap?.(); }, [interceptFirstTap]) });
 
   return (
-    <div ref={gestures.frameRef} data-feed-photo="" className="relative group/img w-full overflow-hidden rounded-sm bg-muted/30 select-none" style={{ aspectRatio: String(frameAspect), ...FRAME_TOUCH }} onClick={gestures.onClick}>
+    <div ref={gestures.frameRef} data-feed-photo="" className="relative group/img w-full overflow-hidden rounded-md bg-muted/30 select-none" style={{ aspectRatio: String(frameAspect), ...FRAME_TOUCH }} onClick={gestures.onClick}>
       <ProgressiveImage src={src} thumb={thumb} fit={fit} onNaturalSize={onNaturalSize} />
       {gestures.heart}
       {canDownload && (
@@ -793,7 +793,7 @@ const AlbumCarousel = ({ urls, thumbUrls, frameAspect, onNaturalSize, onDoubleTa
   };
 
   return (
-    <div ref={gestures.frameRef} data-feed-photo="" className="relative group/album w-full overflow-hidden rounded-sm bg-muted/30 select-none" style={{ aspectRatio: String(frameAspect), ...FRAME_TOUCH }} onClick={gestures.onClick}>
+    <div ref={gestures.frameRef} data-feed-photo="" className="relative group/album w-full overflow-hidden rounded-md bg-muted/30 select-none" style={{ aspectRatio: String(frameAspect), ...FRAME_TOUCH }} onClick={gestures.onClick}>
       <AnimatePresence initial={false} custom={direction} mode="popLayout">
         <motion.div key={current} custom={direction} variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3, ease: "easeOut" }} drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.15} onDragEnd={handleDragEnd} className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing">
           {/* Only slide 0 may set the frame — an album has ONE shape and it

@@ -17,6 +17,8 @@ import type { ReactionType } from "@/components/ReactionPicker";
 import PageSEO from "@/components/PageSEO";
 import { formatNumber } from "@/lib/postAnalytics";
 import type { UnifiedPost } from "@/types/post";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -191,7 +193,7 @@ const HashtagFeed = () => {
               <li key={r.tag} className="shrink-0">
                 <Link
                   to={`/hashtag/${encodeURIComponent(r.tag)}`}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border/70 bg-muted/40 px-3 text-[13px] text-foreground hover:bg-muted"
+                  className={cn(chipCls(false), "h-8 gap-1.5 px-3 text-[13px] text-foreground")}
                   style={bodyFont}
                 >
                   <span className="font-medium">#{r.display_tag}</span>
@@ -226,7 +228,7 @@ const HashtagFeed = () => {
       <div className={view === "grid" ? "mt-0.5" : "mt-3"}>
         {loading ? (
           <div className="text-center py-16">
-            <span className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={headingFont}>
+            <span className="text-xs text-muted-foreground animate-pulse" style={headingFont}>
               Loading...
             </span>
           </div>

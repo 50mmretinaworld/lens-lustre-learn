@@ -99,7 +99,7 @@ const AvatarCompletionRing = ({ profile, avatarUrl, displayName, size = 160 }: P
 
       {/* Percentage badge */}
       <div
-        className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] tracking-[0.15em] uppercase font-semibold shadow-md border border-background"
+        className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-md border border-background"
         style={{
           fontFamily: "var(--font-heading)",
           backgroundColor: ringColor,
@@ -132,8 +132,7 @@ const AvatarCompletionRing = ({ profile, avatarUrl, displayName, size = 160 }: P
           style={{ top: size + 8, zIndex: 50, fontFamily: "var(--font-body)" }}
         >
           <p
-            className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-2"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[11px] text-muted-foreground mb-2"
           >
             Complete your profile
           </p>
@@ -147,8 +146,7 @@ const AvatarCompletionRing = ({ profile, avatarUrl, displayName, size = 160 }: P
           </ul>
           <Link
             to="/edit-profile"
-            className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-primary hover:underline transition-all"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="inline-flex items-center gap-1.5 text-[10px] text-primary hover:underline transition-all"
           >
             <Edit2 className="h-3 w-3" />
             Complete Now

@@ -17,6 +17,7 @@ import { logger } from "@/lib/logger";
 import { OPEN_SEARCH_EVENT } from "@/components/MobileTopMenu";
 import { postPathOf } from "@/lib/posts/postPath";
 import { displayName } from "@/lib/displayName";
+import { chipCls } from "@/components/ui/page-kit";
 
 const FILE = "src/components/GlobalSearch.tsx";
 
@@ -489,7 +490,7 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
     const regex = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
     const parts = title.split(regex);
     return parts.map((part, i) =>
-      regex.test(part) ? <mark key={i} className="bg-primary/20 text-primary rounded-sm px-0.5">{part}</mark> : part
+      regex.test(part) ? <mark key={i} className="bg-primary/20 text-primary rounded-md px-0.5">{part}</mark> : part
     );
   };
 
@@ -527,8 +528,7 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
       >
         <Search className="h-6 w-6" />
         <span
-          className="hidden lg:inline text-[10px] tracking-[0.15em] uppercase border border-border px-2 py-0.5 rounded text-muted-foreground"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="hidden lg:inline text-[10px] border border-border px-2 py-0.5 rounded text-muted-foreground"
         >
           ⌘K
         </span>
@@ -606,7 +606,6 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
                 onKeyDown={handleKeyDown}
                 placeholder={isFeed && sectionFilter === "person" ? "Search friends & people…" : "Search…"}
                 className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60 text-foreground"
-                style={{ fontFamily: "var(--font-body)" }}
               />
               {query && (
                 <button
@@ -640,13 +639,7 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
                     setResults([]);
                     setSelectedIndex(-1);
                   }}
-                  className={cn(
-                    "shrink-0 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 border rounded-full transition-all duration-300",
-                    sectionFilter === tab.key
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border text-muted-foreground hover:border-foreground/30"
-                  )}
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className={cn(chipCls(sectionFilter === tab.key), "shrink-0")}
                 >
                   {tab.label}
                 </button>
@@ -659,13 +652,12 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
               {!loading && showRecent && (
                 <div className="py-1">
                   <div className="flex items-center justify-between px-4 pt-2 pb-1">
-                    <span className="text-[9px] tracking-[0.25em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="text-[11px] text-muted-foreground">
                       Recent
                     </span>
                     <button
                       onClick={clearRecent}
-                      className="text-[10px] tracking-[0.1em] uppercase text-primary hover:underline"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="text-[10px] text-primary hover:underline"
                     >
                       Clear all
                     </button>
@@ -688,12 +680,12 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
                               </span>
                             )}
                             <span className="flex-1 min-w-0">
-                              <span className="flex items-center gap-1 min-w-0 text-sm font-light text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                              <span className="flex items-center gap-1 min-w-0 text-sm font-light text-foreground">
                                 <span className="truncate">{entry.type === "person" && entry.handle ? `@${entry.handle}` : entry.title}</span>
                                 {entry.type === "person" && <AutoBadge userId={entry.id} only="verified" />}
                               </span>
                               {entry.type === "person" && entry.handle && (
-                                <span className="block text-[10px] text-muted-foreground truncate" style={{ fontFamily: "var(--font-body)" }}>
+                                <span className="block text-[10px] text-muted-foreground truncate">
                                   {entry.title}
                                 </span>
                               )}
@@ -716,13 +708,13 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
 
               {loading && results.length === 0 && (
                 <div className="px-4 py-6 text-center">
-                  <span className="text-xs text-muted-foreground animate-pulse" style={{ fontFamily: "var(--font-heading)" }}>Searching…</span>
+                  <span className="text-xs text-muted-foreground animate-pulse">Searching…</span>
                 </div>
               )}
 
               {!loading && query.trim().length >= 1 && results.length === 0 && (
                 <div className="px-4 py-6 text-center">
-                  <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                  <p className="text-xs text-muted-foreground">
                     No results found for "<span className="text-foreground">{query}</span>"
                   </p>
                 </div>
@@ -761,22 +753,22 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
                             {isPerson ? (
                               <>
                                 {/* IG row: @handle (when claimed) + name + follower count */}
-                                <p className="flex items-center gap-1 min-w-0 text-sm font-light text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                                <p className="flex items-center gap-1 min-w-0 text-sm font-light text-foreground">
                                   <span className="truncate">{result.handle ? <>@{highlightTitle(result.handle)}</> : highlightTitle(result.title)}</span>
                                   <AutoBadge userId={result.id} only="verified" />
                                 </p>
                                 <div className="flex items-center gap-2 mt-0.5 min-w-0">
                                   {result.handle && (
-                                    <span className="text-[10px] text-muted-foreground truncate" style={{ fontFamily: "var(--font-body)" }}>
+                                    <span className="text-[10px] text-muted-foreground truncate">
                                       {result.title}
                                     </span>
                                   )}
-                                  <span className="text-[10px] text-muted-foreground shrink-0" style={{ fontFamily: "var(--font-body)" }}>
+                                  <span className="text-[10px] text-muted-foreground shrink-0">
                                     {result.handle && <span className="text-muted-foreground/30 mr-2">·</span>}
                                     {formatFollowers(result.followers ?? 0)} follower{(result.followers ?? 0) === 1 ? "" : "s"}
                                   </span>
                                   {result.subtitle === "Following" && (
-                                    <span className="text-[9px] tracking-[0.15em] uppercase text-primary shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+                                    <span className="text-[11px] text-primary shrink-0">
                                       Following
                                     </span>
                                   )}
@@ -784,17 +776,17 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
                               </>
                             ) : (
                               <>
-                                <p className="text-sm font-light truncate text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                                <p className="text-sm font-light truncate text-foreground">
                                   {highlightTitle(result.title)}
                                 </p>
                                 <div className="flex items-center gap-2 mt-0.5">
-                                  <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                                  <span className="text-[11px] text-muted-foreground">
                                     {config.label}
                                   </span>
                                   {result.subtitle && (
                                     <>
                                       <span className="text-muted-foreground/30">·</span>
-                                      <span className="text-[10px] text-muted-foreground truncate" style={{ fontFamily: "var(--font-body)" }}>
+                                      <span className="text-[10px] text-muted-foreground truncate">
                                         {result.subtitle}
                                       </span>
                                     </>
@@ -802,7 +794,7 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
                                   {result.date && (
                                     <>
                                       <span className="text-muted-foreground/30">·</span>
-                                      <span className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                                      <span className="text-[10px] text-muted-foreground">
                                         {new Date(result.date).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
                                       </span>
                                     </>
@@ -820,7 +812,7 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
 
               {!loading && query.trim().length === 0 && !showRecent && (
                 <div className="px-4 py-6 text-center">
-                  <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                  <p className="text-xs text-muted-foreground">
                     Start typing to search people, competitions, courses and more
                   </p>
                 </div>
@@ -828,15 +820,15 @@ const GlobalSearch = ({ hideTrigger = false }: { hideTrigger?: boolean } = {}) =
             </div>
 
             {/* Keyboard footer — desktop only; useless on touch screens */}
-            <div className="hidden md:flex border-t border-border px-4 py-2 items-center gap-4 text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <div className="hidden md:flex border-t border-border px-4 py-2 items-center gap-4 text-[10px] text-muted-foreground">
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 border border-border rounded text-[9px]">↑↓</kbd> Navigate
+                <kbd className="px-1.5 py-0.5 border border-border rounded text-[11px]">↑↓</kbd> Navigate
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 border border-border rounded text-[9px]">↵</kbd> Select
+                <kbd className="px-1.5 py-0.5 border border-border rounded text-[11px]">↵</kbd> Select
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 border border-border rounded text-[9px]">Esc</kbd> Close
+                <kbd className="px-1.5 py-0.5 border border-border rounded text-[11px]">Esc</kbd> Close
               </span>
             </div>
           </motion.div>

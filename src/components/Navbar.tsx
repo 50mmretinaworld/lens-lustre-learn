@@ -47,6 +47,8 @@ import { navKeyForLabel } from "@/i18n/translations";
 import { useNavigationMenu, type MenuTree } from "@/hooks/core/useNavigationMenu";
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
 import { useDismissOnRouteChange } from "@/hooks/core/useDismissOnRouteChange";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface NavbarProps {
   transparent?: boolean;
@@ -188,7 +190,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
               onMouseLeave={handleMegaLeave}
             >
               <div className="bg-card border border-border shadow-lg min-w-[320px] max-w-[480px] p-5">
-                <div className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+                <div className="text-[11px] text-muted-foreground mb-3">
                   {navLabel(item.label)}
                 </div>
                 <div className="grid gap-1">
@@ -203,7 +205,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
                           key={child.id}
                           to={child.path}
                           end={child.path === "/"}
-                          className="flex items-start gap-3 p-3 rounded-sm hover:bg-muted/40 transition-colors group"
+                          className="flex items-start gap-3 p-3 rounded-md hover:bg-muted/40 transition-colors group"
                           activeClassName="bg-muted/60"
                           onClick={() => setOpenMegaId(null)}
                           {...childLinkProps}
@@ -212,11 +214,11 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
                             <DynIcon name={child.icon} className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                           )}
                           <div className="min-w-0">
-                            <span className="text-sm font-medium block group-hover:text-primary transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+                            <span className="text-sm font-medium block group-hover:text-primary transition-colors">
                               {child.label}
                             </span>
                             {child.description && (
-                              <span className="text-[11px] text-muted-foreground block mt-0.5 leading-snug" style={{ fontFamily: "var(--font-body)" }}>
+                              <span className="text-[11px] text-muted-foreground block mt-0.5 leading-snug">
                                 {child.description}
                               </span>
                             )}
@@ -297,8 +299,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
             />
             {!transparent && (
               <span
-                className="hidden xl:inline-block whitespace-nowrap text-[11px] md:text-sm font-semibold tracking-[0.2em] uppercase"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="hidden xl:inline-block whitespace-nowrap text-[11px] md:text-sm font-semibold"
               >
                 50mm Retina World
               </span>
@@ -417,8 +418,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
               only below lg and only on the normal (non-hero) bar. */}
           {!transparent && !pageBar && (
             <span
-              className="lg:hidden pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-base font-semibold tracking-[0.2em] uppercase"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="lg:hidden pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-base font-semibold"
             >
               50mm Retina World
             </span>
@@ -426,8 +426,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
 
           {/* Desktop links */}
           <div
-            className="hidden lg:flex items-center gap-3 xl:gap-5 min-[1400px]:gap-8 text-xs tracking-[0.15em] uppercase flex-shrink-0"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="hidden lg:flex items-center gap-3 xl:gap-5 min-[1400px]:gap-8 text-xs flex-shrink-0"
           >
             {loading
               ? fallbackLinks.map((l) => (
@@ -457,15 +456,13 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
               <>
                 <Link
                   to="/login"
-                  className="text-xs tracking-[0.15em] uppercase hover:opacity-60 transition-opacity duration-500"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="text-xs hover:opacity-60 transition-opacity duration-500"
                 >
                   {t("nav.login")}
                 </Link>
                 <Link
                   to="/signup"
-                  className="text-xs tracking-[0.15em] uppercase px-5 py-2.5 border border-foreground/30 hover:bg-foreground hover:text-background transition-all duration-700"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "border-foreground/30 bg-transparent px-5 text-xs hover:bg-foreground hover:text-background")}
                 >
                   {t("nav.join")}
                 </Link>

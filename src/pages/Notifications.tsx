@@ -130,7 +130,7 @@ export function NotificationRow({
       {/* The post's picture: its video's poster for a video post, else its
           photograph — decided by subjectMedia.ts, as on every other surface. */}
       {(media.video || media.imageUrls[0]) && (
-        <button onClick={() => onOpen(group)} className="shrink-0 relative w-11 h-14 overflow-hidden rounded-sm">
+        <button onClick={() => onOpen(group)} className="shrink-0 relative w-11 h-14 overflow-hidden rounded-md">
           <RowThumb media={media} />
         </button>
       )}
@@ -216,7 +216,7 @@ function ClassicNotificationList({ groups }: { groups: NotificationGroup[] }) {
         buckets[key].length === 0 ? null : (
           <section key={key}>
             <h2
-              className="px-4 pt-5 pb-2 text-[11px] tracking-[0.2em] uppercase text-muted-foreground"
+              className="px-4 pt-5 pb-2 text-[11px] text-muted-foreground"
               style={headingFont}
             >
               {t(`notifications.bucket.${key}`, BUCKET_LABEL[key])}
@@ -301,7 +301,7 @@ const Notifications = () => {
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <h1 className="text-base tracking-[0.08em] uppercase text-foreground" style={headingFont}>
+        <h1 className="text-base text-foreground" style={headingFont}>
           {t("notifications.title", "Notifications")}
         </h1>
       </div>
@@ -349,7 +349,7 @@ const Notifications = () => {
           <button
             onClick={() => fetchNextPage()}
             disabled={isFetchingNextPage}
-            className="text-[11px] tracking-[0.15em] uppercase text-muted-foreground hover:text-primary transition-colors disabled:opacity-50"
+            className="text-[11px] text-muted-foreground hover:text-primary transition-colors disabled:opacity-50"
             style={headingFont}
           >
             {isFetchingNextPage

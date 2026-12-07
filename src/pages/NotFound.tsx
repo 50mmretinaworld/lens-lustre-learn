@@ -109,7 +109,7 @@ const NotFound = () => {
             </Link>
             <Link
               to="/discover"
-              className={`rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${focusRing}`}
+              className={`rounded-md text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${focusRing}`}
             >
               {t("nf.discover")}
             </Link>
@@ -124,13 +124,13 @@ const NotFound = () => {
             </Link>
             <Link
               to="/login"
-              className={`rounded-sm text-sm font-medium text-foreground underline-offset-4 transition-colors hover:underline ${focusRing}`}
+              className={`rounded-md text-sm font-medium text-foreground underline-offset-4 transition-colors hover:underline ${focusRing}`}
             >
               {t("nf.logIn")}
             </Link>
             <Link
               to="/"
-              className={`rounded-sm text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${focusRing}`}
+              className={`rounded-md text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${focusRing}`}
             >
               {t("nf.backToHome")}
             </Link>

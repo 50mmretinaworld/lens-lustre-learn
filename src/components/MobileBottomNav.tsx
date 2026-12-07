@@ -111,11 +111,10 @@ const MobileBottomNav = () => {
       <nav
         data-testid="mobile-bottom-nav"
         className={fc.nav}
-        style={{ fontFamily: "var(--font-heading)" }}
       >
         {/* ICONS ONLY, ON A SLIM RIBBON.
             Owner, 2026-08-10, choosing between the two: Instagram's bar has no
-            words under the icons, and the words here were 9px uppercase raised
+            words under the icons, and the words here were 9px  raised
             to 12px by the readability floor, which made the bar look heavy.
             `items-end` existed to hang the icon above its caption; with the
             caption gone the icons centre.
@@ -228,7 +227,7 @@ const MobileBottomNav = () => {
                       className={`${fc.avatar} rounded-full object-cover ${active || sheetOpen ? "ring-2 ring-primary ring-offset-1 ring-offset-background" : "ring-1 ring-border"}`}
                     />
                   ) : initials ? (
-                    <div className={`h-7 w-7 rounded-full flex items-center justify-center text-[9px] font-bold ${active || sheetOpen ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                    <div className={`h-7 w-7 rounded-full flex items-center justify-center text-[11px] font-bold ${active || sheetOpen ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
                       {initials}
                     </div>
                   ) : (

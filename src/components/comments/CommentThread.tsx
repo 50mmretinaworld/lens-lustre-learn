@@ -82,6 +82,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { chipCls } from "@/components/ui/page-kit";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /** One comment, with its replies already attached by the caller. */
 export interface ThreadComment {
@@ -599,7 +602,7 @@ const CommentThread = ({
                     text, so it reads as metadata about the comment and never as
                     something the author wrote. */}
                 {comment.is_pinned && (
-                  <div className="mb-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-[3px] text-[10px] font-semibold uppercase tracking-[0.04em] text-primary">
+                  <div className="mb-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-[3px] text-[10px] font-semibold text-primary">
                     <Pin className="h-2.5 w-2.5" /> Pinned
                   </div>
                 )}
@@ -754,7 +757,7 @@ const CommentThread = ({
                     <button
                       type="button"
                       onClick={() => replyToComment(comment, depth)}
-                      className={`${META_HIT} flex h-4 items-center rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
+                      className={`${META_HIT} flex h-4 items-center rounded-md transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
                     >
                       {t("cmt.reply", "Reply")}
                     </button>
@@ -768,7 +771,7 @@ const CommentThread = ({
                         <button
                           type="button"
                           aria-label="Comment options"
-                          className={`${MENU_HIT} ms-auto flex h-4 w-4 items-center justify-center rounded-sm opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/comment:opacity-100 md:opacity-0 max-md:opacity-100`}
+                          className={`${MENU_HIT} ms-auto flex h-4 w-4 items-center justify-center rounded-md opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/comment:opacity-100 md:opacity-0 max-md:opacity-100`}
                         >
                           <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
                         </button>
@@ -841,7 +844,7 @@ const CommentThread = ({
                           <button
                             key={r}
                             onClick={() => setReportReason(r)}
-                            className={`text-[10px] px-2 py-1 border rounded-md transition-all ${reportReason === r ? "border-destructive text-destructive bg-destructive/5 font-medium" : "border-border text-muted-foreground hover:border-muted-foreground/50"}`}
+                            className={cn(chipCls(reportReason === r), reportReason === r && "border-destructive bg-destructive/5 text-destructive")}
                           >
                             {t("cmt.r." + r, r)}
                           </button>
@@ -851,7 +854,7 @@ const CommentThread = ({
                         <button onClick={() => submitReport(comment.id)} disabled={!reportReason} className="text-[10px] px-3 py-1 bg-destructive text-destructive-foreground rounded-md hover:opacity-90 disabled:opacity-50">
                           {t("dash.submit", "Submit")}
                         </button>
-                        <button onClick={() => { setReportingId(null); setReportReason(""); }} className="text-[10px] px-3 py-1 border border-border rounded-md text-muted-foreground">
+                        <button onClick={() => { setReportingId(null); setReportReason(""); }} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-7 px-3 text-xs text-muted-foreground")}>
                           {t("common.cancel", "Cancel")}
                         </button>
                       </div>
@@ -1013,7 +1016,7 @@ const CommentThread = ({
             data-comment-replies-toggle=""
             aria-expanded={repliesShown}
             onClick={() => setRepliesOpen(comment.id, !repliesShown)}
-            className={`${HIT} after:start-11 after:end-0 after:-top-4 after:-bottom-3 before:absolute before:content-[''] before:inset-x-0 before:top-0 before:-bottom-3 ms-comment-indent mt-3 flex h-4 items-center gap-5 rounded-sm text-xs font-semibold leading-4 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
+            className={`${HIT} after:start-11 after:end-0 after:-top-4 after:-bottom-3 before:absolute before:content-[''] before:inset-x-0 before:top-0 before:-bottom-3 ms-comment-indent mt-3 flex h-4 items-center gap-5 rounded-md text-xs font-semibold leading-4 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
           >
             <span aria-hidden="true" className="h-px w-6 shrink-0 bg-muted-foreground/60" />
             <span>

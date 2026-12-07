@@ -1,4 +1,6 @@
 import { Globe, Users, Lock } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export type PrivacyLevel = "public" | "friends" | "only_me";
 
@@ -29,13 +31,7 @@ const PrivacyToggle = ({ value, onChange, compact }: PrivacyToggleProps) => {
       type="button"
       onClick={cycle}
       // One corner size with every other button (Owner 30 Nov 2026: "one button style").
-      className={`inline-flex h-7 items-center gap-1 rounded-md border border-border px-2 text-xs transition-colors hover:border-primary/50 ${
-        value === "public"
-          ? "text-primary bg-primary/5"
-          : value === "friends"
-          ? "text-accent-foreground bg-accent/10"
-          : "text-muted-foreground bg-muted/50"
-      }`}
+      className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-7 gap-1 px-2 text-xs hover:border-primary/50", value === "public" ? "bg-primary/5 text-primary" : value === "friends" ? "bg-accent/10 text-accent-foreground" : "bg-muted/50 text-muted-foreground")}
       title={`Visibility: ${current.label}. Click to change.`}
     >
       <CurrentIcon className="h-3 w-3" />

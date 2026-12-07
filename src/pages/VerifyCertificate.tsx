@@ -179,14 +179,14 @@ const VerifyCertificate = () => {
           <div className="text-center mb-12">
             <div className="flex items-center justify-center gap-3 mb-4">
               <Shield className="h-5 w-5 text-primary" />
-              <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-primary">
                 Verification
               </span>
             </div>
-            <h1 className="text-3xl md:text-4xl font-light tracking-tight mb-3" style={{ fontFamily: "var(--font-display)" }}>
+            <h1 className="text-3xl md:text-4xl font-light tracking-tight mb-3">
               Verify <em className="italic text-primary">Certificate</em>
             </h1>
-            <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-sm text-muted-foreground">
               Search by certificate ID or by recipient name, course, and date.
             </p>
           </div>
@@ -195,19 +195,17 @@ const VerifyCertificate = () => {
           <div className="flex justify-center gap-1 mb-8 p-1 border border-border inline-flex mx-auto w-full max-w-sm">
             <button
               onClick={() => { setMode("id"); setSearched(false); setResults([]); setNotFound(false); setSearchUnavailable(false); setLookupFailed(false); }}
-              className={`flex-1 text-[10px] tracking-[0.15em] uppercase py-2.5 transition-all duration-300 ${
+              className={`flex-1 text-[10px]   py-2.5 transition-all duration-300 ${
                 mode === "id" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
-              style={{ fontFamily: "var(--font-heading)" }}
             >
               By Certificate ID
             </button>
             <button
               onClick={() => { setMode("details"); setSearched(false); setResults([]); setNotFound(false); setSearchUnavailable(false); setLookupFailed(false); }}
-              className={`flex-1 text-[10px] tracking-[0.15em] uppercase py-2.5 transition-all duration-300 ${
+              className={`flex-1 text-[10px]   py-2.5 transition-all duration-300 ${
                 mode === "details" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
-              style={{ fontFamily: "var(--font-heading)" }}
             >
               By Name / Course
             </button>
@@ -229,8 +227,7 @@ const VerifyCertificate = () => {
                 <Button
                   onClick={handleSubmit}
                   disabled={loading || !canSearch}
-                  className="shrink-0 bg-primary text-primary-foreground text-xs tracking-[0.1em] uppercase px-6"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="shrink-0 bg-primary text-primary-foreground text-xs px-6"
                 >
                   <Search className="h-3.5 w-3.5 mr-1.5" />
                   {loading ? "Checking…" : "Verify"}
@@ -239,7 +236,7 @@ const VerifyCertificate = () => {
             ) : (
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="verify-recipient" className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5 block" style={{ fontFamily: "var(--font-heading)" }}>
+                  <label htmlFor="verify-recipient" className="text-[10px] text-muted-foreground mb-1.5 block">
                     Recipient Name
                   </label>
                   <Input
@@ -252,7 +249,7 @@ const VerifyCertificate = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="verify-course" className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5 block" style={{ fontFamily: "var(--font-heading)" }}>
+                  <label htmlFor="verify-course" className="text-[10px] text-muted-foreground mb-1.5 block">
                     Course / Certificate Title
                   </label>
                   <Input
@@ -268,7 +265,7 @@ const VerifyCertificate = () => {
                   {/* F-D3-12 (axe label, critical): these three labels sat beside their
                       inputs without htmlFor, so none named its field. A date input
                       has no placeholder to fall back on, so it had no name at all. */}
-                  <label htmlFor="verify-date" className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5 block" style={{ fontFamily: "var(--font-heading)" }}>
+                  <label htmlFor="verify-date" className="text-[10px] text-muted-foreground mb-1.5 block">
                     Date of Completion
                   </label>
                   <Input
@@ -283,8 +280,7 @@ const VerifyCertificate = () => {
                 <Button
                   onClick={handleSubmit}
                   disabled={loading || !canSearch}
-                  className="w-full bg-primary text-primary-foreground text-xs tracking-[0.1em] uppercase px-6"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="w-full bg-primary text-primary-foreground text-xs px-6"
                 >
                   <Search className="h-3.5 w-3.5 mr-1.5" />
                   {loading ? "Searching…" : "Search Certificates"}
@@ -297,7 +293,7 @@ const VerifyCertificate = () => {
           {results.length > 0 && (
             <div className="space-y-4">
               {results.length > 1 && (
-                <p className="text-xs text-muted-foreground mb-2" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-xs text-muted-foreground mb-2">
                   Found {results.length} certificate{results.length > 1 ? "s" : ""}
                 </p>
               )}
@@ -313,14 +309,14 @@ const VerifyCertificate = () => {
                     {result.is_revoked ? (
                       <>
                         <Ban className="h-5 w-5 text-destructive" />
-                        <span className="text-xs tracking-[0.2em] uppercase text-destructive font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                        <span className="text-xs text-destructive font-medium">
                           Certificate Revoked
                         </span>
                       </>
                     ) : (
                       <>
                         <CheckCircle className="h-5 w-5 text-primary" />
-                        <span className="text-xs tracking-[0.2em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+                        <span className="text-xs text-primary">
                           Valid Certificate
                         </span>
                       </>
@@ -328,15 +324,15 @@ const VerifyCertificate = () => {
                   </div>
 
                   {result.is_revoked && result.revoked_reason && (
-                    <div className="mb-6 p-4 border border-destructive/30 bg-destructive/10 rounded-sm">
-                      <p className="text-[10px] tracking-[0.2em] uppercase text-destructive mb-1.5 font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                    <div className="mb-6 p-4 border border-destructive/30 bg-destructive/10 rounded-md">
+                      <p className="text-[10px] text-destructive mb-1.5 font-medium">
                         Reason for Revocation
                       </p>
-                      <p className="text-xs text-foreground/90 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                      <p className="text-xs text-foreground/90 leading-relaxed">
                         {result.revoked_reason}
                       </p>
                       {result.revoked_at && (
-                        <p className="text-[10px] text-destructive/70 mt-2" style={{ fontFamily: "var(--font-body)" }}>
+                        <p className="text-[10px] text-destructive/70 mt-2">
                           Revoked on {new Date(result.revoked_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
                         </p>
                       )}
@@ -348,11 +344,11 @@ const VerifyCertificate = () => {
                       <Award className={`h-6 w-6 ${result.is_revoked ? "text-destructive" : "text-primary"}`} />
                     </div>
                     <div>
-                      <h2 className={`text-xl font-light tracking-tight mb-1 ${result.is_revoked ? "line-through decoration-destructive/40" : ""}`} style={{ fontFamily: "var(--font-display)" }}>
+                      <h2 className={`text-xl font-light tracking-tight mb-1 ${result.is_revoked ? "line-through decoration-destructive/40" : ""}`}>
                         {result.title}
                       </h2>
                       {result.description && (
-                        <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                        <p className="text-xs text-muted-foreground">
                           {result.description}
                         </p>
                       )}
@@ -360,24 +356,24 @@ const VerifyCertificate = () => {
                   </div>
 
                   <div className="border-t border-border pt-5 space-y-3">
-                    <div className="flex justify-between text-xs" style={{ fontFamily: "var(--font-body)" }}>
+                    <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Recipient</span>
                       <span className="text-foreground">{result.recipient_name || "—"}</span>
                     </div>
-                    <div className="flex justify-between text-xs" style={{ fontFamily: "var(--font-body)" }}>
+                    <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Type</span>
-                      <span className={`tracking-[0.15em] uppercase ${result.is_revoked ? "text-destructive" : "text-primary"}`} style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className={`  ${result.is_revoked ? "text-destructive" : "text-primary"}`}>
                         {formatCertType(result.type)}
                       </span>
                     </div>
-                    <div className="flex justify-between text-xs" style={{ fontFamily: "var(--font-body)" }}>
+                    <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Issued</span>
                       <span className="flex items-center gap-1.5">
                         <Calendar className="h-3 w-3 text-muted-foreground" />
                         {new Date(result.issued_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
                       </span>
                     </div>
-                    <div className="flex justify-between text-xs" style={{ fontFamily: "var(--font-body)" }}>
+                    <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Certificate ID</span>
                       <span className={`font-mono text-[10px] ${result.is_revoked ? "text-destructive" : "text-primary"}`}>{result.certificate_id || result.id}</span>
                     </div>
@@ -396,10 +392,10 @@ const VerifyCertificate = () => {
               className="border border-destructive/30 p-8 text-center"
             >
               <XCircle className="h-8 w-8 text-destructive mx-auto mb-3" />
-              <p className="text-sm text-foreground mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+              <p className="text-sm text-foreground mb-1">
                 No Certificates Found
               </p>
-              <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-xs text-muted-foreground">
                 {mode === "id"
                   ? "The certificate ID you entered does not match any records. Please double-check and try again."
                   : "No certificates match your search criteria. Try adjusting the name, course title, or date."}
@@ -425,10 +421,10 @@ const VerifyCertificate = () => {
               className="border border-border p-8 text-center"
             >
               <RefreshCw className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
-              <p className="text-sm text-foreground mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+              <p className="text-sm text-foreground mb-1">
                 Verification Could Not Be Completed
               </p>
-              <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-xs text-muted-foreground">
                 We could not complete the check just now. This does not mean the
                 certificate is invalid — please try again in a moment.
               </p>
@@ -443,10 +439,10 @@ const VerifyCertificate = () => {
               className="border border-border p-8 text-center"
             >
               <Ban className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
-              <p className="text-sm text-foreground mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+              <p className="text-sm text-foreground mb-1">
                 {mode === "id" ? "Verification Unavailable" : "Search Unavailable"}
               </p>
-              <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-xs text-muted-foreground">
                 {mode === "id"
                   ? "We could not complete this check just now. This does not mean the certificate is invalid — please try again shortly."
                   : "Searching by name or course is no longer available. You can still verify a certificate using its certificate ID."}

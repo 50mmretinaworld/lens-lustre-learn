@@ -241,7 +241,7 @@ const ImageEngagement = ({ imageType, imageId, photoIndex = 0, panelScrolls = fa
             <button
               key={type}
               onClick={() => toggleReaction(type)}
-              className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] rounded-sm transition-all duration-200 ${
+              className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] rounded-md transition-all duration-200 ${
                 r?.userReacted
                   ? `${activeClass} bg-muted/50`
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
@@ -255,7 +255,7 @@ const ImageEngagement = ({ imageType, imageId, photoIndex = 0, panelScrolls = fa
         })}
         <button
           onClick={() => setShowComments(!showComments)}
-          className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] rounded-sm transition-all duration-200 ${
+          className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] rounded-md transition-all duration-200 ${
             showComments ? "text-primary bg-muted/50" : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
           }`}
         >

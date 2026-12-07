@@ -9,7 +9,7 @@ const PostCardSkeleton = () => (
     </div>
     <div className="h-4 w-full bg-muted rounded" />
     <div className="h-4 w-2/3 bg-muted rounded" />
-    <div className="aspect-[4/5] w-full bg-muted rounded-sm" />
+    <div className="aspect-[4/5] w-full bg-muted rounded-md" />
     <div className="flex justify-between items-center">
       <div className="flex gap-2">
         <div className="h-4 w-10 bg-muted rounded" />

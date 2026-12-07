@@ -434,7 +434,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
               <div className="border border-border rounded-md">
                 <div className="p-2 bg-muted/20"><RichTextToolbar editorRef={editorRef} onInput={syncEditorToState} /></div>
                 <div ref={editorRef} contentEditable suppressContentEditableWarning
-                  className="min-h-[300px] p-4 outline-none prose prose-sm max-w-none text-foreground [&_h1]:text-xl [&_h1]:font-light [&_h1]:mb-3 [&_h2]:text-lg [&_h2]:font-light [&_h2]:mb-2 [&_h3]:text-base [&_h3]:font-medium [&_h3]:mb-2 [&_p]:mb-2 [&_p]:text-sm [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-2 [&_li]:text-sm [&_li]:mb-1 [&_a]:text-primary [&_a]:underline [&_img]:max-w-full [&_img]:rounded-sm [&_img]:my-3 [&_hr]:my-4 [&_hr]:border-border"
+                  className="min-h-[300px] p-4 outline-none prose prose-sm max-w-none text-foreground [&_h1]:text-xl [&_h1]:font-light [&_h1]:mb-3 [&_h2]:text-lg [&_h2]:font-light [&_h2]:mb-2 [&_h3]:text-base [&_h3]:font-medium [&_h3]:mb-2 [&_p]:mb-2 [&_p]:text-sm [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-2 [&_li]:text-sm [&_li]:mb-1 [&_a]:text-primary [&_a]:underline [&_img]:max-w-full [&_img]:rounded-md [&_img]:my-3 [&_hr]:my-4 [&_hr]:border-border"
                   onInput={syncEditorToState} style={bodyFont} />
               </div>
             ) : (

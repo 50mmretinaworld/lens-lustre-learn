@@ -29,7 +29,7 @@ export default function Phase7BadgesQA() {
             id={`badge-${c.id}`}
             className="border border-border rounded-lg p-6 bg-card"
           >
-            <div className="text-xs uppercase tracking-widest text-muted-foreground mb-3">
+            <div className="text-xs text-muted-foreground mb-3">
               {c.round}
             </div>
             <div className="flex items-center gap-3 mb-4">

@@ -18,6 +18,8 @@ import { Gift } from "lucide-react";
 import RewardedAd from "./RewardedAd";
 import { fetchAdZones, fetchAdFrequency, fetchAdZonesEnabled } from "@/lib/ads/adZonesV2";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const RewardedAdEntry = ({ onCredited }: { onCredited?: () => void }) => {
   const [eligible, setEligible] = useState(false);
@@ -56,24 +58,23 @@ const RewardedAdEntry = ({ onCredited }: { onCredited?: () => void }) => {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="w-full mb-6 flex items-center justify-between gap-3 rounded-md border border-primary/30 bg-primary/5 px-4 py-3 hover:bg-primary/10 transition-colors text-left"
+        className={cn(buttonVariants({ variant: "outline" }), "mb-6 h-auto w-full justify-between gap-3 whitespace-normal border-primary/30 bg-primary/5 px-4 py-3 text-left font-normal hover:bg-primary/10 hover:text-foreground")}
       >
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
             <Gift className="h-4 w-4 text-primary" />
           </div>
           <div>
-            <p className="text-sm font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-sm font-medium">
               Watch a quick ad, earn {amount} credit{amount === 1 ? "" : "s"}
             </p>
-            <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-xs text-muted-foreground">
               A few seconds of attention — added straight to your wallet.
             </p>
           </div>
         </div>
         <span
-          className="text-[10px] tracking-[0.2em] uppercase text-primary shrink-0"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="text-[10px] text-primary shrink-0"
         >
           Earn
         </span>
