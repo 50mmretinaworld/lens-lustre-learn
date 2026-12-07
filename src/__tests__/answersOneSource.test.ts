@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ANSWERS, OFFICIAL_PROFILES, POSITIONING, faqJsonLd, withOfficialProfiles } from "@/lib/answers/answers";
+import { ANSWERS, ANSWER_GROUPS, OFFICIAL_PROFILES, POSITIONING, competitionTitle, faqJsonLd, fillYear, portfolioDescription, portfolioTitle, withOfficialProfiles } from "@/lib/answers/answers";
 import { ANSWERS as DENO_ANSWERS } from "../../supabase/functions/_shared/answers";
 import { answersBody } from "../../supabase/functions/seo-route-metadata/readable";
 
@@ -84,6 +84,28 @@ describe("answers — one source", () => {
     for (const f of ["public/llms.txt", "public/llms-full.txt"]) {
       expect(readFileSync(join(ROOT, f), "utf8")).toContain(POSITIONING);
     }
+  });
+
+  it("the /help groups hold every answer exactly once (Owner 2026-12-07)", () => {
+    const grouped = ANSWER_GROUPS.flatMap((g) => g.slugs);
+    expect([...grouped].sort()).toEqual(ANSWERS.map((a) => a.slug).sort());
+  });
+
+  it("profiles say Photography Portfolio and competitions say Online Photography Competition <year>, in one place", () => {
+    expect(portfolioTitle("Gourab Mandal", "gourab.mandal")).toBe("Gourab Mandal (@gourab.mandal) — Photography Portfolio");
+    expect(portfolioDescription("Gourab Mandal")).toBe("Photography portfolio of Gourab Mandal on 50mm Retina World.");
+    expect(competitionTitle("People", "2026-12-31T18:29:00+00:00")).toBe("People — Online Photography Competition 2026");
+    expect(competitionTitle("People", null)).toBe(`People — Online Photography Competition ${new Date().getFullYear()}`);
+    const edge = readFileSync(join(ROOT, "supabase/functions/seo-route-metadata/index.ts"), "utf8");
+    expect(edge).not.toMatch(/— photographer`/);
+    expect(edge).toMatch(/portfolioTitle\(name, customUrl\)/);
+    expect(edge).toMatch(/competitionTitle\(data\.title/);
+    expect(readFileSync(join(ROOT, "src/pages/PublicProfile.tsx"), "utf8")).toMatch(/title=\{portfolioTitle\(/);
+    expect(readFileSync(join(ROOT, "src/pages/CompetitionDetail.tsx"), "utf8")).toMatch(/title=\{competitionTitle\(/);
+    // Admin → SEO titles may say {year}: both heads fill it.
+    expect(fillYear("Competitions {year} — {year}")).toBe(`Competitions ${new Date().getFullYear()} — ${new Date().getFullYear()}`);
+    expect(edge).toMatch(/meta\.title = fillYear\(override\.title\)/);
+    expect(readFileSync(join(ROOT, "src/hooks/core/useSEO.ts"), "utf8")).toMatch(/base\.title = fillYear\(pageOverride\.title\)/);
   });
 
   it("/help is a reserved first segment, so no member handle can shadow it", () => {
