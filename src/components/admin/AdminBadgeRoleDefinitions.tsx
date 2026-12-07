@@ -8,6 +8,8 @@ import BadgePopupFields, { EMPTY_POPUP, popupColumns, popupValues, type PopupVal
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import { invalidateBadgeDefs } from "@/hooks/profile/useBadgeDefinitions";
 import { invalidateRoleDefs } from "@/hooks/profile/useRoleDefinitions";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const ICON_OPTIONS = ["⭐", "✓", "🔥", "🛡", "🚀", "💎", "🏆", "👑", "🎯", "💫", "🌟", "⚡", "🎖", "📷", "🎓", "⚖", "✎", "🎨", "🎵", "❤️", "👤", "🎁", "🔰", "🏅", "🌈", "✨", "🔱", "🦅"];
 
@@ -360,9 +362,7 @@ const AdminBadgeRoleDefinitions = () => {
                     <button
                       key={c.name}
                       onClick={() => setBadgeForm({ ...badgeForm, badge_class: c.badge, ribbon_class: c.ribbon })}
-                      className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px]   border rounded-md transition-all ${
-                        badgeForm.badge_class === c.badge ? "ring-2 ring-primary ring-offset-1" : "hover:opacity-80"
-                      }`}
+                      className={cn(chipCls(badgeForm.badge_class === c.badge), "gap-1.5")}
                     >
                       <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: c.dot }} />
                       {c.name}
@@ -506,9 +506,7 @@ const AdminBadgeRoleDefinitions = () => {
                     <button
                       key={c.name}
                       onClick={() => setRoleForm({ ...roleForm, pill_class: c.badge })}
-                      className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px]   border rounded-md transition-all ${
-                        roleForm.pill_class === c.badge ? "ring-2 ring-primary ring-offset-1" : "hover:opacity-80"
-                      }`}
+                      className={cn(chipCls(roleForm.pill_class === c.badge), "gap-1.5")}
                     >
                       <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: c.dot }} />
                       {c.name}

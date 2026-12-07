@@ -30,6 +30,7 @@ import {
   REMINDER_HOURS, STICKY_HOURS, audienceLabel, usePushAudience, usePushCompetitions, usePushPlaces, usePushWrites, type PushAudience, type PushDraft, type SendResult,
 } from "@/hooks/admin/usePushCentre";
 import { AudiencePanel, PhonePreview } from "./pushUi";
+import { chipCls } from "@/components/ui/page-kit";
 
 /** The fill-in tag members never see: the sender swaps it for each member's first name. */
 const TAG_TEXT = "{name}";
@@ -180,8 +181,7 @@ function AudiencePicker({ value, onChange }: { value: PushAudience; onChange: (a
         {opts.map((o) => (
           <button key={o.key} type="button" role="radio" aria-checked={current === o.key} data-testid={`push-audience-${o.key}`}
             onClick={() => onChange(o.pick())}
-            className={cn("rounded-full border px-3 py-1.5 text-[11px] transition-colors",
-              current === o.key ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary/60")}>
+            className={chipCls(current === o.key)}>
             {o.text}
           </button>
         ))}
@@ -415,7 +415,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
             <Input id="push-link" value={draft.link} onChange={(e) => set("link", e.target.value)} placeholder="/competitions" className="text-sm" />
             <div className="mt-1.5 flex flex-wrap gap-1">
               {QUICK_LINKS.map((l) => (
-                <button key={l} type="button" onClick={() => set("link", l)} className={cn("rounded border px-2 py-0.5 text-[10px]", draft.link === l ? "border-primary text-primary" : "border-border text-muted-foreground hover:border-primary/60")}>{l}</button>
+                <button key={l} type="button" onClick={() => set("link", l)} className={chipCls(draft.link === l)}>{l}</button>
               ))}
             </div>
             {linkNote && <p className={cn("mt-1.5 text-[11px]", linkNote.bad ? "text-destructive" : "text-amber-600")} data-testid="push-link-note">{linkNote.text}</p>}
@@ -519,7 +519,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             {(["now", "later"] as const).map((w) => (
               <button key={w} type="button" onClick={() => setWhen(w)} data-testid={`push-when-${w}`}
-                className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px]", when === w ? "border-primary bg-primary text-primary-foreground" : "border-border")}>
+                className={cn(chipCls(when === w), "gap-1.5")}>
                 {w === "now" ? <Send className="h-3.5 w-3.5" /> : <CalendarClock className="h-3.5 w-3.5" />}{w === "now" ? "Send now" : "Schedule"}
               </button>
             ))}

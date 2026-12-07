@@ -14,6 +14,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { useT } from "@/i18n/I18nContext";
 import { saveBlob } from "@/lib/saveFile";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
 
 interface Transaction {
   id: string;
@@ -339,10 +340,10 @@ ${filtered.map(t => `<tr>
             <span className="text-[10px] text-muted-foreground block mb-1">{t("at.from")}</span>
             <Popover>
               <PopoverTrigger asChild>
-                <button className={cn("inline-flex items-center gap-2 border border-border px-3 py-2 text-xs transition-colors hover:border-primary/50", dateFrom ? "text-foreground" : "text-muted-foreground")}>
+                <Button variant="outline" size="sm" className={cn("gap-2 text-xs font-normal", dateFrom ? "text-foreground" : "text-muted-foreground")}>
                   <Calendar className="h-3 w-3" />
                   {dateFrom ? format(dateFrom, "PP") : "Start date"}
-                </button>
+                </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
                 <CalendarUI mode="single" selected={dateFrom} onSelect={setDateFrom} autoFocus className={cn("p-3 pointer-events-auto")} />
@@ -355,10 +356,10 @@ ${filtered.map(t => `<tr>
             <span className="text-[10px] text-muted-foreground block mb-1">{t("at.to")}</span>
             <Popover>
               <PopoverTrigger asChild>
-                <button className={cn("inline-flex items-center gap-2 border border-border px-3 py-2 text-xs transition-colors hover:border-primary/50", dateTo ? "text-foreground" : "text-muted-foreground")}>
+                <Button variant="outline" size="sm" className={cn("gap-2 text-xs font-normal", dateTo ? "text-foreground" : "text-muted-foreground")}>
                   <Calendar className="h-3 w-3" />
                   {dateTo ? format(dateTo, "PP") : "End date"}
-                </button>
+                </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
                 <CalendarUI mode="single" selected={dateTo} onSelect={setDateTo} autoFocus className={cn("p-3 pointer-events-auto")} />
@@ -397,7 +398,7 @@ ${filtered.map(t => `<tr>
           <Table2 className="h-3 w-3" /> CSV
         </Button>
         <button onClick={() => setShowHtml(!showHtml)}
-          className={cn("inline-flex items-center gap-2 px-5 py-2.5 border text-[10px]   transition-all", showHtml ? "border-primary text-primary" : "border-border hover:border-primary/50")}
+          className={cn(chipCls(showHtml), "gap-2")}
         >
           <Globe className="h-3 w-3" /> {showHtml ? t("at.hideHtml") : t("at.viewHtml")}
         </button>

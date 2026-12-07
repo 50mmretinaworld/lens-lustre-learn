@@ -28,6 +28,8 @@ import AdCreativeLibrary from "./AdCreativeLibrary";
 import { AdLinkProblem, AdStoredLinkWarning } from "./AdLinkInput";
 import { adLinkProblem, adLinkToSave } from "@/lib/ads/adLink";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 /**
  * The one line under each slot name telling the admin EXACTLY where and how
@@ -297,16 +299,16 @@ const AdminAdsV2 = () => {
             </p>
           </div>
         </div>
-        <button onClick={() => toggleMaster(!enabled)} disabled={saving === "flag"}
-          className={`px-4 py-2 rounded-md text-[10px]   font-semibold ${enabled ? "bg-primary text-primary-foreground" : "bg-muted text-foreground border border-border"}`} style={hFont}>
+        <Button variant={enabled ? "default" : "outline"} size="sm" onClick={() => toggleMaster(!enabled)} disabled={saving === "flag"}
+          className={"text-xs font-semibold"} style={hFont}>
           {saving === "flag" ? "…" : enabled ? "Turn OFF" : "Turn ON"}
-        </button>
+        </Button>
       </div>
 
       {/* Sub-tabs */}
       <div className="flex gap-1.5 flex-wrap">
         {([["zones", "Ad Spots", LayoutGrid], ["fullscreen", "Full-screen & Rewards", Megaphone], ["performance", "Performance", BarChart3], ["networks", "Networks", Radio]] as const).map(([k, l, Icon]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px]   border ${tab === k ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary/50"}`} style={hFont}>
+          <button key={k} onClick={() => setTab(k)} className={cn(chipCls(tab === k), "gap-1.5")} style={hFont}>
             <Icon className="h-3 w-3" /> {l}
           </button>
         ))}
@@ -342,7 +344,7 @@ const AdminAdsV2 = () => {
                 <div className="flex gap-1.5">
                   {modes.map((m) => (
                     <button key={m.key} onClick={() => patchZone(zone, { mode: m.key })}
-                      className={`px-3 py-1.5 rounded-md text-[11px] border ${c.mode === m.key ? "bg-primary text-primary-foreground border-primary" : "border-border text-foreground hover:border-primary/50"}`} style={hFont}>
+                      className={chipCls(c.mode === m.key)} style={hFont}>
                       {m.label}
                     </button>
                   ))}
@@ -400,7 +402,7 @@ const AdminAdsV2 = () => {
                           const set = new Set(c.devices);
                           on ? set.delete(d.key) : set.add(d.key);
                           patchZone(zone, { devices: Array.from(set) as AdDevice[] });
-                        }} className={`px-2.5 py-1 rounded-md text-[11px] border ${on ? "bg-primary/10 border-primary/50 text-foreground" : "border-border text-muted-foreground"}`} style={bFont}>
+                        }} className={chipCls(on)} style={bFont}>
                           {d.label}
                         </button>
                       );
@@ -463,7 +465,7 @@ const AdminAdsV2 = () => {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[11px] text-muted-foreground" style={bFont}>Show the last</span>
             {[7, 30, 90].map((d) => (
-              <button key={d} onClick={() => setPerfDays(d)} className={`px-3 py-1.5 rounded-md text-[11px] border ${perfDays === d ? "bg-primary text-primary-foreground border-primary" : "border-border text-foreground hover:border-primary/50"}`} style={hFont}>{d} days</button>
+              <button key={d} onClick={() => setPerfDays(d)} className={chipCls(perfDays === d)} style={hFont}>{d} days</button>
             ))}
             <Button variant="outline" size="sm" onClick={loadPerf} disabled={perfLoading} className="h-8 gap-1.5 text-foreground hover:border-primary ml-auto text-xs" style={hFont}>
               <RefreshCw className={`h-3.5 w-3.5 ${perfLoading ? "animate-spin" : ""}`} /> Refresh

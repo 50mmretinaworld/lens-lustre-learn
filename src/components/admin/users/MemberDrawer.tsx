@@ -19,6 +19,7 @@ import type { PendingAccountAction } from "@/components/admin/AccountActionDialo
 import { AccountHistoryList } from "@/components/admin/AccountActionDialog";
 import { MemberAvatar, StatusChip, STATUS_META, appLabel, fmtDate, istDateTime, platformsUsed, statusDetail, type MemberLabels } from "./memberUi";
 import AutoBadge from "@/components/AutoBadge";
+import { chipCls } from "@/components/ui/page-kit";
 
 export interface MemberActions {
   setRole: (m: AdminMember, role: string, on: boolean) => void;
@@ -123,8 +124,7 @@ export function MemberDrawer({
                       disabled={r === "user" && has}
                       aria-pressed={has}
                       onClick={() => actions.setRole(m, r, !has)}
-                      className={cn("inline-flex min-h-8 items-center gap-1 rounded-md border px-2 text-xs transition-colors disabled:opacity-60",
-                        has ? l.cls : "border-dashed border-border text-muted-foreground hover:border-primary hover:text-foreground")}
+                      className={cn(chipCls(has), "min-h-8 px-2 disabled:opacity-60", has ? l.cls : "border-dashed")}
                     >
                       {l.icon && <span aria-hidden>{l.icon}</span>}{l.label}{has ? " ✓" : " +"}
                     </button>
@@ -141,8 +141,7 @@ export function MemberDrawer({
                     const l = labels.badge(b);
                     return (
                       <button key={b} type="button" aria-pressed={has} onClick={() => actions.setBadge(m, b, !has)}
-                        className={cn("inline-flex min-h-8 items-center gap-1 rounded-md border px-2 text-xs transition-colors",
-                          has ? l.cls : "border-dashed border-border text-muted-foreground hover:border-primary hover:text-foreground")}>
+                        className={cn(chipCls(has), "min-h-8 px-2", has ? l.cls : "border-dashed")}>
                         <span aria-hidden>{l.icon}</span>{l.label}{has ? " ✓" : " +"}
                       </button>
                     );

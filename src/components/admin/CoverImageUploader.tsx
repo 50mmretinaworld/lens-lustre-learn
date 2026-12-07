@@ -300,6 +300,7 @@ export default CoverImageUploader;
 import ReactCrop, { type Crop, type PixelCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
 import { X, Check, RotateCcw, Crop as CropIcon } from "lucide-react";
+import { chipCls } from "@/components/ui/page-kit";
 
 interface EnhancedCropProps {
   imageSrc: string;
@@ -461,11 +462,7 @@ function ImageCropModalEnhanced({
           <button
             type="button"
             onClick={() => { setAspect(defaultAspect); setCrop(undefined); setCompletedCrop(undefined); }}
-            className={`text-[11px] px-2 py-1 rounded-md border transition-colors ${
-              aspect === defaultAspect
-                ? "border-primary text-primary bg-primary/10"
-                : "border-border text-muted-foreground hover:text-foreground hover:border-primary/30"
-            }`}
+            className={chipCls(aspect === defaultAspect)}
           >
             Cover ({(defaultAspect).toFixed(1)}:1)
           </button>
@@ -474,11 +471,7 @@ function ImageCropModalEnhanced({
               key={opt.label}
               type="button"
               onClick={() => { setAspect(opt.value); setCrop(undefined); setCompletedCrop(undefined); }}
-              className={`text-[11px] px-2 py-1 rounded-md border transition-colors ${
-                aspect === opt.value
-                  ? "border-primary text-primary bg-primary/10"
-                  : "border-border text-muted-foreground hover:text-foreground hover:border-primary/30"
-              }`}
+              className={chipCls(aspect === opt.value)}
             >
               {opt.label}
             </button>

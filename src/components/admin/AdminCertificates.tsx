@@ -21,6 +21,7 @@ import {
   isManualCertType,
 } from "@/components/admin/certificateTypes";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
 
 interface CertRow {
   id: string;
@@ -771,7 +772,7 @@ const CertificatesList = ({ user }: { user: User | null }) => {
               )}
               {nums.map((n) => (
                 <button key={n} onClick={() => go(n)} disabled={loading}
-                  className={`px-2 py-1 text-[10px] border rounded-md transition-colors ${n === page ? "bg-primary/15 border-primary/40 text-primary font-medium" : "border-border hover:bg-primary/10"}`}>{n + 1}</button>
+                  className={chipCls(n === page)}>{n + 1}</button>
               ))}
               {nums[nums.length - 1] < pageCount - 1 && (
                 <>

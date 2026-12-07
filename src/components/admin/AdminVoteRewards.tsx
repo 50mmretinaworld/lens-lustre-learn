@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/core/use-toast";
 import { formatUSDFixed } from "@/lib/currencyFormat";
 import type { User } from "@supabase/supabase-js";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const AdminVoteRewardLedger = lazy(() => import("./AdminVoteRewardLedger"));
 
@@ -117,13 +119,11 @@ const AdminVoteRewards = ({ user }: Props) => {
               Voter: <strong>{formatUSDFixed(config.voter_reward, 3)}</strong> per vote · Entry Owner: <strong>{formatUSDFixed(config.entry_owner_reward, 3)}</strong> per vote received
             </p>
           </div>
-          <button onClick={toggleActive}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-[10px]   rounded-md transition-all ${
-              config.active ? "border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground" : "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-            }`}>
+          <Button variant="outline" size="sm" onClick={toggleActive}
+            className={cn("gap-1.5 text-xs", config.active ? "border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground" : "border-primary text-primary hover:bg-primary hover:text-primary-foreground")}>
             {config.active ? <PowerOff className="h-3 w-3" /> : <Power className="h-3 w-3" />}
             {config.active ? "Disable" : "Enable"}
-          </button>
+          </Button>
         </div>
       )}
 

@@ -7,6 +7,8 @@ import type { User } from "@supabase/supabase-js";
 import { useT } from "@/i18n/I18nContext";
 import AutoBadge from "@/components/AutoBadge";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 interface Props {
   user: User | null;
@@ -307,9 +309,7 @@ const AdminGiftCredit = ({ user }: Props) => {
         <div className="flex flex-wrap gap-2">
           {targetTypeOptions.map(opt => (
             <button key={opt.value} onClick={() => setTargetType(opt.value)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 text-[10px]   border transition-all rounded-md ${
-                targetType === opt.value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-foreground/50"
-              }`}>
+              className={cn(chipCls(targetType === opt.value), "gap-1.5")}>
               <opt.icon className="h-3 w-3" /> {opt.label}
             </button>
           ))}

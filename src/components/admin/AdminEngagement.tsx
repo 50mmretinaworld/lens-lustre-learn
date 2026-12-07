@@ -11,6 +11,8 @@ import MemberText from "@/components/MemberText";
 import MemberName from "@/components/MemberName";
 import AutoBadge from "@/components/AutoBadge";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 interface Props {
   user: User | null;
@@ -310,9 +312,7 @@ const AdminEngagement = ({ user }: Props) => {
       <div className="flex flex-wrap gap-1 mb-6 border-b border-border pb-3">
         {tabs.map(({ key, label, icon: Icon }) => (
           <button key={key} onClick={() => setActiveTab(key)}
-            className={`inline-flex items-center gap-1.5 text-[11px]   px-3 py-2 border rounded-md transition-all ${
-              activeTab === key ? "border-primary text-primary bg-primary/5" : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}>
+            className={cn(chipCls(activeTab === key), "gap-1.5")}>
             <Icon className="h-3 w-3" /> {label}
           </button>
         ))}
@@ -329,9 +329,7 @@ const AdminEngagement = ({ user }: Props) => {
           <div className="flex gap-1">
             {(["all", "portfolio", "competition_entry"] as const).map(f => (
               <button key={f} onClick={() => setSourceFilter(f)}
-                className={`text-[11px]   px-3 py-1.5 border rounded-md transition-all ${
-                  sourceFilter === f ? "border-primary text-primary bg-primary/5" : "border-border text-muted-foreground hover:text-foreground"
-                }`}>
+                className={chipCls(sourceFilter === f)}>
                 {f === "all" ? "All" : f === "portfolio" ? "Portfolio" : "Entries"}
               </button>
             ))}
@@ -500,9 +498,7 @@ const AdminEngagement = ({ user }: Props) => {
                     <p className="text-[11px] text-muted-foreground"><MemberName userId={img.owner_id} name={img.owner_name} /> • {img.type === "portfolio" ? "Portfolio" : "Entry"}</p>
                   </div>
                   <button onClick={() => togglePin(img)}
-                    className={`inline-flex items-center gap-1.5 text-[11px]   px-3 py-1.5 border rounded-md transition-all ${
-                      img.is_pinned ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-primary hover:border-primary"
-                    }`}>
+                    className={cn(chipCls(img.is_pinned), "gap-1.5")}>
                     <Pin className="h-3 w-3" /> {img.is_pinned ? "Unpin" : "Pin"}
                   </button>
                 </div>
@@ -564,9 +560,7 @@ const AdminEngagement = ({ user }: Props) => {
                     </div>
                   </div>
                   <button onClick={() => toggleTrending(img)}
-                    className={`inline-flex items-center gap-1.5 text-[11px]   px-3 py-1.5 border rounded-md transition-all ${
-                      img.is_trending ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-primary hover:border-primary"
-                    }`}>
+                    className={cn(chipCls(img.is_trending), "gap-1.5")}>
                     <TrendingUp className="h-3 w-3" /> {img.is_trending ? "Remove" : "Trending"}
                   </button>
                 </div>

@@ -16,6 +16,8 @@ import type { User } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const FILE = "src/components/admin/AdminPhotoOfDay.tsx";
 
@@ -458,9 +460,9 @@ export default function AdminPhotoOfDay({ user }: { user: User | null }) {
                     )}
                   </div>
                   <div className="w-20 shrink-0 hidden lg:block">
-                    <button onClick={() => toggleActive(p.id, p.is_active)} className={`text-[11px] px-1.5 py-0.5 rounded-md border cursor-pointer transition-colors ${effectivelyActive ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" : "bg-muted text-muted-foreground border-border"}`} style={headingFont}>
+                    <Button variant="outline" size="sm" onClick={() => toggleActive(p.id, p.is_active)} className={cn("h-6 px-2 text-xs", effectivelyActive ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 hover:text-emerald-600" : "bg-muted text-muted-foreground")} style={headingFont}>
                       {effectivelyActive ? "Live" : p.is_active ? "Scheduled" : "Draft"}
-                    </button>
+                    </Button>
                   </div>
                   <div className="w-28 shrink-0 hidden lg:block">
                     {isEditing ? (
@@ -512,7 +514,7 @@ export default function AdminPhotoOfDay({ user }: { user: User | null }) {
               </button>
               <div className="flex items-center gap-1">
                 {(["title", "featured_date", "status"] as const).map(col => (
-                  <button key={col} onClick={() => handleSort(col)} className={`text-[10px]   px-2 py-1 border rounded-md transition-colors ${sortCol === col ? "border-primary text-primary" : "border-border text-muted-foreground"}`} style={headingFont}>
+                  <button key={col} onClick={() => handleSort(col)} className={chipCls(sortCol === col)} style={headingFont}>
                     {col === "featured_date" ? "Date" : col}
                     {sortCol === col && (sortDir === "asc" ? <ArrowUp className="h-2.5 w-2.5 inline ml-0.5" /> : <ArrowDown className="h-2.5 w-2.5 inline ml-0.5" />)}
                   </button>
@@ -540,9 +542,9 @@ export default function AdminPhotoOfDay({ user }: { user: User | null }) {
                         <p className="text-xs font-medium truncate" style={bodyFont}>{p.title}</p>
                         <div className="flex items-center gap-2 mt-1">
                           {p.photographer_name && <span className="text-[10px] text-muted-foreground" style={bodyFont}>{p.photographer_name}</span>}
-                          <button onClick={() => toggleActive(p.id, p.is_active)} className={`text-[10px] px-1.5 py-0.5 rounded-md border transition-colors ${effectivelyActive ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" : "bg-muted text-muted-foreground border-border"}`} style={headingFont}>
+                          <Button variant="outline" size="sm" onClick={() => toggleActive(p.id, p.is_active)} className={cn("h-6 px-2 text-xs", effectivelyActive ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 hover:text-emerald-600" : "bg-muted text-muted-foreground")} style={headingFont}>
                             {effectivelyActive ? "Live" : p.is_active ? "Scheduled" : "Draft"}
-                          </button>
+                          </Button>
                         </div>
                         {p.description && <p className="text-[10px] text-muted-foreground/70 mt-0.5 truncate" style={bodyFont}>{p.description}</p>}
                         <p className="text-[11px] text-muted-foreground mt-1" style={bodyFont}>

@@ -12,7 +12,9 @@ import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import type { User } from "@supabase/supabase-js";
 import MemberText from "@/components/MemberText";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 
@@ -501,12 +503,12 @@ const AdminCommentReports = ({ user }: Props) => {
       {/* Sub-tabs */}
       <div className="flex gap-2">
         <button onClick={() => setTab("reports")}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 text-[10px]   border rounded-md transition-all ${tab === "reports" ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}
+          className={cn(chipCls(tab === "reports"), "gap-1.5")}
           style={headingFont}>
           <AlertTriangle className="h-3 w-3" /> Reports {pendingReports.length > 0 && <span className="ml-1 px-1.5 py-0.5 bg-destructive text-destructive-foreground text-[10px] rounded-full">{pendingReports.length}</span>}
         </button>
         <button onClick={() => setTab("flagged")}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 text-[10px]   border rounded-md transition-all ${tab === "flagged" ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}
+          className={cn(chipCls(tab === "flagged"), "gap-1.5")}
           style={headingFont}>
           <Eye className="h-3 w-3" /> AI Flagged {(flagged.length + aiReports.length) > 0 && <span className="ml-1 px-1.5 py-0.5 bg-destructive text-destructive-foreground text-[10px] rounded-full">{flagged.length + aiReports.length}</span>}
         </button>
@@ -590,7 +592,7 @@ const AdminCommentReports = ({ user }: Props) => {
                         <>
                           {r.context_link && (
                             <Link to={r.context_link}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] border border-primary/50 text-primary hover:bg-primary/10 rounded-md transition-all"
+                              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1 text-xs border-primary/50 text-primary hover:bg-primary/10 hover:text-primary")}
                               style={headingFont}>
                               <ExternalLink className="h-2.5 w-2.5" /> View Full Thread
                             </Link>
@@ -700,7 +702,7 @@ const AdminCommentReports = ({ user }: Props) => {
                       <>
                         {r.context_link && (
                           <Link to={r.context_link}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] border border-primary/50 text-primary hover:bg-primary/10 rounded-md transition-all"
+                            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1 text-xs border-primary/50 text-primary hover:bg-primary/10 hover:text-primary")}
                             style={headingFont}>
                             <ExternalLink className="h-2.5 w-2.5" /> View Full Thread
                           </Link>
@@ -773,7 +775,7 @@ const AdminCommentReports = ({ user }: Props) => {
                   <div className="flex flex-wrap gap-2 pl-8">
                     {f.context_link && (
                       <Link to={f.context_link}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] border border-primary/50 text-primary hover:bg-primary/10 rounded-md transition-all"
+                        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1 text-xs border-primary/50 text-primary hover:bg-primary/10 hover:text-primary")}
                         style={headingFont}>
                         <ExternalLink className="h-2.5 w-2.5" /> View Full Thread
                       </Link>

@@ -25,6 +25,7 @@ import { PAGE_TEMPLATES } from "./pages/PageTemplates";
 import { logger } from "@/lib/logger";
 import { safeRandomUUID } from "@/lib/safeUuid";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
 
 const FILE = "src/components/admin/AdminPageManagement.tsx";
 
@@ -580,9 +581,7 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
                   <div className="flex flex-wrap gap-2">
                     {(["none", "header", "footer", "both"] as NavPlacement[]).map((opt) => (
                       <button key={opt} type="button" onClick={() => setEditingPage((p) => p ? ({ ...p, nav_placement: opt, show_in_nav: opt === "header" || opt === "both" }) : null)}
-                        className={cn("px-3 py-1.5 text-[10px]   border transition-all",
-                          editingPage.nav_placement === opt ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/40"
-                        )} style={headingFont}>
+                        className={chipCls(editingPage.nav_placement === opt)} style={headingFont}>
                         {opt === "none" ? "None" : opt === "header" ? "Header Nav" : opt === "footer" ? "Footer Nav" : "Both"}
                       </button>
                     ))}

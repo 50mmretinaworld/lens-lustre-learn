@@ -12,6 +12,7 @@ import { storageList, storageGetPublicUrl } from "@/lib/storageUpload";
 import { toast } from "@/hooks/core/use-toast";
 import ImageCropModal from "./ImageCropModal";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
 
 interface Props {
   editorRef: React.RefObject<HTMLDivElement | null>;
@@ -674,7 +675,7 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
           {/* Quick sizes */}
           {[25, 50, 75, 100].map(s => (
             <button key={s} type="button" onClick={() => applyResize(s)}
-              className={`text-[11px] px-2 py-1 rounded-md border transition-colors ${resizeWidth === s ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground hover:border-primary/30"}`}>
+              className={chipCls(resizeWidth === s)}>
               {s}%
             </button>
           ))}

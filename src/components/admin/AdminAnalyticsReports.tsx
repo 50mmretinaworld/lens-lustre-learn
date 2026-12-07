@@ -16,6 +16,7 @@ import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
   BarChart, Bar, Cell,
 } from "recharts";
+import { chipCls } from "@/components/ui/page-kit";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -106,11 +107,7 @@ const AdminAnalyticsReports = () => {
             <button
               key={r.startDate}
               onClick={() => setRangeIdx(i)}
-              className={`text-[10px]   px-3 py-1.5 rounded-md border transition-colors ${
-                i === rangeIdx
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-transparent text-muted-foreground border-border hover:border-primary/50"
-              }`}
+              className={chipCls(i === rangeIdx)}
               style={headingFont}
             >
               {r.label}

@@ -8,6 +8,8 @@ import AutoBadge from "@/components/AutoBadge";
 import { toast } from "@/hooks/core/use-toast";
 import { Plus, Pencil, Trash2, Eye, BookOpen, Star, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const LABEL_OPTIONS = ["Filling Up 1st", "Few Seats Left", "Early Bird Offer", "Most Demand"] as const;
 
@@ -224,9 +226,7 @@ const AdminCourses = () => {
                   <button
                     key={label}
                     onClick={() => toggleLabel(c.id, label, c.labels)}
-                    className={`text-[10px]   px-2 py-1 border rounded-md transition-all ${
-                      c.labels.includes(label) ? labelColor(label) : "border-border/50 text-muted-foreground/40 hover:text-muted-foreground hover:border-border"
-                    }`}
+                    className={cn(chipCls(c.labels.includes(label)), c.labels.includes(label) && labelColor(label))}
                   >
                     {label}
                   </button>

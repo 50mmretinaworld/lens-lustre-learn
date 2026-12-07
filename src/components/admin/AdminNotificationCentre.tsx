@@ -19,6 +19,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Bell, History, Loader2, Search, Send } from "lucide-react";
 import MemberName from "@/components/MemberName";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 type Mode = "off" | "me" | "members" | "everyone";
 interface SwitchRow { key: string; label: string; mode: Mode; members: number }
@@ -148,7 +150,7 @@ function SwitchItem({ row, busy, onSet }: { row: SwitchRow; busy: boolean; onSet
             disabled={busy || (m === "members" && !valid) || (m === row.mode && m !== "members")}
             aria-pressed={row.mode === m}
             onClick={() => onSet(row.key, m, m === "members" ? parsed : undefined)}
-            className={`px-3 py-1.5 tap-44 rounded-md border text-xs ${row.mode === m ? "bg-primary text-primary-foreground border-primary" : "border-border"} disabled:opacity-50`}
+            className={cn(chipCls(row.mode === m), "tap-44 disabled:opacity-50")}
           >
             {MODE_LABEL[m]}
           </button>

@@ -21,6 +21,8 @@ import { Copy, FileCode2, AlertTriangle, CheckCircle2, ShieldAlert } from "lucid
 import { toast } from "@/hooks/core/use-toast";
 import { classifyTag, type TagFamily } from "@/lib/judging/tagSemantics";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 type IntendedEffect =
   | "progression_pass"
@@ -169,11 +171,7 @@ VALUES
                   setRound(r);
                   setGenerated(false);
                 }}
-                className={`px-2.5 py-1 text-[10px]   border transition-colors ${
-                  round === r
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border text-muted-foreground hover:border-primary/50"
-                }`}
+                className={chipCls(round === r)}
               >
                 {round === r ? "● " : "○ "}R{r}
               </button>
@@ -196,11 +194,7 @@ VALUES
                   setEffect(opt.value);
                   setGenerated(false);
                 }}
-                className={`text-left px-2.5 py-1.5 border transition-colors ${
-                  effect === opt.value
-                    ? "border-primary bg-primary/10"
-                    : "border-border hover:border-primary/40"
-                }`}
+                className={cn(chipCls(effect === opt.value), "flex-col items-start py-1.5 text-left")}
               >
                 <span
                   className="block text-[10px]"

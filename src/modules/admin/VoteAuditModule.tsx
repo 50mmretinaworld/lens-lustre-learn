@@ -6,6 +6,8 @@ import { Link } from "react-router-dom";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { useAdminCompetitions } from "@/hooks/admin/useAdminCompetitions";
 import type { User } from "@supabase/supabase-js";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const AdminVoteAuditPanel = lazy(() => import("@/components/admin/AdminVoteAuditPanel"));
 
@@ -33,7 +35,7 @@ const VoteAuditModule = ({ user }: Props) => {
         </div>
         <Link
           to="/admin/seo?tab=verify"
-          className="inline-flex items-center gap-2 px-4 py-2 border border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground text-[10px] transition-colors"
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-2 text-xs border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground")}
         >
           <ShieldCheck className="h-3.5 w-3.5" />
           SEO Crawler Verify

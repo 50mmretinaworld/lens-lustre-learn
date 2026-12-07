@@ -13,7 +13,9 @@ import { prepareSupportAttachment } from "@/lib/supportAttachment";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useT } from "@/i18n/I18nContext";
 import MemberName from "@/components/MemberName";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 interface Ticket {
   id: string;
@@ -166,7 +168,7 @@ const AdminSupportTickets = ({ user }: Props) => {
 
     const href = signedUrl || url;
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 bg-muted/50 border border-border rounded text-xs hover:border-primary transition-colors">
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-2 gap-1.5 text-xs")}>
         {isPdf ? <FileText className="h-3 w-3 text-red-500" /> : <Image className="h-3 w-3 text-blue-500" />}
         <span className="truncate max-w-[180px]">{name || "attachment"}</span>
       </a>
@@ -264,7 +266,7 @@ const AdminSupportTickets = ({ user }: Props) => {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`text-[10px]   px-3 py-1.5 border transition-all ${filter === f ? "border-primary text-primary" : "border-border text-muted-foreground hover:border-foreground"}`}
+              className={chipCls(filter === f)}
             >
               {t("ast.st." + f, f)}
             </button>

@@ -19,6 +19,7 @@ import { useT } from "@/i18n/I18nContext";
 import AutoBadge from "@/components/AutoBadge";
 import MemberName from "@/components/MemberName";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
 
 const ROLE_LABELS: Record<string, string> = {
   user: "User",
@@ -674,9 +675,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
         </span>
         <button
           onClick={() => { setRoleFilter(""); fetchUsers(searchQuery.trim(), searchBy, badgeFilter, ""); }}
-          className={`px-2.5 py-1 text-[11px]   border rounded-md transition-all ${
-            !roleFilter ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary hover:text-primary"
-          }`}
+          className={chipCls(!roleFilter)}
         >
           {t("dash.status.all")}
         </button>
@@ -704,9 +703,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
         </span>
         <button
           onClick={() => { setBadgeFilter(""); fetchUsers(searchQuery.trim(), searchBy, "", roleFilter); }}
-          className={`px-2.5 py-1 text-[11px]   border rounded-md transition-all ${
-            !badgeFilter ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary hover:text-primary"
-          }`}
+          className={chipCls(!badgeFilter)}
         >
           {t("dash.status.all")}
         </button>
@@ -746,9 +743,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
                   setPlatformFilter(p.key);
                   fetchUsers(searchQuery.trim(), searchBy, badgeFilter, roleFilter, { platform: p.key });
                 }}
-                className={`px-2.5 py-1 text-[11px]   border rounded-md transition-all ${
-                  platformFilter === p.key ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary hover:text-primary"
-                }`}
+                className={chipCls(platformFilter === p.key)}
               >
                 {t(p.i18n, p.label)}{count !== null ? ` (${count.toLocaleString()})` : ""}
               </button>
@@ -1136,7 +1131,7 @@ const AdminUsers = ({ user }: { user: AuthUser | null }) => {
               )}
               {numbers.map((p) => (
                 <button key={p} onClick={() => goTo(p)} disabled={loading}
-                  className={`px-2 py-1 text-[10px] border rounded-md transition-colors ${p === page ? "bg-primary/15 border-primary/40 text-primary font-medium" : "border-border hover:bg-primary/10"}`}>
+                  className={chipCls(p === page)}>
                   {p + 1}
                 </button>
               ))}

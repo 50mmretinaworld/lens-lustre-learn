@@ -5,6 +5,8 @@ import { Loader2, ArrowRightLeft, CheckCircle, XCircle, FolderSync, AlertTriangl
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const ALL_BUCKETS = [
   "competition-photos",
@@ -231,13 +233,7 @@ export default function StorageMigrationPanel() {
                   type="button"
                   disabled={count === 0 || migrating}
                   onClick={() => toggleBucket(b)}
-                  className={`text-[11px]   px-3 py-2.5 border rounded-md transition-colors text-left ${
-                    selected
-                      ? "border-primary bg-primary/10 text-primary"
-                      : count === 0
-                        ? "border-border/50 text-muted-foreground/40 cursor-not-allowed"
-                        : "border-border text-muted-foreground hover:border-primary/50"
-                  }`}
+                  className={cn(chipCls(selected), "justify-start px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-40")}
                 >
                   {b}
                   <span className="block text-[10px] mt-0.5 opacity-70">{count} files</span>

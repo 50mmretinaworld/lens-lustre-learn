@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw, CheckCircle2 } from "lucide-react";
+import { chipCls } from "@/components/ui/page-kit";
 
 /**
  * CLIENT FAILURES — the answer to "next time how to measure?".
@@ -84,11 +85,7 @@ const ClientFailuresAudit = () => {
               key={w.hours}
               type="button"
               onClick={() => setHours(w.hours)}
-              className={`text-[11px]   px-2.5 py-1 border transition-colors ${
-                hours === w.hours
-                  ? "border-primary text-primary"
-                  : "border-border text-muted-foreground hover:text-foreground"
-              }`}
+              className={chipCls(hours === w.hours)}
             >
               {w.label}
             </button>

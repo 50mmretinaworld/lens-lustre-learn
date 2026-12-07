@@ -8,6 +8,8 @@ import StorageMigrationPanel from "@/components/admin/StorageMigrationPanel";
 import type { S3StorageSettings, SettingsSectionProps } from "./SettingsTypes";
 import { inputClass, labelClass } from "./SettingsTypes";
 import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 interface Props extends SettingsSectionProps {
   s3: S3StorageSettings;
@@ -123,9 +125,7 @@ export default function StorageSettingsSection({ user, s3, setS3 }: Props) {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 mb-4">
             {PROVIDERS.map((provider) => (
               <button key={provider.id} type="button" onClick={() => applyProviderPreset(provider.id)}
-                className={`text-[11px]   px-3 py-2.5 border rounded-md transition-colors text-center ${
-                  s3.provider === provider.id ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
-                }`}>
+                className={cn(chipCls(s3.provider === provider.id), "justify-center px-3 py-2.5")}>
                 {provider.label}
               </button>
             ))}
