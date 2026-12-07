@@ -115,7 +115,7 @@ const FacebookPhotoGrid = ({ urls, onPhotoClick, initialIndex, author, competiti
   );
 
   const grid = count === 1 ? (
-    <div className="mt-1.5 w-full overflow-hidden rounded-sm"><Photo src={urls[0]} index={0} /></div>
+    <div className="mt-1.5 w-full overflow-hidden rounded-md"><Photo src={urls[0]} index={0} /></div>
   ) : count === 2 ? (
     <div className="mt-1.5 grid grid-cols-2 gap-0.5"><Photo src={urls[0]} index={0} /><Photo src={urls[1]} index={1} /></div>
   ) : count === 3 ? (
@@ -243,7 +243,7 @@ const PostLightbox = ({ urls, currentIndex, onClose, onNavigate, author, competi
             <motion.div key={currentIndex} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="absolute inset-0 flex items-center justify-center">
               <ZoomableImage
                 src={originalFor(urls[currentIndex])}
-                className="max-w-[95vw] max-h-[92vh] object-contain rounded-sm shadow-2xl"
+                className="max-w-[95vw] max-h-[92vh] object-contain rounded-md shadow-2xl"
                 onZoomChange={setZoomed}
               />
             </motion.div>

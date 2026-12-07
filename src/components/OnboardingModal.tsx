@@ -23,6 +23,7 @@ import { LANGS } from "@/i18n/translations";
 import { useT } from "@/i18n/I18nContext";
 import { useCategories } from "@/hooks/useCategories";
 import { categoryLabelKey, normaliseInterests } from "@/lib/categories";
+import { chipCls } from "@/components/ui/page-kit";
 
 /**
  * The photography categories come from the database now — `public.categories`
@@ -407,7 +408,7 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
         <div className="px-8 pt-6 pb-2 text-center">
           <div className="inline-flex items-center gap-2 mb-3">
             <Sparkles className="h-4 w-4 text-primary" />
-            <span className="text-[9px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-primary">
               Welcome to 50mm Retina World
             </span>
           </div>
@@ -419,17 +420,17 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
           transition={{ duration: 0.3 }}
           className="px-8 pb-8"
         >
-          <h2 className="text-xl font-light tracking-tight text-center mb-2" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-xl font-light tracking-tight text-center mb-2">
             Let's set up your profile
           </h2>
-          <p className="text-xs text-muted-foreground text-center mb-6" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-xs text-muted-foreground text-center mb-6">
             Just one quick step — then you're in.
           </p>
 
           <div className="space-y-5">
             {/* Language — chosen at profile creation, applies instantly */}
             <div className="space-y-2">
-              <span className="text-[10px] tracking-[0.2em] uppercase text-foreground font-medium block" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-foreground font-medium block">
                 Your language
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -441,10 +442,7 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
                       type="button"
                       onClick={() => setLang(l.code)}
                       aria-pressed={selected}
-                      className={`flex items-center gap-1.5 text-[10px] tracking-[0.08em] px-3 py-1.5 border rounded-sm transition-all duration-300 ${
-                        selected ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/50"
-                      }`}
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className={cn(chipCls(selected), "gap-1.5 px-3 py-1.5")}
                     >
                       <span className="text-sm leading-none">{l.flag}</span>
                       {l.label}
@@ -452,17 +450,17 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
                   );
                 })}
               </div>
-              <p className="text-[9px] text-muted-foreground leading-snug" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-[11px] text-muted-foreground leading-snug">
                 You can change this any time from the language menu.
               </p>
             </div>
 
             {/* Permanent username — claimed once, then locked for life (DB trigger) */}
             <div className="space-y-2">
-              <span className="text-[10px] tracking-[0.2em] uppercase text-foreground font-medium block" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-foreground font-medium block">
                 Username
               </span>
-              <div className={`flex items-center gap-2 border rounded-sm px-3 py-2 transition-colors ${
+              <div className={`flex items-center gap-2 border rounded-md px-3 py-2 transition-colors ${
                 alreadyClaimed ? "border-border bg-muted/40"
                 : usernameStatus === "taken" || usernameStatus === "invalid" ? "border-destructive"
                 : usernameStatus === "available" ? "border-primary/60"
@@ -478,17 +476,15 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
                   autoCorrect="off"
                   spellCheck={false}
                   className="flex-1 bg-transparent text-sm outline-none text-foreground disabled:text-muted-foreground"
-                  style={{ fontFamily: "var(--font-body)" }}
                   aria-label="Username"
                 />
                 {!alreadyClaimed && (
                   <span
-                    className={`text-[9px] tracking-[0.15em] uppercase ${
+                    className={`text-[11px]   ${
                       usernameStatus === "available" ? "text-primary"
                       : usernameStatus === "taken" || usernameStatus === "invalid" ? "text-destructive"
                       : "text-muted-foreground"
                     }`}
-                    style={{ fontFamily: "var(--font-heading)" }}
                   >
                     {usernameStatus === "available" ? "Available"
                       : usernameStatus === "taken" ? "Taken"
@@ -498,7 +494,7 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
                   </span>
                 )}
               </div>
-              <p className="text-[9px] text-muted-foreground leading-snug" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-[11px] text-muted-foreground leading-snug">
                 {alreadyClaimed
                   ? "Your username is permanent and cannot be changed."
                   : "Lowercase letters, numbers, dots and underscores (3–30). This is permanent — it can never be changed later."}
@@ -546,7 +542,7 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
                 )}
               </button>
               <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePickPhoto} />
-              <span className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-muted-foreground">
                 {/* No red asterisk: this is no longer required to register. */}
                 {avatarUrl ? "Tap to replace your photo" : "Add your photo (optional)"}
               </span>
@@ -554,7 +550,7 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
 
             {/* Date of Birth */}
             <div className="space-y-2">
-              <span className="text-[10px] tracking-[0.2em] uppercase text-foreground font-medium block" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-foreground font-medium block">
                 Date of Birth <span className="text-destructive">*</span>
               </span>
               <AgeRuleNotice />
@@ -568,7 +564,6 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
                       dateOfBirth ? "border-border text-foreground" : "border-border text-muted-foreground",
                       dobError && "border-destructive",
                     )}
-                    style={{ fontFamily: "var(--font-body)" }}
                   >
                     {dateOfBirth ? format(dateOfBirth, "dd MMMM yyyy") : "Select your date of birth"}
                     <CalendarIcon className="h-4 w-4 text-primary" />
@@ -602,7 +597,7 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
 
             {/* He / She — owner's wording, 2026-08-05. See GENDER_OPTIONS. */}
             <div className="space-y-2">
-              <span className="text-[10px] tracking-[0.2em] uppercase text-foreground font-medium block" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[10px] text-foreground font-medium block">
                 You are <span className="text-destructive">*</span>
               </span>
               <RadioGroup value={gender} onValueChange={setGender} className="grid grid-cols-2 gap-2">
@@ -615,11 +610,11 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
                     }`}
                   >
                     <RadioGroupItem value={value} id={`gender-${value}`} className="sr-only" />
-                    <span className="text-sm font-medium" style={{ fontFamily: "var(--font-heading)" }}>{label}</span>
+                    <span className="text-sm font-medium">{label}</span>
                   </Label>
                 ))}
               </RadioGroup>
-              <p className="text-[9px] text-muted-foreground leading-snug" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-[11px] text-muted-foreground leading-snug">
                 Used only to pick a matching avatar if you ever have no photo. Nothing else.
               </p>
             </div>
@@ -627,11 +622,11 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
             {/* Interests */}
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] tracking-[0.2em] uppercase text-foreground font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-[10px] text-foreground font-medium">
                   What excites you? <span className="text-destructive">*</span>
                 </span>
                 {selectedInterests.length > 0 && (
-                  <span className="ml-auto text-[9px] text-primary px-2 py-0.5 bg-primary/10 rounded-full" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className="ml-auto text-[11px] text-primary px-2 py-0.5 bg-primary/10 rounded-full">
                     {selectedInterests.length} selected
                   </span>
                 )}
@@ -643,10 +638,7 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
                     <button
                       key={cat.slug}
                       onClick={() => toggleInterest(cat.slug)}
-                      className={`text-[10px] tracking-[0.08em] px-3 py-1.5 border rounded-sm transition-all duration-300 ${
-                        selected ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/50"
-                      }`}
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className={cn(chipCls(selected), "px-3 py-1.5")}
                     >
                       {/* The SLUG is stored; the translated NAME is shown. A slug
                           is never rendered and a display name is never stored. */}
@@ -662,8 +654,7 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
             <button
               onClick={handleFinish}
               disabled={saving || uploadingAvatar}
-              className="w-full inline-flex items-center justify-center gap-2 text-xs tracking-[0.15em] uppercase px-6 py-3 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-500 disabled:opacity-40"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="w-full inline-flex items-center justify-center gap-2 text-xs px-6 py-3 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-500 disabled:opacity-40"
             >
               {saving ? (<><Loader2 className="h-3.5 w-3.5 animate-spin" />Setting up…</>) : (<><Camera className="h-3.5 w-3.5" />Enter 50mm Retina World</>)}
             </button>
@@ -680,8 +671,7 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
               <button
                 onClick={() => onDismiss?.()}
                 disabled={saving || uploadingAvatar}
-                className="mt-3 w-full text-[11px] tracking-[0.1em] uppercase px-6 py-2.5 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="mt-3 w-full text-[11px] px-6 py-2.5 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40"
               >
                 Not now — remind me later
               </button>

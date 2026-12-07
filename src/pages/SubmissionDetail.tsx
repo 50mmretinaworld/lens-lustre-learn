@@ -106,7 +106,7 @@ const PlacementBadge = ({ placement }: { placement: string }) => {
       >
         {config.emoji}
       </motion.span>
-      <span className="text-xs tracking-[0.2em] uppercase font-bold" style={{ fontFamily: "var(--font-heading)" }}>
+      <span className="text-xs font-bold">
         {config.label}
       </span>
     </motion.div>
@@ -208,8 +208,8 @@ const SubmissionLightbox = ({
       {/* Right panel: scores */}
       <div className="w-full md:w-[300px] border-t md:border-t-0 md:border-l border-border bg-card flex flex-col shrink-0 overflow-y-auto p-4 space-y-4 max-h-[40vh] md:max-h-none">
         <div>
-          <h3 className="text-sm font-light" style={{ fontFamily: "var(--font-display)" }}>{perPhotoTitle}</h3>
-          <p className="text-[9px] text-muted-foreground mt-1" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-sm font-light">{perPhotoTitle}</h3>
+          <p className="text-[11px] text-muted-foreground mt-1">
             {t("csub.photo")} {currentIndex + 1} {t("sd.photoOf")} {photos.length}
           </p>
           <div className="mt-2">
@@ -223,13 +223,13 @@ const SubmissionLightbox = ({
         {/* FIX #4: Owner-visible admin-rejection notice. */}
         {rejection?.rejected && (
           <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 space-y-1">
-            <p className="text-[10px] tracking-[0.2em] uppercase text-destructive font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-[10px] text-destructive font-semibold">
               {t("sd.removedByModeration")}
             </p>
-            <p className="text-[11px] text-foreground/90" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-[11px] text-foreground/90">
               {rejection.reason || t("sd.removedDefault")}
             </p>
-            <p className="text-[9px] text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-[11px] text-muted-foreground">
               {t("sd.hiddenNote")}
             </p>
           </div>
@@ -243,22 +243,22 @@ const SubmissionLightbox = ({
         {/* FIX #2: Score for this image — ONLY visible after results are declared. */}
         {scoresReleased && report && (
           <div className="space-y-2">
-            <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-muted-foreground block">
               <Star className="h-3 w-3 inline mr-1" /> {t("sd.score")}
             </span>
             {report.avg !== null && (
               <div className="flex items-center gap-2">
-                <span className="text-2xl font-light text-primary" style={{ fontFamily: "var(--font-display)" }}>{report.avg}</span>
+                <span className="text-2xl font-light text-primary">{report.avg}</span>
                 <span className="text-xs text-muted-foreground">/10</span>
               </div>
             )}
             {report.scores.filter(s => s.feedback).map((s) => (
-              <div key={`${s.score}-${s.feedback}`} className="text-[10px] p-2 bg-muted/30 border-l-2 border-primary/30" style={{ fontFamily: "var(--font-body)" }}>
+              <div key={`${s.score}-${s.feedback}`} className="text-[10px] p-2 bg-muted/30 border-l-2 border-primary/30">
                 <span className="text-primary font-medium">{s.score}/10</span> — "{s.feedback}"
               </div>
             ))}
             {report.comments.map((c) => (
-              <div key={c} className="text-[10px] p-2 bg-accent/10 border-l-2 border-accent/30 italic" style={{ fontFamily: "var(--font-body)" }}>
+              <div key={c} className="text-[10px] p-2 bg-accent/10 border-l-2 border-accent/30 italic">
                 💬 "{c}"
               </div>
             ))}
@@ -268,10 +268,10 @@ const SubmissionLightbox = ({
         {/* FIX #2: Pre-results placeholder — communicates the SOW privacy gate. */}
         {!scoresReleased && (
           <div className="rounded-md border border-border/60 bg-muted/20 p-3">
-            <p className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-[10px] text-muted-foreground font-semibold">
               {t("sd.scoresLocked")}
             </p>
-            <p className="text-[10px] text-muted-foreground/80 mt-1" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-[10px] text-muted-foreground/80 mt-1">
               {t("sd.scoresLockedDesc")}
             </p>
           </div>
@@ -280,10 +280,10 @@ const SubmissionLightbox = ({
         {/* FIX #2: Overall entry score — ONLY after results declared. */}
         {scoresReleased && entry.score_avg !== null && (
           <div className="pt-3 border-t border-border">
-            <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-muted-foreground block mb-1">
               {t("sd.overallAverage")}
             </span>
-            <span className="text-lg text-primary font-light" style={{ fontFamily: "var(--font-display)" }}>
+            <span className="text-lg text-primary font-light">
               <Star className="h-4 w-4 inline fill-primary mr-1" />{entry.score_avg}/10
             </span>
           </div>
@@ -292,7 +292,7 @@ const SubmissionLightbox = ({
         {/* Tags */}
         {photoTags.length > 0 && (
           <div className="pt-3 border-t border-border">
-            <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-muted-foreground block mb-2">
               <Award className="h-3 w-3 inline mr-1" /> {t("sd.tags")}
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -669,7 +669,7 @@ const SubmissionDetail = () => {
   if (authLoading || loading) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <span className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={{ fontFamily: "var(--font-heading)" }}>{t("common.loading")}</span>
+        <span className="text-xs text-muted-foreground animate-pulse">{t("common.loading")}</span>
       </main>
     );
   }
@@ -718,7 +718,7 @@ const SubmissionDetail = () => {
       <div className="container mx-auto py-3 md:py-6 max-w-5xl">
 
         {/* Hero */}
-        <div className="relative rounded-xl md:rounded-sm overflow-hidden mb-4 md:mb-6">
+        <div className="relative rounded-xl md:rounded-md overflow-hidden mb-4 md:mb-6">
           {comp.cover_image_url ? (
             <img src={comp.cover_image_url} alt={comp.title} className="w-full h-36 md:h-64 object-cover" loading="lazy" />
           ) : (
@@ -728,19 +728,19 @@ const SubmissionDetail = () => {
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-3 md:p-5">
-            <h1 className="text-base md:text-2xl font-light text-white" style={{ fontFamily: "var(--font-display)" }}>{comp.title}</h1>
+            <h1 className="text-base md:text-2xl font-light text-white">{comp.title}</h1>
             <div className="flex items-center gap-3 mt-2 flex-wrap">
-              <span className="inline-flex items-center gap-1 text-[9px] tracking-[0.15em] uppercase px-2.5 py-1 border border-white/30 text-white/80 rounded-full" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 border border-white/30 text-white/80 rounded-full">
                 {compPhase === "result" ? <CheckCircle className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
                 {compStatusLabel}
               </span>
               {entries.length > 0 && (
-                <span className="text-white/60 text-[10px]" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-white/60 text-[10px]">
                   {entries.length} {entries.length === 1 ? "entry" : "entries"} submitted
                 </span>
               )}
               {certificate && (
-                <Link to="/certificates" className="inline-flex items-center gap-1 text-[9px] tracking-[0.15em] uppercase text-yellow-400 hover:underline" style={{ fontFamily: "var(--font-heading)" }}>
+                <Link to="/certificates" className="inline-flex items-center gap-1 text-[11px] text-yellow-400 hover:underline">
                   <Award className="h-3 w-3" /> View Certificate
                 </Link>
               )}
@@ -770,24 +770,23 @@ const SubmissionDetail = () => {
             <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 {entries.length > 1 && (
-                  <h2 className="text-sm font-light" style={{ fontFamily: "var(--font-display)" }}>{entry.title}</h2>
+                  <h2 className="text-sm font-light">{entry.title}</h2>
                 )}
                 {/* Entry-level header badge removed — per-photo policy. Each tile renders its own status. */}
-                <span className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-[11px] text-muted-foreground">
                   {entry.photos.length} {entry.photos.length === 1 ? "image" : "images"} · status shown per image
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 {scoresReleased && entry.score_avg !== null && (
-                  <span className="text-sm text-primary inline-flex items-center gap-1" style={{ fontFamily: "var(--font-display)" }}>
+                  <span className="text-sm text-primary inline-flex items-center gap-1">
                     <Star className="h-4 w-4 fill-primary" />{entry.score_avg}/10
                   </span>
                 )}
                 {editWindowOpen && (
                   <>
                     <span
-                      className="text-[9px] tracking-[0.15em] uppercase px-2 py-0.5 border border-primary/40 text-primary rounded-full"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="text-[11px] px-2 py-0.5 border border-primary/40 text-primary rounded-full"
                       title={`Edit window closes at ${new Date(endsAtMs).toLocaleString()}`}
                     >
                       Edit closes in {editClosesInLabel}
@@ -795,7 +794,7 @@ const SubmissionDetail = () => {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-7 px-2.5 text-[10px] tracking-[0.15em] uppercase"
+                      className="h-7 px-2.5 text-[10px]"
                       onClick={() => setEditingEntryId(entry.id)}
                     >
                       <Pencil className="h-3 w-3 mr-1.5" />
@@ -851,7 +850,7 @@ const SubmissionDetail = () => {
 
                     {/* FIX #4: Owner-visible "Removed by Moderation" ribbon. */}
                     {photoRejection?.rejected && (
-                      <div className="absolute inset-x-0 top-0 bg-destructive text-destructive-foreground px-3 py-1.5 text-[10px] tracking-[0.18em] uppercase font-semibold text-center" style={{ fontFamily: "var(--font-heading)" }}>
+                      <div className="absolute inset-x-0 top-0 bg-destructive text-destructive-foreground px-3 py-1.5 text-[10px] font-semibold text-center">
                         {t("sd.removedByModeration")}{photoRejection.reason ? ` — ${photoRejection.reason}` : ""}
                       </div>
                     )}
@@ -909,10 +908,10 @@ const SubmissionDetail = () => {
 
         {/* Back + View Competition links */}
         <div className="flex items-center gap-4 mt-6 pt-4 border-t border-border">
-          <Link to="/dashboard?tab=submissions" className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link to="/dashboard?tab=submissions" className="inline-flex items-center gap-1.5 text-[10px] text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="h-3 w-3" /> {t("sd.backToSubmissions")}
           </Link>
-          <Link to={`/competitions/${competitionId}`} className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link to={`/competitions/${competitionId}`} className="inline-flex items-center gap-1.5 text-[10px] text-primary hover:underline">
             <ExternalLink className="h-3 w-3" /> {t("sd.viewCompetition")}
           </Link>
         </div>

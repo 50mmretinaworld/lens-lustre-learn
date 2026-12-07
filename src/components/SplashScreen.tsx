@@ -47,8 +47,7 @@ const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25, duration: 0.3, ease: "easeOut" }}
-        className="text-xs md:text-sm font-semibold tracking-[0.25em] uppercase text-foreground"
-        style={{ fontFamily: "var(--font-heading)" }}
+        className="text-xs md:text-sm font-semibold text-foreground"
       >
         50mm Retina World
       </motion.span>

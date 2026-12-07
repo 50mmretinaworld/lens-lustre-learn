@@ -135,7 +135,7 @@ export default function CentreNotificationList({
 
       {sections.map((s) => (
         <section key={s.key} data-notif-section={s.key}>
-          <h2 className="px-4 pt-5 pb-2 text-[11px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>
+          <h2 className="px-4 pt-5 pb-2 text-[11px] text-muted-foreground" style={headingFont}>
             {t(s.label.key, s.label.fallback)}
           </h2>
           {s.groups.map((group) => (

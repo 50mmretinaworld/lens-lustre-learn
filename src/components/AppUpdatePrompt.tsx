@@ -8,6 +8,8 @@ import {
   startAppUpdate,
 } from "@/lib/native/appUpdate";
 import { useDockLayer } from "@/lib/ui/bottomDock";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /**
  * "Update available" prompt (Android app only) — Google Play In-App Updates.
@@ -89,10 +91,10 @@ const AppUpdatePrompt = () => {
               <Download className="h-4 w-4" strokeWidth={1.5} />
             </span>
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <p className="text-sm text-foreground">
                 Update available
               </p>
-              <p className="mt-0.5 text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 A new version{version ? ` (${version})` : ""} of 50mm Retina World is ready
                 {immediateAllowed ? " — install it without leaving the app." : ` on ${appStoreName()}.`}
               </p>
@@ -100,15 +102,13 @@ const AppUpdatePrompt = () => {
                 <button
                   onClick={update}
                   disabled={updating}
-                  className="rounded-md bg-primary px-4 py-2 text-xs font-medium uppercase tracking-[0.1em] text-primary-foreground transition-opacity disabled:opacity-60"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-opacity disabled:opacity-60"
                 >
                   {updating ? "Starting…" : "Update now"}
                 </button>
                 <button
                   onClick={dismiss}
-                  className="rounded-md border border-border px-4 py-2 text-xs uppercase tracking-[0.1em] text-muted-foreground hover:text-foreground transition-colors"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "px-4 text-xs text-muted-foreground hover:text-foreground")}
                 >
                   Later
                 </button>

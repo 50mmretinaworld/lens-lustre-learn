@@ -125,7 +125,7 @@ const DiscoverCard = memo(({ profile, onDismiss }: Props) => {
    * ───────────────────────────────────────────────────────────────────────────
    */
   const btnBase =
-    "inline-flex min-h-9 items-center justify-center gap-1.5 text-[11px] md:text-xs font-semibold tracking-wide px-3 py-1.5 rounded-md transition-all duration-200 disabled:opacity-40";
+    "inline-flex min-h-9 items-center justify-center gap-1.5 text-[11px] md:text-xs font-semibold  px-3 py-1.5 rounded-md transition-all duration-200 disabled:opacity-40";
 
   return (
     <div className="flex items-start gap-3 px-3 md:px-4 py-3 border-b border-border">
@@ -168,7 +168,7 @@ const DiscoverCard = memo(({ profile, onDismiss }: Props) => {
                         <img referrerPolicy="no-referrer" loading="lazy" decoding="async" src={m.avatar_url} alt={m.full_name || ""} className="h-5 w-5 rounded-full border-2 border-background object-cover" />
                       ) : (
                         <div className="h-5 w-5 rounded-full border-2 border-background bg-muted flex items-center justify-center">
-                          <span className="text-[7px] font-semibold text-muted-foreground">{(m.full_name || "?")[0]?.toUpperCase()}</span>
+                          <span className="text-[10px] font-semibold text-muted-foreground">{(m.full_name || "?")[0]?.toUpperCase()}</span>
                         </div>
                       )}
                     </ProfileLink>

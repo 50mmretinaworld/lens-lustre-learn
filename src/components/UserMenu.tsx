@@ -64,15 +64,15 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
   const initials = fullName.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
 
   const roleBadge = hasRole("admin") ? (
-    <Badge variant="default" className="text-[9px] px-1.5 py-0">Admin</Badge>
+    <Badge variant="default" className="text-[11px] px-1.5 py-0">Admin</Badge>
   ) : hasRole("judge") ? (
-    <Badge variant="default" className="text-[9px] px-1.5 py-0 bg-accent text-accent-foreground">Judge</Badge>
+    <Badge variant="default" className="text-[11px] px-1.5 py-0 bg-accent text-accent-foreground">Judge</Badge>
   ) : hasRole("registered_photographer") ? (
-    <Badge variant="secondary" className="text-[9px] px-1.5 py-0">Photographer</Badge>
+    <Badge variant="secondary" className="text-[11px] px-1.5 py-0">Photographer</Badge>
   ) : hasRole("student") ? (
-    <Badge variant="secondary" className="text-[9px] px-1.5 py-0">Student</Badge>
+    <Badge variant="secondary" className="text-[11px] px-1.5 py-0">Student</Badge>
   ) : (
-    <Badge variant="outline" className="text-[9px] px-1.5 py-0">Member</Badge>
+    <Badge variant="outline" className="text-[11px] px-1.5 py-0">Member</Badge>
   );
 
   const handleNav = (to: string) => { setOpen(false); onNavigate?.(); navigate(to); };
@@ -162,7 +162,7 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
         {
           icon: Wallet, label: "Wallet", to: "/wallet", show: !isNativeIOSApp(), tooltip: "Balance & transactions",
           extra: walletBalance !== null ? (
-            <span className="ml-auto text-[10px] px-1.5 py-0.5 bg-primary/15 text-primary rounded-full" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="ml-auto text-[10px] px-1.5 py-0.5 bg-primary/15 text-primary rounded-full">
               {formatUSDFixed(Number(walletBalance))}
             </span>
           ) : null,
@@ -191,7 +191,7 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
               userId={user.id}
               name={fullName}
               handle={null} /* F-98 — deliberately not a link: this is the member's own name on the page they are already on. null is a stated answer, not an omission. */
-              nameClassName="text-xs font-semibold tracking-wide truncate [font-family:var(--font-heading)]"
+              nameClassName="text-xs font-semibold  truncate [font-family:var(--font-heading)]"
             />
           </div>
         </div>
@@ -200,17 +200,16 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
           <div key={section.title}>
             {sIdx > 0 && <div className="my-1 border-t border-border" />}
             <div className="pt-1.5 pb-0.5">
-              <span className="text-[8px] tracking-[0.25em] uppercase text-muted-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>{tm(MENU_SECTION_KEYS, section.title)}</span>
+              <span className="text-[10px] text-muted-foreground/60">{tm(MENU_SECTION_KEYS, section.title)}</span>
             </div>
             {section.items.filter(i => i.show).map((item) => (
               <button
                 key={item.to + item.label}
                 onClick={() => handleNav(item.to)}
                 className="w-full flex items-center gap-2.5 py-2 text-sm hover:text-primary transition-colors text-left group"
-                style={{ fontFamily: "var(--font-heading)" }}
               >
                 <item.icon className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
-                <span className="text-[10px] tracking-[0.1em] uppercase flex-1">{tm(MENU_LABEL_KEYS, item.label)}</span>
+                <span className="text-[10px] flex-1">{tm(MENU_LABEL_KEYS, item.label)}</span>
                 {item.extra}
               </button>
             ))}
@@ -221,10 +220,9 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
           <button
             onClick={handleLogout}
             className="w-full flex items-center gap-2.5 py-2 text-sm hover:text-destructive transition-colors text-left text-destructive"
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span className="text-[10px] tracking-[0.1em] uppercase">{t("menu.logout")}</span>
+            <span className="text-[10px]">{t("menu.logout")}</span>
           </button>
         </div>
       </div>
@@ -240,7 +238,7 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
             <AvatarImage src={avatarUrl} alt={fullName} />
             <AvatarFallback className="text-xs font-semibold bg-primary/10 text-primary">{initials}</AvatarFallback>
           </Avatar>
-          <span className="text-[11px] tracking-[0.12em] uppercase font-medium hidden sm:inline" style={{ fontFamily: "var(--font-heading)" }}>{initials}</span>
+          <span className="text-[11px] font-medium hidden sm:inline">{initials}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-60 p-0 rounded-xl border border-border/60 bg-card/95 backdrop-blur-xl shadow-2xl shadow-black/20 overflow-hidden">
@@ -256,7 +254,7 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
                 userId={user.id}
                 name={fullName}
                 handle={null} /* F-98 — deliberately not a link: this is the member's own name on the page they are already on. null is a stated answer, not an omission. */
-                nameClassName="text-xs font-semibold tracking-wide truncate text-foreground [font-family:var(--font-heading)]"
+                nameClassName="text-xs font-semibold  truncate text-foreground [font-family:var(--font-heading)]"
               />
             </div>
           </div>
@@ -275,18 +273,17 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
                 <div key={section.title}>
                   {sIdx > 0 && <div className="my-1 mx-3 border-t border-border/30" />}
                   <div className="px-4 pt-2 pb-0.5">
-                    <span className="text-[8px] tracking-[0.25em] uppercase text-muted-foreground/50" style={{ fontFamily: "var(--font-heading)" }}>{tm(MENU_SECTION_KEYS, section.title)}</span>
+                    <span className="text-[10px] text-muted-foreground/50">{tm(MENU_SECTION_KEYS, section.title)}</span>
                   </div>
                   {section.items.filter(i => i.show).map((item) => (
                     <Tooltip key={item.to + item.label}>
                       <TooltipTrigger asChild>
                         <button
                           onClick={() => handleNav(item.to)}
-                          className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-primary/8 transition-all duration-200 text-left group rounded-sm mx-0"
-                          style={{ fontFamily: "var(--font-heading)" }}
+                          className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-primary/8 transition-all duration-200 text-left group rounded-md mx-0"
                         >
                           <item.icon className="h-3.5 w-3.5 text-muted-foreground/70 group-hover:text-primary transition-colors duration-200" />
-                          <span className="text-[10px] tracking-[0.1em] uppercase flex-1 text-foreground/80 group-hover:text-foreground transition-colors duration-200">{tm(MENU_LABEL_KEYS, item.label)}</span>
+                          <span className="text-[10px] flex-1 text-foreground/80 group-hover:text-foreground transition-colors duration-200">{tm(MENU_LABEL_KEYS, item.label)}</span>
                           {item.extra}
                         </button>
                       </TooltipTrigger>
@@ -305,10 +302,9 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
           <button
             onClick={handleLogout}
             className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-destructive/10 transition-all duration-200 text-left text-destructive/80 hover:text-destructive"
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span className="text-[10px] tracking-[0.1em] uppercase">{t("menu.logout")}</span>
+            <span className="text-[10px]">{t("menu.logout")}</span>
           </button>
         </div>
       </PopoverContent>

@@ -6,6 +6,8 @@
  * the chunk and the admin's setting are in.
  */
 import { useCommentSuggestions } from "@/hooks/core/useCommentSuggestions";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 export default function CommentSuggestionChips({ onPick, disabled }: { onPick: (phrase: string) => void; disabled: boolean }) {
   const suggestions = useCommentSuggestions();
@@ -23,7 +25,7 @@ export default function CommentSuggestionChips({ onPick, disabled }: { onPick: (
           type="button"
           onClick={() => onPick(phrase)}
           disabled={disabled}
-          className="tap-44 h-8 shrink-0 whitespace-nowrap rounded-full border border-border bg-muted/40 px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted active:scale-95 disabled:opacity-50 motion-reduce:active:scale-100"
+          className={cn(chipCls(false), "tap-44 h-8 shrink-0 whitespace-nowrap px-3 text-[13px] font-medium text-foreground active:scale-95 disabled:opacity-50 motion-reduce:active:scale-100")}
         >
           {phrase}
         </button>

@@ -23,12 +23,11 @@ export function GoogleSignInButton({
       onClick={onClick}
       disabled={isDisabled}
       className={cn(
-        "w-full bg-foreground text-background tracking-[0.15em] uppercase hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-3",
+        "w-full bg-foreground text-background   hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-3",
         size === "default" && "py-3.5 text-xs",
         size === "sm" && "py-2.5 text-[10px]",
         className
       )}
-      style={{ fontFamily: "var(--font-heading)" }}
     >
       {loading ? (
         <Loader2 className={cn("animate-spin", size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4")} />

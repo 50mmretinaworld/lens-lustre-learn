@@ -308,7 +308,7 @@ const NotificationBell = () => {
               </span>
               {" "}sent you a friend request
             </p>
-            <span className="text-[9px] text-muted-foreground" style={headingFont}>{timeAgoFn(fr.created_at)}</span>
+            <span className="text-[11px] text-muted-foreground" style={headingFont}>{timeAgoFn(fr.created_at)}</span>
             <FriendRequestButtons
               size="compact"
               className="mt-2"
@@ -457,7 +457,7 @@ const NotificationBell = () => {
       >
         <Bell className="h-6 w-6" />
         {totalCount > 0 && (
-          <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-bold leading-none">
+          <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[11px] font-bold leading-none">
             {totalCount > 99 ? "99+" : totalCount}
           </span>
         )}
@@ -506,7 +506,7 @@ const NotificationBell = () => {
             >
               {/* Header */}
               <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                <span className="text-[11px] tracking-[0.2em] uppercase text-foreground" style={headingFont}>
+                <span className="text-[11px] text-foreground" style={headingFont}>
                   Notifications
                 </span>
                 <div className="flex items-center gap-3">
@@ -517,7 +517,7 @@ const NotificationBell = () => {
                       </span>
                       <button
                         onClick={markAllRead}
-                        className="text-[9px] tracking-[0.1em] uppercase text-muted-foreground hover:text-primary transition-colors"
+                        className="text-[11px] text-muted-foreground hover:text-primary transition-colors"
                         style={headingFont}
                       >
                         Mark all read
@@ -534,7 +534,7 @@ const NotificationBell = () => {
                     show" — BellCentreList says its own loading/empty. */}
                 {!centreRows && loading && totalCount === 0 ? (
                   <div className="py-8 text-center">
-                    <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground animate-pulse" style={headingFont}>
+                    <span className="text-[10px] text-muted-foreground animate-pulse" style={headingFont}>
                       Loading...
                     </span>
                   </div>
@@ -564,7 +564,7 @@ const NotificationBell = () => {
                               <p className="text-xs" style={bodyFont}>
                                 You received <span className="font-semibold text-primary">${gift.amount}</span>{" — "}{gift.reason}
                               </p>
-                              <span className="text-[9px] text-muted-foreground" style={headingFont}>
+                              <span className="text-[11px] text-muted-foreground" style={headingFont}>
                                 {timeAgoFn(gift.created_at)}
                                 {gift.expires_at && <> · Expires {new Date(gift.expires_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</>}
                               </span>
@@ -615,7 +615,7 @@ const NotificationBell = () => {
                                     {described.text}
                                   </Link>
                                 )}
-                                <span className="text-[9px] text-muted-foreground" style={headingFont}>{timeAgoFn(group.latest_at)}</span>
+                                <span className="text-[11px] text-muted-foreground" style={headingFont}>{timeAgoFn(group.latest_at)}</span>
                                 {group.type === "post_tag" && (
                                   // Approve / Remove under the words (Owner 5 Dec) — the one piece, like Confirm / Reject
                                   <PhotoTagButtons
@@ -649,7 +649,7 @@ const NotificationBell = () => {
                               <Link to="/admin" onClick={() => { setOpen(false); localStorage.setItem("admin-active-tab", "support_tickets"); }} className="text-xs font-medium hover:text-primary transition-colors block line-clamp-2" style={bodyFont}>
                                 {notif.message}
                               </Link>
-                              <span className="text-[9px] text-muted-foreground" style={headingFont}>{timeAgoFn(notif.created_at)}</span>
+                              <span className="text-[11px] text-muted-foreground" style={headingFont}>{timeAgoFn(notif.created_at)}</span>
                             </div>
                             <button onClick={() => dismissAdminNotification(notif.id)} className="h-7 w-7 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center text-muted-foreground shrink-0 transition-colors" title="Dismiss">
                               <X className="h-3 w-3" />
@@ -675,11 +675,11 @@ const NotificationBell = () => {
               {/* Footer */}
               <div className="border-t border-border px-4 py-2.5 flex items-center justify-center gap-4">
                 {/* The bell is an UNREAD inbox; the full history lives on /notifications. */}
-                <Link to="/notifications" onClick={() => setOpen(false)} className="text-[10px] tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+                <Link to="/notifications" onClick={() => setOpen(false)} className="text-[10px] text-primary hover:underline" style={headingFont}>
                   See All
                 </Link>
                 <span className="text-[10px] text-border">|</span>
-                <Link to="/friends" onClick={() => setOpen(false)} className="text-[10px] tracking-[0.15em] uppercase text-primary hover:underline" style={headingFont}>
+                <Link to="/friends" onClick={() => setOpen(false)} className="text-[10px] text-primary hover:underline" style={headingFont}>
                   View All Friends
                 </Link>
               </div>
@@ -717,7 +717,7 @@ function BellCentreList({ totalCount, onNavigate, requestsBox }: {
   }, [totalCount, queryClient, user?.id]);
   if (isLoading && !data) {
     return (
-      <p className="py-8 text-center text-[10px] tracking-[0.2em] uppercase text-muted-foreground animate-pulse" style={headingFont}>
+      <p className="py-8 text-center text-[10px] text-muted-foreground animate-pulse" style={headingFont}>
         {t("common.loading", "Loading...")}
       </p>
     );
@@ -755,7 +755,7 @@ function isPhoneWidth(): boolean {
 const NotifSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <div>
     <div className="px-4 py-2 bg-muted/30">
-      <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={headingFont}>
+      <span className="text-[11px] text-muted-foreground" style={headingFont}>
         {title}
       </span>
     </div>

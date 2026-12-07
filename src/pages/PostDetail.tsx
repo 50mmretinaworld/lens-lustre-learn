@@ -351,7 +351,7 @@ const PostDetail = () => {
   if (loading) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <span className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={headingFont}>Loading…</span>
+        <span className="text-xs text-muted-foreground animate-pulse" style={headingFont}>Loading…</span>
       </main>
     );
   }

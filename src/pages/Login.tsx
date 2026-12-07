@@ -243,29 +243,27 @@ const Login = () => {
       <main className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
         <div className="max-w-sm w-full text-center space-y-8">
           <ShieldCheck className="h-12 w-12 text-primary mx-auto" />
-          <h1 className="text-2xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+          <h1 className="text-2xl font-light tracking-tight">
             Trust This <em className="italic text-primary">Device</em>?
           </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Would you like to remember this device? You won't be asked again on future logins from this browser.
           </p>
           <div className="space-y-3">
             <button
               onClick={() => handleTrustDecision(true)}
-              className="w-full py-3.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity duration-500 flex items-center justify-center gap-2"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="w-full py-3.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500 flex items-center justify-center gap-2"
             >
               <ShieldCheck className="h-4 w-4" /> Yes, Trust This Device
             </button>
             <button
               onClick={() => handleTrustDecision(false)}
-              className="w-full py-3.5 border border-border text-foreground text-xs tracking-[0.15em] uppercase hover:bg-muted transition-colors duration-500 flex items-center justify-center gap-2"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="w-full py-3.5 border border-border text-foreground text-xs hover:bg-muted transition-colors duration-500 flex items-center justify-center gap-2"
             >
               <ShieldX className="h-4 w-4" /> No, Don't Trust
             </button>
           </div>
-          <p className="text-[10px] text-muted-foreground/60" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[10px] text-muted-foreground/60">
             You can manage trusted devices from your profile settings.
           </p>
         </div>
@@ -299,21 +297,21 @@ const Login = () => {
               <img loading="eager" decoding="async" fetchPriority="high" src={siteLogo} alt="50mm Retina World" style={{ height: 128, width: 128 }} className="object-contain" />
             </Link>
           )}
-          <h1 className="text-2xl md:text-3xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+          <h1 className="text-2xl md:text-3xl font-light tracking-tight">
             {cfg.heading} <em className="italic text-primary">{cfg.heading_accent}</em>
           </h1>
-          <p className="text-xs text-muted-foreground mt-0.5" style={{ fontFamily: "var(--font-body)" }}>{cfg.subtitle}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{cfg.subtitle}</p>
         </div>
 
         {error && (
-          <div className="mb-3 text-xs text-destructive border border-destructive/30 px-3 py-2 max-w-sm w-full text-center" style={{ fontFamily: "var(--font-body)" }}>
+          <div className="mb-3 text-xs text-destructive border border-destructive/30 px-3 py-2 max-w-sm w-full text-center">
             {error}
           </div>
         )}
 
         {/* Lockout timer */}
         {isLockedOut && (
-          <div className="mb-6 flex items-center gap-3 text-sm text-destructive border border-destructive/30 px-4 py-3 max-w-sm w-full" style={{ fontFamily: "var(--font-body)" }}>
+          <div className="mb-6 flex items-center gap-3 text-sm text-destructive border border-destructive/30 px-4 py-3 max-w-sm w-full">
             <Timer className="h-5 w-5 flex-shrink-0 animate-pulse" />
             <div>
               <span className="font-medium">Account locked</span>
@@ -325,7 +323,7 @@ const Login = () => {
         )}
 
         {!isLockedOut && failedAttempts > 0 && failedAttempts < 3 && (
-          <div className="mb-4 text-[10px] tracking-[0.15em] uppercase text-muted-foreground max-w-sm w-full text-center" style={{ fontFamily: "var(--font-heading)" }}>
+          <div className="mb-4 text-[10px] text-muted-foreground max-w-sm w-full text-center">
             {3 - failedAttempts} {`attempt${3 - failedAttempts > 1 ? "s" : ""} remaining before security check`}
           </div>
         )}
@@ -348,7 +346,7 @@ const Login = () => {
           {/* Divider */}
           <div className="flex items-center gap-4 py-2">
             <div className="flex-1 h-px bg-border" />
-            <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] text-muted-foreground">
               {t("auth.orSignInEmail")}
             </span>
             <div className="flex-1 h-px bg-border" />
@@ -361,7 +359,7 @@ const Login = () => {
             {step === 1 ? (
               <>
                 <div>
-                  <label htmlFor="login-email" className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+                  <label htmlFor="login-email" className="text-[10px] text-muted-foreground block mb-1.5">
                     {t("auth.email")}
                   </label>
                   <input
@@ -375,14 +373,12 @@ const Login = () => {
                     disabled={isLockedOut}
                     autoFocus
                     className="w-full py-3 px-4 bg-transparent border border-border text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary transition-colors disabled:opacity-50"
-                    style={{ fontFamily: "var(--font-body)" }}
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={isLockedOut}
-                  className="w-full py-3.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-3"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="w-full py-3.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-3"
                 >
                   <Mail className="h-4 w-4" /> {t("auth.proceed")}
                 </button>
@@ -390,13 +386,13 @@ const Login = () => {
             ) : (
               <>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs text-muted-foreground truncate" style={{ fontFamily: "var(--font-body)" }}>{email}</span>
-                  <button type="button" onClick={() => { setStep(1); setPassword(""); setError(null); }} className="text-[10px] tracking-[0.15em] uppercase text-primary hover:underline shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className="text-xs text-muted-foreground truncate">{email}</span>
+                  <button type="button" onClick={() => { setStep(1); setPassword(""); setError(null); }} className="text-[10px] text-primary hover:underline shrink-0">
                     {t("auth.change")}
                   </button>
                 </div>
                 <div>
-                  <label htmlFor="login-password" className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+                  <label htmlFor="login-password" className="text-[10px] text-muted-foreground block mb-1.5">
                     {t("auth.password")}
                   </label>
                   <div className="relative">
@@ -411,7 +407,6 @@ const Login = () => {
                       disabled={isLockedOut}
                       autoFocus
                       className="w-full py-3 px-4 pr-14 bg-transparent border border-border text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary transition-colors disabled:opacity-50"
-                      style={{ fontFamily: "var(--font-body)" }}
                     />
                     <PasswordEyeToggle shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />
                   </div>
@@ -424,15 +419,14 @@ const Login = () => {
                 <button
                   type="submit"
                   disabled={!!loading || (needsCaptcha && !captchaVerified) || isLockedOut}
-                  className="w-full py-3.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-3"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="w-full py-3.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-3"
                 >
                   {loading === "email" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
                   {isLockedOut ? t("auth.locked") : t("auth.signIn")}
                 </button>
 
                 <div className="text-center">
-                  <Link to="/forgot-password" className="text-[10px] tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>
+                  <Link to="/forgot-password" className="text-[10px] text-primary hover:underline">
                     {t("auth.forgotPassword")}
                   </Link>
                 </div>
@@ -441,12 +435,12 @@ const Login = () => {
           </form>
         </div>
 
-        <p className="text-[10px] text-muted-foreground mt-4 text-center" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-[10px] text-muted-foreground mt-4 text-center">
           {t("auth.noAccount")}{" "}
           <Link to="/signup" className="text-primary hover:underline underline underline-offset-2">{t("auth.createOne")}</Link>
         </p>
 
-        <p className="text-[10px] text-muted-foreground mt-2 text-center max-w-sm" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-[10px] text-muted-foreground mt-2 text-center max-w-sm">
           By signing in you agree to our{" "}
           <Link to="/community-guidelines" className="text-primary hover:underline underline underline-offset-2">Terms of Use &amp; Community Guidelines</Link>
           {" "}— no tolerance for objectionable content or abusive users.

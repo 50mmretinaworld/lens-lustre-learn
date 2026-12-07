@@ -56,8 +56,8 @@ interface AdZoneProps {
 /** Per-zone frame. Single-hue, mobile-safe, matches the existing ad aesthetic. */
 const ZONE_FRAME: Record<InlineZone, { wrapper: string; image: string; aspect?: string }> = {
   sidebar: {
-    wrapper: "w-full max-w-[300px] mx-auto rounded-sm overflow-hidden",
-    image: "w-full h-[300px] object-cover rounded-sm",
+    wrapper: "w-full max-w-[300px] mx-auto rounded-md overflow-hidden",
+    image: "w-full h-[300px] object-cover rounded-md",
   },
   "story-card": {
     // Post-shaped card so it sits naturally in the feed.
@@ -71,7 +71,7 @@ const ZONE_FRAME: Record<InlineZone, { wrapper: string; image: string; aspect?: 
     // label + full 4:5 media the same way.
     // NO FRAME. Owner, 2026-08-10, pointing at the sponsored block in his
     // feed: "Spoensored Ads are coming lower size, that not fixed... show it
-    // fullview without border." It was `rounded-sm border border-border
+    // fullview without border." It was `rounded-md border border-border
     // bg-card/50` inside a column that `.container` narrows to 90%, so the ad
     // sat inset with a visible box while the posts above and below it ran to
     // both edges — which is exactly why it looked smaller than everything else.
@@ -83,8 +83,8 @@ const ZONE_FRAME: Record<InlineZone, { wrapper: string; image: string; aspect?: 
   },
   lightbox: {
     // Upgraded from the old thin strip — a proper rectangle beneath the photo.
-    wrapper: "w-full rounded-sm overflow-hidden",
-    image: "w-full h-auto max-h-[250px] object-cover rounded-sm",
+    wrapper: "w-full rounded-md overflow-hidden",
+    image: "w-full h-auto max-h-[250px] object-cover rounded-md",
   },
 };
 
@@ -139,7 +139,7 @@ const CreativeOverlay = ({ headline, subtext, cta }: { headline: string; subtext
           {headline && <p className="font-semibold leading-tight text-foreground text-sm line-clamp-3">{headline}</p>}
           {subtext && <p className="leading-snug text-muted-foreground text-xs line-clamp-2">{subtext}</p>}
           {cta && (
-            <span className="inline-flex w-fit items-center rounded-full bg-primary uppercase tracking-[0.18em] text-primary-foreground shadow-sm px-3 py-1.5 text-[10px]">
+            <span className="inline-flex w-fit items-center rounded-full bg-primary text-primary-foreground shadow-sm px-3 py-1.5 text-[10px]">
               {cta}
             </span>
           )}
@@ -322,9 +322,9 @@ const AdZone = ({ zone, className, slotIndex = 0 }: AdZoneProps) => {
      * its own height instead of the zone's media aspect.
      */
     return (
-      <div className={cn("mb-4 flex items-center justify-center gap-2 rounded-sm border border-dashed border-muted-foreground/25 bg-muted/10 px-3 py-2 select-none", className)}>
-        <span className="text-[9px] tracking-[0.25em] uppercase text-muted-foreground/50 font-medium" style={{ fontFamily: "var(--font-heading)" }}>{meta.label} Zone</span>
-        <span className="text-[8px] text-muted-foreground/30">· {meta.hint}</span>
+      <div className={cn("mb-4 flex items-center justify-center gap-2 rounded-md border border-dashed border-muted-foreground/25 bg-muted/10 px-3 py-2 select-none", className)}>
+        <span className="text-[11px] text-muted-foreground/50 font-medium">{meta.label} Zone</span>
+        <span className="text-[10px] text-muted-foreground/30">· {meta.hint}</span>
       </div>
     );
   }
@@ -404,7 +404,7 @@ const AdZone = ({ zone, className, slotIndex = 0 }: AdZoneProps) => {
    */
   const mediaBox = frame.aspect
     ? { className: "relative overflow-hidden w-full", style: { aspectRatio: frame.aspect } }
-    : { className: "relative overflow-hidden rounded-sm h-full", style: undefined };
+    : { className: "relative overflow-hidden rounded-md h-full", style: undefined };
 
   // Bug 3 — the comments box names the ad the way its header does (below).
   if (zone === "story-card" && chosen) {
@@ -457,7 +457,7 @@ const AdZone = ({ zone, className, slotIndex = 0 }: AdZoneProps) => {
               // else's ad would read as our endorsement of it, so it is not
               // used as the fallback here.
               <span className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                <span className="text-xs text-primary" style={{ fontFamily: "var(--font-display)" }}>
+                <span className="text-xs text-primary">
                   {advertiser[0]?.toUpperCase()}
                 </span>
               </span>
@@ -490,7 +490,7 @@ const AdZone = ({ zone, className, slotIndex = 0 }: AdZoneProps) => {
                 the platform's own verified account, which is the only account
                 that can place a creative in this system. */}
             <div className="flex min-w-0 items-center gap-1">
-              <span className="text-sm font-semibold truncate" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-sm font-semibold truncate">
                 {advertiser || "50mm Retina World"}
               </span>
               {/* the official account's CURRENT badge through the one rule (Owner 28 Nov: Elite stayed blue here) */}
@@ -594,7 +594,7 @@ const AdZone = ({ zone, className, slotIndex = 0 }: AdZoneProps) => {
       {/* OWN — raw sanitized HTML (single-image path only; libraries are pictures) */}
       {c.mode === "own" && !chosen && c.own.image_source === "code" && c.own.ad_code && (
         <div
-          className="text-xs [&_img]:max-w-full [&_img]:rounded-sm"
+          className="text-xs [&_img]:max-w-full [&_img]:rounded-md"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(c.own.ad_code) }}
           onClick={(e) => {
             const t = e.target as HTMLElement;

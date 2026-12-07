@@ -11,6 +11,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/I18nContext";
 import { useCategories } from "@/hooks/useCategories";
 import { categoryLabelKey, legacyLabelForSlug } from "@/lib/categories";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -189,7 +191,7 @@ const Discover = () => {
   if (authLoading || !user) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center">
-        <span className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={headingFont}>{t("common.loading")}</span>
+        <span className="text-xs text-muted-foreground animate-pulse" style={headingFont}>{t("common.loading")}</span>
       </main>
     );
   }
@@ -201,7 +203,7 @@ const Discover = () => {
         <div className="mb-4 md:mb-8 px-2 md:px-0">
           <div className="flex items-center gap-3 mb-1">
             <div className="w-10 h-px bg-primary" />
-            <span className="text-[9px] tracking-[0.3em] uppercase text-primary" style={headingFont}>
+            <span className="text-[11px] text-primary" style={headingFont}>
               <Compass className="h-3 w-3 inline mr-1.5" />Discover
             </span>
           </div>
@@ -228,17 +230,13 @@ const Discover = () => {
           </div>
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className={`px-4 py-2.5 border text-[10px] tracking-[0.12em] uppercase transition-all duration-300 flex items-center gap-2 ${
-              showFilters || selectedInterests.length > 0
-                ? "border-primary text-primary"
-                : "border-border text-muted-foreground hover:border-primary hover:text-primary"
-            }`}
+            className={cn(chipCls(showFilters || selectedInterests.length > 0), "gap-2 px-4 py-2")}
             style={headingFont}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             {t("disc.filters")}
             {selectedInterests.length > 0 && (
-              <span className="ml-1 bg-primary text-primary-foreground px-1.5 py-0.5 text-[8px] rounded-sm">
+              <span className="ml-1 bg-primary text-primary-foreground px-1.5 py-0.5 text-[10px] rounded-md">
                 {selectedInterests.length}
               </span>
             )}
@@ -259,11 +257,11 @@ const Discover = () => {
                 {/* Interests */}
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={headingFont}>
+                    <span className="text-[10px] text-muted-foreground" style={headingFont}>
                       {t("disc.interests")}
                     </span>
                     {selectedInterests.length > 0 && (
-                      <button onClick={() => setSelectedInterests([])} className="text-[9px] tracking-[0.1em] uppercase text-primary hover:underline" style={headingFont}>
+                      <button onClick={() => setSelectedInterests([])} className="text-[11px] text-primary hover:underline" style={headingFont}>
                         {t("disc.clearAll")}
                       </button>
                     )}
@@ -273,11 +271,7 @@ const Discover = () => {
                       <button
                         key={cat.slug}
                         onClick={() => toggleInterest(cat.slug)}
-                        className={`text-[10px] tracking-[0.08em] uppercase px-3 py-1.5 border transition-all duration-300 ${
-                          selectedInterests.includes(cat.slug)
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
-                        }`}
+                        className={chipCls(selectedInterests.includes(cat.slug))}
                         style={headingFont}
                       >
                         {/* Slug stored and queried, translated name shown. */}
@@ -289,7 +283,7 @@ const Discover = () => {
 
                 {/* Sort */}
                 <div>
-                  <span className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground block mb-3" style={headingFont}>
+                  <span className="text-[10px] text-muted-foreground block mb-3" style={headingFont}>
                     {t("disc.sortBy")}
                   </span>
                   <div className="flex gap-2">
@@ -300,11 +294,7 @@ const Discover = () => {
                       <button
                         key={opt.value}
                         onClick={() => setSortBy(opt.value)}
-                        className={`text-[10px] tracking-[0.08em] uppercase px-3 py-1.5 border transition-all duration-300 ${
-                          sortBy === opt.value
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border text-muted-foreground hover:border-primary/50"
-                        }`}
+                        className={chipCls(sortBy === opt.value)}
                         style={headingFont}
                       >
                         {opt.label}
@@ -324,7 +314,7 @@ const Discover = () => {
               <button
                 key={interest}
                 onClick={() => toggleInterest(interest)}
-                className="inline-flex items-center gap-1.5 text-[9px] tracking-[0.1em] uppercase px-2.5 py-1 border border-primary/30 text-primary bg-primary/5 hover:bg-primary/10 transition-colors"
+                className={cn(chipCls(true), "gap-1.5")}
                 style={headingFont}
               >
                 {interest}
@@ -337,7 +327,7 @@ const Discover = () => {
         {/* Results */}
         {loading ? (
           <div className="text-center py-16">
-            <span className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse" style={headingFont}>
+            <span className="text-xs text-muted-foreground animate-pulse" style={headingFont}>
               {t("disc.searching")}
             </span>
           </div>

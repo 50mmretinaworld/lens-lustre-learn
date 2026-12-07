@@ -152,20 +152,7 @@ const ManagedPageView = () => {
       />
       <article className="max-w-3xl">
         <div
-          className="prose prose-sm md:prose-base max-w-none text-foreground
-            [&_h1]:text-2xl [&_h1]:md:text-3xl [&_h1]:font-light [&_h1]:tracking-tight [&_h1]:mb-6
-            [&_h2]:text-xl [&_h2]:font-light [&_h2]:mt-8 [&_h2]:mb-4
-            [&_h3]:text-lg [&_h3]:font-medium [&_h3]:mt-6 [&_h3]:mb-3
-            [&_p]:text-sm [&_p]:md:text-base [&_p]:leading-relaxed [&_p]:mb-4 [&_p]:text-foreground/80
-            [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4
-            [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4
-            [&_li]:text-sm [&_li]:md:text-base [&_li]:mb-1.5 [&_li]:text-foreground/80
-            [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2
-            [&_strong]:text-foreground [&_strong]:font-semibold
-            [&_em]:italic
-            [&_img]:max-w-full [&_img]:rounded-sm [&_img]:my-4
-            [&_hr]:my-8 [&_hr]:border-border
-            [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground"
+          className="prose prose-sm md:prose-base max-w-none text-foreground [&_h1]:text-2xl [&_h1]:md:text-3xl [&_h1]:font-light [&_h1]:tracking-tight [&_h1]:mb-6 [&_h2]:text-xl [&_h2]:font-light [&_h2]:mt-8 [&_h2]:mb-4 [&_h3]:text-lg [&_h3]:font-medium [&_h3]:mt-6 [&_h3]:mb-3 [&_p]:text-sm [&_p]:md:text-base [&_p]:leading-relaxed [&_p]:mb-4 [&_p]:text-foreground/80 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_li]:text-sm [&_li]:md:text-base [&_li]:mb-1.5 [&_li]:text-foreground/80 [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_strong]:text-foreground [&_strong]:font-semibold [&_em]:italic [&_img]:max-w-full [&_img]:rounded-md [&_img]:my-4 [&_hr]:my-8 [&_hr]:border-border [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground"
           style={bodyFont}
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
         />
