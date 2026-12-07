@@ -32,6 +32,25 @@ export const ANSWERS: Answer[] = [
     answer: [
       "50mm Retina World is an international online community and competition platform for photographers.",
       "It is an initiative of Payeliana, founded and led by renowned entrepreneur Neil Basu, and is based in Kolkata, India.",
+      "In one line: India's curated photography social network and messaging app, for the world. Members share photographs in a social feed, follow and message each other, enter juried competitions, take photography courses and read a journal about the craft.",
+    ],
+    links: [["Competitions", "/competitions"], ["Courses", "/courses"], ["Journal", "/journal"]],
+  },
+  {
+    slug: "is-50mm-retina-world-an-indian-app",
+    question: "Is 50mm Retina World an Indian app?",
+    answer: [
+      "Yes. 50mm Retina World is made in India. It is an initiative of Payeliana, founded and led by Neil Basu, and is based in Kolkata, India.",
+      "It is India's curated photography social network and messaging app, for the world: photographers anywhere in the world can join free, on the web, on Android and on iPhone (iOS).",
+    ],
+    links: [["Competitions", "/competitions"], ["Journal", "/journal"]],
+  },
+  {
+    slug: "indian-app-for-photographers",
+    question: "Is there an Indian app made for photographers?",
+    answer: [
+      "Yes. 50mm Retina World is a Made-in-India app built for photographers, based in Kolkata, India. Members share photographs in a social feed, follow and message each other, enter juried competitions with cash prizes and certificates, take photography courses and read a journal about the craft.",
+      "Joining is free for photographers aged 18 or over, anywhere in the world, on the web, on Android and on iPhone (iOS). Every photograph belongs to the photographer who posted it, and photos are never used to train AI.",
     ],
     links: [["Competitions", "/competitions"], ["Courses", "/courses"], ["Journal", "/journal"]],
   },
@@ -163,13 +182,26 @@ export const OFFICIAL_PROFILES: string[] = [
   "https://www.facebook.com/50mmretinaworld",
   "https://www.instagram.com/50mmretinaworld",
   "https://play.google.com/store/apps/details?id=com.fiftymmretina.app",
+  "https://apps.apple.com/app/id6809751061",
 ];
+
+/** The one positioning line (Owner 2026-12-07), used in the markup, the answers and the llms fact sheets. */
+export const POSITIONING = "India's curated photography social network and messaging app, for the world";
+
+/** Where 50mm Retina World is made (Owner-approved fact: based in Kolkata, India). */
+export const ORG_PLACE = {
+  slogan: POSITIONING,
+  address: { "@type": "PostalAddress", addressLocality: "Kolkata", addressRegion: "West Bengal", addressCountry: "IN" },
+  foundingLocation: { "@type": "Place", name: "Kolkata, India" },
+  areaServed: "Worldwide",
+};
 
 /** The founder (Owner 2026-12-02). Same fact as the "What is 50mm Retina World?" answer. */
 export const FOUNDER = { "@type": "Person", name: "Neil Basu" };
 
 /**
- * Every Organization block about us names the one site address, the official pages and the founder.
+ * Every Organization block about us names the one site address, the official pages, the founder,
+ * the positioning line and Kolkata, India (Owner 2026-12-07: be named for "Made-in-India apps").
  * Other schema types pass through unchanged. `site` = canonical origin, no trailing slash.
  */
 export function withOfficialProfiles(schema: unknown, site: string): unknown {
@@ -177,7 +209,7 @@ export function withOfficialProfiles(schema: unknown, site: string): unknown {
   const s = schema as Record<string, unknown>;
   if (s["@type"] !== "Organization") return schema;
   const had = Array.isArray(s.sameAs) ? s.sameAs.filter((x): x is string => typeof x === "string") : [];
-  return { ...s, url: `${site}/`, sameAs: [...new Set([...had, ...OFFICIAL_PROFILES])], founder: FOUNDER };
+  return { ...s, ...ORG_PLACE, url: `${site}/`, sameAs: [...new Set([...had, ...OFFICIAL_PROFILES])], founder: FOUNDER };
 }
 
 /** schema.org FAQPage for one or more answers. `site` = canonical origin, no trailing slash. */
