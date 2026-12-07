@@ -3,7 +3,9 @@
  * and the lock-screen preview, then test, send now or schedule.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarClock, Clock, ImagePlus, Loader2, Plus, Save, Search, Send, Smartphone, Trash2, X } from "lucide-react";
+import { Bell, CalendarClock, Clock, ImagePlus, Loader2, Megaphone, Plus, Save, Search, Send, Smartphone, Trash2, X } from "lucide-react";
+import { PUSH_COLOURS, pushColour } from "@/lib/notifications/pushColour";
+import { AdminPushTextView } from "@/components/notifications/AdminPushText";
 import { toast } from "@/hooks/core/use-toast";
 import { cn } from "@/lib/utils";
 import { compressImageToFiles } from "@/lib/imageCompression";
@@ -60,6 +62,36 @@ const NewAppTag = () => (
 const AndroidOnlyTag = () => (
   <span className="ml-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-px text-[10px] font-medium text-amber-700 dark:text-amber-400">Android only · next app</span>
 );
+const ColourTag = () => (
+  <span className="ml-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-px text-[10px] font-medium text-amber-700 dark:text-amber-400">Bell now · Android phone from next app</span>
+);
+
+/** 7850 · one colour choice: the ready-made swatches + any colour. "" = normal colour. */
+function ColourPicker({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
+  const current = pushColour(value) ?? "";
+  return (
+    <div data-testid={`push-colour-${id}`}>
+      <p className="mb-1 text-[11px] font-medium">{label}</p>
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={label}>
+        {PUSH_COLOURS.map((c) => (
+          <button key={c.label} type="button" onClick={() => onChange(c.value)} aria-pressed={current === c.value}
+            aria-label={`${label}: ${c.label}`} title={c.label}
+            className={cn("tap-44 flex h-7 w-7 items-center justify-center rounded-full border-2",
+              current === c.value ? "border-primary ring-2 ring-primary/30" : "border-border")}
+            style={{ backgroundColor: c.value || "transparent" }}>
+            {!c.value && <span className="text-[10px] font-semibold text-muted-foreground">Aa</span>}
+          </button>
+        ))}
+        <label className="ml-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+          <input type="color" value={current || "#ffffff"} onChange={(e) => onChange(e.target.value)} aria-label={`${label}: any colour`}
+            className="h-7 w-9 cursor-pointer rounded border border-border bg-transparent p-0.5" />
+          Any colour
+        </label>
+        {current && <span className="font-mono text-[10px] text-muted-foreground">{current}</span>}
+      </div>
+    </div>
+  );
+}
 
 function MemberPicker({ ids, onChange }: { ids: string[]; onChange: (ids: string[]) => void }) {
   const [q, setQ] = useState("");
@@ -426,6 +458,17 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
             </div>
             <p className="mt-1 text-[10px] text-muted-foreground">Ticks on the lock screen; older app phones see a fixed "Ends …" line.</p>
           </div>
+          <div data-testid="push-colours">
+            <p className={label}>Colours <ColourTag /></p>
+            <p className="mb-2 text-[11px] text-muted-foreground">
+              The bell shows a coloured push on a dark card, so bright colours stay readable. iPhones and browsers always show
+              pushes in the phone's own colours.
+            </p>
+            <div className="space-y-2.5">
+              <ColourPicker id="title" label="Headline colour" value={draft.title_color} onChange={(v) => set("title_color", v)} />
+              <ColourPicker id="body" label="Message colour" value={draft.body_color} onChange={(v) => set("body_color", v)} />
+            </div>
+          </div>
           <div data-testid="push-sticky">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -546,7 +589,19 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
 
       <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
         <PhonePreview title={fillName(draft.title, myFirst)} body={fillName(draft.body, myFirst)} image={draft.image_url} images={draft.images}
-          countdownUntil={draft.countdown_until} actions={draft.actions} sticky={draft.sticky_hours > 0} />
+          countdownUntil={draft.countdown_until} actions={draft.actions} sticky={draft.sticky_hours > 0}
+          titleColor={draft.title_color} bodyColor={draft.body_color} />
+        <div className="rounded-xl border border-border bg-card p-2.5" data-testid="push-bell-preview">
+          <p className="mb-1.5 flex items-center gap-1 text-xs text-muted-foreground"><Bell className="h-3 w-3" /> In the bell</p>
+          <div className="flex items-start gap-2.5 text-xs">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10"><Megaphone className="h-4 w-4 text-primary" /></span>
+            <div className="min-w-0 flex-1">
+              <AdminPushTextView title={draft.title || "Title goes here"} message={draft.body || "Your message will appear here."}
+                titleColor={draft.title_color} bodyColor={draft.body_color} firstName={myFirst} />
+              <span className="text-[10px] text-muted-foreground">now</span>
+            </div>
+          </div>
+        </div>
         <AudiencePanel count={count} loading={isFetching} />
       </aside>
 

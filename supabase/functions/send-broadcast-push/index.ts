@@ -133,7 +133,7 @@ async function sendEach(
   return out;
 }
 
-const BROADCAST_COLUMNS = "id, title, body, image_url, images, link, countdown_until, actions, sticky_hours, status";  // sticky_hours: SQL 7840 must be on the lane first
+const BROADCAST_COLUMNS = "id, title, body, image_url, images, link, countdown_until, actions, sticky_hours, title_color, body_color, status";  // sticky_hours: SQL 7840; title_color + body_color: SQL 7850 must be on the lane first
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });

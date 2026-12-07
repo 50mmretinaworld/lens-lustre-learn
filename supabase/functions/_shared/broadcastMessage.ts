@@ -30,6 +30,9 @@ export interface BroadcastContent {
   actions: Array<{ label?: unknown; link?: unknown }> | null;
   /** 7840 · Owner 5 Dec 2026: sticky on Android (survives "Clear all", a tap removes it); leaves after this many hours. */
   sticky_hours?: number | null;
+  /** 7850 · Owner 6 Dec 2026: headline / message colour, '#rrggbb' or null (normal). */
+  title_color?: string | null;
+  body_color?: string | null;
 }
 
 export interface DataOnlyMessage {
@@ -167,6 +170,11 @@ export function buildBroadcastMessage(
     data.sticky = "1";
     data.sticky_until = String(now + stickyH * 3_600_000);
   }
+  // 7850 colours (Owner 6 Dec 2026): the app draws the headline / message in them (next Android build).
+  const titleColor = pushColour(b.title_color);
+  const bodyColor = pushColour(b.body_color);
+  if (titleColor) data.title_color = titleColor;
+  if (bodyColor) data.body_color = bodyColor;
 
   const msg: DataOnlyMessage = { token: device.token, data, android: { priority: "high" } };
   // a countdown push is worthless after the end — FCM drops it if still undelivered
@@ -178,6 +186,13 @@ export function buildBroadcastMessage(
 export function stickyHours(v: unknown): number | null {
   const n = typeof v === "number" ? v : typeof v === "string" && /^[0-9]{1,3}$/.test(v) ? Number(v) : NaN;
   return Number.isInteger(n) && n >= 1 && n <= 168 ? n : null;
+}
+
+/** '#rrggbb' (lower case) or null — mirrors the server rule push_colour_check (SQL 7850). */
+export function pushColour(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const s = v.trim().toLowerCase();
+  return /^#[0-9a-f]{6}$/.test(s) ? s : null;
 }
 
 /* ── {name}: each member's own first name in the title and the message (Owner 2 Dec 2026 "go name") ──
