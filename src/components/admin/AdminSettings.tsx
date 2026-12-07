@@ -57,7 +57,7 @@ export default function AdminSettings({ user }: Props) {
     return (
       <div className="flex items-center gap-2 py-20 justify-center text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
-        <span className="text-xs tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>Loading settings...</span>
+        <span className="text-xs">Loading settings...</span>
       </div>
     );
   }
@@ -67,12 +67,12 @@ export default function AdminSettings({ user }: Props) {
       <div>
         <div className="flex items-center gap-3 mb-1">
           <div className="w-8 h-px bg-primary" />
-          <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>Configuration</span>
+          <span className="text-[10px] text-primary">Configuration</span>
         </div>
-        <h2 className="text-2xl md:text-3xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="text-2xl md:text-3xl font-light tracking-tight">
           Integration <em className="italic text-primary">Settings</em>
         </h2>
-        <p className="text-xs text-muted-foreground mt-2 max-w-md" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-xs text-muted-foreground mt-2 max-w-md">
           Configure SMTP email and WhatsApp API credentials for notifications and messaging.
         </p>
       </div>
@@ -83,8 +83,8 @@ export default function AdminSettings({ user }: Props) {
       <AiModelSection user={user} ai={ai} setAi={setAi} />
       <SocialMediaSection user={user} social={social} setSocial={setSocial} />
 
-      <div className="border border-border/50 rounded-sm px-5 py-4 bg-muted/20">
-        <p className="text-[11px] text-muted-foreground leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+      <div className="border border-border/50 rounded-md px-5 py-4 bg-muted/20">
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
           <strong className="text-foreground">Note:</strong> These credentials are stored securely and used by the platform for sending email notifications and WhatsApp messages. 
           Make sure to test your configurations after saving. Changes take effect immediately.
         </p>

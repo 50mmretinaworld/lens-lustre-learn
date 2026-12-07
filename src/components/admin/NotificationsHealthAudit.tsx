@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw, ShieldCheck, Bell, Mail, PlayCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface DriftRow { expected_template: string; total_entries: number; missing_emit: number; }
 interface StatsRow {
@@ -21,7 +22,7 @@ interface StatsRow {
 }
 interface BackfillResult { scanned: number; would_emit: number; emitted: number; }
 
-const labelCls = "text-[8px] tracking-[0.15em] uppercase text-muted-foreground/70";
+const labelCls = "text-[10px]   text-muted-foreground/70";
 
 const NotificationsHealthAudit = ({ compact = false }: { compact?: boolean }) => {
   const [windowDays, setWindowDays] = useState(90);
@@ -73,10 +74,10 @@ const NotificationsHealthAudit = ({ compact = false }: { compact?: boolean }) =>
     return (
       <div className="border border-border/40 bg-card/40 p-4 rounded-lg">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-xs font-semibold flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-xs font-semibold flex items-center gap-2">
             <Bell className="h-3.5 w-3.5 text-primary" /> Notification Health
           </h3>
-          <a href="/admin/notifications_health" className="text-[10px] tracking-[0.1em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>
+          <a href="/admin/notifications_health" className="text-[10px] text-primary hover:underline">
             Open full audit →
           </a>
         </div>
@@ -87,7 +88,7 @@ const NotificationsHealthAudit = ({ compact = false }: { compact?: boolean }) =>
           <Stat label="Missing emits" value={totalMissing} tone={allClean ? "ok" : "bad"} />
         </div>
         {allClean && !loading && (
-          <p className="text-[10px] text-green-500 flex items-center gap-1.5 mt-3" style={{ fontFamily: "var(--font-heading)" }}>
+          <p className="text-[10px] text-green-500 flex items-center gap-1.5 mt-3">
             <ShieldCheck className="h-3 w-3" /> 0 missed notifications
           </p>
         )}
@@ -98,7 +99,7 @@ const NotificationsHealthAudit = ({ compact = false }: { compact?: boolean }) =>
   return (
     <div className="border-2 border-primary/40 rounded-lg p-5 bg-primary/5 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <h3 className="text-sm font-semibold flex items-center gap-2" style={{ fontFamily: "var(--font-heading)" }}>
+        <h3 className="text-sm font-semibold flex items-center gap-2">
           <Bell className="h-3.5 w-3.5 text-primary" />
           Notification Backfill & Drift Audit (Phase 4)
         </h3>
@@ -109,11 +110,10 @@ const NotificationsHealthAudit = ({ compact = false }: { compact?: boolean }) =>
             onChange={(e) => setWindowDays(Math.max(1, Math.min(365, parseInt(e.target.value || "90", 10))))}
             className="w-20 bg-secondary-foreground border border-border/50 px-2 py-1.5 text-[11px] focus:outline-none focus:border-primary/60"
           />
-          <span className={labelCls} style={{ fontFamily: "var(--font-heading)" }}>days</span>
+          <span className={labelCls}>days</span>
           <button
             onClick={loadAll} disabled={loading}
-            className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
           >
             <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Refresh
           </button>
@@ -139,14 +139,14 @@ const NotificationsHealthAudit = ({ compact = false }: { compact?: boolean }) =>
       {allClean && !loading && (
         <div className="border border-green-500/30 bg-green-500/5 p-3 flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-green-500" />
-          <p className="text-[11px] text-green-500" style={{ fontFamily: "var(--font-heading)" }}>
+          <p className="text-[11px] text-green-500">
             PROOF: 0 missed notifications.
           </p>
         </div>
       )}
 
       <div>
-        <h4 className="text-[11px] font-semibold mb-2 flex items-center gap-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+        <h4 className="text-[11px] font-semibold mb-2 flex items-center gap-1.5">
           <Mail className="h-3 w-3 text-primary" /> Entry status → email drift (last {windowDays} days)
         </h4>
         {drift.length === 0 ? (
@@ -176,17 +176,15 @@ const NotificationsHealthAudit = ({ compact = false }: { compact?: boolean }) =>
           </div>
         )}
         <div className="flex gap-2 mt-2">
-          <button
+          <Button variant="outline" size="sm"
             onClick={() => runBackfill(true)} disabled={running !== null}
-            className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 border border-primary/40 hover:bg-primary/10 disabled:opacity-50"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="h-8 gap-1.5 border-primary/40 text-xs"
           >
             <PlayCircle className="h-3 w-3" /> {running === "entries-dryrun" ? "Scanning…" : "Dry-run"}
-          </button>
+          </Button>
           <button
             onClick={() => runBackfill(false)} disabled={running !== null || totalMissing === 0}
-            className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-destructive text-destructive-foreground hover:opacity-90 disabled:opacity-50"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-destructive text-destructive-foreground hover:opacity-90 disabled:opacity-50"
           >
             {running === "entries-execute" ? "Emitting…" : `Execute (${totalMissing})`}
           </button>
@@ -195,7 +193,7 @@ const NotificationsHealthAudit = ({ compact = false }: { compact?: boolean }) =>
 
       {lastRun && (
         <div className="border border-border/40 bg-card/40 p-2">
-          <p className="text-[10px]" style={{ fontFamily: "var(--font-heading)" }}>
+          <p className="text-[10px]">
             Last run · <span className="font-mono">{lastRun.label}</span> · scanned {lastRun.result.scanned}
             {" · "}would_emit {lastRun.result.would_emit}{" · "}emitted {lastRun.result.emitted}
           </p>
@@ -211,7 +209,7 @@ const Stat = ({ label, value, tone = "default" }: { label: string; value: number
       : tone === "bad" ? "border-destructive/30 bg-destructive/5"
       : "border-border/40 bg-card/40"
   }`}>
-    <div className={labelCls} style={{ fontFamily: "var(--font-heading)" }}>{label}</div>
+    <div className={labelCls}>{label}</div>
     <div className="text-foreground tabular-nums font-semibold">{value}</div>
   </div>
 );

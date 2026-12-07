@@ -159,7 +159,7 @@ const AdminNotifications = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h2 className="text-sm tracking-[0.15em] uppercase text-foreground" style={headingFont}>
+          <h2 className="text-sm text-foreground" style={headingFont}>
             Admin Notifications
           </h2>
           {unreadCount > 0 && (
@@ -231,13 +231,13 @@ const AdminNotifications = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <Badge variant="outline" className={`text-[9px] px-1.5 py-0 ${TYPE_COLOR[notif.type] || ""}`}>
+                    <Badge variant="outline" className={`text-[11px] px-1.5 py-0 ${TYPE_COLOR[notif.type] || ""}`}>
                       {TYPE_LABEL[notif.type] || notif.type}
                     </Badge>
                     {!notif.is_read && <span className="w-2 h-2 rounded-full bg-primary shrink-0" />}
                   </div>
                   <p className="text-xs" style={bodyFont}>{notif.message}</p>
-                  <span className="text-[9px] text-muted-foreground" style={headingFont}>{timeAgo(notif.created_at)}</span>
+                  <span className="text-[11px] text-muted-foreground" style={headingFont}>{timeAgo(notif.created_at)}</span>
                 </div>
               </div>
               <div className="flex items-center gap-1 mt-2 ml-11">
@@ -263,12 +263,12 @@ const AdminNotifications = () => {
               <TableHead className="w-10">
                 <Checkbox checked={selected.size === filtered.length && filtered.length > 0} onCheckedChange={selectAll} />
               </TableHead>
-              <TableHead className="text-[10px] tracking-[0.15em] uppercase" style={headingFont}>#</TableHead>
-              <TableHead className="text-[10px] tracking-[0.15em] uppercase" style={headingFont}>Type</TableHead>
-              <TableHead className="text-[10px] tracking-[0.15em] uppercase" style={headingFont}>Message</TableHead>
-              <TableHead className="text-[10px] tracking-[0.15em] uppercase" style={headingFont}>Status</TableHead>
-              <TableHead className="text-[10px] tracking-[0.15em] uppercase" style={headingFont}>Time</TableHead>
-              <TableHead className="text-[10px] tracking-[0.15em] uppercase text-right" style={headingFont}>Actions</TableHead>
+              <TableHead className="text-[10px]" style={headingFont}>#</TableHead>
+              <TableHead className="text-[10px]" style={headingFont}>Type</TableHead>
+              <TableHead className="text-[10px]" style={headingFont}>Message</TableHead>
+              <TableHead className="text-[10px]" style={headingFont}>Status</TableHead>
+              <TableHead className="text-[10px]" style={headingFont}>Time</TableHead>
+              <TableHead className="text-[10px] text-right" style={headingFont}>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -304,9 +304,9 @@ const AdminNotifications = () => {
                   </TableCell>
                   <TableCell>
                     {notif.is_read ? (
-                      <Badge variant="outline" className="text-[9px] text-muted-foreground">Read</Badge>
+                      <Badge variant="outline" className="text-[11px] text-muted-foreground">Read</Badge>
                     ) : (
-                      <Badge variant="outline" className="text-[9px] bg-primary/10 text-primary border-primary/30">Unread</Badge>
+                      <Badge variant="outline" className="text-[11px] bg-primary/10 text-primary border-primary/30">Unread</Badge>
                     )}
                   </TableCell>
                   <TableCell className="text-[10px] text-muted-foreground whitespace-nowrap" style={headingFont}>{timeAgo(notif.created_at)}</TableCell>

@@ -52,6 +52,7 @@ import {
 import { MemberAvatar, RolePills, StatusChip, STATUS_META, fmtDate, istDateTime, platformsUsed, statusDetail, useMemberLabels } from "./memberUi";
 import { MemberDrawer, type MemberActions } from "./MemberDrawer";
 import AutoBadge from "@/components/AutoBadge";
+import { chipCls } from "@/components/ui/page-kit";
 
 const AdminUsersPrevious = lazy(() => import("@/components/admin/AdminUsers"));
 
@@ -185,7 +186,7 @@ function SuspendDialog({ targets, onClose, onConfirm }: { targets: AdminMember[]
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="How long">
           {(["days", "until_lifted"] as const).map((k) => (
             <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => setMode(k)}
-              className={cn("min-h-10 rounded-md border px-3 text-sm", mode === k ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground")}>
+              className={cn(chipCls(mode === k), "min-h-10 px-3 text-sm")}>
               {k === "days" ? "For some days" : "Until I lift it"}
             </button>
           ))}
@@ -404,8 +405,7 @@ export default function AdminMembersTable({ user }: { user: AuthUser | null }) {
           return (
             <button key={t.key || "all"} type="button" role="tab" aria-selected={on} data-testid={`status-tab-${t.key || "all"}`}
               onClick={() => set({ status: t.key })}
-              className={cn("inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3 text-sm transition-colors",
-                on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/60")}>
+              className={cn(chipCls(on), "min-h-9 shrink-0 gap-2 px-3 text-sm")}>
               {t.key && <span className={cn("h-2 w-2 rounded-full", STATUS_META[t.key].dot)} aria-hidden />}
               {t.label}
               {count !== null && (

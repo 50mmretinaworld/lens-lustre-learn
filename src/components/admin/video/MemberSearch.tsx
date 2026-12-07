@@ -19,6 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SEARCH_MIN, shortId, type FeatureKey } from "@/lib/admin/featureSwitches";
 import { MemberAvatar, RoleBadges } from "./memberBits";
 import AutoBadge from "@/components/AutoBadge";
+import { Button } from "@/components/ui/button";
 
 type Rpc = (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message?: string } | null }>;
 const rpc: Rpc = (fn, args) => (supabase.rpc as unknown as Rpc)(fn, args);
@@ -169,10 +170,10 @@ export default function MemberSearch({ feature, memberIds, onAdd, busy }: {
                   ) : blocked ? (
                     <span className="text-xs text-muted-foreground" title="Only admins can add a video to an ad">Admins only</span>
                   ) : (
-                    <button type="button" disabled={busy} onClick={() => void add([f.user_id])}
-                      className="rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-primary hover:text-primary-foreground disabled:opacity-50">
+                    <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void add([f.user_id])}
+                      className="h-8 hover:bg-primary hover:text-primary-foreground text-xs">
                       Add
-                    </button>
+                    </Button>
                   )}
                 </li>
               );

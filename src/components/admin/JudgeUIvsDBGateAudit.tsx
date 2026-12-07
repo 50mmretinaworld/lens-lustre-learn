@@ -72,7 +72,7 @@ interface CompetitionOption {
 const inputCls =
   "w-full bg-secondary-foreground border border-border/50 px-2 py-1.5 text-[11px] text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60";
 const labelCls =
-  "block text-[9px] tracking-[0.15em] uppercase text-muted-foreground/70 mb-1";
+  "block text-[11px]   text-muted-foreground/70 mb-1";
 
 const ROUND_LABEL: Record<number, string> = {
   1: "R1 — Initial Screening",
@@ -159,7 +159,6 @@ const JudgeUIvsDBGateAudit = () => {
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h3
           className="text-sm font-semibold text-foreground flex items-center gap-2"
-          style={{ fontFamily: "var(--font-heading)" }}
         >
           <ScanSearch className="h-3.5 w-3.5 text-primary" />
           Judge UI vs DB Gate — per-entry coverage audit
@@ -167,8 +166,7 @@ const JudgeUIvsDBGateAudit = () => {
         <button
           onClick={run}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
           {loading ? "Scanning…" : "Run Audit"}
@@ -177,7 +175,6 @@ const JudgeUIvsDBGateAudit = () => {
 
       <p
         className="text-[10px] text-muted-foreground/80 mb-3 max-w-3xl leading-relaxed"
-        style={{ fontFamily: "var(--font-body)" }}
       >
         Compares what the judge panel <em>shows</em> as eligible photos against
         what the DB gate (<code>complete-round</code> for locking,{" "}
@@ -188,7 +185,7 @@ const JudgeUIvsDBGateAudit = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
         <div>
-          <label className={labelCls} style={{ fontFamily: "var(--font-heading)" }}>
+          <label className={labelCls}>
             Competition
           </label>
           <select
@@ -207,7 +204,7 @@ const JudgeUIvsDBGateAudit = () => {
           </select>
         </div>
         <div>
-          <label className={labelCls} style={{ fontFamily: "var(--font-heading)" }}>
+          <label className={labelCls}>
             …or paste competition UUID
           </label>
           <input
@@ -218,7 +215,7 @@ const JudgeUIvsDBGateAudit = () => {
           />
         </div>
         <div>
-          <label className={labelCls} style={{ fontFamily: "var(--font-heading)" }}>
+          <label className={labelCls}>
             Round
           </label>
           <select
@@ -279,7 +276,6 @@ const JudgeUIvsDBGateAudit = () => {
             <thead>
               <tr
                 className="border-b border-border/40 bg-card/40 text-muted-foreground/80"
-                style={{ fontFamily: "var(--font-heading)" }}
               >
                 <Th>Entry</Th>
                 <Th align="right">Photos</Th>
@@ -317,8 +313,7 @@ const JudgeUIvsDBGateAudit = () => {
 
       {rows && summary && summary.ready === summary.total && summary.total > 0 && (
         <div
-          className="mt-3 flex items-center gap-2 text-[10px] tracking-[0.1em] uppercase text-green-500"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="mt-3 flex items-center gap-2 text-[10px] text-green-500"
         >
           <ShieldCheck className="h-3 w-3" />
           All entries pass the {ROUND_LABEL[round]} gate · safe to{" "}
@@ -339,7 +334,7 @@ const Th = ({
   align?: "left" | "right";
 }) => (
   <th
-    className={`px-2 py-1.5 text-[9px] tracking-[0.15em] uppercase font-semibold ${
+    className={`px-2 py-1.5 text-[11px]   font-semibold ${
       align === "right" ? "text-right" : "text-left"
     }`}
   >
@@ -394,12 +389,11 @@ const SummaryStat = ({
     }`}
   >
     <div
-      className="text-[8px] tracking-[0.15em] uppercase text-muted-foreground/70 flex items-center justify-between gap-2"
-      style={{ fontFamily: "var(--font-heading)" }}
+      className="text-[10px] text-muted-foreground/70 flex items-center justify-between gap-2"
     >
       <span>{label}</span>
       {hint && (
-        <span className="text-[7px] text-muted-foreground/40 normal-case tracking-normal">
+        <span className="text-[10px] text-muted-foreground/40 normal-case tracking-normal">
           {hint}
         </span>
       )}
@@ -445,7 +439,7 @@ const FragmentRow = ({
           <div className="text-foreground truncate" title={row.entry_title ?? row.entry_id}>
             {row.entry_title || <span className="text-muted-foreground/60">(untitled)</span>}
           </div>
-          <div className="text-[9px] text-muted-foreground/50 font-mono truncate">
+          <div className="text-[11px] text-muted-foreground/50 font-mono truncate">
             {row.entry_id}
           </div>
         </td>
@@ -502,8 +496,7 @@ const FragmentRow = ({
           {showExpander && (
             <button
               onClick={onToggle}
-              className="inline-flex items-center gap-1 text-[9px] tracking-[0.1em] uppercase text-muted-foreground hover:text-foreground"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
             >
               <Eye className="h-3 w-3" /> {expanded ? "hide" : "details"}
             </button>
@@ -586,8 +579,7 @@ const DetailBox = ({
     }`}
   >
     <div
-      className="text-[8px] tracking-[0.15em] uppercase text-muted-foreground/70 mb-1"
-      style={{ fontFamily: "var(--font-heading)" }}
+      className="text-[10px] text-muted-foreground/70 mb-1"
     >
       {title}
     </div>

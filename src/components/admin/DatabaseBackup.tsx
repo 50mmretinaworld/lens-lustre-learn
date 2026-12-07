@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/core/use-toast";
 import { Download, Loader2, Database, Clock, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function DatabaseBackup() {
   const [exporting, setExporting] = useState(false);
@@ -51,41 +52,40 @@ export default function DatabaseBackup() {
   };
 
   return (
-    <div className="border border-border rounded-sm overflow-hidden">
+    <div className="border border-border rounded-md overflow-hidden">
       <div className="flex items-center gap-3 px-6 py-4 border-b border-border bg-card/50">
         <Database className="h-4 w-4 text-primary" />
-        <h3 className="text-sm font-medium tracking-wide uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+        <h3 className="text-sm font-medium">
           Database Backup
         </h3>
       </div>
       <div className="p-6 space-y-4">
-        <p className="text-xs text-muted-foreground leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-xs text-muted-foreground leading-relaxed">
           Export all database tables as a SQL file via secure server-side process. All exports are audit-logged with admin identity and timestamp.
         </p>
 
-        <div className="flex items-center gap-2 text-[10px] text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="flex items-center gap-2 text-[10px] text-primary">
           <ShieldCheck className="h-3 w-3" />
-          <span className="tracking-[0.15em] uppercase">Server-side export with audit trail</span>
+          <span >Server-side export with audit trail</span>
         </div>
 
-        <button
+        <Button variant="outline"
           onClick={exportDB}
           disabled={exporting}
-          className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase px-5 py-2.5 border border-primary bg-primary/10 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="gap-2 border-primary bg-primary/10 text-primary text-sm hover:text-primary"
         >
           {exporting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
           {exporting ? "Exporting..." : "Download SQL Backup"}
-        </button>
+        </Button>
 
         {lastBackup && (
-          <div className="flex items-center gap-2 text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+          <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
             <Clock className="h-3 w-3" />
             <span>Last backup: {new Date(lastBackup).toLocaleString()}</span>
           </div>
         )}
 
-        <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-[10px] text-muted-foreground">
           <strong className="text-foreground">Note:</strong> Exports up to 10,000 rows per table. All exports are verified server-side with admin authentication and logged to the audit trail.
         </p>
       </div>

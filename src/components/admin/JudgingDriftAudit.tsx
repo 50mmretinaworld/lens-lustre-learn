@@ -13,6 +13,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw, ShieldCheck, Wrench } from "lucide-react";
 import { toast } from "@/hooks/core/use-toast";
+import { Button } from "@/components/ui/button";
 
 interface DriftRow {
   entry_id: string;
@@ -86,7 +87,7 @@ const JudgingDriftAudit = ({ competitionId, compact = false }: Props) => {
   return (
     <div className={compact ? "border border-border/50 p-3 space-y-2" : "border-2 border-primary/40 rounded-lg p-5 bg-primary/5"}>
       <div className="flex items-center justify-between">
-        <h3 className={compact ? "flex items-center gap-1.5 text-[9px] tracking-[0.15em] uppercase text-muted-foreground" : "text-sm font-semibold text-foreground flex items-center gap-2"} style={{ fontFamily: "var(--font-heading)" }}>
+        <h3 className={compact ? "flex items-center gap-1.5 text-[11px]   text-muted-foreground" : "text-sm font-semibold text-foreground flex items-center gap-2"}>
           <ShieldCheck className={compact ? "h-3 w-3 text-primary" : "h-3.5 w-3.5"} />
           {compact ? `Progression Drift${competitionId ? "" : " (Global)"}` : "Judging Progression Drift Audit"}
         </h3>
@@ -95,10 +96,9 @@ const JudgingDriftAudit = ({ competitionId, compact = false }: Props) => {
           disabled={loading}
           className={
             compact
-              ? "inline-flex items-center gap-1 text-[8px] tracking-[0.1em] uppercase px-1.5 py-0.5 border border-primary/50 text-primary hover:bg-primary/10 disabled:opacity-50 transition-colors"
-              : "inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
+              ? "inline-flex items-center gap-1 text-[10px]   px-1.5 py-0.5 border border-primary/50 text-primary hover:bg-primary/10 disabled:opacity-50 transition-colors"
+              : "inline-flex items-center gap-1.5 text-[10px]   px-3 py-1.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
           }
-          style={{ fontFamily: "var(--font-heading)" }}
         >
           <RefreshCw className={`${compact ? "h-2.5 w-2.5" : "h-3 w-3"} ${loading ? "animate-spin" : ""}`} />
           {loading ? "Scanning…" : rows === null ? "Run Scan" : "Refresh"}
@@ -115,7 +115,7 @@ const JudgingDriftAudit = ({ competitionId, compact = false }: Props) => {
 
       {rows !== null && !error && (
         <div className="mt-2 space-y-2">
-          <div className={`flex items-center gap-2 text-[10px] tracking-[0.1em] uppercase ${driftCount === 0 ? "text-green-500" : "text-yellow-500"}`} style={{ fontFamily: "var(--font-heading)" }}>
+          <div className={`flex items-center gap-2 text-[10px]   ${driftCount === 0 ? "text-green-500" : "text-yellow-500"}`}>
             {driftCount === 0 ? (
               <><ShieldCheck className="h-3 w-3" /> Clean — 0 drifted entries{competitionId ? " in this competition" : ""}</>
             ) : (
@@ -145,16 +145,15 @@ const JudgingDriftAudit = ({ competitionId, compact = false }: Props) => {
                       <td className="p-2"><span className="text-primary">{r.expected_decision ?? "NULL"}</span></td>
                       <td className="p-2 text-right text-muted-foreground">{r.total_decisions ?? 0}</td>
                       <td className="p-2 text-right">
-                        <button
+                        <Button variant="outline" size="sm"
                           onClick={() => fixRow(r)}
                           disabled={fixingId === r.entry_id || !r.expected_decision}
-                          className="inline-flex items-center gap-1 text-[9px] tracking-[0.1em] uppercase px-1.5 py-0.5 border border-primary/50 text-primary hover:bg-primary/10 disabled:opacity-40 transition-colors"
-                          style={{ fontFamily: "var(--font-heading)" }}
+                          className="h-8 gap-1 border-primary/50 text-primary text-xs hover:text-primary"
                           title={r.expected_decision ? `Set to ${r.expected_decision}` : "No expected value"}
                         >
                           <Wrench className="h-2.5 w-2.5" />
                           {fixingId === r.entry_id ? "…" : "Fix"}
-                        </button>
+                        </Button>
                       </td>
                     </tr>
                   ))}
@@ -166,7 +165,7 @@ const JudgingDriftAudit = ({ competitionId, compact = false }: Props) => {
       )}
 
       {rows === null && !loading && !error && (
-        <p className={`${compact ? "text-[8px]" : "text-xs"} text-muted-foreground italic mt-2`} style={{ fontFamily: "var(--font-body)" }}>
+        <p className={`${compact ? "text-[10px]" : "text-xs"} text-muted-foreground italic mt-2`}>
           Click {rows === null ? "\"Run Scan\"" : "\"Refresh\""} to compare stored vs deterministic recomputation.
         </p>
       )}

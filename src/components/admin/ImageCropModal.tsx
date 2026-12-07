@@ -576,18 +576,17 @@ export default function ImageCropModal({
           after four stacked toolbars. The photograph is the whole point of this
           screen, so on a phone it now gets the entire display and the toolbars
           get exactly the height they need. */}
-      <div className="flex h-full w-full flex-col overflow-hidden bg-background sm:h-auto sm:max-h-[90vh] sm:w-[640px] sm:max-w-[90vw] sm:rounded-sm sm:border sm:border-border sm:shadow-2xl">
+      <div className="flex h-full w-full flex-col overflow-hidden bg-background sm:h-auto sm:max-h-[90vh] sm:w-[640px] sm:max-w-[90vw] sm:rounded-md sm:border sm:border-border sm:shadow-2xl">
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card/50 pl-4 pr-1 py-1.5">
           <div className="flex min-w-0 items-center gap-2">
             <CropIcon className="h-4 w-4 shrink-0 text-primary" />
-            <span className="truncate text-[12px] tracking-[0.12em] uppercase text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="truncate text-[12px] text-foreground">
               Crop &amp; Adjust
             </span>
             {showQueue && (
               <span
-                className="shrink-0 text-[11px] tracking-[0.1em] uppercase px-2 py-0.5 rounded-sm bg-primary/10 text-primary"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="shrink-0 text-[11px] px-2 py-0.5 rounded-md bg-primary/10 text-primary"
               >
                 {queuePosition}/{queueTotal}
               </span>
@@ -612,7 +611,7 @@ export default function ImageCropModal({
           {isLocked ? (
             <div className="flex items-center gap-1.5 py-2.5 pl-2 text-[12px] text-primary">
               <Info className="h-4 w-4 shrink-0" />
-              <span style={{ fontFamily: "var(--font-heading)" }}>
+              <span>
                 {targetWidth && targetHeight ? `${targetWidth}×${targetHeight}px — ratio locked` : "Ratio locked"}
               </span>
             </div>
@@ -667,7 +666,7 @@ export default function ImageCropModal({
             >
               <ZoomOut className="h-5 w-5" />
             </button>
-            <span className="w-11 text-center text-[12px] tabular-nums text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="w-11 text-center text-[12px] tabular-nums text-muted-foreground">
               {Math.round(zoom * 100)}%
             </span>
             <button
@@ -786,7 +785,7 @@ export default function ImageCropModal({
             above it. The px readout in the footer keeps the one piece of
             information the strip carried that the crop frame does not. */}
         <div className="hidden shrink-0 items-center gap-3 border-t border-border bg-muted/10 px-4 py-2 sm:flex">
-          <span className="text-[9px] uppercase tracking-wider text-muted-foreground shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground shrink-0">
             Preview:
           </span>
           <div className="flex items-center gap-2">
@@ -794,21 +793,21 @@ export default function ImageCropModal({
               <img
                 src={activeSrc}
                 alt="Before"
-                className="h-16 max-w-[90px] object-contain border border-border rounded-sm bg-background"
+                className="h-16 max-w-[90px] object-contain border border-border rounded-md bg-background"
                 crossOrigin="anonymous"
               />
-              <span className="text-[8px] uppercase tracking-wider text-muted-foreground/70">Before</span>
+              <span className="text-[10px] text-muted-foreground/70">Before</span>
             </div>
             <span className="text-muted-foreground/50 text-[10px]">→</span>
             <div className="flex flex-col items-center gap-0.5">
-              <div className="h-16 min-w-[40px] flex items-center justify-center border border-primary/40 rounded-sm bg-background overflow-hidden">
+              <div className="h-16 min-w-[40px] flex items-center justify-center border border-primary/40 rounded-md bg-background overflow-hidden">
                 {completedCrop && completedCrop.width > 0 ? (
                   <canvas ref={previewCanvasRef} className="max-h-16 max-w-[90px] object-contain" />
                 ) : (
-                  <span className="text-[8px] text-muted-foreground/50 px-2 text-center">Drag to crop</span>
+                  <span className="text-[10px] text-muted-foreground/50 px-2 text-center">Drag to crop</span>
                 )}
               </div>
-              <span className="text-[8px] uppercase tracking-wider text-primary/80">After</span>
+              <span className="text-[10px] text-primary/80">After</span>
             </div>
           </div>
         </div>
@@ -833,7 +832,6 @@ export default function ImageCropModal({
                 type="button"
                 onClick={onSkip}
                 className="flex h-11 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
-                style={{ fontFamily: "var(--font-heading)" }}
                 title="Skip this photo and keep going through the queue"
               >
                 <SkipForward className="h-4 w-4" /> Skip
@@ -843,7 +841,6 @@ export default function ImageCropModal({
               type="button"
               onClick={onCancel}
               className="flex h-11 flex-1 items-center justify-center rounded-md bg-muted/50 px-4 text-[13px] font-semibold text-foreground transition-colors hover:bg-muted sm:flex-none"
-              style={{ fontFamily: "var(--font-heading)" }}
             >
               Cancel
             </button>
@@ -852,7 +849,6 @@ export default function ImageCropModal({
               onClick={handleConfirm}
               disabled={processing}
               className="flex h-11 flex-[2] items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50 sm:flex-none"
-              style={{ fontFamily: "var(--font-heading)" }}
             >
               {processing ? (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />

@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useIsMobile } from "@/hooks/core/use-mobile";
 import { cn } from "@/lib/utils";
+import { chipCls } from "@/components/ui/page-kit";
 
 export interface DTColumn<T> {
   key: string;
@@ -130,8 +131,7 @@ export default function AdminDataTable<T>(p: DataTableProps<T>) {
             const on = p.tab === t.key;
             return (
               <button key={t.key} type="button" role="tab" aria-selected={on} data-testid={`tab-${t.key}`} onClick={() => p.onTab?.(t.key)}
-                className={cn("inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3 text-sm transition-colors",
-                  on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/60")}>
+                className={cn(chipCls(on), "min-h-9 shrink-0 gap-2 px-3 text-sm")}>
                 {t.label}
                 {t.count != null && (
                   <span className={cn("rounded-full px-1.5 text-xs tabular-nums", on ? "bg-primary-foreground/20" : "bg-muted text-muted-foreground",

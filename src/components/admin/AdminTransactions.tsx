@@ -13,6 +13,8 @@ import type { User } from "@supabase/supabase-js";
 import type { Json } from "@/integrations/supabase/types";
 import { useT } from "@/i18n/I18nContext";
 import { saveBlob } from "@/lib/saveFile";
+import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
 
 interface Transaction {
   id: string;
@@ -270,31 +272,31 @@ ${filtered.map(t => `<tr>
     <div>
       <div className="flex items-center gap-4 mb-2">
         <div className="w-12 h-px bg-primary" />
-        <span className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[10px] text-primary">
           {t("at.allTransactions")}
         </span>
       </div>
-      <h2 className="text-2xl font-light tracking-tight mb-6" style={{ fontFamily: "var(--font-display)" }}>
+      <h2 className="text-2xl font-light tracking-tight mb-6">
         {t("at.ledgerHeading")} <em className="italic text-primary">{t("at.ledgerWord")}</em>
       </h2>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className="border border-border p-4">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>{t("at.totalTxns")}</span>
-          <span className="text-2xl font-light" style={{ fontFamily: "var(--font-display)" }}>{filtered.length}</span>
+          <span className="text-[11px] text-muted-foreground block mb-1">{t("at.totalTxns")}</span>
+          <span className="text-2xl font-light">{filtered.length}</span>
         </div>
         <div className="border border-border p-4">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>{t("at.credits")}</span>
-          <span className="text-2xl font-light text-primary" style={{ fontFamily: "var(--font-display)" }}>{formatUSDFixed(totals.credits)}</span>
+          <span className="text-[11px] text-muted-foreground block mb-1">{t("at.credits")}</span>
+          <span className="text-2xl font-light text-primary">{formatUSDFixed(totals.credits)}</span>
         </div>
         <div className="border border-border p-4">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>{t("at.debits")}</span>
-          <span className="text-2xl font-light text-destructive" style={{ fontFamily: "var(--font-display)" }}>{formatUSDFixed(totals.debits)}</span>
+          <span className="text-[11px] text-muted-foreground block mb-1">{t("at.debits")}</span>
+          <span className="text-2xl font-light text-destructive">{formatUSDFixed(totals.debits)}</span>
         </div>
         <div className="border border-border p-4">
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>Net</span>
-          <span className="text-2xl font-light" style={{ fontFamily: "var(--font-display)" }}>{formatUSDFixed(totals.net)}</span>
+          <span className="text-[11px] text-muted-foreground block mb-1">Net</span>
+          <span className="text-2xl font-light">{formatUSDFixed(totals.net)}</span>
         </div>
       </div>
 
@@ -302,7 +304,7 @@ ${filtered.map(t => `<tr>
       <div className="border border-border p-4 mb-6 space-y-4">
         <div className="flex items-center gap-2 mb-2">
           <Filter className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("at.filters")}</span>
+          <span className="text-[11px] text-muted-foreground">{t("at.filters")}</span>
         </div>
 
         {/* Search */}
@@ -314,19 +316,17 @@ ${filtered.map(t => `<tr>
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2.5 pl-9 pr-3 text-sm transition-colors duration-300"
-            style={{ fontFamily: "var(--font-body)" }}
           />
         </div>
 
         <div className="flex flex-wrap gap-3 items-end">
           {/* Type filter */}
           <div>
-            <span className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>{t("aw.type")}</span>
+            <span className="text-[10px] text-muted-foreground block mb-1">{t("aw.type")}</span>
             <select
               value={typeFilter}
               onChange={e => setTypeFilter(e.target.value)}
               className="bg-transparent border border-border px-3 py-2 text-xs outline-none focus:border-primary transition-colors"
-              style={{ fontFamily: "var(--font-body)" }}
             >
               <option value="all">{t("at.allTypes")}</option>
               {allTypes.map(t => (
@@ -337,13 +337,13 @@ ${filtered.map(t => `<tr>
 
           {/* Date From */}
           <div>
-            <span className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>{t("at.from")}</span>
+            <span className="text-[10px] text-muted-foreground block mb-1">{t("at.from")}</span>
             <Popover>
               <PopoverTrigger asChild>
-                <button className={cn("inline-flex items-center gap-2 border border-border px-3 py-2 text-xs transition-colors hover:border-primary/50", dateFrom ? "text-foreground" : "text-muted-foreground")} style={{ fontFamily: "var(--font-body)" }}>
+                <Button variant="outline" size="sm" className={cn("gap-2 text-xs font-normal", dateFrom ? "text-foreground" : "text-muted-foreground")}>
                   <Calendar className="h-3 w-3" />
                   {dateFrom ? format(dateFrom, "PP") : "Start date"}
-                </button>
+                </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
                 <CalendarUI mode="single" selected={dateFrom} onSelect={setDateFrom} autoFocus className={cn("p-3 pointer-events-auto")} />
@@ -353,13 +353,13 @@ ${filtered.map(t => `<tr>
 
           {/* Date To */}
           <div>
-            <span className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>{t("at.to")}</span>
+            <span className="text-[10px] text-muted-foreground block mb-1">{t("at.to")}</span>
             <Popover>
               <PopoverTrigger asChild>
-                <button className={cn("inline-flex items-center gap-2 border border-border px-3 py-2 text-xs transition-colors hover:border-primary/50", dateTo ? "text-foreground" : "text-muted-foreground")} style={{ fontFamily: "var(--font-body)" }}>
+                <Button variant="outline" size="sm" className={cn("gap-2 text-xs font-normal", dateTo ? "text-foreground" : "text-muted-foreground")}>
                   <Calendar className="h-3 w-3" />
                   {dateTo ? format(dateTo, "PP") : "End date"}
-                </button>
+                </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
                 <CalendarUI mode="single" selected={dateTo} onSelect={setDateTo} autoFocus className={cn("p-3 pointer-events-auto")} />
@@ -370,19 +370,17 @@ ${filtered.map(t => `<tr>
           {/* Quick presets */}
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map(p => (
-              <button key={p.days} onClick={() => applyPreset(p.days)}
-                className="px-2.5 py-2 border border-border text-[9px] tracking-[0.1em] uppercase text-muted-foreground hover:border-primary/50 hover:text-foreground transition-all"
-                style={{ fontFamily: "var(--font-heading)" }}
+              <Button variant="outline" size="sm" key={p.days} onClick={() => applyPreset(p.days)}
+                className="h-8 text-muted-foreground hover:border-primary/50 text-xs"
               >
                 {p.label}
-              </button>
+              </Button>
             ))}
-            <button onClick={() => { setDateFrom(undefined); setDateTo(undefined); setSearch(""); setTypeFilter("all"); }}
-              className="px-2.5 py-2 border border-border text-[9px] tracking-[0.1em] uppercase text-destructive/70 hover:border-destructive/50 transition-all"
-              style={{ fontFamily: "var(--font-heading)" }}
+            <Button variant="outline" size="sm" onClick={() => { setDateFrom(undefined); setDateTo(undefined); setSearch(""); setTypeFilter("all"); }}
+              className="h-8 text-destructive/70 hover:border-destructive/50 text-xs hover:text-destructive/70"
             >
               {t("ast.clear")}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -390,20 +388,17 @@ ${filtered.map(t => `<tr>
       {/* Export buttons */}
       <div className="flex flex-wrap gap-3 mb-6">
         <button onClick={generatePDF}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-[10px] tracking-[0.15em] uppercase hover:opacity-90 transition-opacity"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-[10px] hover:opacity-90 transition-opacity"
         >
           <Download className="h-3 w-3" /> PDF
         </button>
-        <button onClick={generateCSV}
-          className="inline-flex items-center gap-2 px-5 py-2.5 border border-border text-[10px] tracking-[0.15em] uppercase hover:border-primary/50 transition-all"
-          style={{ fontFamily: "var(--font-heading)" }}
+        <Button variant="outline" onClick={generateCSV}
+          className="gap-2 hover:border-primary/50 text-sm"
         >
           <Table2 className="h-3 w-3" /> CSV
-        </button>
+        </Button>
         <button onClick={() => setShowHtml(!showHtml)}
-          className={cn("inline-flex items-center gap-2 px-5 py-2.5 border text-[10px] tracking-[0.15em] uppercase transition-all", showHtml ? "border-primary text-primary" : "border-border hover:border-primary/50")}
-          style={{ fontFamily: "var(--font-heading)" }}
+          className={cn(chipCls(showHtml), "gap-2")}
         >
           <Globe className="h-3 w-3" /> {showHtml ? t("at.hideHtml") : t("at.viewHtml")}
         </button>
@@ -413,7 +408,7 @@ ${filtered.map(t => `<tr>
       {showHtml && (
         <div className="border border-border mb-6">
           <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/30">
-            <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("at.htmlPreview")}</span>
+            <span className="text-[11px] text-muted-foreground">{t("at.htmlPreview")}</span>
             <button onClick={() => {
               const blob = new Blob([htmlContent], { type: "text/html" });
               const url = URL.createObjectURL(blob);
@@ -424,8 +419,7 @@ ${filtered.map(t => `<tr>
               URL.revokeObjectURL(url);
               toast({ title: t("at.htmlDownloaded") });
             }}
-              className="text-[9px] tracking-[0.15em] uppercase text-primary hover:opacity-70 transition-opacity"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="text-[11px] text-primary hover:opacity-70 transition-opacity"
             >
               {t("at.downloadHtml")}
             </button>
@@ -438,47 +432,47 @@ ${filtered.map(t => `<tr>
       <div className="border border-border divide-y divide-border">
         <div className="hidden md:grid grid-cols-[1fr_0.9fr_1.1fr_0.9fr_0.7fr_0.7fr_1.1fr_0.7fr] gap-2 px-4 py-2.5 bg-muted/30">
           {[t("at.thDate"), t("at.thOrderNo"), t("at.thUser"), t("aw.type"), t("at.thAmount"), t("at.thBalance"), t("cm.description"), t("ref.status")].map(h => (
-            <span key={h} className="text-[8px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{h}</span>
+            <span key={h} className="text-[10px] text-muted-foreground">{h}</span>
           ))}
         </div>
 
         {filtered.length === 0 ? (
           <div className="p-10 text-center">
             <FileText className="h-8 w-8 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{t("at.noTxns")}</p>
+            <p className="text-sm text-muted-foreground">{t("at.noTxns")}</p>
           </div>
         ) : (
           filtered.slice(0, 500).map(txn => (
             <div key={txn.id} className="grid grid-cols-1 md:grid-cols-[1fr_0.9fr_1.1fr_0.9fr_0.7fr_0.7fr_1.1fr_0.7fr] gap-1 md:gap-2 px-4 py-3 hover:bg-muted/20 transition-colors duration-200">
-              <span className="text-[11px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-[11px] text-muted-foreground">
                 {new Date(txn.created_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
-                <span className="block text-[9px] opacity-60">{new Date(txn.created_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}</span>
+                <span className="block text-[11px] opacity-60">{new Date(txn.created_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}</span>
               </span>
-              <span className="text-[10px] font-mono text-muted-foreground truncate" style={{ fontFamily: "var(--font-heading)" }} title={txn.order_no || ""}>
+              <span className="text-[10px] font-mono text-muted-foreground truncate" title={txn.order_no || ""}>
                 {txn.order_no || <span className="opacity-40">—</span>}
               </span>
-              <span className="text-[11px] truncate" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-[11px] truncate">
                 {txn.user_name || <span className="text-muted-foreground">{txn.user_id.slice(0, 12)}…</span>}
               </span>
-              <span className="text-[11px] flex items-center gap-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[11px] flex items-center gap-1.5">
                 {creditTypes.includes(txn.type)
                   ? <ArrowDownLeft className="h-3 w-3 text-primary shrink-0" />
                   : <ArrowUpRight className="h-3 w-3 text-destructive shrink-0" />}
                 {txnTypeLabel[txn.type] || txn.type}
               </span>
-              <span className={cn("text-[11px] font-medium", Number(txn.amount) >= 0 ? "text-primary" : "text-destructive")} style={{ fontFamily: "var(--font-heading)" }}>
+              <span className={cn("text-[11px] font-medium", Number(txn.amount) >= 0 ? "text-primary" : "text-destructive")}>
                 {Number(txn.amount) >= 0 ? "+" : ""}{formatUSDFixed(Number(txn.amount))}
               </span>
-              <span className="text-[11px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-[11px] text-muted-foreground">
                 {formatUSDFixed(Number(txn.balance_after))}
               </span>
-              <span className="text-[10px] text-muted-foreground truncate" style={{ fontFamily: "var(--font-body)" }}>
+              <span className="text-[10px] text-muted-foreground truncate">
                 {txn.description || "—"}
               </span>
               <span className="text-[10px] flex items-center gap-1">
                 {txn.status === "pending" ? (
                   <span className="flex items-center gap-1.5">
-                    <span className="px-1.5 py-0.5 border border-yellow-500/40 text-yellow-600 bg-yellow-500/5 rounded-sm text-[9px]">{t("fr.pending")}</span>
+                    <span className="px-1.5 py-0.5 border border-yellow-500/40 text-yellow-600 bg-yellow-500/5 rounded-md text-[11px]">{t("fr.pending")}</span>
                     <button
                       onClick={async () => {
                         try {
@@ -538,11 +532,11 @@ ${filtered.map(t => `<tr>
                     </button>
                   </span>
                 ) : txn.status === "rejected" ? (
-                  <span className="px-1.5 py-0.5 border border-destructive/40 text-destructive bg-destructive/5 rounded-sm text-[9px]">{t("dash.status.rejected")}</span>
+                  <span className="px-1.5 py-0.5 border border-destructive/40 text-destructive bg-destructive/5 rounded-md text-[11px]">{t("dash.status.rejected")}</span>
                 ) : txn.status === "approved" ? (
-                  <span className="px-1.5 py-0.5 border border-primary/40 text-primary bg-primary/5 rounded-sm text-[9px]">{t("dash.status.approved")}</span>
+                  <span className="px-1.5 py-0.5 border border-primary/40 text-primary bg-primary/5 rounded-md text-[11px]">{t("dash.status.approved")}</span>
                 ) : (
-                  <span className="text-muted-foreground text-[9px]">{txn.status}</span>
+                  <span className="text-muted-foreground text-[11px]">{txn.status}</span>
                 )}
               </span>
             </div>
@@ -551,19 +545,18 @@ ${filtered.map(t => `<tr>
 
         {txnHasMore && (
           <div className="px-4 py-3 text-center">
-            <button
+            <Button variant="outline" size="sm"
               onClick={() => fetchTransactions(txnPage + 1)}
-              className="text-[10px] tracking-[0.15em] uppercase px-4 py-2 border border-border text-muted-foreground hover:text-primary hover:border-primary transition-colors"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="h-8 text-muted-foreground hover:text-primary hover:border-primary text-xs"
             >
               {t("at.loadMoreTxns")}
-            </button>
+            </Button>
           </div>
         )}
 
         {filtered.length > 500 && (
           <div className="px-4 py-3 text-center">
-            <span className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+            <span className="text-[10px] text-muted-foreground">
               {t("at.showing500")} {filtered.length} {t("at.downloadFull")}
             </span>
           </div>

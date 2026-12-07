@@ -10,14 +10,15 @@ import WalletReconciliationAudit from "@/components/admin/WalletReconciliationAu
 import type { User } from "@supabase/supabase-js";
 import { useT } from "@/i18n/I18nContext";
 import MemberName from "@/components/MemberName";
+import { Button } from "@/components/ui/button";
 
 const PAGE_SIZE = 50;
 
 const GatewayField = ({ label, value, onChange, placeholder, type = "text" }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string }) => (
   <div className="flex-1 min-w-[180px]">
-    <label className="block text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>{label}</label>
+    <label className="block text-[11px] text-muted-foreground mb-1.5">{label}</label>
     <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-      className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" style={{ fontFamily: "var(--font-body)" }} />
+      className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" />
   </div>
 );
 
@@ -224,16 +225,15 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
       {/* Payment Gateway Configuration */}
       <div className="border border-border p-6 space-y-6">
         <div className="flex items-center justify-between">
-          <span className="text-xs tracking-[0.2em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-xs text-primary">
             <Settings className="h-3.5 w-3.5 inline mr-2" />{t("aw.gatewayConfig")}
           </span>
           <button onClick={saveGateways} disabled={gatewaySaving}
-            className="px-5 py-2 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50"
-            style={{ fontFamily: "var(--font-heading)" }}>
+            className="px-5 py-2 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50">
             {gatewaySaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("aw.saveAll")}
           </button>
         </div>
-        <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-[10px] text-muted-foreground">
           Configure payment methods below. Only enabled gateways with valid keys will appear for users on the Add Money page.
         </p>
 
@@ -241,8 +241,8 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
         <div className={`border p-4 space-y-3 transition-colors ${gateways.stripe.enabled ? "border-primary/40 bg-primary/5" : "border-border"}`}>
           <label className="flex items-center gap-3 cursor-pointer">
             <input type="checkbox" checked={gateways.stripe.enabled} onChange={e => setGateways(g => ({ ...g, stripe: { ...g.stripe, enabled: e.target.checked } }))} className="accent-primary" />
-            <span className="text-xs tracking-[0.15em] uppercase font-medium" style={{ fontFamily: "var(--font-heading)" }}>Stripe</span>
-            <span className="text-[9px] text-muted-foreground ml-auto" style={{ fontFamily: "var(--font-body)" }}>Cards, Apple Pay, Google Pay</span>
+            <span className="text-xs font-medium">Stripe</span>
+            <span className="text-[11px] text-muted-foreground ml-auto">Cards, Apple Pay, Google Pay</span>
           </label>
           {gateways.stripe.enabled && (
             <div className="flex flex-wrap gap-4">
@@ -256,17 +256,17 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
         <div className={`border p-4 space-y-3 transition-colors ${gateways.paypal.enabled ? "border-primary/40 bg-primary/5" : "border-border"}`}>
           <label className="flex items-center gap-3 cursor-pointer">
             <input type="checkbox" checked={gateways.paypal.enabled} onChange={e => setGateways(g => ({ ...g, paypal: { ...g.paypal, enabled: e.target.checked } }))} className="accent-primary" />
-            <span className="text-xs tracking-[0.15em] uppercase font-medium" style={{ fontFamily: "var(--font-heading)" }}>PayPal</span>
-            <span className="text-[9px] text-muted-foreground ml-auto" style={{ fontFamily: "var(--font-body)" }}>PayPal Checkout</span>
+            <span className="text-xs font-medium">PayPal</span>
+            <span className="text-[11px] text-muted-foreground ml-auto">PayPal Checkout</span>
           </label>
           {gateways.paypal.enabled && (
             <div className="flex flex-wrap gap-4">
               <GatewayField label="Client ID" value={gateways.paypal.client_id} onChange={v => setGateways(g => ({ ...g, paypal: { ...g.paypal, client_id: v } }))} placeholder="Client ID" />
               <GatewayField label="Secret" value={gateways.paypal.secret} onChange={v => setGateways(g => ({ ...g, paypal: { ...g.paypal, secret: v } }))} placeholder="Secret" type="password" />
               <div className="min-w-[120px]">
-                <label className="block text-[9px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>Mode</label>
+                <label className="block text-[11px] text-muted-foreground mb-1.5">Mode</label>
                 <select value={gateways.paypal.mode} onChange={e => setGateways(g => ({ ...g, paypal: { ...g.paypal, mode: e.target.value } }))}
-                  className="bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" style={{ fontFamily: "var(--font-body)" }}>
+                  className="bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs">
                   <option value="sandbox">Sandbox</option>
                   <option value="live">Live</option>
                 </select>
@@ -279,8 +279,8 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
         <div className={`border p-4 space-y-3 transition-colors ${gateways.razorpay.enabled ? "border-primary/40 bg-primary/5" : "border-border"}`}>
           <label className="flex items-center gap-3 cursor-pointer">
             <input type="checkbox" checked={gateways.razorpay.enabled} onChange={e => setGateways(g => ({ ...g, razorpay: { ...g.razorpay, enabled: e.target.checked } }))} className="accent-primary" />
-            <span className="text-xs tracking-[0.15em] uppercase font-medium" style={{ fontFamily: "var(--font-heading)" }}>Razorpay</span>
-            <span className="text-[9px] text-muted-foreground ml-auto" style={{ fontFamily: "var(--font-body)" }}>UPI, Cards, NetBanking (India)</span>
+            <span className="text-xs font-medium">Razorpay</span>
+            <span className="text-[11px] text-muted-foreground ml-auto">UPI, Cards, NetBanking (India)</span>
           </label>
           {gateways.razorpay.enabled && (
             <div className="flex flex-wrap gap-4">
@@ -294,8 +294,8 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
         <div className={`border p-4 space-y-3 transition-colors ${gateways.upi.enabled ? "border-primary/40 bg-primary/5" : "border-border"}`}>
           <label className="flex items-center gap-3 cursor-pointer">
             <input type="checkbox" checked={gateways.upi.enabled} onChange={e => setGateways(g => ({ ...g, upi: { ...g.upi, enabled: e.target.checked } }))} className="accent-primary" />
-            <span className="text-xs tracking-[0.15em] uppercase font-medium" style={{ fontFamily: "var(--font-heading)" }}>UPI Direct</span>
-            <span className="text-[9px] text-muted-foreground ml-auto" style={{ fontFamily: "var(--font-body)" }}>Manual UPI payment with QR</span>
+            <span className="text-xs font-medium">UPI Direct</span>
+            <span className="text-[11px] text-muted-foreground ml-auto">Manual UPI payment with QR</span>
           </label>
           {gateways.upi.enabled && (
             <div className="flex flex-wrap gap-4">
@@ -309,8 +309,8 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
         <div className={`border p-4 space-y-3 transition-colors ${gateways.bank.enabled ? "border-primary/40 bg-primary/5" : "border-border"}`}>
           <label className="flex items-center gap-3 cursor-pointer">
             <input type="checkbox" checked={gateways.bank.enabled} onChange={e => setGateways(g => ({ ...g, bank: { ...g.bank, enabled: e.target.checked } }))} className="accent-primary" />
-            <span className="text-xs tracking-[0.15em] uppercase font-medium" style={{ fontFamily: "var(--font-heading)" }}>Bank Transfer</span>
-            <span className="text-[9px] text-muted-foreground ml-auto" style={{ fontFamily: "var(--font-body)" }}>Manual NEFT/IMPS/Wire</span>
+            <span className="text-xs font-medium">Bank Transfer</span>
+            <span className="text-[11px] text-muted-foreground ml-auto">Manual NEFT/IMPS/Wire</span>
           </label>
           {gateways.bank.enabled && (
             <div className="flex flex-wrap gap-4">
@@ -325,52 +325,51 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
 
       {/* Exchange Rate */}
       <div className="border border-border p-6 space-y-4">
-        <span className="text-xs tracking-[0.2em] uppercase text-primary block" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-xs text-primary block">
           <IndianRupee className="h-3.5 w-3.5 inline mr-2" />{t("aw.exchangeRate")}
         </span>
         <div className="flex flex-wrap gap-4 items-end">
           <div>
-            <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>1 USD = ₹</label>
+            <label className="block text-[10px] text-muted-foreground mb-2">1 USD = ₹</label>
             <input type="number" min="1" step="0.01" value={exchangeRate} onChange={e => setExchangeRate(e.target.value)}
-              className="w-32 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" style={{ fontFamily: "var(--font-body)" }} />
+              className="w-32 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
           </div>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer" style={{ fontFamily: "var(--font-body)" }}>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
             <input type="checkbox" checked={autoFetch} onChange={e => setAutoFetch(e.target.checked)} className="accent-primary" />
             {t("aw.autoFetch")}
           </label>
           <button onClick={saveRate}
-            className="px-5 py-2 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity"
-            style={{ fontFamily: "var(--font-heading)" }}>{t("aw.saveRate")}</button>
+            className="px-5 py-2 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity">{t("aw.saveRate")}</button>
         </div>
       </div>
 
       {/* Credit User Wallet */}
       <div className="border border-border p-6 space-y-4">
-        <span className="text-xs tracking-[0.2em] uppercase text-primary block" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-xs text-primary block">
           <Gift className="h-3.5 w-3.5 inline mr-2" />{t("aw.creditUserWallet")}
         </span>
         <div className="flex flex-wrap gap-3 items-end">
           <div className="flex-1 min-w-[200px]">
-            <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>{t("aw.searchByName")}</label>
+            <label className="block text-[10px] text-muted-foreground mb-2">{t("aw.searchByName")}</label>
             <div className="flex gap-2">
               <input type="text" value={targetEmail} onChange={e => setTargetEmail(e.target.value)} placeholder={t("aw.phUserName")}
-                className="flex-1 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" style={{ fontFamily: "var(--font-body)" }} />
-              <button onClick={lookupUser} className="px-4 py-2 border border-border text-xs tracking-[0.15em] uppercase hover:border-primary/50 transition-all" style={{ fontFamily: "var(--font-heading)" }}>{t("aw.find")}</button>
+                className="flex-1 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
+              <Button variant="outline" size="sm" onClick={lookupUser} className="h-8 hover:border-primary/50 text-xs">{t("aw.find")}</Button>
             </div>
-            {targetUserId && <p className="text-xs text-primary mt-1" style={{ fontFamily: "var(--font-body)" }}>✓ <MemberName userId={targetUserId} name={targetName} /></p>}
+            {targetUserId && <p className="text-xs text-primary mt-1">✓ <MemberName userId={targetUserId} name={targetName} /></p>}
           </div>
         </div>
         {targetUserId && (
           <div className="flex flex-wrap gap-3 items-end">
             <div>
-              <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>{t("aw.amountUsd")}</label>
+              <label className="block text-[10px] text-muted-foreground mb-2">{t("aw.amountUsd")}</label>
               <input type="number" min="0.01" step="0.01" value={creditAmount} onChange={e => setCreditAmount(e.target.value)}
-                className="w-32 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" style={{ fontFamily: "var(--font-body)" }} />
+                className="w-32 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
             </div>
             <div>
-              <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>{t("aw.type")}</label>
+              <label className="block text-[10px] text-muted-foreground mb-2">{t("aw.type")}</label>
               <select value={creditType} onChange={e => setCreditType(e.target.value)}
-                className="bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" style={{ fontFamily: "var(--font-body)" }}>
+                className="bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm">
                 <option value="prize_winning">{t("wal.txn.prize_winning")}</option>
                 <option value="gift">{t("wal.txn.gift")}</option>
                 <option value="refund">{t("wal.txn.refund")}</option>
@@ -380,13 +379,12 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
               </select>
             </div>
             <div className="flex-1 min-w-[200px]">
-              <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>{t("cm.description")}</label>
+              <label className="block text-[10px] text-muted-foreground mb-2">{t("cm.description")}</label>
               <input type="text" value={creditDesc} onChange={e => setCreditDesc(e.target.value)} placeholder={t("aw.phCreditDesc")}
-                className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" style={{ fontFamily: "var(--font-body)" }} />
+                className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
             </div>
             <button onClick={creditWallet} disabled={processing}
-              className="px-5 py-2 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50"
-              style={{ fontFamily: "var(--font-heading)" }}>
+              className="px-5 py-2 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity disabled:opacity-50">
               {processing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("aw.credit")}
             </button>
           </div>
@@ -395,13 +393,13 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
 
       {/* Withdrawal Requests */}
       <div>
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground block mb-4" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px] text-muted-foreground block mb-4">
           <Banknote className="h-3.5 w-3.5 inline mr-2" />{t("aw.withdrawalRequests")} ({withdrawals.length})
         </span>
         {withdrawals.length === 0 ? (
           <div className="text-center py-12 border border-dashed border-border">
             <Banknote className="h-8 w-8 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{t("aw.noWithdrawals")}</p>
+            <p className="text-sm text-muted-foreground">{t("aw.noWithdrawals")}</p>
           </div>
         ) : (
           <div className="border border-border divide-y divide-border">
@@ -409,29 +407,27 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
               <div key={w.id} className="p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm" style={{ fontFamily: "var(--font-heading)" }}><MemberName userId={w.user_id} name={w.user_name} /> — {formatUSDFixed(Number(w.amount))}</p>
-                    <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                    <p className="text-sm"><MemberName userId={w.user_id} name={w.user_name} /> — {formatUSDFixed(Number(w.amount))}</p>
+                    <p className="text-[10px] text-muted-foreground">
                       {new Date(w.created_at).toLocaleDateString()} · {t("wal.bank")} {w.bank_details ? t("aw.bankProvided") : "N/A"}
                     </p>
                   </div>
-                  <span className={`text-[9px] tracking-[0.2em] uppercase px-3 py-1 border ${
+                  <span className={`text-[11px]   px-3 py-1 border ${
                     w.status === "pending" ? "text-yellow-500 border-yellow-500" :
                     w.status === "approved" ? "text-primary border-primary" :
                     "text-destructive border-destructive"
-                  }`} style={{ fontFamily: "var(--font-heading)" }}>{w.status}</span>
+                  }`}>{w.status}</span>
                 </div>
                 {w.status === "pending" && (
                   <div className="flex flex-wrap gap-2 items-center">
                     <input type="text" placeholder={t("aw.phAdminNote")} value={wNotes[w.id] || ""} onChange={e => setWNotes(p => ({ ...p, [w.id]: e.target.value }))}
-                      className="flex-1 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" style={{ fontFamily: "var(--font-body)" }} />
+                      className="flex-1 bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" />
                     <button onClick={() => updateWithdrawal(w.id, "approved", wNotes[w.id] || "")}
-                      className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-primary hover:opacity-70"
-                      style={{ fontFamily: "var(--font-heading)" }}>
+                      className="inline-flex items-center gap-1.5 text-[10px] text-primary hover:opacity-70">
                       <CheckCircle className="h-3.5 w-3.5" /> {t("aw.approve")}
                     </button>
                     <button onClick={() => updateWithdrawal(w.id, "rejected", wNotes[w.id] || "")}
-                      className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-destructive hover:opacity-70"
-                      style={{ fontFamily: "var(--font-heading)" }}>
+                      className="inline-flex items-center gap-1.5 text-[10px] text-destructive hover:opacity-70">
                       <XCircle className="h-3.5 w-3.5" /> {t("aw.reject")}
                     </button>
                   </div>
@@ -441,8 +437,7 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
             {hasMore && (
               <div className="p-4 text-center">
                 <button onClick={() => fetchWithdrawals(page + 1)}
-                  className="text-[10px] tracking-[0.15em] uppercase text-primary hover:opacity-70"
-                  style={{ fontFamily: "var(--font-heading)" }}>
+                  className="text-[10px] text-primary hover:opacity-70">
                   {t("aw.loadMore")}
                 </button>
               </div>

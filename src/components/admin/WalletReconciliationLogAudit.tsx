@@ -69,7 +69,6 @@ const WalletReconciliationLogAudit = () => {
       <div className="flex items-center justify-between">
         <h3
           className="text-sm font-semibold text-foreground flex items-center gap-2"
-          style={{ fontFamily: "var(--font-heading)" }}
         >
           <ClipboardList className="h-3.5 w-3.5 text-amber-500" />
           Wallet Reconciliation Log (read-only)
@@ -77,8 +76,7 @@ const WalletReconciliationLogAudit = () => {
         <button
           onClick={fetchLog}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.1em] uppercase px-3 py-1.5 bg-amber-500 text-background hover:opacity-90 disabled:opacity-50 transition-opacity"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-amber-500 text-background hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
           {loading ? "Scanning…" : !hasRun ? "Run Scan" : "Refresh"}
@@ -96,10 +94,9 @@ const WalletReconciliationLogAudit = () => {
       {hasRun && !error && agg && (
         <div className="mt-2 space-y-3">
           <div
-            className={`flex flex-wrap items-center gap-3 text-[10px] tracking-[0.1em] uppercase ${
+            className={`flex flex-wrap items-center gap-3 text-[10px]   ${
               agg.total === 0 ? "text-green-500" : "text-amber-500"
             }`}
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             {agg.total === 0 ? (
               <>
@@ -132,16 +129,16 @@ const WalletReconciliationLogAudit = () => {
                 <tbody className="divide-y divide-border">
                   {rows.map((r) => (
                     <tr key={r.id} className="hover:bg-muted/40">
-                      <td className="p-2 font-mono text-[9px] whitespace-nowrap">
+                      <td className="p-2 font-mono text-[11px] whitespace-nowrap">
                         {new Date(r.created_at).toISOString().replace("T", " ").slice(0, 19)}
                       </td>
                       <td className="p-2 text-amber-500">{r.finding_type}</td>
                       <td className="p-2 text-right font-mono">{r.amount ?? "—"}</td>
-                      <td className="p-2 font-mono text-[9px]" title={r.transaction_id ?? ""}>
+                      <td className="p-2 font-mono text-[11px]" title={r.transaction_id ?? ""}>
                         {r.transaction_id ? r.transaction_id.slice(0, 8) : "—"}
                       </td>
                       <td
-                        className="p-2 text-muted-foreground text-[9px] max-w-[260px] truncate"
+                        className="p-2 text-muted-foreground text-[11px] max-w-[260px] truncate"
                         title={r.notes ?? ""}
                       >
                         {r.notes ?? "—"}
@@ -158,7 +155,6 @@ const WalletReconciliationLogAudit = () => {
       {!hasRun && !loading && !error && (
         <p
           className="text-xs text-muted-foreground italic mt-2"
-          style={{ fontFamily: "var(--font-body)" }}
         >
           Shows latest 25 reconciliation findings recorded by the wallet reconciliation pipeline. Read-only.
         </p>

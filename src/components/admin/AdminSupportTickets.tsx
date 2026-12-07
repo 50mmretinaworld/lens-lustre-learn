@@ -13,6 +13,9 @@ import { prepareSupportAttachment } from "@/lib/supportAttachment";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useT } from "@/i18n/I18nContext";
 import MemberName from "@/components/MemberName";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 interface Ticket {
   id: string;
@@ -165,7 +168,7 @@ const AdminSupportTickets = ({ user }: Props) => {
 
     const href = signedUrl || url;
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 bg-muted/50 border border-border rounded text-xs hover:border-primary transition-colors">
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-2 gap-1.5 text-xs")}>
         {isPdf ? <FileText className="h-3 w-3 text-red-500" /> : <Image className="h-3 w-3 text-blue-500" />}
         <span className="truncate max-w-[180px]">{name || "attachment"}</span>
       </a>
@@ -234,7 +237,7 @@ const AdminSupportTickets = ({ user }: Props) => {
 
   if (loading) {
     return (
-      <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground animate-pulse py-12 text-center" style={{ fontFamily: "var(--font-heading)" }}>
+      <div className="text-xs text-muted-foreground animate-pulse py-12 text-center">
         {t("ast.loading")}
       </div>
     );
@@ -245,18 +248,17 @@ const AdminSupportTickets = ({ user }: Props) => {
       {/* Top bar: count, sort, filters */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
-          <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground">
             {filtered.length} · {t("adm.stat.tickets")}
           </span>
           {/* Sort toggle */}
-          <button
+          <Button variant="outline" size="sm"
             onClick={() => setSortOrder((o) => o === "newest" ? "oldest" : "newest")}
-            className="inline-flex items-center gap-1 text-[10px] tracking-[0.15em] uppercase px-3 py-1.5 border border-border text-muted-foreground hover:border-foreground hover:text-foreground transition-all"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="h-8 gap-1 text-muted-foreground hover:border-foreground text-xs"
           >
             <ArrowUpDown className="h-3 w-3" />
             {sortOrder === "newest" ? "Newest first" : "Oldest first"}
-          </button>
+          </Button>
         </div>
 
         <div className="flex gap-2 flex-wrap">
@@ -264,8 +266,7 @@ const AdminSupportTickets = ({ user }: Props) => {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`text-[10px] tracking-[0.15em] uppercase px-3 py-1.5 border transition-all ${filter === f ? "border-primary text-primary" : "border-border text-muted-foreground hover:border-foreground"}`}
-              style={{ fontFamily: "var(--font-heading)" }}
+              className={chipCls(filter === f)}
             >
               {t("ast.st." + f, f)}
             </button>
@@ -276,22 +277,20 @@ const AdminSupportTickets = ({ user }: Props) => {
       {/* Bulk actions bar — only visible when items selected */}
       {selectedIds.size > 0 && (
         <div className="flex items-center gap-4 mb-4 px-4 py-3 border border-destructive/30 bg-destructive/5">
-          <span className="text-[10px] tracking-[0.15em] uppercase text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[10px] text-foreground">
             {selectedIds.size} selected
           </span>
           <button
             onClick={handleBulkDelete}
             disabled={deleting}
-            className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase px-4 py-1.5 bg-destructive text-destructive-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="inline-flex items-center gap-1.5 text-[10px] px-4 py-1.5 bg-destructive text-destructive-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
             <Trash2 className="h-3 w-3" />
             {deleting ? t("ast.deleting") : t("ast.deleteSelected")}
           </button>
           <button
             onClick={() => setSelectedIds(new Set())}
-            className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
           >
             {t("ast.clear")}
           </button>
@@ -301,7 +300,7 @@ const AdminSupportTickets = ({ user }: Props) => {
       {filtered.length === 0 ? (
         <div className="border border-border p-10 text-center">
           <MessageSquare className="h-8 w-8 text-muted-foreground/30 mx-auto mb-4" />
-          <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-muted-foreground">
             {t("ast.noTickets")}
           </p>
         </div>
@@ -313,7 +312,7 @@ const AdminSupportTickets = ({ user }: Props) => {
               checked={filtered.length > 0 && filtered.every((t) => selectedIds.has(t.id))}
               onCheckedChange={(checked) => handleSelectAll(!!checked)}
             />
-            <span className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px] text-muted-foreground">
               {t("ast.selectAll")}
             </span>
           </div>
@@ -333,10 +332,10 @@ const AdminSupportTickets = ({ user }: Props) => {
                 >
                   {statusIcon(ticket.status)}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>
+                    <p className="text-sm font-medium truncate">
                       {ticket.subject}
                     </p>
-                    <p className="text-[10px] tracking-[0.1em] uppercase text-muted-foreground mt-1" style={{ fontFamily: "var(--font-heading)" }}>
+                    <p className="text-[10px] text-muted-foreground mt-1">
                       <MemberName userId={ticket.user_id}><span className="text-foreground/70">{ticket.user_name}</span></MemberName>
                       {" · "}
                       {new Date(ticket.created_at).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
@@ -356,31 +355,28 @@ const AdminSupportTickets = ({ user }: Props) => {
                   {/* Status actions */}
                   <div className="flex gap-2 mb-3">
                     {ticket.status !== "resolved" && (
-                      <button
+                      <Button variant="outline" size="sm"
                         onClick={() => updateTicketStatus(ticket.id, "resolved")}
-                        className="text-[9px] tracking-[0.15em] uppercase px-3 py-1.5 border border-green-500/30 text-green-500 hover:bg-green-500/10 transition-all"
-                        style={{ fontFamily: "var(--font-heading)" }}
+                        className="h-8 border-green-500/30 text-green-500 hover:bg-green-500/10 text-xs hover:text-green-500"
                       >
                         {t("ast.markResolved")}
-                      </button>
+                      </Button>
                     )}
                     {ticket.status !== "closed" && (
-                      <button
+                      <Button variant="outline" size="sm"
                         onClick={() => updateTicketStatus(ticket.id, "closed")}
-                        className="text-[9px] tracking-[0.15em] uppercase px-3 py-1.5 border border-border text-muted-foreground hover:text-foreground transition-all"
-                        style={{ fontFamily: "var(--font-heading)" }}
+                        className="h-8 text-muted-foreground text-xs"
                       >
                         {t("ast.closeTicket")}
-                      </button>
+                      </Button>
                     )}
                     {(ticket.status === "resolved" || ticket.status === "closed") && (
-                      <button
+                      <Button variant="outline" size="sm"
                         onClick={() => updateTicketStatus(ticket.id, "open")}
-                        className="text-[9px] tracking-[0.15em] uppercase px-3 py-1.5 border border-yellow-500/30 text-yellow-500 hover:bg-yellow-500/10 transition-all"
-                        style={{ fontFamily: "var(--font-heading)" }}
+                        className="h-8 border-yellow-500/30 text-yellow-500 hover:bg-yellow-500/10 text-xs hover:text-yellow-500"
                       >
                         {t("ast.reopen")}
-                      </button>
+                      </Button>
                     )}
                   </div>
 
@@ -391,7 +387,7 @@ const AdminSupportTickets = ({ user }: Props) => {
                       className={`flex ${reply.is_admin ? "justify-end" : "justify-start"}`}
                     >
                       <div className={`max-w-[80%] px-4 py-3 rounded-lg ${reply.is_admin ? "bg-primary/10 border border-primary/20" : "bg-muted/50 border border-border"}`}>
-                        <p className="text-[9px] tracking-[0.15em] uppercase mb-1.5 font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+                        <p className="text-[11px] mb-1.5 font-semibold">
                           {reply.is_admin ? (
                             <span className="text-primary">{t("ast.youAdmin")}</span>
                           ) : (
@@ -401,7 +397,7 @@ const AdminSupportTickets = ({ user }: Props) => {
                             {new Date(reply.created_at).toLocaleDateString("en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                           </span>
                         </p>
-                        <p className="text-sm text-foreground whitespace-pre-wrap" style={{ fontFamily: "var(--font-body)" }}>
+                        <p className="text-sm text-foreground whitespace-pre-wrap">
                           {reply.message}
                         </p>
                         {reply.attachment_url && reply.attachment_name && (
@@ -428,7 +424,6 @@ const AdminSupportTickets = ({ user }: Props) => {
                         maxLength={2000}
                         rows={2}
                         className="flex-1 bg-transparent border border-border focus:border-primary outline-none p-3 text-sm resize-none"
-                        style={{ fontFamily: "var(--font-body)" }}
                       />
                       <div className="flex flex-col gap-2 self-end">
                         <label className="cursor-pointer p-2 text-muted-foreground hover:text-foreground transition-colors border border-border hover:border-primary">
@@ -438,8 +433,7 @@ const AdminSupportTickets = ({ user }: Props) => {
                         <button
                           onClick={() => handleSendReply(ticket.id)}
                           disabled={sendingReply === ticket.id || (!replyText[ticket.id]?.trim() && !replyFiles[ticket.id])}
-                          className="inline-flex items-center gap-1.5 text-xs tracking-[0.1em] uppercase px-4 py-2.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
-                          style={{ fontFamily: "var(--font-heading)" }}
+                          className="inline-flex items-center gap-1.5 text-xs px-4 py-2.5 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
                         >
                           <Send className="h-3 w-3" /> {t("cmt.reply")}
                         </button>

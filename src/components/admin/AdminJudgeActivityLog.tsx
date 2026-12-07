@@ -85,7 +85,7 @@ const AdminJudgeActivityLog = ({ competitionId }: Props) => {
       <div className="px-4 py-3 bg-muted/20 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ClipboardList className="h-3.5 w-3.5 text-primary" />
-          <span className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-muted-foreground font-semibold">
             Judge Activity ({filtered.length})
           </span>
           <JudgeRevealToggle />
@@ -99,7 +99,6 @@ const AdminJudgeActivityLog = ({ competitionId }: Props) => {
               onChange={(e) => setFilterJudge(e.target.value)}
               placeholder="Judge…"
               className="pl-7 pr-6 py-1 text-[10px] border border-border bg-transparent outline-none focus:border-primary w-28"
-              style={{ fontFamily: "var(--font-body)" }}
             />
             {filterJudge && (
               <button onClick={() => setFilterJudge("")} className="absolute right-1.5 top-1/2 -translate-y-1/2">
@@ -112,7 +111,6 @@ const AdminJudgeActivityLog = ({ competitionId }: Props) => {
               value={filterAction}
               onChange={(e) => setFilterAction(e.target.value)}
               className="text-[10px] border border-border bg-transparent outline-none px-2 py-1 focus:border-primary"
-              style={{ fontFamily: "var(--font-heading)" }}
             >
               <option value="">All actions</option>
               {actionTypes.map((a) => <option key={a} value={a}>{a}</option>)}
@@ -123,20 +121,20 @@ const AdminJudgeActivityLog = ({ competitionId }: Props) => {
 
       {filtered.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>No activity logs found.</p>
+          <p className="text-xs text-muted-foreground">No activity logs found.</p>
         </div>
       ) : (
         <div className="max-h-[400px] overflow-y-auto divide-y divide-border">
           {filtered.map((log) => (
             <div key={log.id} className="px-4 py-2.5 flex items-center gap-3 text-xs hover:bg-muted/20 transition-colors">
-              <span className="text-[9px] tracking-[0.1em] uppercase px-1.5 py-0.5 border border-primary/30 bg-primary/5 text-primary shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[11px] px-1.5 py-0.5 border border-primary/30 bg-primary/5 text-primary shrink-0">
                 {log.action_type}
               </span>
-              <span className="text-foreground font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>{displayName(log)}</span>
+              <span className="text-foreground font-medium truncate">{displayName(log)}</span>
               {/* Badge only with the real name: on the anonymous handle it would give the judge away. */}
               {reveal && log.judge_real_name && <AutoBadge userId={log.judge_id} only="verified" />}
               {log.round_number && (
-                <span className="text-[9px] text-muted-foreground shrink-0">R{log.round_number}</span>
+                <span className="text-[11px] text-muted-foreground shrink-0">R{log.round_number}</span>
               )}
               <span className="ml-auto text-[10px] text-muted-foreground/60 shrink-0">
                 {new Date(log.created_at).toLocaleDateString()} {new Date(log.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}

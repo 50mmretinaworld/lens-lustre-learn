@@ -14,6 +14,7 @@ import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import type { User } from "@supabase/supabase-js";
 import AdminCommentSuggestions from "@/components/admin/AdminCommentSuggestions";
 import MemberText from "@/components/MemberText";
+import { Button } from "@/components/ui/button";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 
@@ -94,7 +95,7 @@ const CommentsModule = ({ user }: Props) => {
     <div>
       <AdminCommentSuggestions user={user} />
       <div className="flex items-center justify-between mb-6">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={headingFont}>
+        <span className="text-[11px] text-muted-foreground" style={headingFont}>
           {adminComments.length} comment{adminComments.length !== 1 ? "s" : ""} (latest 50)
         </span>
       </div>
@@ -105,7 +106,7 @@ const CommentsModule = ({ user }: Props) => {
           <div className="flex items-center gap-3 mb-3">
             <button
               onClick={toggleAll}
-              className="inline-flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
               style={headingFont}
             >
               {adminComments.every(c => selected.has(c.id))
@@ -116,20 +117,20 @@ const CommentsModule = ({ user }: Props) => {
           </div>
 
           {selected.size > 0 && (
-            <div className="flex items-center gap-3 px-4 py-2.5 bg-muted/50 border border-border rounded-sm mb-3">
-              <span className="text-[10px] tracking-wider uppercase text-muted-foreground" style={headingFont}>
+            <div className="flex items-center gap-3 px-4 py-2.5 bg-muted/50 border border-border rounded-md mb-3">
+              <span className="text-[10px] text-muted-foreground" style={headingFont}>
                 {selected.size} selected
               </span>
-              <button
+              <Button variant="outline" size="sm"
                 onClick={deleteBulk}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-[9px] uppercase tracking-wider border border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground rounded-sm transition-all"
+                className="h-8 gap-1 border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground text-xs"
                 style={headingFont}
               >
                 <Trash2 className="h-2.5 w-2.5" /> Delete Selected
-              </button>
+              </Button>
               <button
                 onClick={() => setSelected(new Set())}
-                className="text-[9px] text-muted-foreground hover:text-foreground transition-colors"
+                className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                 style={headingFont}
               >
                 Clear
@@ -151,7 +152,7 @@ const CommentsModule = ({ user }: Props) => {
                       {c.profile_name || "Anonymous"}
                     </span>
                     {c.parent_id && (
-                      <span className="text-[9px] tracking-[0.1em] uppercase text-muted-foreground px-1.5 py-0.5 border border-border" style={headingFont}>
+                      <span className="text-[11px] text-muted-foreground px-1.5 py-0.5 border border-border" style={headingFont}>
                         Reply
                       </span>
                     )}
@@ -159,17 +160,17 @@ const CommentsModule = ({ user }: Props) => {
                       {new Date(c.created_at).toLocaleDateString()} {new Date(c.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </span>
                   </div>
-                  <p className="text-sm text-foreground/85 leading-relaxed mb-1.5 line-clamp-3" style={{ fontFamily: "var(--font-body)" }}>
+                  <p className="text-sm text-foreground/85 leading-relaxed mb-1.5 line-clamp-3">
                     <MemberText text={c.content} />
                   </p>
                   {c.context_title && (
-                    <span className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+                    <span className="text-[10px] text-muted-foreground">
                       On: <em>{c.context_title}</em> ({c.article_id ? "Journal" : "Competition Entry"})
                     </span>
                   )}
                 </div>
                 <button onClick={() => deleteSingle(c.id)}
-                  className="shrink-0 inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-destructive hover:text-destructive/70 transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1.5 text-[10px] text-destructive hover:text-destructive/70 transition-colors"
                   style={headingFont}>
                   <Trash2 className="h-3 w-3" /> Delete
                 </button>
@@ -180,7 +181,7 @@ const CommentsModule = ({ user }: Props) => {
       ) : (
         <div className="text-center py-16 border border-dashed border-border rounded">
           <MessageSquare className="h-10 w-10 text-muted-foreground/30 mx-auto mb-4" />
-          <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>No comments yet.</p>
+          <p className="text-sm text-muted-foreground">No comments yet.</p>
         </div>
       )}
 

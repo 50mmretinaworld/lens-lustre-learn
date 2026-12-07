@@ -10,6 +10,7 @@
 import { useState } from "react";
 import { FileWarning, Loader2, RefreshCw, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 
 interface DriftRow {
   certificate_id: string;
@@ -82,28 +83,26 @@ const CertificateDriftAudit = ({ competitionId }: Props) => {
         <div className="flex items-center gap-2">
           <FileWarning className="h-3.5 w-3.5 text-primary" />
           <span
-            className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground font-semibold"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[11px] text-muted-foreground font-semibold"
           >
             Certificate Drift {ran ? `(${rows.length})` : ""}
           </span>
           {ran && rows.length > 0 && (
-            <span className="text-[9px] text-muted-foreground tracking-[0.1em] uppercase">
+            <span className="text-[11px] text-muted-foreground">
               {counts.critical ? `${counts.critical} critical · ` : ""}
               {counts.high ? `${counts.high} high · ` : ""}
               {counts.elevated ? `${counts.elevated} elevated` : ""}
             </span>
           )}
         </div>
-        <button
+        <Button variant="outline" size="sm"
           onClick={run}
           disabled={loading}
-          className="inline-flex items-center gap-1 px-2 py-1 border border-primary/40 text-primary text-[9px] tracking-[0.1em] uppercase hover:bg-primary/10 transition-colors disabled:opacity-50"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="h-8 gap-1 border-primary/40 text-primary text-xs hover:text-primary"
         >
           {loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
           Scan
-        </button>
+        </Button>
       </div>
 
       {error && (
@@ -115,7 +114,6 @@ const CertificateDriftAudit = ({ competitionId }: Props) => {
       {!ran && !loading && (
         <div
           className="px-4 py-6 text-center text-[11px] text-muted-foreground"
-          style={{ fontFamily: "var(--font-body)" }}
         >
           Run a scan to detect issued certificates that have drifted from their underlying entry state.
         </div>
@@ -124,7 +122,6 @@ const CertificateDriftAudit = ({ competitionId }: Props) => {
       {ran && rows.length === 0 && !loading && !error && (
         <div
           className="px-4 py-6 text-center text-[11px] text-muted-foreground"
-          style={{ fontFamily: "var(--font-body)" }}
         >
           No certificate drift detected. All issued certificates align with current entry standings.
         </div>
@@ -136,20 +133,17 @@ const CertificateDriftAudit = ({ competitionId }: Props) => {
             <div key={r.certificate_id + r.drift_type} className="px-4 py-2.5 text-xs">
               <div className="flex items-center gap-2 flex-wrap">
                 <span
-                  className={`text-[8px] tracking-[0.15em] uppercase px-1.5 py-0.5 border shrink-0 ${sevColor[r.severity]}`}
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className={`text-[10px]   px-1.5 py-0.5 border shrink-0 ${sevColor[r.severity]}`}
                 >
                   {r.severity}
                 </span>
                 <span
-                  className="text-[8px] tracking-[0.15em] uppercase px-1.5 py-0.5 border border-border text-muted-foreground shrink-0"
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className="text-[10px] px-1.5 py-0.5 border border-border text-muted-foreground shrink-0"
                 >
                   {driftLabel[r.drift_type]}
                 </span>
                 <span
                   className="text-foreground font-medium truncate"
-                  style={{ fontFamily: "var(--font-body)" }}
                 >
                   {r.cert_title}
                 </span>
@@ -159,14 +153,13 @@ const CertificateDriftAudit = ({ competitionId }: Props) => {
               </div>
               <div
                 className="mt-1 text-[10px] text-muted-foreground pl-1"
-                style={{ fontFamily: "var(--font-body)" }}
               >
                 {r.reason}
               </div>
-              <div className="mt-1 flex items-center gap-3 text-[9px] text-muted-foreground/70 font-mono pl-1">
+              <div className="mt-1 flex items-center gap-3 text-[11px] text-muted-foreground/70 font-mono pl-1">
                 <span>cert {r.certificate_id.slice(0, 8)}</span>
                 {r.reference_id && <span>→ entry {r.reference_id.slice(0, 8)}</span>}
-                <span className="uppercase">type: {r.cert_type}</span>
+                <span >type: {r.cert_type}</span>
               </div>
             </div>
           ))}

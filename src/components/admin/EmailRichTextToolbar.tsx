@@ -11,6 +11,8 @@ import { compressImageToFiles } from "@/lib/imageCompression";
 import { storageList, storageGetPublicUrl } from "@/lib/storageUpload";
 import { toast } from "@/hooks/core/use-toast";
 import ImageCropModal from "./ImageCropModal";
+import { Button } from "@/components/ui/button";
+import { chipCls } from "@/components/ui/page-kit";
 
 interface Props {
   editorRef: React.RefObject<HTMLDivElement | null>;
@@ -23,11 +25,11 @@ interface GalleryImage {
 }
 
 const btnClass =
-  "p-1.5 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors";
+  "p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors";
 const activeClass = "text-primary bg-primary/10";
 const sepClass = "w-px h-5 bg-border mx-0.5";
 const popoverClass =
-  "absolute top-full left-0 mt-1 z-50 bg-background border border-border rounded-sm shadow-lg p-3";
+  "absolute top-full left-0 mt-1 z-50 bg-background border border-border rounded-md shadow-lg p-3";
 
 export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
   const [showLinkInput, setShowLinkInput] = useState(false);
@@ -463,7 +465,7 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
         <div className={sepClass} />
 
         {/* Font size */}
-        <select className="bg-background border border-border text-[10px] px-1.5 py-1 rounded-sm text-muted-foreground hover:text-foreground"
+        <select className="bg-background border border-border text-[10px] px-1.5 py-1 rounded-md text-muted-foreground hover:text-foreground"
           onChange={e => { if (e.target.value) setFontSize(e.target.value); e.target.value = ""; }} defaultValue="">
           <option value="" disabled>Size</option>
           <option value="1">Small</option>
@@ -484,12 +486,12 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
 
         {/* Link input popover */}
         {showLinkInput && (
-          <div className="flex items-center gap-1.5 ml-2 border border-border rounded-sm px-2 py-1 bg-background">
+          <div className="flex items-center gap-1.5 ml-2 border border-border rounded-md px-2 py-1 bg-background">
             <input type="url" value={linkUrl} onChange={e => setLinkUrl(e.target.value)}
               onKeyDown={e => e.key === "Enter" && applyLink()}
               className="text-xs bg-transparent border-none outline-none w-40" placeholder="https://..." autoFocus />
-            <button type="button" onClick={applyLink} className="text-[9px] uppercase tracking-wider text-primary hover:underline">Apply</button>
-            <button type="button" onClick={() => setShowLinkInput(false)} className="text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground">Cancel</button>
+            <button type="button" onClick={applyLink} className="text-[11px] text-primary hover:underline">Apply</button>
+            <button type="button" onClick={() => setShowLinkInput(false)} className="text-[11px] text-muted-foreground hover:text-foreground">Cancel</button>
           </div>
         )}
 
@@ -497,35 +499,35 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
         {showImageMenu && (
           <div className={`${popoverClass} min-w-[300px]`}>
             <div className="flex items-center justify-between mb-3">
-              <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>Insert Image</p>
+              <p className="text-[10px] text-muted-foreground">Insert Image</p>
               <button type="button" onClick={() => setShowImageMenu(false)} className="text-muted-foreground hover:text-foreground"><X className="h-3 w-3" /></button>
             </div>
 
-            <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading}
-              className="w-full flex items-center gap-2 px-3 py-2.5 border border-dashed border-border rounded-sm text-xs text-muted-foreground hover:border-primary hover:text-primary transition-colors mb-3">
+            <Button variant="outline" type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading}
+              className="w-full gap-2 border-dashed text-muted-foreground hover:border-primary hover:text-primary mb-3 text-sm">
               {uploading
                 ? <div className="h-3.5 w-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 : <Upload className="h-3.5 w-3.5" />}
               {uploading ? "Uploading…" : "Upload from device"}
-            </button>
+            </Button>
 
             <div className="flex items-center gap-1.5 mb-3">
               <Link2 className="h-3 w-3 text-muted-foreground shrink-0" />
               <input type="url" value={imageUrl} onChange={e => setImageUrl(e.target.value)}
-                className="flex-1 text-xs bg-background border border-border rounded-sm px-2 py-1.5 focus:outline-none focus:border-primary"
+                className="flex-1 text-xs bg-background border border-border rounded-md px-2 py-1.5 focus:outline-none focus:border-primary"
                 placeholder="Or paste image URL…" />
             </div>
 
             <div className="grid grid-cols-2 gap-2 mb-3">
               <div>
-                <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Width %</label>
+                <label className="text-[11px] text-muted-foreground block mb-1">Width %</label>
                 <input type="number" min="10" max="100" value={imageWidth} onChange={e => setImageWidth(e.target.value)}
-                  className="w-full text-xs bg-background border border-border rounded-sm px-2 py-1.5 focus:outline-none focus:border-primary" />
+                  className="w-full text-xs bg-background border border-border rounded-md px-2 py-1.5 focus:outline-none focus:border-primary" />
               </div>
               <div>
-                <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Align</label>
+                <label className="text-[11px] text-muted-foreground block mb-1">Align</label>
                 <select value={imageAlign} onChange={e => setImageAlign(e.target.value as any)}
-                  className="w-full text-xs bg-background border border-border rounded-sm px-2 py-1.5">
+                  className="w-full text-xs bg-background border border-border rounded-md px-2 py-1.5">
                   <option value="left">Left</option>
                   <option value="center">Center</option>
                   <option value="right">Right</option>
@@ -536,11 +538,11 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => { if (imageUrl.trim()) insertImageHtml(imageUrl.trim()); }}
                 disabled={!imageUrl.trim()}
-                className="text-[9px] uppercase tracking-wider px-3 py-1.5 bg-primary text-primary-foreground rounded-sm disabled:opacity-40">
+                className="text-[11px] px-3 py-1.5 bg-primary text-primary-foreground rounded-md disabled:opacity-40">
                 Insert URL
               </button>
               <button type="button" onClick={() => setShowImageMenu(false)}
-                className="text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground px-3 py-1.5">Cancel</button>
+                className="text-[11px] text-muted-foreground hover:text-foreground px-3 py-1.5">Cancel</button>
             </div>
           </div>
         )}
@@ -549,12 +551,12 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
         {showGallery && (
           <div className={`${popoverClass} min-w-[360px] max-w-[420px]`}>
             <div className="flex items-center justify-between mb-3">
-              <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+              <p className="text-[10px] text-muted-foreground">
                 Image Gallery
               </p>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => fileInputRef.current?.click()}
-                  className="text-[9px] uppercase tracking-wider text-primary hover:underline flex items-center gap-1">
+                  className="text-[11px] text-primary hover:underline flex items-center gap-1">
                   <Upload className="h-3 w-3" /> Upload
                 </button>
                 <button type="button" onClick={() => setShowGallery(false)} className="text-muted-foreground hover:text-foreground">
@@ -575,11 +577,11 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
               <div className="grid grid-cols-3 gap-2 max-h-[240px] overflow-y-auto pr-1">
                 {galleryImages.map(img => (
                   <button key={img.name} type="button" onClick={() => openCropForGalleryUrl(img.url)}
-                    className="group relative aspect-square rounded-sm overflow-hidden border border-border hover:border-primary transition-colors"
+                    className="group relative aspect-square rounded-md overflow-hidden border border-border hover:border-primary transition-colors"
                     title={img.name}>
                     <img src={img.url} alt={img.name} className="w-full h-full object-cover" loading="lazy" />
                     <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors flex items-center justify-center">
-                      <span className="text-[8px] uppercase tracking-wider text-transparent group-hover:text-primary-foreground bg-primary/80 px-1.5 py-0.5 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="text-[10px] text-transparent group-hover:text-primary-foreground bg-primary/80 px-1.5 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
                         Insert
                       </span>
                     </div>
@@ -591,14 +593,14 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
             <div className="mt-2 pt-2 border-t border-border">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Width %</label>
+                  <label className="text-[11px] text-muted-foreground block mb-1">Width %</label>
                   <input type="number" min="10" max="100" value={imageWidth} onChange={e => setImageWidth(e.target.value)}
-                    className="w-full text-xs bg-background border border-border rounded-sm px-2 py-1.5 focus:outline-none focus:border-primary" />
+                    className="w-full text-xs bg-background border border-border rounded-md px-2 py-1.5 focus:outline-none focus:border-primary" />
                 </div>
                 <div>
-                  <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Align</label>
+                  <label className="text-[11px] text-muted-foreground block mb-1">Align</label>
                   <select value={imageAlign} onChange={e => setImageAlign(e.target.value as any)}
-                    className="w-full text-xs bg-background border border-border rounded-sm px-2 py-1.5">
+                    className="w-full text-xs bg-background border border-border rounded-md px-2 py-1.5">
                     <option value="left">Left</option>
                     <option value="center">Center</option>
                     <option value="right">Right</option>
@@ -613,24 +615,24 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
         {showTableMenu && (
           <div className={`${popoverClass} min-w-[220px]`}>
             <div className="flex items-center justify-between mb-3">
-              <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>Insert Table</p>
+              <p className="text-[10px] text-muted-foreground">Insert Table</p>
               <button type="button" onClick={() => setShowTableMenu(false)} className="text-muted-foreground hover:text-foreground"><X className="h-3 w-3" /></button>
             </div>
             <div className="grid grid-cols-2 gap-2 mb-3">
               <div>
-                <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Rows</label>
+                <label className="text-[11px] text-muted-foreground block mb-1">Rows</label>
                 <input type="number" min="1" max="10" value={tableRows} onChange={e => setTableRows(e.target.value)}
-                  className="w-full text-xs bg-background border border-border rounded-sm px-2 py-1.5 focus:outline-none focus:border-primary" />
+                  className="w-full text-xs bg-background border border-border rounded-md px-2 py-1.5 focus:outline-none focus:border-primary" />
               </div>
               <div>
-                <label className="text-[9px] uppercase tracking-wider text-muted-foreground block mb-1">Columns</label>
+                <label className="text-[11px] text-muted-foreground block mb-1">Columns</label>
                 <input type="number" min="1" max="6" value={tableCols} onChange={e => setTableCols(e.target.value)}
-                  className="w-full text-xs bg-background border border-border rounded-sm px-2 py-1.5 focus:outline-none focus:border-primary" />
+                  className="w-full text-xs bg-background border border-border rounded-md px-2 py-1.5 focus:outline-none focus:border-primary" />
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={insertTable} className="text-[9px] uppercase tracking-wider px-3 py-1.5 bg-primary text-primary-foreground rounded-sm">Insert</button>
-              <button type="button" onClick={() => setShowTableMenu(false)} className="text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground px-3 py-1.5">Cancel</button>
+              <button type="button" onClick={insertTable} className="text-[11px] px-3 py-1.5 bg-primary text-primary-foreground rounded-md">Insert</button>
+              <button type="button" onClick={() => setShowTableMenu(false)} className="text-[11px] text-muted-foreground hover:text-foreground px-3 py-1.5">Cancel</button>
             </div>
           </div>
         )}
@@ -639,7 +641,7 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
       {/* Image resize bar — shows below toolbar when an image is clicked */}
       {resizeTarget && (
         <div className="border border-primary/30 border-t-0 bg-primary/5 px-3 py-2 flex flex-wrap items-center gap-2.5 rounded-b-sm">
-          <span className="text-[9px] uppercase tracking-[0.15em] text-primary font-medium flex items-center gap-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[11px] text-primary font-medium flex items-center gap-1.5">
             <Maximize2 className="h-3 w-3" /> Resize Image
           </span>
           <div className={sepClass} />
@@ -664,16 +666,16 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
             <input
               type="number" min="10" max="100" value={resizeWidth}
               onChange={e => applyResize(parseInt(e.target.value) || 10)}
-              className="w-12 text-[10px] font-mono text-center bg-background border border-border rounded-sm px-1 py-0.5 focus:outline-none focus:border-primary"
+              className="w-12 text-[10px] font-mono text-center bg-background border border-border rounded-md px-1 py-0.5 focus:outline-none focus:border-primary"
             />
-            <span className="text-[9px] text-muted-foreground">%</span>
+            <span className="text-[11px] text-muted-foreground">%</span>
           </div>
           <div className={sepClass} />
 
           {/* Quick sizes */}
           {[25, 50, 75, 100].map(s => (
             <button key={s} type="button" onClick={() => applyResize(s)}
-              className={`text-[9px] px-2 py-1 rounded-sm border transition-colors ${resizeWidth === s ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground hover:border-primary/30"}`}>
+              className={chipCls(resizeWidth === s)}>
               {s}%
             </button>
           ))}
@@ -686,12 +688,12 @@ export default function EmailRichTextToolbar({ editorRef, onInput }: Props) {
           <div className={sepClass} />
 
           {/* Delete */}
-          <button type="button" className="p-1.5 rounded-sm text-destructive hover:bg-destructive/10 transition-colors" onClick={deleteSelectedImage} title="Remove Image">
+          <button type="button" className="p-1.5 rounded-md text-destructive hover:bg-destructive/10 transition-colors" onClick={deleteSelectedImage} title="Remove Image">
             <Trash2 className="h-3.5 w-3.5" />
           </button>
 
           {/* Deselect */}
-          <button type="button" className="ml-auto p-1.5 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" 
+          <button type="button" className="ml-auto p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" 
             onClick={() => {
               const editor = editorRef.current;
               if (editor) {

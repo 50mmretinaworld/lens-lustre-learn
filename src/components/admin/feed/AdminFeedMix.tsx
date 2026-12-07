@@ -75,7 +75,7 @@ export default function AdminFeedMix() {
   };
 
   const card = "rounded-lg border border-border bg-card p-4";
-  const label = "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
+  const label = "text-[11px] font-semibold   text-muted-foreground";
   if (failed) {
     return (
       <div className={`mx-auto max-w-5xl ${card} text-sm text-muted-foreground`} data-testid="feed-mix-failed">

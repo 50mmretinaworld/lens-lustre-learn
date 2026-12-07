@@ -122,7 +122,7 @@ export default function AdminOrders() {
     <div className="space-y-4 px-3 md:px-0">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-base md:text-lg font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="text-base md:text-lg font-light tracking-tight">
             {t("ao.heading")} <em className="italic text-primary">{t("ao.headingSub")}</em>
           </h2>
           <p className="text-[11px] text-muted-foreground mt-1" style={BODY}>
@@ -163,13 +163,13 @@ export default function AdminOrders() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="h-9 text-[10px] tracking-[0.15em] uppercase" style={HEAD}>{t("at.thOrderNo")}</TableHead>
-                <TableHead className="h-9 text-[10px] tracking-[0.15em] uppercase" style={HEAD}>{t("ref.status")}</TableHead>
-                <TableHead className="h-9 text-[10px] tracking-[0.15em] uppercase" style={HEAD}>{t("at.thUser")}</TableHead>
-                <TableHead className="h-9 text-[10px] tracking-[0.15em] uppercase" style={HEAD}>{t("win.competition")}</TableHead>
-                <TableHead className="h-9 text-[10px] tracking-[0.15em] uppercase text-right" style={HEAD}>{t("at.thAmount")}</TableHead>
-                <TableHead className="h-9 text-[10px] tracking-[0.15em] uppercase" style={HEAD}>{t("ao.walletTxn")}</TableHead>
-                <TableHead className="h-9 text-[10px] tracking-[0.15em] uppercase" style={HEAD}>{t("ao.dateUtc")}</TableHead>
+                <TableHead className="h-9 text-[10px]" style={HEAD}>{t("at.thOrderNo")}</TableHead>
+                <TableHead className="h-9 text-[10px]" style={HEAD}>{t("ref.status")}</TableHead>
+                <TableHead className="h-9 text-[10px]" style={HEAD}>{t("at.thUser")}</TableHead>
+                <TableHead className="h-9 text-[10px]" style={HEAD}>{t("win.competition")}</TableHead>
+                <TableHead className="h-9 text-[10px] text-right" style={HEAD}>{t("at.thAmount")}</TableHead>
+                <TableHead className="h-9 text-[10px]" style={HEAD}>{t("ao.walletTxn")}</TableHead>
+                <TableHead className="h-9 text-[10px]" style={HEAD}>{t("ao.dateUtc")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

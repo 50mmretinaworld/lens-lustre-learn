@@ -83,7 +83,7 @@ const AdminCompetitionJudges = ({ competitionId, adminId }: Props) => {
     <div className="border border-border/50 p-3 space-y-2">
       <div className="flex items-center gap-1.5">
         <Gavel className="h-3 w-3 text-primary" />
-        <span className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px] text-muted-foreground">
           Judges ({judges.length})
         </span>
       </div>
@@ -94,7 +94,6 @@ const AdminCompetitionJudges = ({ competitionId, adminId }: Props) => {
             <span
               key={j.id}
               className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 border border-primary/30 bg-primary/5 text-primary"
-              style={{ fontFamily: "var(--font-body)" }}
             >
               {j.full_name || "Unknown"}
               <AutoBadge userId={j.judge_id} only="verified" />
@@ -114,7 +113,6 @@ const AdminCompetitionJudges = ({ competitionId, adminId }: Props) => {
           value={selectedJudge}
           onChange={(e) => setSelectedJudge(e.target.value)}
           className="flex-1 bg-transparent border border-border focus:border-primary outline-none py-1 px-2 text-xs transition-colors"
-          style={{ fontFamily: "var(--font-body)" }}
         >
           <option value="">Select jury…</option>
           {availableJury.map((j) => (
@@ -126,8 +124,7 @@ const AdminCompetitionJudges = ({ competitionId, adminId }: Props) => {
         <button
           onClick={assignJudge}
           disabled={!selectedJudge || adding}
-          className="inline-flex items-center gap-1 px-2 py-1 bg-primary text-primary-foreground text-[9px] tracking-[0.1em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50 shrink-0"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="inline-flex items-center gap-1 px-2 py-1 bg-primary text-primary-foreground text-[11px] hover:opacity-90 transition-opacity disabled:opacity-50 shrink-0"
         >
           {adding ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : <Plus className="h-2.5 w-2.5" />}
           Add
@@ -135,7 +132,7 @@ const AdminCompetitionJudges = ({ competitionId, adminId }: Props) => {
       </div>
 
       {availableJury.length === 0 && juryUsers.length === 0 && (
-        <p className="text-[9px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-[11px] text-muted-foreground">
           No users with the Judge role found. Assign the role first.
         </p>
       )}

@@ -22,12 +22,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/core/use-toast";
 import { compressImageToFiles } from "@/lib/imageCompression";
 import { generateImagePath, uploadImage } from "@/lib/imageUpload";
+import { Button } from "@/components/ui/button";
 
 const hFont = { fontFamily: "var(--font-heading)" };
 const bFont = { fontFamily: "var(--font-body)" };
 const inputCls =
-  "w-full bg-background border border-border rounded-sm px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary";
-const label = "block text-[10px] uppercase tracking-[0.15em] text-muted-foreground mb-1";
+  "w-full bg-background border border-border rounded-md px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary";
+const label = "block text-[10px]   text-muted-foreground mb-1";
 
 interface SendResult {
   sent?: number;
@@ -113,7 +114,7 @@ const AdminPushBroadcast = () => {
   const canSend = !!title.trim() && confirm.trim().toUpperCase() === "SEND" && !busy;
 
   return (
-    <div className="border border-primary/25 bg-primary/5 rounded-sm p-4 space-y-4 mb-6">
+    <div className="border border-primary/25 bg-primary/5 rounded-md p-4 space-y-4 mb-6">
       <div>
         <p className="text-sm font-semibold text-foreground flex items-center gap-2" style={hFont}>
           <Send className="h-4 w-4 text-primary" /> Send a notification to everyone
@@ -146,33 +147,33 @@ const AdminPushBroadcast = () => {
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
           {imageUrl ? (
             <div className="flex items-center gap-2">
-              <img src={imageUrl} alt="Notification" className="h-12 w-12 object-cover rounded-sm border border-border" />
-              <button type="button" onClick={() => fileRef.current?.click()} disabled={!!busy}
-                className="text-[11px] px-2 py-1.5 rounded-sm border border-border hover:border-primary disabled:opacity-50" style={hFont}>
+              <img src={imageUrl} alt="Notification" className="h-12 w-12 object-cover rounded-md border border-border" />
+              <Button variant="outline" size="sm" type="button" onClick={() => fileRef.current?.click()} disabled={!!busy}
+                className="h-8 hover:border-primary text-xs" style={hFont}>
                 Change
-              </button>
+              </Button>
               <button type="button" onClick={() => setImageUrl("")}
                 className="text-muted-foreground hover:text-destructive" title="Remove picture">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
-            <button type="button" onClick={() => fileRef.current?.click()} disabled={!!busy}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-border text-[11px] hover:border-primary disabled:opacity-50" style={hFont}>
+            <Button variant="outline" size="sm" type="button" onClick={() => fileRef.current?.click()} disabled={!!busy}
+              className="h-8 gap-2 hover:border-primary text-xs" style={hFont}>
               {busy === "upload" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
               {busy === "upload" ? "Uploading…" : "Add a picture"}
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {/* Lock-screen preview — what a member will actually see. */}
-      <div className="rounded-sm border border-border bg-background p-3">
+      <div className="rounded-md border border-border bg-background p-3">
         <p className={label}>Preview</p>
         <div className="flex gap-2.5 items-start">
           {imageUrl
-            ? <img src={imageUrl} alt="" className="h-10 w-10 rounded-sm object-cover shrink-0" />
-            : <div className="h-10 w-10 rounded-sm bg-muted/40 flex items-center justify-center shrink-0"><ImageIcon className="h-4 w-4 text-muted-foreground" /></div>}
+            ? <img src={imageUrl} alt="" className="h-10 w-10 rounded-md object-cover shrink-0" />
+            : <div className="h-10 w-10 rounded-md bg-muted/40 flex items-center justify-center shrink-0"><ImageIcon className="h-4 w-4 text-muted-foreground" /></div>}
           <div className="min-w-0">
             <p className="text-xs font-semibold text-foreground truncate" style={hFont}>{title || "Title goes here"}</p>
             <p className="text-[11px] text-muted-foreground line-clamp-2" style={bFont}>{body || "Your message will appear here."}</p>
@@ -181,24 +182,24 @@ const AdminPushBroadcast = () => {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => call(true)} disabled={!!busy || !title.trim()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-sm border border-border text-[11px] hover:border-primary disabled:opacity-50" style={hFont}>
+        <Button variant="outline" size="sm" type="button" onClick={() => call(true)} disabled={!!busy || !title.trim()}
+          className="h-8 gap-2 hover:border-primary text-xs" style={hFont}>
           {busy === "check" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Users className="h-3.5 w-3.5" />}
           Check who will get it
-        </button>
+        </Button>
 
         <input className={`${inputCls} w-32`} style={bFont} value={confirm}
           onChange={(e) => setConfirm(e.target.value)} placeholder="Type SEND" aria-label="Type SEND to confirm" />
 
         <button type="button" onClick={() => call(false)} disabled={!canSend}
-          className="inline-flex items-center gap-2 px-5 py-2 rounded-sm bg-primary text-primary-foreground text-[11px] uppercase tracking-[0.15em] disabled:opacity-40" style={hFont}>
+          className="inline-flex items-center gap-2 px-5 py-2 rounded-md bg-primary text-primary-foreground text-[11px] disabled:opacity-40" style={hFont}>
           {busy === "send" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
           Send to everyone
         </button>
       </div>
 
       {result && (
-        <div className="text-[11px] rounded-sm border border-border bg-background p-3 space-y-1" style={bFont}>
+        <div className="text-[11px] rounded-md border border-border bg-background p-3 space-y-1" style={bFont}>
           {result.dry_run ? (
             <p className="text-foreground">
               This would reach <strong>{result.people ?? 0}</strong> {result.people === 1 ? "person" : "people"} on{" "}

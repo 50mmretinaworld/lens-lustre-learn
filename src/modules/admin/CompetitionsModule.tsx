@@ -116,8 +116,7 @@ const DriftBadge = ({ comp }: { comp: { phase: string; status: string; starts_at
   return (
     <span
       title={tooltip}
-      className="inline-flex items-center gap-1 text-[8px] tracking-[0.15em] uppercase px-1.5 py-0.5 border border-amber-500 text-amber-500 bg-amber-500/5 rounded-sm"
-      style={{ fontFamily: "var(--font-heading)" }}
+      className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 border border-amber-500 text-amber-500 bg-amber-500/5 rounded-md"
     >
       <AlertTriangle className="h-2.5 w-2.5" />
       {label}
@@ -175,8 +174,7 @@ const RemainingTime = ({ comp, compact = false }: { comp: { phase: string; ends_
       <Tooltip>
         <TooltipTrigger asChild>
           <span
-            className={`inline-flex items-center gap-1 ${compact ? "text-[9px]" : "text-[10px]"} tabular-nums tracking-wider ${colorClass} cursor-help whitespace-nowrap`}
-            style={{ fontFamily: "var(--font-heading)" }}
+            className={`inline-flex items-center gap-1 ${compact ? "text-[11px]" : "text-[10px]"} tabular-nums  ${colorClass} cursor-help whitespace-nowrap`}
           >
             <Clock className="h-2.5 w-2.5 shrink-0" />
             {parts}
@@ -192,10 +190,9 @@ const FormField = ({ label, value, onChange, placeholder, type = "text" }: {
   label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string;
 }) => (
   <div>
-    <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>{label}</label>
+    <label className="block text-[10px] text-muted-foreground mb-2">{label}</label>
     <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-      className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-3 text-sm transition-colors duration-500"
-      style={{ fontFamily: "var(--font-body)" }} />
+      className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-3 text-sm transition-colors duration-500" />
   </div>
 );
 
@@ -416,12 +413,11 @@ const CompetitionsModule = ({ user }: Props) => {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px] text-muted-foreground">
           {competitions.length} competition{competitions.length !== 1 ? "s" : ""}
         </span>
         <button onClick={() => { resetForm(); setShowForm(true); }}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-500"
-          style={{ fontFamily: "var(--font-heading)" }}>
+          className="inline-flex items-center gap-2 text-xs px-5 py-2.5 bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-500">
           <Plus className="h-3.5 w-3.5" /> {t("cm.newCompetition")}
         </button>
       </div>
@@ -429,7 +425,7 @@ const CompetitionsModule = ({ user }: Props) => {
       {showForm && (
         <div className="border border-border p-6 md:p-8 mb-8 space-y-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs tracking-[0.2em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-xs text-primary">
               {editingId ? t("cm.editCompetition") : t("cm.newCompetition")}
             </span>
             <button onClick={resetForm} className="text-muted-foreground hover:text-foreground"><XCircle className="h-4 w-4" /></button>
@@ -449,28 +445,28 @@ const CompetitionsModule = ({ user }: Props) => {
           <div className="flex items-center gap-3 py-3 px-4 border border-border bg-muted/20">
             <input type="checkbox" checked={form.ai_images_allowed} onChange={(e) => setForm((f) => ({ ...f, ai_images_allowed: e.target.checked }))} className="h-4 w-4 accent-primary" />
             <div>
-              <span className="text-xs font-medium" style={{ fontFamily: "var(--font-heading)" }}>{t("cm.allowAi")}</span>
-              <p className="text-[10px] text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>{t("cm.allowAiHint")}</p>
+              <span className="text-xs font-medium">{t("cm.allowAi")}</span>
+              <p className="text-[10px] text-muted-foreground">{t("cm.allowAiHint")}</p>
             </div>
           </div>
           <div>
-            <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>{t("cm.description")}</label>
+            <label className="block text-[10px] text-muted-foreground mb-2">{t("cm.description")}</label>
             <textarea value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={3}
               className="w-full bg-transparent border border-border focus:border-primary outline-none p-4 text-sm transition-colors duration-500 resize-none"
-              placeholder={t("cm.phDescription")} style={{ fontFamily: "var(--font-body)" }} />
+              placeholder={t("cm.phDescription")} />
           </div>
           {parseFloat(form.entry_fee) > 0 && (
             <div className="border border-border/50 p-5 space-y-4">
-              <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("cm.paymentDetails")}</span>
+              <span className="text-[10px] text-muted-foreground">{t("cm.paymentDetails")}</span>
               <div className="grid md:grid-cols-2 gap-5">
                 <FormField label={t("cm.paypalEmail")} value={form.paypal_email} onChange={(v) => setForm((f) => ({ ...f, paypal_email: v }))} placeholder="payments@example.com" />
                 <FormField label={t("cm.upiId")} value={form.upi_id} onChange={(v) => setForm((f) => ({ ...f, upi_id: v }))} placeholder="name@upi" />
               </div>
               <div>
-                <label className="block text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-2" style={{ fontFamily: "var(--font-heading)" }}>{t("cm.bankDetails")}</label>
+                <label className="block text-[10px] text-muted-foreground mb-2">{t("cm.bankDetails")}</label>
                 <textarea value={form.bank_details} onChange={(e) => setForm((f) => ({ ...f, bank_details: e.target.value }))} rows={2}
                   className="w-full bg-transparent border border-border focus:border-primary outline-none p-4 text-sm transition-colors duration-500 resize-none"
-                  placeholder={t("cm.phBankDetails")} style={{ fontFamily: "var(--font-body)" }} />
+                  placeholder={t("cm.phBankDetails")} />
               </div>
             </div>
           )}
@@ -486,21 +482,19 @@ const CompetitionsModule = ({ user }: Props) => {
             </Suspense>
           ) : (
             <div className="border border-dashed border-border px-4 py-3 flex items-center justify-between">
-              <span className="text-[10px] text-muted-foreground italic" style={{ fontFamily: "var(--font-body)" }}>{t("cm.judgesAfterSave")}</span>
+              <span className="text-[10px] text-muted-foreground italic">{t("cm.judgesAfterSave")}</span>
               <button onClick={handleSave} disabled={saving || !form.title.trim() || !form.starts_at || !form.ends_at}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-[9px] tracking-[0.15em] uppercase hover:opacity-90 transition-opacity disabled:opacity-50"
-                style={{ fontFamily: "var(--font-heading)" }}>
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-[11px] hover:opacity-90 transition-opacity disabled:opacity-50">
                 {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />} {t("cm.saveAddJudges")}
               </button>
             </div>
           )}
           <div className="flex gap-3 pt-2">
             <button onClick={handleSave} disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground text-xs tracking-[0.2em] uppercase hover:opacity-90 transition-opacity duration-500 disabled:opacity-50"
-              style={{ fontFamily: "var(--font-heading)" }}>
+              className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500 disabled:opacity-50">
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} {editingId ? t("cm.update") : t("cm.create")}
             </button>
-            <button onClick={resetForm} className="text-xs tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground" style={{ fontFamily: "var(--font-heading)" }}>{t("common.cancel")}</button>
+            <button onClick={resetForm} className="text-xs text-muted-foreground hover:text-foreground">{t("common.cancel")}</button>
           </div>
         </div>
       )}
@@ -535,8 +529,7 @@ const CompetitionsModule = ({ user }: Props) => {
                 { key: null, label: "" },
               ] as { key: "title" | "category" | "phase" | "starts_at" | null; label: string }[]).map((h) => (
                 <th key={h.label || "actions"}
-                  className={`px-3 py-2.5 text-[9px] tracking-[0.2em] uppercase text-muted-foreground font-normal ${h.key ? "cursor-pointer select-none hover:text-foreground transition-colors" : ""}`}
-                  style={{ fontFamily: "var(--font-heading)" }}
+                  className={`px-3 py-2.5 text-[11px]   text-muted-foreground font-normal ${h.key ? "cursor-pointer select-none hover:text-foreground transition-colors" : ""}`}
                   onClick={h.key ? () => toggleSort(h.key!) : undefined}
                 >
                   <span className="inline-flex items-center gap-1">
@@ -569,10 +562,10 @@ const CompetitionsModule = ({ user }: Props) => {
                   <td className="px-3 py-2.5 align-middle">
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="min-w-0">
-                        <div className="text-sm font-medium truncate group-hover:text-primary transition-colors" style={{ fontFamily: "var(--font-body)" }}>
+                        <div className="text-sm font-medium truncate group-hover:text-primary transition-colors">
                           {comp.title}
                         </div>
-                        <div className="text-[9px] text-muted-foreground/60 tracking-wider mt-0.5 font-mono truncate">
+                        <div className="text-[11px] text-muted-foreground/60 mt-0.5 font-mono truncate">
                           #{comp.id.slice(0, 8)}
                         </div>
                       </div>
@@ -581,7 +574,7 @@ const CompetitionsModule = ({ user }: Props) => {
 
                   {/* Category */}
                   <td className="px-3 py-2.5 align-middle">
-                    <span className="text-[10px] tracking-wider uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="text-[10px] text-muted-foreground">
                       {comp.category}
                     </span>
                   </td>
@@ -592,8 +585,7 @@ const CompetitionsModule = ({ user }: Props) => {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <span
-                            className={`inline-flex items-center gap-1.5 text-[9px] tracking-[0.18em] uppercase px-2 py-1 border rounded-sm whitespace-nowrap ${phaseColor(comp.phase)}`}
-                            style={{ fontFamily: "var(--font-heading)" }}
+                            className={`inline-flex items-center gap-1.5 text-[11px]   px-2 py-1 border rounded-md whitespace-nowrap ${phaseColor(comp.phase)}`}
                           >
                             <PhaseIcon className="h-2.5 w-2.5" />
                             {phaseLabel(comp.phase)}
@@ -722,15 +714,15 @@ const CompetitionsModule = ({ user }: Props) => {
           <div
             key={comp.id}
             onClick={() => canEdit ? openEdit(comp) : navigate(`/competitions/${comp.id}`)}
-            className="border border-border rounded-sm p-3 space-y-2 active:bg-muted/40 transition-colors cursor-pointer"
+            className="border border-border rounded-md p-3 space-y-2 active:bg-muted/40 transition-colors cursor-pointer"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm font-medium truncate" style={{ fontFamily: "var(--font-body)" }}>{comp.title}</p>
+                <p className="text-sm font-medium truncate">{comp.title}</p>
                 <p className="text-[10px] text-muted-foreground mt-0.5">{comp.category}</p>
               </div>
               <div className="flex items-center gap-1.5 flex-wrap shrink-0">
-                <span className={`inline-flex items-center gap-1 text-[9px] tracking-[0.15em] uppercase px-2 py-0.5 border rounded-sm ${phaseColor(comp.phase)}`} style={{ fontFamily: "var(--font-heading)" }}>
+                <span className={`inline-flex items-center gap-1 text-[11px]   px-2 py-0.5 border rounded-md ${phaseColor(comp.phase)}`}>
                   <PhaseIcon className="h-2.5 w-2.5" />
                   {phaseLabel(comp.phase)}
                 </span>
@@ -744,7 +736,7 @@ const CompetitionsModule = ({ user }: Props) => {
             </div>
             {(judgeNamesMap.get(comp.id)?.length ?? 0) > 0 && (
               <div className="flex flex-wrap gap-1">{judgeNamesMap.get(comp.id)!.map((jn, i) => (
-                <span key={i} className="inline-flex items-center gap-1 text-[8px] px-1.5 py-0.5 border border-primary/30 bg-primary/5 text-primary rounded-sm">{jn.name}<AutoBadge userId={jn.id} only="verified" /></span>
+                <span key={i} className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 border border-primary/30 bg-primary/5 text-primary rounded-md">{jn.name}<AutoBadge userId={jn.id} only="verified" /></span>
               ))}</div>
             )}
             <div className="flex items-center gap-1 pt-1 border-t border-border/50" onClick={(e) => e.stopPropagation()}>
@@ -756,7 +748,7 @@ const CompetitionsModule = ({ user }: Props) => {
           </div>
         );})}
         {competitions.length === 0 && (
-          <div className="text-center py-10 border border-dashed border-border rounded-sm">
+          <div className="text-center py-10 border border-dashed border-border rounded-md">
             <p className="text-sm text-muted-foreground">{t("cm.noCompetitions")}</p>
           </div>
         )}

@@ -2,7 +2,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
-const labelClass = "block text-[10px] tracking-[0.15em] uppercase text-muted-foreground mb-1.5";
+const labelClass = "block text-[10px]   text-muted-foreground mb-1.5";
 
 interface CourseTrustSettingsProps {
   adminStudents: number;
@@ -28,15 +28,14 @@ const CourseTrustSettings = ({
   return (
     <div className="rounded-xl border border-border bg-background/60 p-4 space-y-4">
       <span
-        className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground"
-        style={{ fontFamily: "var(--font-heading)" }}
+        className="text-[10px] text-muted-foreground"
       >
         Course Trust Settings
       </span>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>
+          <label className={labelClass}>
             Students
           </label>
           <Input
@@ -49,7 +48,7 @@ const CourseTrustSettings = ({
         </div>
 
         <div>
-          <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>
+          <label className={labelClass}>
             Rating (0–5)
           </label>
           <Input
@@ -64,7 +63,7 @@ const CourseTrustSettings = ({
         </div>
 
         <div>
-          <label className={labelClass} style={{ fontFamily: "var(--font-heading)" }}>
+          <label className={labelClass}>
             Rating Count
           </label>
           <Input
@@ -86,7 +85,6 @@ const CourseTrustSettings = ({
         <Label
           htmlFor="reviews-enabled"
           className="text-sm text-foreground/80 cursor-pointer"
-          style={{ fontFamily: "var(--font-body)" }}
         >
           Enable student reviews
         </Label>

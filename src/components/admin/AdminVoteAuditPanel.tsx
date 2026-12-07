@@ -232,9 +232,9 @@ const AdminVoteAuditPanel = ({ competitionId, adminId }: Props) => {
 
   if (rows.length === 0) {
     return (
-      <div className="text-center py-6 border border-dashed border-border rounded-sm">
+      <div className="text-center py-6 border border-dashed border-border rounded-md">
         <Vote className="h-6 w-6 text-muted-foreground/30 mx-auto mb-2" />
-        <p className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>No entries found.</p>
+        <p className="text-xs text-muted-foreground">No entries found.</p>
       </div>
     );
   }
@@ -244,7 +244,7 @@ const AdminVoteAuditPanel = ({ competitionId, adminId }: Props) => {
       {/* Header + Search */}
       <div className="px-4 py-3 bg-muted/20 border-b border-border flex items-center gap-3 flex-wrap">
         <Vote className="h-3.5 w-3.5 text-primary shrink-0" />
-        <span className="text-[9px] tracking-[0.15em] uppercase text-muted-foreground font-semibold shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px] text-muted-foreground font-semibold shrink-0">
           Vote Audit ({rows.length} photos · One Image · One Vote)
         </span>
         <div className="relative ml-auto w-full max-w-[260px]">
@@ -264,7 +264,7 @@ const AdminVoteAuditPanel = ({ competitionId, adminId }: Props) => {
           <thead>
             <tr className="border-b border-border">
               {["Preview", "Entry · Photo", "Photographer", "Submitted", "Real Votes", "Adj", "Final", "Action"].map((h) => (
-                <th key={h} className="px-3 py-2 text-[9px] tracking-[0.15em] uppercase text-muted-foreground font-normal whitespace-nowrap" style={{ fontFamily: "var(--font-heading)" }}>{h}</th>
+                <th key={h} className="px-3 py-2 text-[11px] text-muted-foreground font-normal whitespace-nowrap">{h}</th>
               ))}
             </tr>
           </thead>
@@ -294,11 +294,10 @@ const AdminVoteAuditPanel = ({ competitionId, adminId }: Props) => {
                     <button
                       onClick={() => setExpandedKey(isExpanded ? null : k)}
                       className="text-xs text-foreground hover:text-primary transition-colors text-left truncate block w-full"
-                      style={{ fontFamily: "var(--font-body)" }}
                     >
                       {r.entryTitle}
                       <span className="text-[10px] text-primary/80 ml-1">· Photo {r.photoIndex + 1}/{r.totalPhotos}</span>
-                      {photoAdjs.length > 0 && <span className="text-[9px] text-muted-foreground ml-1">({photoAdjs.length} adj)</span>}
+                      {photoAdjs.length > 0 && <span className="text-[11px] text-muted-foreground ml-1">({photoAdjs.length} adj)</span>}
                     </button>
                     {isExpanded && photoAdjs.length > 0 && (
                       <div className="mt-2 space-y-1 border-t border-border/50 pt-2">
@@ -324,23 +323,23 @@ const AdminVoteAuditPanel = ({ competitionId, adminId }: Props) => {
                     )}
                   </td>
                   {/* Photographer */}
-                  <td className="px-3 py-2 text-xs text-foreground whitespace-nowrap" style={{ fontFamily: "var(--font-body)" }}>
+                  <td className="px-3 py-2 text-xs text-foreground whitespace-nowrap">
                     <span className="inline-flex items-center gap-1">{r.photographerName}<AutoBadge userId={r.photographerId} only="verified" /></span>
                   </td>
                   {/* Submission Date */}
-                  <td className="px-3 py-2 text-xs text-muted-foreground whitespace-nowrap" style={{ fontFamily: "var(--font-body)" }}>
+                  <td className="px-3 py-2 text-xs text-muted-foreground whitespace-nowrap">
                     {new Date(r.submissionDate).toLocaleDateString()}
                   </td>
                   {/* Real Votes */}
-                  <td className="px-3 py-2 text-xs text-foreground" style={{ fontFamily: "var(--font-heading)" }}>{r.realVotes}</td>
+                  <td className="px-3 py-2 text-xs text-foreground">{r.realVotes}</td>
                   {/* Adjustments */}
-                  <td className="px-3 py-2 text-xs" style={{ fontFamily: "var(--font-heading)" }}>
+                  <td className="px-3 py-2 text-xs">
                     <span className={r.adjustmentTotal !== 0 ? (r.adjustmentTotal > 0 ? "text-primary" : "text-destructive") : "text-muted-foreground"}>
                       {r.adjustmentTotal > 0 ? "+" : ""}{r.adjustmentTotal}
                     </span>
                   </td>
                   {/* Final */}
-                  <td className="px-3 py-2 text-xs font-bold" style={{ fontFamily: "var(--font-heading)" }}>{r.finalVotes}</td>
+                  <td className="px-3 py-2 text-xs font-bold">{r.finalVotes}</td>
                   {/* Add Vote Action */}
                   <td className="px-3 py-2">
                     <Button
