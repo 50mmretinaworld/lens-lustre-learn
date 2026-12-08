@@ -38,6 +38,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PrivacyGapNotice } from "@/components/post/PrivacyGapNotice";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export type Privacy = "public" | "friends" | "private";
 
@@ -92,7 +94,7 @@ export function PostAudienceChooser({
              */
             <button
               type="button"
-              className="mt-0.5 flex min-h-8 items-center gap-1.5 rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-0.5 h-8 gap-1.5 px-2 text-xs text-muted-foreground hover:bg-muted/50")}
             >
               {privacyIcon(value)}
               <span>{labelFor(value)}</span>

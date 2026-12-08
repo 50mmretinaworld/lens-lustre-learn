@@ -49,6 +49,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { categoryIcon, categoryLabelKey, ALL_FILTER, ALL_ICON } from "@/lib/categories";
 import { useT } from "@/i18n/I18nContext";
 import { cn } from "@/lib/utils";
+import { chipCls } from "@/components/ui/page-kit";
 
 export interface CategoryStripProps {
   /** The chosen slug, or ALL_FILTER for no filter. */
@@ -352,12 +353,7 @@ export default function CategoryStrip({ value, onChange, className }: CategorySt
                     type="button"
                     onClick={() => pick(slug, active)}
                     aria-pressed={active}
-                    className={cn(
-                      "flex flex-col items-center gap-1.5 rounded-lg border px-2 py-3 text-center transition-colors",
-                      active
-                        ? "border-amber-500 bg-amber-500/10 text-amber-500"
-                        : "border-border text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-                    )}
+                    className={cn(chipCls(active), "flex-col gap-1.5 rounded-lg px-2 py-3 text-center", active && "border-amber-500 bg-amber-500/10 text-amber-500")}
                   >
                     <Icon className="h-6 w-6" aria-hidden="true" />
                     <span className="text-xs font-medium leading-tight">{label}</span>

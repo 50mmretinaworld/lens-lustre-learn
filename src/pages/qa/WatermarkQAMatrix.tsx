@@ -49,14 +49,12 @@ const WatermarkQAMatrix = () => {
     <div className="min-h-screen bg-background text-foreground p-6" data-qa-root="watermark-matrix">
       <header className="mb-6">
         <h1
-          className="text-2xl font-light tracking-wide"
-          style={{ fontFamily: "var(--font-display)" }}
+          className="text-2xl font-light"
         >
           PhaseWatermark — Visual QA Matrix
         </h1>
         <p
           className="text-xs text-muted-foreground mt-1"
-          style={{ fontFamily: "var(--font-body)" }}
         >
           {PHASES.length} phases × {SURFACES.length} surfaces × {ROUNDS.length} rounds ={" "}
           {PHASES.length * SURFACES.length * ROUNDS.length} cells. Only the{" "}
@@ -68,8 +66,7 @@ const WatermarkQAMatrix = () => {
       {PHASES.map((phase) => (
         <section key={phase} className="mb-10" data-qa-phase={phase}>
           <h2
-            className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-3"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="text-[10px] text-muted-foreground mb-3"
           >
             phase = {phase}
           </h2>
@@ -84,11 +81,11 @@ const WatermarkQAMatrix = () => {
                   data-qa-round={round ?? "null"}
                   className="border border-border rounded-md overflow-hidden"
                 >
-                  <div className="px-2 py-1 text-[9px] tracking-[0.2em] uppercase text-muted-foreground bg-muted/30 flex items-center justify-between">
-                    <span style={{ fontFamily: "var(--font-heading)" }}>
+                  <div className="px-2 py-1 text-[11px] text-muted-foreground bg-muted/30 flex items-center justify-between">
+                    <span>
                       {surface}
                     </span>
-                    <span style={{ fontFamily: "var(--font-heading)" }}>
+                    <span>
                       round {round ?? "—"}
                     </span>
                   </div>

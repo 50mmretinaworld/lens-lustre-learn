@@ -60,7 +60,7 @@ const InlineImageDropZone = ({ onImageInserted }: Props) => {
       >
         <div className="flex-1 h-px bg-border/50 group-hover:bg-border transition-colors" />
         <Plus className="h-3.5 w-3.5" />
-        <span className="text-[9px] tracking-[0.15em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[11px]">
           Image
         </span>
         <div className="flex-1 h-px bg-border/50 group-hover:bg-border transition-colors" />
@@ -70,7 +70,7 @@ const InlineImageDropZone = ({ onImageInserted }: Props) => {
 
   return (
     <div
-      className={`border-2 border-dashed rounded-sm p-6 text-center transition-colors ${
+      className={`border-2 border-dashed rounded-md p-6 text-center transition-colors ${
         isDragOver ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
       }`}
       onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
@@ -85,7 +85,7 @@ const InlineImageDropZone = ({ onImageInserted }: Props) => {
       ) : (
         <label className="cursor-pointer flex flex-col items-center gap-2">
           <Upload className="h-5 w-5 text-muted-foreground" />
-          <span className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className="text-[10px] text-muted-foreground">
             Drop image here or click to upload
           </span>
           <input type="file" accept="image/*" className="hidden" onChange={handleFileSelect} />
@@ -93,7 +93,7 @@ const InlineImageDropZone = ({ onImageInserted }: Props) => {
       )}
       <button
         onClick={() => setExpanded(false)}
-        className="mt-2 text-[9px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+        className="mt-2 text-[11px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
       >
         Cancel
       </button>

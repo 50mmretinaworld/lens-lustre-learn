@@ -87,11 +87,10 @@ const AskAnything = () => {
                as before, lifted above the server-video card or a banner while one
                shows, so nothing ever sits on top of it. */
             className="fixed dock-fab right-4 lg:right-6 z-[40] flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-primary px-4 sm:px-5 text-primary-foreground shadow-lg hover:opacity-90 transition-opacity"
-            style={{ fontFamily: "var(--font-heading)" }}
             aria-label="Ask anything about photography"
           >
             <MessageCircleQuestion className="h-5 w-5" />
-            <span className="text-xs tracking-[0.12em] uppercase font-semibold hidden sm:inline">Ask Anything</span>
+            <span className="text-xs font-semibold hidden sm:inline">Ask Anything</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -134,8 +133,7 @@ const AskAnything = () => {
                   </div>
                   <div>
                     <h3
-                      className="text-sm font-semibold tracking-[0.1em] uppercase"
-                      style={{ fontFamily: "var(--font-heading)" }}
+                      className="text-sm font-semibold"
                     >
                       Ask Anything
                     </h3>
@@ -237,7 +235,7 @@ const AskAnything = () => {
                         rows={1}
                         disabled={isLoading}
                       />
-                      <span className="absolute right-3 bottom-2 text-[9px] text-muted-foreground/50">
+                      <span className="absolute right-3 bottom-2 text-[11px] text-muted-foreground/50">
                         {input.length}/{maxInput}
                       </span>
                     </div>

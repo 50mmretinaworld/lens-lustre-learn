@@ -69,10 +69,10 @@ function useCountdown(targetDate: string) {
 
 const CountdownUnit = ({ value, label }: { value: number; label: string }) => (
   <div className="flex flex-col items-center min-w-[40px]">
-    <span className="text-lg md:text-xl font-light tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+    <span className="text-lg md:text-xl font-light tabular-nums">
       {String(value).padStart(2, "0")}
     </span>
-    <span className="text-[8px] tracking-[0.2em] uppercase opacity-60" style={{ fontFamily: "var(--font-heading)" }}>
+    <span className="text-[10px] opacity-60">
       {label}
     </span>
   </div>
@@ -121,14 +121,14 @@ export default function PhaseBanner({ competition }: { competition: Competition 
         <div className="flex items-center gap-3">
           <Icon className="h-4 w-4 shrink-0" />
           <div>
-            <span className="text-[10px] tracking-[0.25em] uppercase font-medium block" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] font-medium block">
               {t(config.labelKey)}
             </span>
-            <span className="text-[10px] opacity-70" style={{ fontFamily: "var(--font-body)" }}>
+            <span className="text-[10px] opacity-70">
               {t(config.descKey)}
             </span>
             {activePhase === "judging" && competition.current_round && (
-              <span className="text-[9px] tracking-[0.15em] uppercase opacity-80 mt-0.5 block" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-[11px] opacity-80 mt-0.5 block">
                 {t("pb.round")} {competition.current_round} {t("pb.roundOf4")}
               </span>
             )}
@@ -137,7 +137,7 @@ export default function PhaseBanner({ competition }: { competition: Competition 
 
         {countdownTarget && !countdown.isExpired && (
           <div className="flex items-center gap-1.5">
-            <span className="text-[8px] tracking-[0.2em] uppercase opacity-50 mr-2" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[10px] opacity-50 mr-2">
               {countdownLabel}
             </span>
             <CountdownUnit value={countdown.days} label={t("pb.days")} />
@@ -153,7 +153,7 @@ export default function PhaseBanner({ competition }: { competition: Competition 
         {activePhase === "result" && (
           <div className="flex items-center gap-1.5 opacity-50">
             <Lock className="h-3 w-3" />
-            <span className="text-[9px] tracking-[0.15em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[11px]">
               {t("pb.finalResults")}
             </span>
           </div>

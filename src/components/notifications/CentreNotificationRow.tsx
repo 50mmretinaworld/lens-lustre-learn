@@ -32,6 +32,8 @@ import type { CommentPreview } from "@/hooks/notifications/useCommentPreviews";
 import type { FeedVideo } from "@/lib/video/postVideoRead";
 import MemberText from "@/components/MemberText";
 import AdminPushText from "@/components/notifications/AdminPushText";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -100,7 +102,7 @@ export function NotificationRowThumb({ media }: { media: ReturnType<typeof postM
       referrerPolicy="no-referrer"
       loading="lazy"
       decoding="async"
-      className="w-11 h-14 object-cover rounded-sm"
+      className="w-11 h-14 object-cover rounded-md"
     />
   );
 }
@@ -304,7 +306,7 @@ export default function CentreNotificationRow({
             <span className="text-muted-foreground">{described.age}</span>
           </span>
           {(media.video || media.imageUrls[0]) && (
-            <span className="shrink-0 relative w-11 h-14 overflow-hidden rounded-sm">
+            <span className="shrink-0 relative w-11 h-14 overflow-hidden rounded-md">
               <NotificationRowThumb media={media} />
             </span>
           )}
@@ -318,7 +320,7 @@ export default function CentreNotificationRow({
               "{name}",
               group.actor_names?.[0] || group.actor_usernames?.[0] || t("notifications.a_member", "A member"),
             )}
-            className="shrink-0 px-3 py-1.5 tap-44 rounded-md border border-border text-[11px] font-semibold text-foreground hover:bg-muted/40"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 shrink-0 px-3 text-xs font-semibold")}
             style={headingFont}
           >
             {t("notifications.reply", "Reply")}
@@ -377,7 +379,7 @@ export default function CentreNotificationRow({
               type="button"
               onClick={() => { setMenuOpen(false); onTurnOff!(setting); }}
               aria-describedby={`${menuId}-covers`}
-              className="px-3 py-1.5 tap-44 rounded-md border border-border text-[11px] font-semibold text-foreground hover:bg-muted/40"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 px-3 text-xs font-semibold")}
             >
               {t("notifications.turn_off", "Turn off this kind")}
             </button>
@@ -390,7 +392,7 @@ export default function CentreNotificationRow({
           <button
             type="button"
             onClick={() => { setMenuOpen(false); onDelete(group); }}
-            className="px-3 py-1.5 tap-44 rounded-md border border-destructive/40 text-[11px] font-semibold text-destructive hover:bg-destructive/10"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 px-3 text-xs font-semibold border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive")}
           >
             {t("notifications.remove", "Remove")}
           </button>

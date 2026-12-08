@@ -32,7 +32,7 @@ const UserNextStepPanel = ({ status, compact = false }: UserNextStepPanelProps) 
 
   if (compact) {
     return (
-      <p className={`text-[9px] ${config.color} flex items-center gap-1`} style={{ fontFamily: "var(--font-body)" }}>
+      <p className={`text-[11px] ${config.color} flex items-center gap-1`}>
         <Icon className="h-2.5 w-2.5 shrink-0" />
         {config.message}
       </p>
@@ -46,7 +46,7 @@ const UserNextStepPanel = ({ status, compact = false }: UserNextStepPanelProps) 
       "border-primary/20 bg-primary/5"
     }`}>
       <Icon className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${config.color}`} />
-      <p className={`text-[10px] leading-relaxed ${config.color}`} style={{ fontFamily: "var(--font-body)" }}>
+      <p className={`text-[10px] leading-relaxed ${config.color}`}>
         {config.message}
       </p>
     </div>

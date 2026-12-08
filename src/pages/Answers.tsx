@@ -16,12 +16,11 @@ function AnswerBlock({ a, headingLevel }: { a: Answer; headingLevel: "h1" | "h3"
     <article id={a.slug} className="scroll-mt-20">
       <H
         className={headingLevel === "h1" ? "text-2xl md:text-5xl font-light tracking-tight mb-4" : "text-lg md:text-2xl font-light mb-2"}
-        style={{ fontFamily: "var(--font-display)" }}
       >
         {headingLevel === "h3" ? <Link to={`/help/${a.slug}`} className="hover:text-primary transition-colors">{a.question}</Link> : a.question}
       </H>
       {a.answer.map((p, i) => (
-        <p key={i} className="text-sm text-muted-foreground leading-relaxed mb-2" style={{ fontFamily: "var(--font-body)" }}>{p}</p>
+        <p key={i} className="text-sm text-muted-foreground leading-relaxed mb-2">{p}</p>
       ))}
       {a.links.length > 0 && (
         <p className="text-xs mt-2 flex flex-wrap gap-x-4 gap-y-1">
@@ -50,7 +49,7 @@ export default function Answers() {
       <div className="container mx-auto max-w-3xl py-6 md:py-20">
         <div className="flex items-center gap-4 mb-4">
           <div className="w-12 h-px bg-primary" />
-          <Link to="/help" className="text-[10px] tracking-[0.3em] uppercase text-primary" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link to="/help" className="text-[10px] text-primary">
             {ANSWERS_TITLE}
           </Link>
         </div>
@@ -58,7 +57,7 @@ export default function Answers() {
           <>
             <AnswerBlock a={one} headingLevel="h1" />
             <nav className="mt-10 border-t border-border pt-6">
-              <h2 className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-3" style={{ fontFamily: "var(--font-heading)" }}>More questions</h2>
+              <h2 className="text-[10px] text-muted-foreground mb-3">More questions</h2>
               <ul className="space-y-2">
                 {ANSWERS.filter((a) => a.slug !== one.slug).map((a) => (
                   <li key={a.slug}><Link to={`/help/${a.slug}`} className="text-sm hover:text-primary transition-colors">{a.question}</Link></li>
@@ -68,12 +67,12 @@ export default function Answers() {
           </>
         ) : (
           <>
-            <h1 className="text-2xl md:text-6xl font-light tracking-tight mb-3 md:mb-6" style={{ fontFamily: "var(--font-display)" }}>{ANSWERS_TITLE}</h1>
-            <p className="text-xs md:text-sm text-muted-foreground max-w-lg leading-relaxed mb-8 md:mb-12" style={{ fontFamily: "var(--font-body)" }}>{ANSWERS_INTRO}</p>
+            <h1 className="text-2xl md:text-6xl font-light tracking-tight mb-3 md:mb-6">{ANSWERS_TITLE}</h1>
+            <p className="text-xs md:text-sm text-muted-foreground max-w-lg leading-relaxed mb-8 md:mb-12">{ANSWERS_INTRO}</p>
             <div className="space-y-12">
               {ANSWER_GROUPS.map((g) => (
                 <section key={g.title}>
-                  <h2 className="text-base md:text-lg font-medium text-primary mb-5" style={{ fontFamily: "var(--font-heading)" }}>{g.title}</h2>
+                  <h2 className="text-base md:text-lg font-medium text-primary mb-5">{g.title}</h2>
                   <div className="space-y-8">
                     {g.slugs.map((s) => answerBySlug(s)).filter((a): a is Answer => !!a).map((a) => (
                       <AnswerBlock key={a.slug} a={a} headingLevel="h3" />

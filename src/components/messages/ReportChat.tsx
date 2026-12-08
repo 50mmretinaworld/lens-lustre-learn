@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { toast } from "@/hooks/core/use-toast";
 import { useT } from "@/i18n/I18nContext";
 import { reportConversation, type ReportReason } from "@/lib/messages/api";
+import { chipCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 /** Opened from the chat's ⋯ menu ("Report this chat") — no button of its own in the header (Owner 22 Nov: one menu, not three icons). */
 export default function ReportChat({ conversationId, open, onOpenChange }: { conversationId: string; open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -53,7 +55,7 @@ export default function ReportChat({ conversationId, open, onOpenChange }: { con
           <div role="radiogroup" aria-label={t("messages.report.title", "Report this chat")} className="space-y-1.5">
             {reasons.map((r) => (
               <button key={r.key} type="button" role="radio" aria-checked={reason === r.key} onClick={() => setReason(r.key)}
-                className={`flex min-h-11 w-full items-center rounded-xl border px-3 text-left text-sm ${reason === r.key ? "border-primary bg-primary/5 font-semibold" : "border-border hover:bg-muted/40"}`}>
+                className={cn(chipCls(reason === r.key), "min-h-11 w-full rounded-xl px-3 text-left text-sm")}>
                 {r.label}
               </button>
             ))}

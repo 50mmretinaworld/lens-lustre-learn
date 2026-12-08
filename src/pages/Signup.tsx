@@ -207,20 +207,20 @@ const Signup = () => {
       <main className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
         <div className="max-w-md w-full text-center">
           <Mail className="h-10 w-10 text-primary mx-auto mb-6" />
-          <h1 className="text-3xl font-light tracking-tight mb-3" style={{ fontFamily: "var(--font-display)" }}>
+          <h1 className="text-3xl font-light tracking-tight mb-3">
             Enter Your <em className="italic text-primary">Code</em>
           </h1>
-          <p className="text-sm text-muted-foreground mb-6" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-muted-foreground mb-6">
             We've sent a 6-digit verification code to <strong className="text-foreground">{email}</strong>. Enter it below to activate your account.
           </p>
 
           {error && (
-            <div className="mb-3 text-xs text-destructive border border-destructive/30 px-3 py-2 w-full text-center" style={{ fontFamily: "var(--font-body)" }}>
+            <div className="mb-3 text-xs text-destructive border border-destructive/30 px-3 py-2 w-full text-center">
               {error}
             </div>
           )}
           {resendMsg && !error && (
-            <div className="mb-3 text-xs text-primary border border-primary/30 px-3 py-2 w-full text-center" style={{ fontFamily: "var(--font-body)" }}>
+            <div className="mb-3 text-xs text-primary border border-primary/30 px-3 py-2 w-full text-center">
               {resendMsg}
             </div>
           )}
@@ -234,26 +234,24 @@ const Signup = () => {
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
               placeholder="••••••"
               autoFocus
-              className="w-full py-3 px-3 bg-transparent border border-border text-center text-2xl tracking-[0.5em] text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary transition-colors"
-              style={{ fontFamily: "var(--font-body)" }}
+              className="w-full py-3 px-3 bg-transparent border border-border text-center text-2xl text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary transition-colors"
             />
             <button
               type="submit"
               disabled={verifying || otp.length !== 6}
-              className="w-full py-2.5 bg-primary text-primary-foreground text-[10px] tracking-[0.15em] uppercase hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-2.5"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="w-full py-2.5 bg-primary text-primary-foreground text-[10px] hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-2.5"
             >
               {verifying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               Verify &amp; Continue
             </button>
           </form>
 
-          <p className="text-[11px] text-muted-foreground mt-4" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-[11px] text-muted-foreground mt-4">
             Didn't get it?{" "}
             <button type="button" onClick={handleResend} className="text-primary hover:underline">Resend code</button>
             {" "}· or use the link in the email.
           </p>
-          <Link to="/login" className="inline-block mt-4 text-xs tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link to="/login" className="inline-block mt-4 text-xs text-primary hover:underline">
             {t("auth.backToLogin")}
           </Link>
         </div>
@@ -287,14 +285,14 @@ const Signup = () => {
               <img loading="eager" decoding="async" fetchPriority="high" src={siteLogo} alt="50mm Retina World" style={{ height: 128, width: 128 }} className="object-contain" />
             </Link>
           )}
-          <h1 className="text-2xl md:text-3xl font-light tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+          <h1 className="text-2xl md:text-3xl font-light tracking-tight">
             {cfg.heading} <em className="italic text-primary">{cfg.heading_accent}</em>
           </h1>
-          <p className="text-xs text-muted-foreground mt-0.5" style={{ fontFamily: "var(--font-body)" }}>{cfg.subtitle}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{cfg.subtitle}</p>
         </div>
 
         {error && (
-          <div className="mb-3 text-xs text-destructive border border-destructive/30 px-3 py-2 max-w-sm w-full text-center" style={{ fontFamily: "var(--font-body)" }}>
+          <div className="mb-3 text-xs text-destructive border border-destructive/30 px-3 py-2 max-w-sm w-full text-center">
             {error}
           </div>
         )}
@@ -318,7 +316,7 @@ const Signup = () => {
               {!isNativeIOSApp() && (
                 <div className="flex items-center gap-3 py-1">
                   <div className="flex-1 h-px bg-border" />
-                  <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                  <span className="text-[11px] text-muted-foreground">
                     {t("auth.orSignUpEmail")}
                   </span>
                   <div className="flex-1 h-px bg-border" />
@@ -331,7 +329,7 @@ const Signup = () => {
           {step === 1 && (
             <form onSubmit={handleStep1} className="space-y-2.5">
               <div>
-                <label htmlFor="signup-fullname" className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+                <label htmlFor="signup-fullname" className="text-[11px] text-muted-foreground block mb-1">
                   {t("auth.fullName")}
                 </label>
                 <input
@@ -344,11 +342,10 @@ const Signup = () => {
                   maxLength={37}
                   autoFocus
                   className="w-full py-2 px-3 bg-transparent border border-border text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary transition-colors"
-                  style={{ fontFamily: "var(--font-body)" }}
                 />
               </div>
               <div>
-                <label htmlFor="signup-email" className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+                <label htmlFor="signup-email" className="text-[11px] text-muted-foreground block mb-1">
                   {t("auth.email")}
                 </label>
                 <input
@@ -360,13 +357,11 @@ const Signup = () => {
                   required
                   maxLength={255}
                   className="w-full py-2 px-3 bg-transparent border border-border text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary transition-colors"
-                  style={{ fontFamily: "var(--font-body)" }}
                 />
               </div>
               <button
                 type="submit"
-                className="w-full py-2.5 bg-primary text-primary-foreground text-[10px] tracking-[0.15em] uppercase hover:opacity-90 transition-opacity duration-500 flex items-center justify-center gap-2.5"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="w-full py-2.5 bg-primary text-primary-foreground text-[10px] hover:opacity-90 transition-opacity duration-500 flex items-center justify-center gap-2.5"
               >
                 <Mail className="h-3.5 w-3.5" /> {t("auth.proceed")}
               </button>
@@ -377,13 +372,13 @@ const Signup = () => {
           {step === 2 && (
             <form onSubmit={handleEmailSignup} className="space-y-2.5">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs text-muted-foreground truncate" style={{ fontFamily: "var(--font-body)" }}>{fullName} · {email}</span>
-                <button type="button" onClick={() => { setStep(1); setPassword(""); setError(null); setCaptchaVerified(false); }} className="text-[10px] tracking-[0.15em] uppercase text-primary hover:underline shrink-0" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-xs text-muted-foreground truncate">{fullName} · {email}</span>
+                <button type="button" onClick={() => { setStep(1); setPassword(""); setError(null); setCaptchaVerified(false); }} className="text-[10px] text-primary hover:underline shrink-0">
                   {t("auth.change")}
                 </button>
               </div>
               <div>
-                <label htmlFor="signup-password" className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground block mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+                <label htmlFor="signup-password" className="text-[11px] text-muted-foreground block mb-1">
                   {t("auth.password")}
                 </label>
                 <div className="relative">
@@ -397,7 +392,6 @@ const Signup = () => {
                     maxLength={72}
                     autoFocus
                     className="w-full py-2 px-3 pr-14 bg-transparent border border-border text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary transition-colors"
-                    style={{ fontFamily: "var(--font-body)" }}
                   />
                   <PasswordEyeToggle shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />
                 </div>
@@ -418,7 +412,7 @@ const Signup = () => {
                           <div key={i} className={`h-0.5 flex-1 rounded-full transition-all duration-500 ${i < score ? colors[score - 1] : "bg-border"}`} />
                         ))}
                       </div>
-                      <span className={`text-[8px] tracking-[0.1em] uppercase ${textColors[score - 1] || "text-muted-foreground"}`} style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className={`text-[10px]   ${textColors[score - 1] || "text-muted-foreground"}`}>
                         {label}
                       </span>
                     </div>
@@ -431,8 +425,7 @@ const Signup = () => {
               <button
                 type="submit"
                 disabled={!!loading || !captchaVerified}
-                className="w-full py-2.5 bg-primary text-primary-foreground text-[10px] tracking-[0.15em] uppercase hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-2.5"
-                style={{ fontFamily: "var(--font-heading)" }}
+                className="w-full py-2.5 bg-primary text-primary-foreground text-[10px] hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-2.5"
               >
                 {loading === "email" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}
                 {t("auth.createAccount")}
@@ -441,12 +434,12 @@ const Signup = () => {
           )}
         </div>
 
-        <p className="text-[10px] text-muted-foreground mt-4 text-center" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-[10px] text-muted-foreground mt-4 text-center">
           Already have an account?{" "}
           <Link to="/login" className="text-primary hover:underline underline underline-offset-2">Sign in</Link>
         </p>
 
-        <p className="text-[8px] text-muted-foreground/60 mt-1.5 text-center" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-[10px] text-muted-foreground/60 mt-1.5 text-center">
           See our <Link to="/community-guidelines" className="underline">Terms of Use &amp; Community Guidelines</Link>.
         </p>
 
@@ -454,7 +447,7 @@ const Signup = () => {
             button checks eulaAccepted). Placed right after the "See our Terms" line
             (Owner, 6 Nov 2026 — web and app alike). */}
         {step === 1 && (
-          <label className="mt-3 flex max-w-sm w-full items-start gap-2 text-[10px] text-muted-foreground leading-snug cursor-pointer" style={{ fontFamily: "var(--font-body)" }}>
+          <label className="mt-3 flex max-w-sm w-full items-start gap-2 text-[10px] text-muted-foreground leading-snug cursor-pointer">
             <input
               type="checkbox"
               checked={eulaAccepted}

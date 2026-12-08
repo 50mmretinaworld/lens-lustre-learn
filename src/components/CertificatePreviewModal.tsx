@@ -220,12 +220,11 @@ const CertificatePreviewModal = ({
                 <button
                   key={c.value}
                   onClick={() => setType(c.value)}
-                  className={`text-[10px] md:text-xs tracking-[0.1em] uppercase px-2.5 py-1.5 rounded transition-all ${
+                  className={`text-[10px] md:text-xs   px-2.5 py-1.5 rounded transition-all ${
                     type === c.value
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground hover:bg-muted/80"
                   }`}
-                  style={{ fontFamily: "var(--font-heading)" }}
                 >
                   {c.label}
                 </button>
@@ -246,7 +245,7 @@ const CertificatePreviewModal = ({
             <img
               src={imgUrl}
               alt="Certificate preview"
-              className="w-full h-auto max-h-full object-contain mx-auto shadow-lg rounded-sm"
+              className="w-full h-auto max-h-full object-contain mx-auto shadow-lg rounded-md"
             />
           )}
         </div>

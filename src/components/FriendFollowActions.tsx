@@ -20,10 +20,10 @@ export const FriendFollowStats = ({ targetUserId }: Props) => {
   const { friendCount, followerCount, followingCount, isSelf } = useFriendFollow(targetUserId);
   // Owner 7 Nov 2026: each count is a link (ConnectionsSheet decides where it goes).
   const { open, sheet } = useConnections(targetUserId, isSelf);
-  const link = "rounded-sm underline-offset-2 hover:text-foreground hover:underline focus-visible:underline focus-visible:outline-none cursor-pointer";
+  const link = "rounded-md underline-offset-2 hover:text-foreground hover:underline focus-visible:underline focus-visible:outline-none cursor-pointer";
 
   return (
-    <div className="flex items-center gap-1.5 text-[9px] tracking-[0.04em] text-muted-foreground whitespace-nowrap" style={headingFont}>
+    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground whitespace-nowrap" style={headingFont}>
       <button type="button" className={link} onClick={() => open("friends")}>Friends ({friendCount})</button>
       <span className="text-border">·</span>
       <button type="button" className={link} onClick={() => open("followers")}>Followers ({followerCount})</button>
@@ -307,7 +307,7 @@ const FriendFollowActions = ({ targetUserId }: Props) => {
   return (
     <div className="flex flex-col gap-4">
       {/* Counts */}
-      <div className="flex flex-wrap items-center gap-4 text-[10px] tracking-[0.15em] uppercase text-muted-foreground" style={headingFont}>
+      <div className="flex flex-wrap items-center gap-4 text-[10px] text-muted-foreground" style={headingFont}>
         <span className="inline-flex items-center gap-1.5">
           <Users className="h-3 w-3" />
           <strong className="text-foreground">{friendCount.toLocaleString()}</strong> Friends

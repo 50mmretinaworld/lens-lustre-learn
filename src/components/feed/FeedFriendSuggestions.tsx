@@ -202,18 +202,16 @@ const FeedFriendSuggestions = () => {
         <div className="min-w-0">
           <h2
             className="text-xs font-semibold text-foreground"
-            style={{ fontFamily: "var(--font-heading)" }}
           >
             {t("sidebar.peopleYouMayKnow", "People you may know")}
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-xs text-muted-foreground mt-0.5">
             {t("feedSuggest.subtitle", "Photographers you might want to connect with")}
           </p>
         </div>
         <Link
           to="/discover"
-          className="shrink-0 text-[9px] tracking-[0.15em] uppercase text-primary hover:underline"
-          style={{ fontFamily: "var(--font-heading)" }}
+          className="shrink-0 text-[11px] text-primary hover:underline"
         >
           {t("sidebar.seeAll", "See all")}
         </Link>
@@ -265,7 +263,7 @@ const FeedFriendSuggestions = () => {
                   />
                 ) : (
                   <div className="aspect-square w-full bg-primary/10 flex items-center justify-center">
-                    <span className="text-4xl text-primary" style={{ fontFamily: "var(--font-display)" }}>
+                    <span className="text-4xl text-primary">
                       {(s.full_name || "?")[0]?.toUpperCase()}
                     </span>
                   </div>
@@ -303,7 +301,7 @@ const FeedFriendSuggestions = () => {
                 />
               </div>
 
-              <p className="mt-0.5 text-xs text-muted-foreground truncate w-full" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="mt-0.5 text-xs text-muted-foreground truncate w-full">
                 {s.mutual_count > 0
                   ? `${s.mutual_count} ${s.mutual_count === 1 ? t("feedSuggest.mutual", "mutual friend") : t("feedSuggest.mutuals", "mutual friends")}`
                   : t("feedSuggest.suggested", "Suggested for you")}
@@ -333,7 +331,6 @@ const FeedFriendSuggestions = () => {
                     ? "border border-border text-muted-foreground"
                     : "bg-primary text-primary-foreground hover:bg-primary/90"
                 }`}
-                style={{ fontFamily: "var(--font-heading)" }}
               >
                 {isSent ? (
                   <>

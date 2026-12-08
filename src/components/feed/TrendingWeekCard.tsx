@@ -43,7 +43,7 @@ function TrendingVideo({ postId, variant }: { postId: string; variant: Variant }
   const media = postMedia({ video: video ?? null, image_urls: [] });
   return (
     <div className={variant === "sidebar" ? "p-2" : ""} data-testid="trending-video">
-      <div className={`relative aspect-[4/5] overflow-hidden bg-black ${variant === "sidebar" ? "rounded-sm" : ""}`}>
+      <div className={`relative aspect-[4/5] overflow-hidden bg-black ${variant === "sidebar" ? "rounded-md" : ""}`}>
         {media.video && <FeedVideoCard video={media.video} fillParent className="h-full w-full" />}
       </div>
       <Link to={postPath(postId)}
@@ -67,10 +67,10 @@ export function TrendingWeekCard({ variant, data, loading }: { variant: Variant;
     <section
       aria-label={t("sidebar.trending")}
       data-testid={`trending-card-${variant}`}
-      className={side ? "border border-border bg-card/50 rounded-sm" : "bleed-phone overflow-hidden bg-card md:rounded-lg md:border md:border-border mb-4"}
+      className={side ? "border border-border bg-card/50 rounded-md" : "bleed-phone overflow-hidden bg-card md:rounded-lg md:border md:border-border mb-4"}
     >
       <div className={side ? "px-4 py-3 border-b border-border" : "px-3 py-2.5"}>
-        <span className={`uppercase text-primary flex items-center gap-1.5 ${side ? "text-[9px] tracking-[0.3em]" : "text-xs tracking-[0.2em] font-semibold"}`} style={headingFont}>
+        <span className={` text-primary flex items-center gap-1.5 ${side ? "text-[11px] " : "text-xs  font-semibold"}`} style={headingFont}>
           <TrendingUp className={side ? "h-3 w-3" : "h-4 w-4"} />
           {t("sidebar.trending")}
         </span>
@@ -84,21 +84,21 @@ export function TrendingWeekCard({ variant, data, loading }: { variant: Variant;
               key={photo.id}
               to={postPath(photo.id)}
               aria-label={photo.title ? `Open ${photo.title}` : "Open trending photograph"}
-              className={`relative group aspect-square overflow-hidden block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${side ? "rounded-sm" : ""}`}
+              className={`relative group aspect-square overflow-hidden block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${side ? "rounded-md" : ""}`}
             >
               <OptimizedImage src={memberPhotoSrc(photo.image_url, side ? 320 : 600) ?? photo.image_url} alt={photo.title || "Trending photograph"}
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
               <div className="absolute bottom-1 left-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <p className="text-[8px] text-white truncate" style={headingFont}>{photo.title}</p>
-                <span className="text-[7px] text-white/70" style={bodyFont}>❤️ {photo.reaction_count}</span>
+                <p className="text-[10px] text-white truncate" style={headingFont}>{photo.title}</p>
+                <span className="text-[10px] text-white/70" style={bodyFont}>❤️ {photo.reaction_count}</span>
               </div>
             </Link>
           ))}
         </div>
       ) : loading ? (
         <div className={`grid grid-cols-2 ${gap}`} aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="aspect-square rounded-sm bg-muted animate-pulse" />)}
+          {[0, 1, 2, 3].map((i) => <div key={i} className="aspect-square rounded-md bg-muted animate-pulse" />)}
         </div>
       ) : (
         <div className="p-4 text-center">

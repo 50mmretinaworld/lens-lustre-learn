@@ -171,17 +171,17 @@ const ResetPassword = () => {
       <main className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
         <div className="max-w-md text-center">
           <Lock className="h-10 w-10 text-muted-foreground mx-auto mb-6" />
-          <h1 className="text-2xl font-light tracking-tight mb-4" style={{ fontFamily: "var(--font-display)" }}>
+          <h1 className="text-2xl font-light tracking-tight mb-4">
             {pendingToken && pendingEmail ? "Confirm Reset Request" : "Invalid Reset Link"}
           </h1>
-          <p className="text-sm text-muted-foreground mb-8" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-muted-foreground mb-8">
             {pendingToken && pendingEmail
               ? "Tap below to continue securely and set your new password."
               : "This link is invalid or has expired. Please request a new password reset."}
           </p>
 
           {error ? (
-            <div className="mb-6 text-sm text-destructive border border-destructive/30 px-4 py-3" style={{ fontFamily: "var(--font-body)" }}>
+            <div className="mb-6 text-sm text-destructive border border-destructive/30 px-4 py-3">
               {error}
             </div>
           ) : null}
@@ -191,14 +191,13 @@ const ResetPassword = () => {
               type="button"
               onClick={handleVerifyRecoveryToken}
               disabled={verifyingToken}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground text-xs tracking-[0.12em] uppercase hover:opacity-90 transition-opacity duration-500 disabled:opacity-50"
-              style={{ fontFamily: "var(--font-heading)" }}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500 disabled:opacity-50"
             >
               {verifyingToken ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {t("reset.continueReset")}
             </button>
           ) : (
-            <Link to="/forgot-password" className="text-xs tracking-[0.15em] uppercase text-primary hover:underline" style={{ fontFamily: "var(--font-heading)" }}>
+            <Link to="/forgot-password" className="text-xs text-primary hover:underline">
               {t("reset.requestNewLink")}
             </Link>
           )}
@@ -224,18 +223,17 @@ const ResetPassword = () => {
           <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-8">
             <CheckCircle className="h-8 w-8 text-primary" />
           </div>
-          <h1 className="text-3xl md:text-4xl font-light tracking-tight mb-4" style={{ fontFamily: "var(--font-display)" }}>
+          <h1 className="text-3xl md:text-4xl font-light tracking-tight mb-4">
             Password <em className="italic text-primary">Updated</em>
           </h1>
-          <p className="text-sm text-muted-foreground mb-6 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
             Your password has been successfully changed. For security, we recommend signing out from all devices so every session uses the new password.
           </p>
 
           <button
             onClick={handleGlobalSignOut}
             disabled={signingOut}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-primary text-primary-foreground text-xs tracking-[0.2em] uppercase hover:opacity-90 transition-opacity duration-500 disabled:opacity-50"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="w-full inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500 disabled:opacity-50"
           >
             {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
             {t("reset.signOutAll")}
@@ -250,22 +248,22 @@ const ResetPassword = () => {
       <div className="w-full max-w-sm">
         <Lock className="h-8 w-8 text-primary mb-8" />
 
-        <h1 className="text-3xl md:text-4xl font-light tracking-tight mb-3" style={{ fontFamily: "var(--font-display)" }}>
+        <h1 className="text-3xl md:text-4xl font-light tracking-tight mb-3">
           Set New <em className="italic text-primary">Password</em>
         </h1>
-        <p className="text-sm text-muted-foreground mb-8" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-sm text-muted-foreground mb-8">
           {t("reset.chooseStrong")}
         </p>
 
         {error && (
-          <div className="mb-6 text-sm text-destructive border border-destructive/30 px-4 py-3" style={{ fontFamily: "var(--font-body)" }}>
+          <div className="mb-6 text-sm text-destructive border border-destructive/30 px-4 py-3">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+            <label className="text-[10px] text-muted-foreground block mb-1.5">
               {t("reset.newPassword")}
             </label>
             <div className="relative">
@@ -277,7 +275,6 @@ const ResetPassword = () => {
                 required
                 maxLength={72}
                 className="w-full py-3 px-4 pr-14 bg-transparent border border-border text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary transition-colors"
-                style={{ fontFamily: "var(--font-body)" }}
               />
               <PasswordEyeToggle shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />
             </div>
@@ -302,7 +299,7 @@ const ResetPassword = () => {
                 {!passwordValidation.valid && (
                   <div className="space-y-0.5">
                     {passwordValidation.errors.map((err, i) => (
-                      <div key={i} className="flex items-start gap-1.5 text-[9px] text-destructive" style={{ fontFamily: "var(--font-heading)" }}>
+                      <div key={i} className="flex items-start gap-1.5 text-[11px] text-destructive">
                         <AlertTriangle className="h-3 w-3 flex-shrink-0 mt-0.5" />
                         <span>{err}</span>
                       </div>
@@ -310,7 +307,7 @@ const ResetPassword = () => {
                   </div>
                 )}
                 {passwordValidation.valid && (
-                  <div className="flex items-center gap-1.5 text-[9px] text-green-500" style={{ fontFamily: "var(--font-heading)" }}>
+                  <div className="flex items-center gap-1.5 text-[11px] text-green-500">
                     <CheckCircle className="h-3 w-3" />
                     <span>{t("reset.strongPassword")}</span>
                   </div>
@@ -319,7 +316,7 @@ const ResetPassword = () => {
             )}
           </div>
           <div>
-            <label className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground block mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+            <label className="text-[10px] text-muted-foreground block mb-1.5">
               {t("reset.confirmPassword")}
             </label>
             <div className="relative">
@@ -331,19 +328,18 @@ const ResetPassword = () => {
                 required
                 maxLength={72}
                 className="w-full py-3 px-4 pr-14 bg-transparent border border-border text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary transition-colors"
-                style={{ fontFamily: "var(--font-body)" }}
               />
               <PasswordEyeToggle shown={showConfirm} onToggle={() => setShowConfirm((v) => !v)} />
             </div>
             {confirmPassword.length > 0 && password !== confirmPassword && (
-              <p className="mt-1.5 text-[9px] text-destructive" style={{ fontFamily: "var(--font-heading)" }}>
+              <p className="mt-1.5 text-[11px] text-destructive">
                 {t("reset.mismatch")}
               </p>
             )}
           </div>
 
           {/* Reuse warning */}
-          <div className="flex items-start gap-2 text-[10px] text-muted-foreground px-3 py-2 border border-border rounded" style={{ fontFamily: "var(--font-body)" }}>
+          <div className="flex items-start gap-2 text-[10px] text-muted-foreground px-3 py-2 border border-border rounded">
             <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0 mt-0.5 text-yellow-500" />
             <span>{t("reset.noReuse")}</span>
           </div>
@@ -351,8 +347,7 @@ const ResetPassword = () => {
           <button
             type="submit"
             disabled={loading || (passwordValidation !== null && !passwordValidation.valid)}
-            className="w-full py-3.5 bg-primary text-primary-foreground text-xs tracking-[0.15em] uppercase hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-3"
-            style={{ fontFamily: "var(--font-heading)" }}
+            className="w-full py-3.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500 disabled:opacity-50 flex items-center justify-center gap-3"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {t("reset.updatePassword")}

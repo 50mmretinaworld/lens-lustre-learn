@@ -14,8 +14,9 @@ import type { CertificateType } from "@/lib/generateCertificatePdf";
 import { useT } from "@/i18n/I18nContext";
 import { saveBlob } from "@/lib/saveFile";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHeader, panelCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
 
 
 
@@ -521,11 +522,7 @@ const Certificates = () => {
                                 toast({ title: t("common.copied"), description: t("cert.idCopied") });
                               });
                             }}
-                            className={`inline-flex items-center gap-1 font-mono hover:bg-primary/10 transition-colors cursor-pointer text-[11px] px-1.5 py-0.5 rounded-md border ${
-                              cert.is_revoked
-                                ? "text-destructive border-destructive/30"
-                                : "text-primary border-primary/30"
-                            }`}
+                            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-6 gap-1 px-1.5 font-mono text-[11px] hover:bg-primary/10", cert.is_revoked ? "border-destructive/30 text-destructive" : "border-primary/30 text-primary")}
                             title="Click to copy"
                           >
                             {cert.certificate_id}

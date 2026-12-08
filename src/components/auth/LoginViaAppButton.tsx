@@ -27,11 +27,10 @@ export function LoginViaAppButton({ path = "/login", className }: LoginViaAppBut
       href={desktop ? PLAY_STORE_URL : androidAppIntentUrl(path)}
       {...(desktop ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={cn(
-        "w-full border border-foreground/70 text-foreground tracking-[0.15em] uppercase py-3 text-[11px]",
+        "w-full border border-foreground/70 text-foreground   py-3 text-[11px]",
         "flex items-center justify-center gap-2.5 hover:bg-foreground/5 transition-colors duration-300",
         className,
       )}
-      style={{ fontFamily: "var(--font-heading)" }}
       data-testid="login-via-app"
       data-offer={offer}
     >

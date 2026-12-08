@@ -221,7 +221,7 @@ export function CameraLine({ state, admin = false, focusKey, reserve = false }: 
             aria-expanded={open}
             aria-controls={panelId}
             aria-label={`Camera details: ${cameraLine(state.info)}`}
-            className="pointer-events-auto relative -mx-3 -mt-2.5 flex h-8 w-[calc(100%+1.5rem)] items-center gap-1.5 rounded-sm px-3 pt-4 text-left after:absolute after:inset-x-0 after:top-full after:h-8 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="pointer-events-auto relative -mx-3 -mt-2.5 flex h-8 w-[calc(100%+1.5rem)] items-center gap-1.5 rounded-md px-3 pt-4 text-left after:absolute after:inset-x-0 after:top-full after:h-8 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {summary}
             <ChevronDown

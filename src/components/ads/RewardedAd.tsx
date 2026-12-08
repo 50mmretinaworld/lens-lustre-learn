@@ -111,12 +111,12 @@ const RewardedAd = ({ open, onClose }: RewardedAdProps) => {
           <div className="text-center space-y-2">
             <p className="text-white/80 text-sm">Keep viewing to earn <strong className="text-white">{amount}</strong> credits</p>
             <div className="mx-auto h-10 w-10 rounded-full border-2 border-primary/40 flex items-center justify-center text-white text-sm tabular-nums">{remaining}</div>
-            <button onClick={() => onClose()} className="text-white/40 text-[10px] uppercase tracking-[0.15em] hover:text-white/70">Skip (no reward)</button>
+            <button onClick={() => onClose()} className="text-white/40 text-[10px] hover:text-white/70">Skip (no reward)</button>
           </div>
         );
       case "claimable":
         return (
-          <button onClick={claim} className="w-full flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-3 text-xs uppercase tracking-[0.18em] font-semibold hover:opacity-90">
+          <button onClick={claim} className="w-full flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-3 text-xs font-semibold hover:opacity-90">
             <Gift className="h-4 w-4" /> Claim {amount} credits
           </button>
         );
@@ -128,7 +128,7 @@ const RewardedAd = ({ open, onClose }: RewardedAdProps) => {
         return (
           <div className="text-center space-y-2">
             <p className="text-white/80 text-sm">{message}</p>
-            <button onClick={() => onClose()} className="text-white/50 text-[10px] uppercase tracking-[0.15em] hover:text-white/80">Close</button>
+            <button onClick={() => onClose()} className="text-white/50 text-[10px] hover:text-white/80">Close</button>
           </div>
         );
       default:

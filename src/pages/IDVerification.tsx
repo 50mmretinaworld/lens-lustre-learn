@@ -132,8 +132,8 @@ export default function IDVerification() {
           <div
             className={
               effectiveActive
-                ? "flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-600 py-2.5 text-sm font-semibold tracking-wide text-white"
-                : "flex items-center justify-center gap-2 bg-gradient-to-r from-red-600 via-red-500 to-red-600 py-2.5 text-sm font-semibold tracking-wide text-white"
+                ? "flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-600 py-2.5 text-sm font-semibold  text-white"
+                : "flex items-center justify-center gap-2 bg-gradient-to-r from-red-600 via-red-500 to-red-600 py-2.5 text-sm font-semibold  text-white"
             }
           >
             {effectiveActive ? <BadgeCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
@@ -169,7 +169,7 @@ export default function IDVerification() {
                 )}
               </div>
               <div className="shrink-0 pb-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 font-mono text-xs font-semibold tracking-wider">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 font-mono text-xs font-semibold">
                   <IdCard className="h-3.5 w-3.5" />
                   {staff.id_number}
                 </span>
@@ -188,7 +188,7 @@ export default function IDVerification() {
             <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {staff.blood_group && (
                 <div className="flex flex-col items-center gap-1 rounded-xl border bg-muted/40 px-3 py-3.5 text-center">
-                  <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <dt className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                     <Droplets className="h-3.5 w-3.5 text-red-500" /> Blood Group
                   </dt>
                   <dd className="text-base font-bold">{staff.blood_group}</dd>
@@ -196,7 +196,7 @@ export default function IDVerification() {
               )}
               {staff.active_from && (
                 <div className="flex flex-col items-center gap-1 rounded-xl border bg-muted/40 px-3 py-3.5 text-center">
-                  <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <dt className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                     <CalendarDays className="h-3.5 w-3.5" /> Active From
                   </dt>
                   <dd className="text-base font-bold">{fmtDate(staff.active_from)}</dd>
@@ -204,7 +204,7 @@ export default function IDVerification() {
               )}
               {staff.expires_on && (
                 <div className="flex flex-col items-center gap-1 rounded-xl border bg-muted/40 px-3 py-3.5 text-center">
-                  <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <dt className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                     <CalendarX2 className="h-3.5 w-3.5" /> Expiry
                   </dt>
                   <dd className={expired ? "text-base font-bold text-red-600" : "text-base font-bold"}>

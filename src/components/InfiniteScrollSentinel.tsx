@@ -68,14 +68,14 @@ export default function InfiniteScrollSentinel({
       {isFetching && hasNextPage && !hideLoader && (
         <div className="flex items-center justify-center gap-2 text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
-          <span className="text-[10px] tracking-[0.15em] uppercase" style={headingFont}>
+          <span className="text-[10px]" style={headingFont}>
             {loadingLabel}
           </span>
         </div>
       )}
       {!hasNextPage && showEndMarker && (
         <span
-          className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground/50"
+          className="text-[10px] text-muted-foreground/50"
           style={headingFont}
         >
           {endLabel}
