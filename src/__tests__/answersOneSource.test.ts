@@ -97,6 +97,10 @@ describe("answers — one source", () => {
   it("profiles say Photography Portfolio and competitions say Online Photography Competition <year>, in one place", () => {
     expect(portfolioTitle("Gourab Mandal", "gourab.mandal")).toBe("Gourab Mandal (@gourab.mandal) — Photography Portfolio");
     expect(portfolioDescription("Gourab Mandal")).toBe("Photography portfolio of Gourab Mandal on 50mm Retina World.");
+    // On-page 8 Dec: no bio → up to three newest captions make the line the member's own; blanks dropped.
+    expect(portfolioDescription("Gourab Mandal", ["Kolkata rain", " ", "Howrah at dusk", "Durga Puja", "Fourth"]))
+      .toBe("Photography portfolio of Gourab Mandal on 50mm Retina World. Latest photos: Kolkata rain; Howrah at dusk; Durga Puja.");
+    expect(portfolioDescription("Gourab Mandal", [])).toBe("Photography portfolio of Gourab Mandal on 50mm Retina World.");
     expect(competitionTitle("People", "2026-12-31T18:29:00+00:00")).toBe("People — Online Photography Competition 2026");
     expect(competitionTitle("People", null)).toBe(`People — Online Photography Competition ${new Date().getFullYear()}`);
     const edge = readFileSync(join(ROOT, "supabase/functions/seo-route-metadata/index.ts"), "utf8");

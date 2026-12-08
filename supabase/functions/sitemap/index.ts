@@ -4,7 +4,7 @@ import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
 import { postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
 import { ANSWERS } from "../_shared/answers.ts"; // AEO: one answer list
 import { moderatedSet } from "../_shared/moderated.ts"; // B: the head's own "not offered to search" rule
-import { hideThinProfiles, profileIsThin } from "../_shared/staticPages.ts"; // S7: the page's own "nothing on it yet" rule + admin switch
+import { hideThinProfiles, profileIsThin, staticPageIndexable } from "../_shared/staticPages.ts"; // S7: the page's own "nothing on it yet" rule + admin switch
 // Call-time, not module load: a module-level throw would kill the whole function
 // before it can report why.
 const SITE_URL = () => canonicalOrigin();
@@ -79,7 +79,8 @@ Deno.serve(async () => {
     xml += `        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n`;
 
     // 1. Static routes
-    for (const route of staticRoutes) {
+    // On-page 8 Dec: a page marked noindex (the sign-in form) is not offered here either — same flag as the page.
+    for (const route of staticRoutes.filter((r) => staticPageIndexable(r.path))) {
       xml += urlEntry(`${SITE_URL()}${route.path}`, today, route.changefreq, route.priority);
     }
 

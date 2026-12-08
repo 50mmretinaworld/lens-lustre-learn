@@ -14,6 +14,18 @@ export interface StaticPage {
   description: string;
   /** The one address of this page when it is also shown at another address (path, starts with "/"). */
   canonical?: string;
+  /**
+   * On-page 8 Dec: a page with nothing to find in search (the sign-in form) — "noindex" on the page and left out
+   * of the sitemap. One flag, read by both.
+   */
+  noindex?: boolean;
+  /** On-page 8 Dec: the /help answers this page links to for robots (slugs of the one answer list). */
+  answers?: readonly string[];
+}
+
+/** True when a sitemap static path is offered to search (not marked noindex here). */
+export function staticPageIndexable(path: string): boolean {
+  return STATIC_PAGES[path]?.noindex !== true;
 }
 
 const TERMS: StaticPage = {
@@ -30,35 +42,42 @@ export const STATIC_PAGES: Readonly<Record<string, StaticPage>> = {
     title: "Competition Winners — Award-Winning Photos | 50mm Retina World",
     description:
       "Explore award-winning photographs from past competitions. See the best of wildlife, street, portrait, and landscape photography.",
+    answers: ["what-do-winners-receive", "who-judges-the-competitions", "how-to-enter-a-photography-competition", "how-to-verify-a-certificate"],
   },
   "/discover": {
     title: "Discover Photographers & Photos | 50mm Retina World",
     description:
       "Discover talented photographers, trending photos, and competition entries from the 50mm Retina World community.",
+    answers: ["free-photography-portfolio", "instagram-alternative-for-photographers", "who-owns-the-photos", "is-it-free-to-join"],
   },
   "/feed": {
     title: "Community Feed — 50mm Retina World",
     description: "See the latest posts, photos, and updates from the 50mm Retina World photography community.",
+    answers: ["what-is-50mm-retina-world", "instagram-alternative-for-photographers", "who-owns-the-photos", "vote-and-earn"],
   },
   "/certificates": {
     title: "Photography Certificates — Verify & Share | 50mm Retina World",
     description:
       "View and verify photography competition certificates. Showcase your achievements from 50mm Retina World competitions.",
+    answers: ["how-to-verify-a-certificate", "what-do-winners-receive", "photography-courses"],
   },
   "/signup": {
     title: "Join 50mm Retina World — Create Your Free Account",
     description:
       "Create a free account on 50mm Retina World. Enter photography competitions, enroll in courses, and join a global community.",
+    answers: ["is-it-free-to-join", "what-is-50mm-retina-world", "is-50mm-retina-world-an-indian-app", "apps", "languages"],
   },
   "/login": {
     title: "Sign In — 50mm Retina World",
     description:
       "Sign in to your 50mm Retina World account to enter competitions, track progress, and connect with photographers.",
+    noindex: true, // a sign-in form: nothing to find in search (sign-up stays, it is the join page)
   },
   "/help-support": {
     title: "Help & Support — 50mm Retina World",
     description:
       "Get help with your 50mm Retina World account, competitions, courses, and more. Submit a support ticket or browse FAQs.",
+    answers: ["contact", "apps", "languages", "is-it-free-to-join"],
   },
   "/cookie-policy": {
     title: "Cookie Policy — 50mm Retina World",
@@ -69,6 +88,7 @@ export const STATIC_PAGES: Readonly<Record<string, StaticPage>> = {
     title: "Verify Certificate — 50mm Retina World",
     description:
       "Verify the authenticity of a 50mm Retina World photography competition certificate using its unique verification code.",
+    answers: ["how-to-verify-a-certificate", "what-do-winners-receive"],
   },
 };
 
