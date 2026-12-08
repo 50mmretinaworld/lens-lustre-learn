@@ -139,6 +139,12 @@ describe("S6 — every public app page has its own title (Owner 'go seo', 2 Dec 
     expect(linked).toBeGreaterThan(10);
     expect(read("supabase/functions/seo-route-metadata/index.ts")).toMatch(/answerLinks\(\[\.\.\.\(fixed\?\.answers \?\? \[\]\)\]\)/);
   });
+  it("on-page 8 Dec: a course page names its lessons for robots (body + Course syllabus), from the lessons table", () => {
+    const src = read("supabase/functions/seo-route-metadata/index.ts");
+    expect(src).toMatch(/from\("lessons"\)\.select\("title, sort_order"\)/);
+    expect(src).toMatch(/What you will learn: \$\{lessons\.join\("; "\)\}/);
+    expect(src).toMatch(/syllabusSections: lessons\.map/);
+  });
 });
 
 describe("S7 — a member page with nothing on it is not offered to search", () => {

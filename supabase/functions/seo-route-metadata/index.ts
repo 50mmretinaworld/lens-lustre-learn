@@ -282,8 +282,16 @@ async function resolveCourse(slug: string, meta: Metadata, global: any) {
     .eq("status", "published")
     .maybeSingle());
   if (!data) return missing(meta, "course");
-  meta.body = pageBody("course", data.title, [plainText(data.description, 3000), data.difficulty ? `Level: ${data.difficulty}.` : ""],
-    [["All courses", "/courses"]], SITE_URL());
+  // On-page 8 Dec: the course page said its description only (~50 words). Its lesson titles — the same ones a
+  // signed-out visitor sees on the page — tell robots what the course teaches.
+  const { data: lessonRows } = await supabase.from("lessons").select("title, sort_order")
+    .eq("course_id", (data as any).id).order("sort_order");
+  const lessons = ((lessonRows ?? []) as any[]).map((l) => plainText(l.title, 140)).filter(Boolean);
+  meta.body = pageBody("course", data.title, [
+    plainText(data.description, 3000),
+    data.difficulty ? `Level: ${data.difficulty}.` : "",
+    lessons.length ? `What you will learn: ${lessons.join("; ")}.` : "",
+  ], [["All courses", "/courses"], ...answerLinks(COURSE_ANSWERS)], SITE_URL());
   meta.title = applyTitleTemplate(data.title, global);
   meta.description = clampDesc(data.description || `${data.title} — photography course on ${SITE_NAME_FALLBACK}.`);
   if (data.cover_image_url) meta.ogImage = data.cover_image_url;
@@ -296,6 +304,7 @@ async function resolveCourse(slug: string, meta: Metadata, global: any) {
     url: meta.canonical,
     provider: { "@type": "Organization", name: SITE_NAME_FALLBACK, url: SITE_URL() },
     ...(data.difficulty ? { educationalLevel: data.difficulty } : {}),
+    ...(lessons.length ? { syllabusSections: lessons.map((name) => ({ "@type": "Syllabus", name })) } : {}),
   }];
   meta.source = "course";
   return true;
