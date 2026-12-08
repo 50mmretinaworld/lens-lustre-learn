@@ -244,8 +244,14 @@ export const ANSWER_GROUPS: Array<{ title: string; slugs: string[] }> = [
 export function portfolioTitle(name: string, handle?: string | null): string {
   return handle ? `${name} (@${handle}) — Photography Portfolio` : `${name} — Photography Portfolio`;
 }
-export function portfolioDescription(name: string): string {
-  return `Photography portfolio of ${name} on 50mm Retina World.`;
+/**
+ * On-page 8 Dec: a member without a bio had the same description as every other such member; `latest` (the
+ * captions of their newest public photos) makes each one their own. No captions → the plain line.
+ */
+export function portfolioDescription(name: string, latest: string[] = []): string {
+  const base = `Photography portfolio of ${name} on 50mm Retina World.`;
+  const l = latest.map((s) => s.trim()).filter(Boolean).slice(0, 3);
+  return l.length ? `${base} Latest photos: ${l.join("; ")}.` : base;
 }
 /** `when` = the competition's end (or start) date, ISO; its year goes in the title. No date → this year. */
 export function competitionTitle(title: string, when?: string | null): string {

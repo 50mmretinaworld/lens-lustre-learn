@@ -383,6 +383,8 @@ async function resolveProfile(customUrl: string, meta: Metadata, global: any) {
   const { data: vb } = await supabase.from("user_badges").select("id")
     .eq("user_id", (data as any).id).eq("badge_type", "verified").maybeSingle();
   const award = vb ? { award: `Verified Photographer, honoured by the ${SITE_NAME_FALLBACK} curators` } : {};
+  // On-page 8 Dec: no bio → the description names their newest photo captions, so no two members share one line.
+  meta.description = clampDesc(data.bio || portfolioDescription(name, items.map((it) => snippet(it.caption, 50))));
   meta.title = applyTitleTemplate(portfolioTitle(name, customUrl), global);
   meta.jsonLd = [
     {
@@ -556,6 +558,7 @@ async function publicPostItems(
     return {
       url: `${SITE_URL()}${postPath(r.id, handle ?? a?.h ?? null)}`,
       title: cap ? `${cap} — photo by ${by}` : `Photo by ${by}`,
+      caption: cap,
       image: listImage(r),
     };
   });
@@ -845,6 +848,7 @@ async function resolve(path: string): Promise<Metadata> {
       meta.source = "static-page";
     }
     if (fixed.canonical) meta.canonical = buildCanonical(fixed.canonical);
+    if (fixed.noindex) meta.noindex = true; // on-page 8 Dec: /login, same flag the sitemap reads
   }
   // Decoded (item 22): the sitemap's /featured-artist/Mukti%20Bhavan… must find the row whose slug has spaces.
   const segments = clean.split("/").filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
@@ -900,8 +904,9 @@ async function resolve(path: string): Promise<Metadata> {
 
   // S3 (item 22): no indexable page is empty for a robot — at least its own title, description and the site's
   // main sections, in plain words.
+  // On-page 8 Dec: a fixed app page (Winners, Discover, Sign up …) also links the answers it is about.
   if (!meta.body && !meta.status && !meta.noindex) {
-    meta.body = pageBody("page", meta.title, [meta.description], [], SITE_URL());
+    meta.body = pageBody("page", meta.title, [meta.description], answerLinks([...(fixed?.answers ?? [])]), SITE_URL());
   }
 
   // 3) Global JSON-LD schemas (only on default/home routes — like the SPA does)

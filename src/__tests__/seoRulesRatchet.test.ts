@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP_ROUTES, isAppPage, isAppRoute } from "../../supabase/functions/_shared/appRoutes";
-import { STATIC_PAGES, hideThinProfiles, profileIsThin } from "../../supabase/functions/_shared/staticPages";
+import { STATIC_PAGES, hideThinProfiles, profileIsThin, staticPageIndexable } from "../../supabase/functions/_shared/staticPages";
+import { ANSWERS } from "../../supabase/functions/_shared/answers";
 import { pageBody, SITE_SECTIONS } from "../../supabase/functions/seo-route-metadata/readable";
 import { onRequest } from "../../functions/_middleware";
 
@@ -123,6 +124,20 @@ describe("S6 — every public app page has its own title (Owner 'go seo', 2 Dec 
     const src = read("supabase/functions/seo-route-metadata/index.ts");
     expect(src).toMatch(/const fixed = STATIC_PAGES\[clean\];[\s\S]{0,120}if \(!override\)/);
     expect(src).toMatch(/if \(fixed\.canonical\) meta\.canonical = buildCanonical\(fixed\.canonical\)/);
+  });
+  it("on-page 8 Dec: /login is noindex on the page AND left out of the sitemap, by the one flag", () => {
+    expect(STATIC_PAGES["/login"].noindex).toBe(true);
+    expect(staticPageIndexable("/login")).toBe(false);
+    expect(staticPageIndexable("/signup")).toBe(true);
+    expect(read("supabase/functions/seo-route-metadata/index.ts")).toMatch(/if \(fixed\.noindex\) meta\.noindex = true/);
+    expect(sitemap).toMatch(/staticRoutes\.filter\(\(r\) => staticPageIndexable\(r\.path\)\)/);
+  });
+  it("on-page 8 Dec: every answer a fixed page links to exists in the one answer list, and the floor body uses them", () => {
+    const slugs = new Set(ANSWERS.map((a) => a.slug));
+    let linked = 0;
+    for (const [p, v] of Object.entries(STATIC_PAGES)) for (const s of v.answers ?? []) { expect(slugs.has(s), `${p} → ${s}`).toBe(true); linked++; }
+    expect(linked).toBeGreaterThan(10);
+    expect(read("supabase/functions/seo-route-metadata/index.ts")).toMatch(/answerLinks\(\[\.\.\.\(fixed\?\.answers \?\? \[\]\)\]\)/);
   });
 });
 
