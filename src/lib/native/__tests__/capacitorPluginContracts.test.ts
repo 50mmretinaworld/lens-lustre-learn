@@ -29,6 +29,7 @@ const PLUGIN_PKG: Record<string, string> = {
   Camera: "@capacitor/camera",
   FirebaseMessaging: "@capacitor-firebase/messaging",
   AppUpdate: "@capawesome/capacitor-app-update",
+  AppReview: "@capawesome/capacitor-app-review",
   Filesystem: "@capacitor/filesystem",
   Share: "@capacitor/share",
 };
@@ -37,6 +38,7 @@ const NAMED: [string, string, string][] = [
   ["src/lib/native/gallery.ts", "GalleryPlugin", "Camera"],
   ["src/lib/native/push.ts", "FirebaseMessagingPlugin", "FirebaseMessaging"],
   ["src/lib/native/appUpdate.ts", "AppUpdatePlugin", "AppUpdate"],
+  ["src/lib/native/appReview.ts", "AppReviewPlugin", "AppReview"],
   ["src/lib/saveFile.ts", "FilesystemPlugin", "Filesystem"],
   ["src/lib/saveFile.ts", "SharePlugin", "Share"],
   ["src/lib/appVersion.ts", "AppPlugin", "App"],

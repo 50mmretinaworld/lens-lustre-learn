@@ -108,6 +108,14 @@
         "removeAllListeners",
         "startFlexibleUpdate"
       ]
+    },
+    "@capawesome/capacitor-app-review": {
+      "version": "8.1.0",
+      "interface": "AppReviewPlugin",
+      "methods": [
+        "openAppStore",
+        "requestReview"
+      ]
     }
   }
 }

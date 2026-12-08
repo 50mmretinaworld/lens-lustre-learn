@@ -129,6 +129,8 @@ jobs:
           #    a plugin incompatibility. Same version as android-build.yml.
           #  - @capawesome/capacitor-app-update@8.0.3 (same as Android): on iOS it only CHECKS the App Store
           #    version and opens the App Store page (no in-app install on iOS) - see src/lib/native/appUpdate.ts.
+          #  - @capawesome/capacitor-app-review@8.1.0 (same as Android): Apple's own review box for the
+          #    "Share your experience" card (Owner 8 Dec 2026) - see src/lib/native/appReview.ts.
           #  - @capacitor-firebase/messaging@8.4.0 (same as Android) only when the push switch is ON (step "apple").
           #    It starts Firebase itself (FirebaseApp.configure) and registers with APNs; the token hand-off lines
           #    go into AppDelegate.swift in "Wire push into the iOS project" below.
@@ -139,7 +141,7 @@ jobs:
             @capacitor/share@8.0.1 @capacitor/splash-screen@8.0.2 \
             @capacitor/filesystem@8.1.2 @capacitor/camera@8.2.2 \
             @capacitor/app@8.1.1 @capacitor/browser@8.0.4 \
-            @capawesome/capacitor-app-update@8.0.3 $PUSH_PLUGIN
+            @capawesome/capacitor-app-update@8.0.3 @capawesome/capacitor-app-review@8.1.0 $PUSH_PLUGIN
 
       - name: Add iOS platform
         run: npx cap add ios

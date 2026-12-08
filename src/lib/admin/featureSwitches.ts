@@ -10,7 +10,7 @@
  * audit row); a page that hides a control is never the enforcement.
  */
 export type FeatureKey = "video_posts" | "video_ads" | "copyright_music_check" | "personal_feed" | "media_ladder_feed" | "media_private_photos" | "photo_upload_resume"
-  | "photo_set_v2" | "competition_fullsize_purge" | "mention_groups" | "mention_all_blocked" | "feed_newest_first" | "floating_footer" | "magazine";
+  | "photo_set_v2" | "competition_fullsize_purge" | "mention_groups" | "mention_all_blocked" | "feed_newest_first" | "floating_footer" | "magazine" | "review_card";
 export type FeatureMode = "off" | "selected" | "everyone";
 
 export const FEATURE_MODES: ReadonlyArray<{ mode: FeatureMode; label: string }> = [
@@ -90,6 +90,15 @@ export const FEATURE_INFO: Record<FeatureKey, { title: string; blurb: string; mo
       everyone: "Everyone can read published issues: members, signed-out visitors and Google.",
     },
   },
+  // Review card (20261208_7900, Owner 8 Dec 2026): src/components/ReviewCardPrompt.tsx reads it; Android and iPhone apps only.
+  review_card: {
+    title: "Review card: Share your experience",
+    blurb: "Who sees the \"Share your experience\" card in the Android and iPhone apps. It shows once, 2 days after a member first opens the app; \"Write a review\" opens Google Play's or Apple's own review box. \"Not now\" brings it back once after 14 days, then never again. Apps built before the card never show it. The website never shows it.",
+    modeText: {
+      off: "Nobody sees the review card.",
+      everyone: "Every signed-in member sees the card once in the apps.",
+    },
+  },
 };
 
 export const NOTE_MAX = 500;
@@ -113,7 +122,7 @@ export interface FeatureState {
 }
 
 const FEATURES = new Set<string>(["video_posts", "video_ads", "copyright_music_check", "personal_feed", "media_ladder_feed", "media_private_photos", "photo_upload_resume",
-  "photo_set_v2", "competition_fullsize_purge", "mention_groups", "mention_all_blocked", "feed_newest_first", "floating_footer", "magazine"]);
+  "photo_set_v2", "competition_fullsize_purge", "mention_groups", "mention_all_blocked", "feed_newest_first", "floating_footer", "magazine", "review_card"]);
 const MODES = new Set<string>(["off", "selected", "everyone"]);
 
 /** feature_admin_state() → cards. Unknown features / modes are dropped, never guessed. */
