@@ -18,15 +18,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { APP_STORE_URL, storeUrlForThisDevice } from "@/lib/native/appLinks";
 import { openReview, reviewPlatform, reviewStoreName, type ReviewPlatform } from "@/lib/native/appReview";
-import { SHOW_DELAY_MS, checkDue, recordChoice } from "@/lib/review/reviewCard";
+import { SHOW_DELAY_MS, checkDue, recordChoice, reviewCardPreview } from "@/lib/review/reviewCard";
 
-const isPreview = () => {
-  try {
-    return new URLSearchParams(window.location.search).get("review-card") === "preview";
-  } catch {
-    return false;
-  }
-};
+const isPreview = () => reviewCardPreview();
 
 /** In the app: its own platform. In the web preview: the store this device would open. */
 const platformForWording = (): ReviewPlatform =>
@@ -65,7 +59,8 @@ export default function ReviewCardPrompt() {
   const store = reviewStoreName(platformForWording());
   return (
     <Dialog open onOpenChange={(o) => { if (!o) notNow(); }}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-xl">
+      {/* No button is focused on open: a ring on "Not now" read as the suggested answer (staging check 8 Dec). */}
+      <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-xl" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader className="items-center text-center sm:text-center">
           <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Star className="h-6 w-6" strokeWidth={1.5} />

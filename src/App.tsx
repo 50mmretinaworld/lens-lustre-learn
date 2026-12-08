@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import "./App.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { isNativeCapacitorApp, isNativeIOSApp } from "@/lib/native/authDeepLink";
+import { reviewCardPreview } from "@/lib/review/reviewCard";
 import { BrowserRouter, Routes, Route, Navigate, useParams, Outlet, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/core/useAuth";
 import OfflineDeviceStoreBridge from "@/components/OfflineDeviceStoreBridge";
@@ -409,7 +410,7 @@ const App = () => {
           {/* Website AND apps (item 20, 29 Nov): it was apps-only, so the website could never show it. */}
           <Suspense fallback={null}><HonourSharePrompt /></Suspense>
           {/* "Share your experience" (Owner 8 Dec 2026): apps only, Admin switch review_card; web only via ?review-card=preview. */}
-          {(isNativeCapacitorApp() || window.location.search.includes("review-card=preview")) && <Suspense fallback={null}><ReviewCardPrompt /></Suspense>}
+          {(isNativeCapacitorApp() || reviewCardPreview()) && <Suspense fallback={null}><ReviewCardPrompt /></Suspense>}
           <AdFullscreenProvider>
           <AppErrorBoundary>
           <Suspense fallback={allowSuspenseFallback ? <PageLoader /> : null}>

@@ -26,6 +26,26 @@ export type ReviewCardRecord = {
 
 export const reviewCardKey = (userId: string) => `review-card:${userId}`;
 
+/**
+ * The web preview `?review-card=preview` (Owner's screenshots). Remembered for this browser tab, because on a phone
+ * the start page sends "/" on to "/feed" and the address loses the "?review-card=preview" on the way.
+ */
+export const PREVIEW_SESSION_KEY = "review-card-preview";
+export function reviewCardPreview(
+  search: string = typeof window !== "undefined" ? window.location.search : "",
+  session: Pick<Storage, "getItem" | "setItem"> | undefined = typeof sessionStorage !== "undefined" ? sessionStorage : undefined,
+): boolean {
+  try {
+    if (new URLSearchParams(search).get("review-card") === "preview") {
+      session?.setItem(PREVIEW_SESSION_KEY, "1");
+      return true;
+    }
+    return session?.getItem(PREVIEW_SESSION_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** A stored record, or null when there is none or it is not ours (never guessed into shape). */
 export function parseRecord(raw: string | null): ReviewCardRecord | null {
   if (!raw) return null;
