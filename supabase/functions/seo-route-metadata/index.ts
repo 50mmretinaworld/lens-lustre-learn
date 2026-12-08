@@ -282,8 +282,16 @@ async function resolveCourse(slug: string, meta: Metadata, global: any) {
     .eq("status", "published")
     .maybeSingle());
   if (!data) return missing(meta, "course");
-  meta.body = pageBody("course", data.title, [plainText(data.description, 3000), data.difficulty ? `Level: ${data.difficulty}.` : ""],
-    [["All courses", "/courses"]], SITE_URL());
+  // On-page 8 Dec: the course page said its description only (~50 words). Its lesson titles — the same ones a
+  // signed-out visitor sees on the page — tell robots what the course teaches.
+  const { data: lessonRows } = await supabase.from("lessons").select("title, sort_order")
+    .eq("course_id", (data as any).id).order("sort_order");
+  const lessons = ((lessonRows ?? []) as any[]).map((l) => plainText(l.title, 140)).filter(Boolean);
+  meta.body = pageBody("course", data.title, [
+    plainText(data.description, 3000),
+    data.difficulty ? `Level: ${data.difficulty}.` : "",
+    lessons.length ? `What you will learn: ${lessons.join("; ")}.` : "",
+  ], [["All courses", "/courses"], ...answerLinks(COURSE_ANSWERS)], SITE_URL());
   meta.title = applyTitleTemplate(data.title, global);
   meta.description = clampDesc(data.description || `${data.title} — photography course on ${SITE_NAME_FALLBACK}.`);
   if (data.cover_image_url) meta.ogImage = data.cover_image_url;
@@ -296,6 +304,7 @@ async function resolveCourse(slug: string, meta: Metadata, global: any) {
     url: meta.canonical,
     provider: { "@type": "Organization", name: SITE_NAME_FALLBACK, url: SITE_URL() },
     ...(data.difficulty ? { educationalLevel: data.difficulty } : {}),
+    ...(lessons.length ? { syllabusSections: lessons.map((name) => ({ "@type": "Syllabus", name })) } : {}),
   }];
   meta.source = "course";
   return true;
@@ -383,6 +392,8 @@ async function resolveProfile(customUrl: string, meta: Metadata, global: any) {
   const { data: vb } = await supabase.from("user_badges").select("id")
     .eq("user_id", (data as any).id).eq("badge_type", "verified").maybeSingle();
   const award = vb ? { award: `Verified Photographer, honoured by the ${SITE_NAME_FALLBACK} curators` } : {};
+  // On-page 8 Dec: no bio → the description names their newest photo captions, so no two members share one line.
+  meta.description = clampDesc(data.bio || portfolioDescription(name, items.map((it) => snippet(it.caption, 50))));
   meta.title = applyTitleTemplate(portfolioTitle(name, customUrl), global);
   meta.jsonLd = [
     {
@@ -556,6 +567,7 @@ async function publicPostItems(
     return {
       url: `${SITE_URL()}${postPath(r.id, handle ?? a?.h ?? null)}`,
       title: cap ? `${cap} — photo by ${by}` : `Photo by ${by}`,
+      caption: cap,
       image: listImage(r),
     };
   });
@@ -845,6 +857,7 @@ async function resolve(path: string): Promise<Metadata> {
       meta.source = "static-page";
     }
     if (fixed.canonical) meta.canonical = buildCanonical(fixed.canonical);
+    if (fixed.noindex) meta.noindex = true; // on-page 8 Dec: /login, same flag the sitemap reads
   }
   // Decoded (item 22): the sitemap's /featured-artist/Mukti%20Bhavan… must find the row whose slug has spaces.
   const segments = clean.split("/").filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
@@ -900,8 +913,9 @@ async function resolve(path: string): Promise<Metadata> {
 
   // S3 (item 22): no indexable page is empty for a robot — at least its own title, description and the site's
   // main sections, in plain words.
+  // On-page 8 Dec: a fixed app page (Winners, Discover, Sign up …) also links the answers it is about.
   if (!meta.body && !meta.status && !meta.noindex) {
-    meta.body = pageBody("page", meta.title, [meta.description], [], SITE_URL());
+    meta.body = pageBody("page", meta.title, [meta.description], answerLinks([...(fixed?.answers ?? [])]), SITE_URL());
   }
 
   // 3) Global JSON-LD schemas (only on default/home routes — like the SPA does)
