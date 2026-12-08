@@ -79,6 +79,7 @@ Individual items follow fixed patterns, useful for linking:
 - [Instagram](https://www.instagram.com/50mmretinaworld)
 - [LinkedIn](https://www.linkedin.com/company/50mmretinaworld)
 - [YouTube](https://www.youtube.com/@50mmRetinaWorld)
+- [Wikidata](https://www.wikidata.org/wiki/Q142415192)
 
 ## Policies and help
 
