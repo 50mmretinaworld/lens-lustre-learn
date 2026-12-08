@@ -270,6 +270,7 @@ export function answerBySlug(slug: string): Answer | undefined {
 
 /**
  * The ONLY official pages of 50mm Retina World elsewhere (Owner 2026-11-11: "No other pages have").
+ * Plus the Wikidata entry Q142415192 (Owner 2026-12-08), so search engines and AI tools tie the entity to this site.
  * Search engines join these to the site through the Organization `sameAs` list.
  */
 export const OFFICIAL_PROFILES: string[] = [
@@ -279,6 +280,7 @@ export const OFFICIAL_PROFILES: string[] = [
   "https://www.youtube.com/@50mmRetinaWorld",
   "https://play.google.com/store/apps/details?id=com.fiftymmretina.app",
   "https://apps.apple.com/app/id6809751061",
+  "https://www.wikidata.org/wiki/Q142415192",
 ];
 
 /** The one positioning line (Owner 2026-12-07), used in the markup, the answers and the llms fact sheets. */
