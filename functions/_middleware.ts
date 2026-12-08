@@ -187,6 +187,9 @@ export const STRIP_SELECTORS = [
   'head > meta[name^="twitter:"]',
 ];
 
+/** JSON-LD already in the head (from a content-route function); removed only when the edge block brings its own. */
+export const JSONLD_SELECTOR = 'head > script[type="application/ld+json"]';
+
 function metadataUrl(env: Env, pathname: string): string | null {
   const base = env?.SEO_METADATA_URL?.trim() ||
     (env?.SUPABASE_PROJECT_REF?.trim()
@@ -318,6 +321,10 @@ export const onRequest = async (context: Ctx): Promise<Response> => {
     let rw = new HTMLRewriter();
     const strip = { element(el: { remove(): void }) { el.remove(); } };
     for (const sel of STRIP_SELECTORS) rw = rw.on(sel, strip);
+    // On-page 7 Dec: the content-route functions (competitions/[id], courses/[slug], journal/[slug],
+    // featured-artist/[slug], page/[slug]) put their own JSON-LD in the head; with this block's on top,
+    // every such page carried the same Event/Course/Article twice. When this block has markup, it is the one.
+    if (Array.isArray(meta.jsonLd) && meta.jsonLd.length) rw = rw.on(JSONLD_SELECTOR, strip);
     const block = headBlock(meta);
     rw = rw.on("head", { element(el: { append(h: string, o: { html: boolean }): void }) { el.append(block, { html: true }); } });
     const readable = readableBlock(meta);

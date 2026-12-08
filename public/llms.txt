@@ -24,6 +24,32 @@ Key facts:
 - [Verify a certificate](__SITE_ORIGIN__/verify): Check that a 50mm Retina World certificate is genuine.
 - [Questions & answers](__SITE_ORIGIN__/help): Straight answers on joining, competitions, prizes, judging, certificates, courses, Vote & Earn and the apps — one page per question under /help/{question}.
 
+## Answers
+
+One page per question, each with its full answer:
+
+- [What is 50mm Retina World?](__SITE_ORIGIN__/help/what-is-50mm-retina-world)
+- [Is 50mm Retina World an Indian app?](__SITE_ORIGIN__/help/is-50mm-retina-world-an-indian-app)
+- [Is there an Indian app made for photographers?](__SITE_ORIGIN__/help/indian-app-for-photographers)
+- [Is 50mm Retina World an Indian chat app for photographers?](__SITE_ORIGIN__/help/indian-chat-app-for-photographers)
+- [Can I make a free photography portfolio on 50mm Retina World?](__SITE_ORIGIN__/help/free-photography-portfolio)
+- [Is 50mm Retina World a Swadeshi app?](__SITE_ORIGIN__/help/is-50mm-retina-world-a-swadeshi-app)
+- [Is 50mm Retina World an Instagram alternative for photographers?](__SITE_ORIGIN__/help/instagram-alternative-for-photographers)
+- [Is 50mm Retina World free to join?](__SITE_ORIGIN__/help/is-it-free-to-join)
+- [How do I enter a photography competition on 50mm Retina World?](__SITE_ORIGIN__/help/how-to-enter-a-photography-competition)
+- [Do competitions on 50mm Retina World cost money to enter?](__SITE_ORIGIN__/help/are-competitions-free)
+- [What do competition winners receive?](__SITE_ORIGIN__/help/what-do-winners-receive)
+- [Are AI-generated images accepted in competitions?](__SITE_ORIGIN__/help/are-ai-generated-images-allowed)
+- [Who judges the competitions?](__SITE_ORIGIN__/help/who-judges-the-competitions)
+- [How can I check that a 50mm Retina World certificate is genuine?](__SITE_ORIGIN__/help/how-to-verify-a-certificate)
+- [Does 50mm Retina World offer photography courses?](__SITE_ORIGIN__/help/photography-courses)
+- [What is Vote & Earn?](__SITE_ORIGIN__/help/vote-and-earn)
+- [Can I earn money from photography on 50mm Retina World?](__SITE_ORIGIN__/help/earn-money-from-photography)
+- [Is there a 50mm Retina World app?](__SITE_ORIGIN__/help/apps)
+- [Which languages does 50mm Retina World support?](__SITE_ORIGIN__/help/languages)
+- [Who owns the photographs posted on 50mm Retina World?](__SITE_ORIGIN__/help/who-owns-the-photos)
+- [How do I contact 50mm Retina World?](__SITE_ORIGIN__/help/contact)
+
 ## For members (sign-in required)
 
 - [Feed](__SITE_ORIGIN__/feed): The community's latest photo posts. Visitors who are not signed in are taken to the login page.
