@@ -150,7 +150,7 @@ jobs:
             @capacitor/filesystem@8.1.2 @capacitor/camera@8.2.2 \
             @capacitor/app@8.1.1 @capacitor/browser@8.0.4 \
             @capacitor/keyboard@8.0.6 \
-            @capawesome/capacitor-app-update@8.0.3 $PUSH_PLUGIN
+            @capawesome/capacitor-app-update@8.0.3 @capawesome/capacitor-app-review@8.1.0 $PUSH_PLUGIN
 
       - name: Add iOS platform
         run: npx cap add ios

@@ -132,6 +132,7 @@ const CropTest = lazyRetry(() => import("./pages/CropTest"), "CropTest");
 const AppLinkGate = lazy(() => import("@/components/AppLinkGate"));
 // "Share my honour" once after being honoured: in-app only, lazy (Owner bug list item 6).
 const HonourSharePrompt = lazy(() => import("@/components/premium/HonourSharePrompt"));
+const ReviewCardPrompt = lazy(() => import("@/components/ReviewCardPrompt"));
 const Login = lazyRetry(() => import("./pages/Login"), "Login");
 const Signup = lazyRetry(() => import("./pages/Signup"), "Signup");
 const ForgotPassword = lazyRetry(() => import("./pages/ForgotPassword"), "ForgotPassword");
@@ -407,6 +408,8 @@ const App = () => {
           {isNativeCapacitorApp() && <Suspense fallback={null}><AppLinkGate /></Suspense>}
           {/* Website AND apps (item 20, 29 Nov): it was apps-only, so the website could never show it. */}
           <Suspense fallback={null}><HonourSharePrompt /></Suspense>
+          {/* "Share your experience" (Owner 8 Dec 2026): apps only, Admin switch review_card; web only via ?review-card=preview. */}
+          {(isNativeCapacitorApp() || window.location.search.includes("review-card=preview")) && <Suspense fallback={null}><ReviewCardPrompt /></Suspense>}
           <AdFullscreenProvider>
           <AppErrorBoundary>
           <Suspense fallback={allowSuspenseFallback ? <PageLoader /> : null}>

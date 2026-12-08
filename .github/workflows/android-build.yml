@@ -601,7 +601,8 @@ jobs:
             @capacitor/filesystem@8.1.2 @capacitor/camera@8.2.2 \
             @capacitor/app@8.1.1 @capacitor/browser@8.0.4 \
             @capacitor-firebase/messaging@8.4.0 \
-            @capawesome/capacitor-app-update@8.0.3
+            @capawesome/capacitor-app-update@8.0.3 \
+            @capawesome/capacitor-app-review@8.1.0
 
       # Proves the pin actually took. `npm install` can silently resolve
       # something else when a transitive peer forces its hand, and a pin that
@@ -630,6 +631,7 @@ jobs:
           check @capacitor/browser 8.0.4
           check @capacitor-firebase/messaging 8.4.0
           check @capawesome/capacitor-app-update 8.0.3
+          check @capawesome/capacitor-app-review 8.1.0
           echo "All native dependencies match the pin."
 
       # This dist ships inside the APK, so it is built against PRODUCTION —
