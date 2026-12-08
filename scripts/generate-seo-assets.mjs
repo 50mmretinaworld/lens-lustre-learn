@@ -133,7 +133,7 @@ if (strayOrigins.length) {
 // (besides the Google Play and App Store listings and the Owner's official Facebook / Instagram
 // pages, 2026-11-11; App Store added 2026-12-07) would send AI readers to the wrong place.
 // The same holds for the full fact sheet, llms-full.txt.
-const OFFICIAL_ELSEWHERE = new Set(["https://play.google.com", "https://apps.apple.com", "https://www.facebook.com", "https://www.instagram.com", "https://www.linkedin.com", "https://www.youtube.com"]);
+const OFFICIAL_ELSEWHERE = new Set(["https://play.google.com", "https://apps.apple.com", "https://www.facebook.com", "https://www.instagram.com", "https://www.linkedin.com", "https://www.youtube.com", "https://www.wikidata.org"]);
 for (const file of ["llms.txt", "llms-full.txt"]) {
   const llms = readFileSync(`dist/${file}`, "utf8");
   const strayLlms = [...new Set(llms.match(/https?:\/\/[a-z0-9.-]+/gi) || [])].filter(
