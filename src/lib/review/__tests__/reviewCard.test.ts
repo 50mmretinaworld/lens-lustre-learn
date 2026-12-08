@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  AGAIN_WAIT_MS, FIRST_WAIT_MS, checkDue, isDue, parseRecord, recordChoice, reviewCardKey,
+  AGAIN_WAIT_MS, FIRST_WAIT_MS, checkDue, isDue, parseRecord, recordChoice, reviewCardKey, reviewCardPreview,
 } from "@/lib/review/reviewCard";
 
 const memStore = () => {
@@ -57,6 +57,16 @@ describe("review card: when it shows (Owner 8 Dec 2026)", () => {
     s.setItem(reviewCardKey(U), "{bad");
     expect(checkDue(s, U, T0)).toBe(false);
     expect(parseRecord(s.getItem(reviewCardKey(U)))?.first).toBe(T0);
+  });
+
+  it("the web preview survives the phone's / → /feed hop (remembered for the tab)", () => {
+    const s = memStore();
+    expect(reviewCardPreview("", s)).toBe(false);
+    expect(reviewCardPreview("?review-card=preview", s)).toBe(true);
+    expect(reviewCardPreview("", s)).toBe(true);
+    expect(reviewCardPreview("?review-card=other", memStore())).toBe(false);
+    const blocked = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
+    expect(reviewCardPreview("", blocked)).toBe(false);
   });
 
   it("isDue respects done and the Not-now limit", () => {
