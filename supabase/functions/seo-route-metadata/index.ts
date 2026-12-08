@@ -14,10 +14,10 @@ const corsHeaders = {
 
 import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
 import { isPostHandle, postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
-import { answersBody, captionTags, listBody, pageBody, postBody, snippet } from "./readable.ts"; // B: readable pages
+import { answersBody, captionTags, homeBody, listBody, pageBody, postBody, snippet, type HomeSection, type ReadableItem } from "./readable.ts"; // B: readable pages
 import { hashtagKey, hashtagPattern } from "../_shared/hashtagRule.ts"; // H1: one hashtag rule
 import { authorCard, moderatedIds as sharedModeratedIds } from "../_shared/moderated.ts"; // B: one "not offered to search" rule
-import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, competitionTitle, faqJsonLd, fillYear, portfolioDescription, portfolioTitle, withOfficialProfiles } from "../_shared/answers.ts"; // AEO: one answer list + official pages
+import { ANSWERS, ANSWERS_INTRO, ANSWERS_TITLE, answerBySlug, competitionTitle, faqJsonLd, fillYear, OFFICIAL_PROFILES, ORG_DESCRIPTION, portfolioDescription, portfolioTitle, withOfficialProfiles } from "../_shared/answers.ts"; // AEO: one answer list + official pages
 import { isAppPage, isAppRoute } from "../_shared/appRoutes.ts"; // S2: the one list of real addresses
 import { STATIC_PAGES, hideThinProfiles, profileIsThin } from "../_shared/staticPages.ts"; // S6: own title per page; S7: thin member page + admin switch
 const SITE_URL = () => canonicalOrigin();
@@ -710,27 +710,110 @@ function resolveHelp(slug: string | undefined, meta: Metadata) {
  * S3 (item 22): the three list pages were empty for robots (Competitions had 80 letters: its title). Each now
  * lists its public items, the same ones the app lists. Title/description stay the Admin's seo_pages override.
  */
+/** The /help answers a list page links to (on-page 7 Dec): [question, /help/slug], missing slugs dropped. */
+function answerLinks(slugs: string[]): Array<[string, string]> {
+  return slugs.map((s) => answerBySlug(s)).filter((a): a is NonNullable<typeof a> => !!a).map((a) => [a.question, `/help/${a.slug}`]);
+}
+
+/**
+ * On-page 7 Dec: a list page's markup — CollectionPage naming its items (ItemList) + the breadcrumb, so search and
+ * AI tools see what the page holds, not only its title.
+ */
+function collectionJsonLd(meta: Metadata, name: string, items: ReadableItem[]): object[] {
+  const site = SITE_URL();
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      url: meta.canonical,
+      name: meta.title,
+      description: meta.description,
+      isPartOf: { "@type": "WebSite", name: SITE_NAME_FALLBACK, url: `${site}/` },
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: items.length,
+        itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, url: it.url, name: it.title })),
+      },
+    },
+    breadcrumbs([[SITE_NAME_FALLBACK, `${site}/`], [name, meta.canonical]]),
+  ];
+}
+
+async function competitionItems(site: string, limit: number): Promise<ReadableItem[]> {
+  const { data } = orThrow(await supabase.from("competitions").select("id, slug, title, category, ends_at")
+    .in("status", PUBLIC_COMPETITION_STATUSES).order("starts_at", { ascending: false }).limit(limit));
+  return (data ?? []).map((c: any) => ({ url: `${site}/competitions/${encodeURIComponent(c.slug || c.id)}`, title: c.category ? `${c.title} — ${c.category}` : c.title }));
+}
+async function journalItems(site: string, limit: number): Promise<ReadableItem[]> {
+  const { data } = orThrow(await supabase.from("journal_articles").select("slug, title, excerpt")
+    .eq("status", "published").order("published_at", { ascending: false }).limit(limit));
+  return (data ?? []).map((a: any) => ({ url: `${site}/journal/${encodeURIComponent(a.slug)}`, title: a.excerpt ? `${a.title} — ${snippet(a.excerpt, 140)}` : a.title }));
+}
+async function courseItems(site: string, limit: number): Promise<ReadableItem[]> {
+  const { data } = orThrow(await supabase.from("courses").select("slug, title, description")
+    .eq("status", "published").order("created_at", { ascending: false }).limit(limit));
+  return (data ?? []).map((c: any) => ({ url: `${site}/courses/${encodeURIComponent(c.slug)}`, title: c.description ? `${c.title} — ${snippet(plainText(c.description), 140)}` : c.title }));
+}
+
+/** The store pages, from the one official-pages list (no second copy of the addresses). */
+const PLAY_URL = OFFICIAL_PROFILES.find((u) => u.includes("play.google.com")) ?? "";
+const APP_STORE_URL = OFFICIAL_PROFILES.find((u) => u.includes("apps.apple.com")) ?? "";
+
+const COMPETITION_ANSWERS = ["how-to-enter-a-photography-competition", "are-competitions-free", "what-do-winners-receive", "who-judges-the-competitions", "are-ai-generated-images-allowed", "how-to-verify-a-certificate"];
+const COURSE_ANSWERS = ["photography-courses", "how-to-verify-a-certificate"];
+const JOURNAL_ANSWERS = ["what-is-50mm-retina-world", "who-owns-the-photos"];
+
 async function listCompetitions(meta: Metadata) {
   const site = SITE_URL();
-  const { data } = orThrow(await supabase.from("competitions").select("id, slug, title, category, ends_at")
-    .in("status", PUBLIC_COMPETITION_STATUSES).order("starts_at", { ascending: false }).limit(40));
+  const items = await competitionItems(site, 40);
   meta.body = listBody("competitions", "Photography competitions",
-    `Photo competitions on ${SITE_NAME_FALLBACK}: enter, get judged by curators and win.`,
-    (data ?? []).map((c: any) => ({ url: `${site}/competitions/${encodeURIComponent(c.slug || c.id)}`, title: c.category ? `${c.title} — ${c.category}` : c.title })), site);
+    `Photo competitions on ${SITE_NAME_FALLBACK}: enter, get judged by curators and win.`, items, site, answerLinks(COMPETITION_ANSWERS));
+  meta.jsonLd = collectionJsonLd(meta, "Competitions", items);
 }
 async function listJournal(meta: Metadata) {
   const site = SITE_URL();
-  const { data } = orThrow(await supabase.from("journal_articles").select("slug, title, excerpt")
-    .eq("status", "published").order("published_at", { ascending: false }).limit(40));
-  meta.body = listBody("journal", "The 50mm Retina World Journal", "Articles on photography: craft, stories and ethics.",
-    (data ?? []).map((a: any) => ({ url: `${site}/journal/${encodeURIComponent(a.slug)}`, title: a.excerpt ? `${a.title} — ${snippet(a.excerpt, 140)}` : a.title })), site);
+  const items = await journalItems(site, 40);
+  meta.body = listBody("journal", "The 50mm Retina World Journal", "Articles on photography: craft, stories and ethics.", items, site, answerLinks(JOURNAL_ANSWERS));
+  meta.jsonLd = collectionJsonLd(meta, "Journal", items);
 }
 async function listCourses(meta: Metadata) {
   const site = SITE_URL();
-  const { data } = orThrow(await supabase.from("courses").select("slug, title, description")
-    .eq("status", "published").order("created_at", { ascending: false }).limit(40));
-  meta.body = listBody("courses", "Photography courses", `Learn photography with courses on ${SITE_NAME_FALLBACK}.`,
-    (data ?? []).map((c: any) => ({ url: `${site}/courses/${encodeURIComponent(c.slug)}`, title: c.description ? `${c.title} — ${snippet(plainText(c.description), 140)}` : c.title })), site);
+  const items = await courseItems(site, 40);
+  meta.body = listBody("courses", "Photography courses", `Learn photography with courses on ${SITE_NAME_FALLBACK}.`, items, site, answerLinks(COURSE_ANSWERS));
+  meta.jsonLd = collectionJsonLd(meta, "Courses", items);
+}
+
+/**
+ * On-page 7 Dec: the home page for robots that do not run JavaScript (every AI answer tool). Was its title and
+ * description only. Now: the positioning line, the Owner-approved "what is" and "Indian app" answers, what is on
+ * now (competitions, articles, courses), every question answered, and the two app stores. Plus WebSite markup so
+ * search engines read the site's own name.
+ */
+async function resolveHome(meta: Metadata) {
+  const site = SITE_URL();
+  const [comps, articles, courses] = await Promise.all([competitionItems(site, 8), journalItems(site, 6), courseItems(site, 6)]);
+  const what = answerBySlug("what-is-50mm-retina-world");
+  const indian = answerBySlug("is-50mm-retina-world-an-indian-app");
+  const sections: HomeSection[] = [
+    { heading: what?.question ?? "What is 50mm Retina World?", paras: what?.answer ?? [], links: what?.links },
+    { heading: indian?.question ?? "Is 50mm Retina World an Indian app?", paras: indian?.answer ?? [] },
+    { heading: "Photography competitions", items: comps, links: [["All competitions", "/competitions"], ["Winners", "/winners"]] },
+    { heading: "From the Journal", items: articles, links: [["The Journal", "/journal"]] },
+    { heading: "Photography courses", items: courses, links: [["All courses", "/courses"]] },
+    { heading: ANSWERS_TITLE, links: ANSWERS.map((a) => [a.question, `/help/${a.slug}`] as [string, string]) },
+    { heading: "Get the app", links: [["Google Play", PLAY_URL], ["App Store", APP_STORE_URL]] },
+  ];
+  meta.body = homeBody(SITE_NAME_FALLBACK, ORG_DESCRIPTION, sections, site);
+  meta.jsonLd = [...(meta.jsonLd ?? []), {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME_FALLBACK,
+    alternateName: "50mm Retina",
+    url: `${site}/`,
+    description: ORG_DESCRIPTION,
+    inLanguage: "en",
+    publisher: { "@type": "Organization", name: SITE_NAME_FALLBACK, url: `${site}/` },
+  }];
 }
 
 // --------- Main router ---------
@@ -768,7 +851,9 @@ async function resolve(path: string): Promise<Metadata> {
 
   // 2) Dynamic route resolvers
   try {
-    if (segments[0] === "competitions" && segments[1]) {
+    if (clean === "/") {
+      await resolveHome(meta); // on-page 7 Dec: a readable home for robots
+    } else if (segments[0] === "competitions" && segments[1]) {
       await resolveCompetition(segments[1], meta, global);
     } else if (segments[0] === "journal" && segments[1]) {
       await resolveJournal(segments[1], meta, global);

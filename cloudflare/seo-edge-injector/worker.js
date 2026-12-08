@@ -164,9 +164,12 @@ async function rewriteResponse(response, meta) {
     .on('head > meta[name="robots"]', new StripHandler())
     .on('head > link[rel="canonical"]', new StripHandler())
     .on('head > meta[property^="og:"]', new StripHandler())
-    .on('head > meta[name^="twitter:"]', new StripHandler())
-    // Then append new ones at the end of <head>
-    .on("head", new HeadRewriter(meta));
+    .on('head > meta[name^="twitter:"]', new StripHandler());
+  // On-page 7 Dec (same rule as functions/_middleware.ts): when our block brings JSON-LD, the page's own
+  // (a content-route function's Event/Course/Article) goes, so no page carries the same markup twice.
+  if (Array.isArray(meta.jsonLd) && meta.jsonLd.length) rewriter.on('head > script[type="application/ld+json"]', new StripHandler());
+  // Then append new ones at the end of <head>
+  rewriter.on("head", new HeadRewriter(meta));
 
   return rewriter.transform(response);
 }

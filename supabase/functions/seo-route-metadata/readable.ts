@@ -116,19 +116,44 @@ export function pageBody(kind: string, heading: string, paras: string[], links: 
 
 export interface ReadableItem { url: string; title: string; image?: string }
 
-/** A list page (profile, hashtag): heading, intro and links to its posts. */
-export function listBody(kind: string, heading: string, intro: string, items: ReadableItem[], site: string): string {
+function itemList(items: ReadableItem[]): string {
+  if (!items.length) return "";
+  let h = `<ul>`;
+  for (const it of items) {
+    h += `<li><a href="${esc(it.url)}">${esc(it.title)}</a>`;
+    if (it.image) h += ` <img src="${esc(it.image)}" alt="${esc(it.title)}" loading="lazy">`;
+    h += `</li>`;
+  }
+  return h + `</ul>`;
+}
+
+/**
+ * A list page (profile, hashtag, the competitions / journal / courses lists): heading, intro, links to its items,
+ * then `related` site links (on-page 7 Dec: each list page points to the answers about it).
+ */
+export function listBody(kind: string, heading: string, intro: string, items: ReadableItem[], site: string, related: Array<[string, string]> = []): string {
   let h = `<main data-seo-readable="${esc(kind)}"><h1>${esc(heading)}</h1>`;
   if (intro) h += `<p>${esc(intro)}</p>`;
-  if (items.length) {
-    h += `<ul>`;
-    for (const it of items) {
-      h += `<li><a href="${esc(it.url)}">${esc(it.title)}</a>`;
-      if (it.image) h += ` <img src="${esc(it.image)}" alt="${esc(it.title)}" loading="lazy">`;
-      h += `</li>`;
-    }
-    h += `</ul>`;
-  }
+  h += itemList(items);
+  if (related.length) h += `<p>${related.map(([label, to]) => `<a href="${esc(site + to)}">${esc(label)}</a>`).join(" · ")}</p>`;
   h += `<nav><a href="${esc(site)}/">50mm Retina World — photography community, competitions and courses</a></nav></main>`;
+  return h;
+}
+
+export interface HomeSection { heading: string; paras?: string[]; items?: ReadableItem[]; links?: Array<[string, string]> }
+
+/**
+ * On-page 7 Dec (Owner: "complete on-page full work so AI, SEO and GEO show the result"): the home page as a robot
+ * that does not run JavaScript reads it. Was 57 words (title + description). Every sentence comes from the
+ * Owner-approved answers (_shared/answers.ts); the lists are the public competitions, articles and courses.
+ */
+export function homeBody(heading: string, lead: string, sections: HomeSection[], site: string): string {
+  let h = `<main data-seo-readable="home"><h1>${esc(heading)}</h1><p>${esc(lead)}</p>`;
+  for (const s of sections) {
+    const body = (s.paras ?? []).filter((p) => p && p.trim()).map((p) => `<p>${esc(p.trim())}</p>`).join("") + itemList(s.items ?? []) +
+      ((s.links ?? []).length ? `<p>${s.links!.map(([label, to]) => `<a href="${esc(/^https?:/.test(to) ? to : site + to)}">${esc(label)}</a>`).join(" · ")}</p>` : "");
+    if (body) h += `<section><h2>${esc(s.heading)}</h2>${body}</section>`;
+  }
+  h += `<nav><ul>${SITE_SECTIONS.map(([label, to]) => `<li><a href="${esc(site + to)}">${esc(label)}</a></li>`).join("")}</ul></nav></main>`;
   return h;
 }

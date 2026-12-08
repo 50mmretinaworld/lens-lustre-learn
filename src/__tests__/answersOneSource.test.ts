@@ -75,6 +75,9 @@ describe("answers — one source", () => {
     expect(POSITIONING).toBe("India's curated photography social network and messaging app, for the world");
     const org = withOfficialProfiles({ "@type": "Organization" }, "https://www.50mmretina.com") as Record<string, unknown>;
     expect(org.slogan).toBe(POSITIONING);
+    // An Admin-saved schema with older wording still says the one line (on-page 7 Dec).
+    const old = withOfficialProfiles({ "@type": "Organization", description: "An Elite Photography Ecosystem" }, "https://www.50mmretina.com") as Record<string, unknown>;
+    expect(old.description).toBe(`50mm Retina World is ${POSITIONING}.`);
     expect(org.address).toMatchObject({ addressLocality: "Kolkata", addressCountry: "IN" });
     const all = ANSWERS.flatMap((a) => a.answer).join(" ");
     expect(all).toContain(POSITIONING);
@@ -111,5 +114,14 @@ describe("answers — one source", () => {
   it("/help is a reserved first segment, so no member handle can shadow it", () => {
     const seed = readFileSync(join(ROOT, "supabase/migrations/20260910_0006_f93_reserved_custom_urls.sql"), "utf8");
     expect(seed).toMatch(/\('help',/);
+  });
+
+  it("on-page 7 Dec: both AI fact sheets list every answer page with its exact question", () => {
+    for (const f of ["public/llms.txt", "public/llms-full.txt"]) {
+      const txt = readFileSync(join(ROOT, f), "utf8");
+      for (const a of ANSWERS) expect(txt, `${f} lacks ${a.slug}`).toContain(`[${a.question}](__SITE_ORIGIN__/help/${a.slug})`);
+      const listed = [...txt.matchAll(/__SITE_ORIGIN__\/help\/([a-z0-9-]+)\)/g)].map((m) => m[1]);
+      expect(listed.filter((s) => !ANSWERS.some((a) => a.slug === s)), `${f} links an answer that does not exist`).toEqual([]);
+    }
   });
 });

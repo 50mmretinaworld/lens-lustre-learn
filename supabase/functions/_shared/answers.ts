@@ -292,14 +292,16 @@ export const FOUNDER = { "@type": "Person", name: "Neil Basu" };
 /**
  * Every Organization block about us names the one site address, the official pages, the founder,
  * the positioning line and Kolkata, India (Owner 2026-12-07: be named for "Made-in-India apps").
- * Other schema types pass through unchanged. `site` = canonical origin, no trailing slash.
+ * Its description IS the positioning line (Owner 7 Dec: one sentence everywhere), whatever older text an
+ * Admin-saved schema still carries. Other schema types pass through unchanged. `site` = canonical origin.
  */
+export const ORG_DESCRIPTION = `50mm Retina World is ${POSITIONING}.`;
 export function withOfficialProfiles(schema: unknown, site: string): unknown {
   if (!schema || typeof schema !== "object" || Array.isArray(schema)) return schema;
   const s = schema as Record<string, unknown>;
   if (s["@type"] !== "Organization") return schema;
   const had = Array.isArray(s.sameAs) ? s.sameAs.filter((x): x is string => typeof x === "string") : [];
-  return { ...s, ...ORG_PLACE, url: `${site}/`, sameAs: [...new Set([...had, ...OFFICIAL_PROFILES])], founder: FOUNDER };
+  return { ...s, ...ORG_PLACE, url: `${site}/`, description: ORG_DESCRIPTION, sameAs: [...new Set([...had, ...OFFICIAL_PROFILES])], founder: FOUNDER };
 }
 
 /** schema.org FAQPage for one or more answers. `site` = canonical origin, no trailing slash. */
