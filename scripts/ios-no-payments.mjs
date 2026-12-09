@@ -61,6 +61,11 @@ export const useWallet = () => ({
   "src/hooks/wallet/useWalletSummary.ts": `
 export const useWalletSummary = () => ({ balance: 0, isLoading: false });
 `,
+  // 2.3.1 / 5.6.1: the server-switched "Share your experience" pre-prompt is not in the iPhone app
+  // (App.tsx no longer mounts it there; this keeps its lazy chunk out of the app file too).
+  "src/components/ReviewCardPrompt.tsx": `
+export default function NoReviewCard() { return null; }
+`,
 };
 
 /** Words that mean "money moves through this app". Shared with the dist check. */

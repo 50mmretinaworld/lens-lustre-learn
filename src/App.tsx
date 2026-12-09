@@ -414,7 +414,9 @@ const App = () => {
           {/* Website AND apps (item 20, 29 Nov): it was apps-only, so the website could never show it. */}
           <Suspense fallback={null}><HonourSharePrompt /></Suspense>
           {/* "Share your experience" (Owner 8 Dec 2026): apps only, Admin switch review_card; web only via ?review-card=preview. */}
-          {(isNativeCapacitorApp() || reviewCardPreview()) && <Suspense fallback={null}><ReviewCardPrompt /></Suspense>}
+          {/* Not in the iPhone app (iOS 1.9, App Store 2.3.1 / 5.6.1): a server-switched custom review pre-prompt is a
+              dormant feature to Apple. The iOS build folds isNativeIOSApp() to true, so the card leaves that app file. */}
+          {!isNativeIOSApp() && (isNativeCapacitorApp() || reviewCardPreview()) && <Suspense fallback={null}><ReviewCardPrompt /></Suspense>}
           <AdFullscreenProvider>
           <AppErrorBoundary>
           <Suspense fallback={allowSuspenseFallback ? <PageLoader /> : null}>

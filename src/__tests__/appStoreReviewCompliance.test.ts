@@ -50,9 +50,11 @@ describe("App Store review compliance", () => {
     expect(yml).toMatch(/VITE_APP_TARGET: ios\s*\n\s*run: npm run build/);
     expect(yml).toMatch(/rm -f dist\/_headers dist\/_redirects dist\/llms\.txt dist\/llms-full\.txt[^\n]*\n\s*node scripts\/ios-no-payments-check\.mjs dist/);
     expect(read("vite.config.ts")).toMatch(/plugins: \[\s*iosNoPaymentsPlugin\(\),/);
+    // 2.3.1 / 5.6.1: the server-switched "Share your experience" pre-prompt is not in the iPhone app.
+    expect(read("src/App.tsx")).toMatch(/\{!isNativeIOSApp\(\) && \(isNativeCapacitorApp\(\) \|\| reviewCardPreview\(\)\) && <Suspense/);
 
     const mod = await import("../../scripts/ios-no-payments.mjs");
-    for (const f of ["src/pages/Wallet.tsx", "src/pages/Referrals.tsx", "src/pages/AdminPanel.tsx", "src/hooks/wallet/useWallet.ts", "src/hooks/wallet/useWalletSummary.ts"]) {
+    for (const f of ["src/pages/Wallet.tsx", "src/pages/Referrals.tsx", "src/pages/AdminPanel.tsx", "src/hooks/wallet/useWallet.ts", "src/hooks/wallet/useWalletSummary.ts", "src/components/ReviewCardPrompt.tsx"]) {
       read(f); // the file it replaces still exists (a rename would silently ship the real one)
       expect(mod.STUB_MODULES[f], f).toBeTruthy();
       expect(mod.STUB_MODULES[f], f).not.toMatch(mod.PAYMENT_WORDS);
