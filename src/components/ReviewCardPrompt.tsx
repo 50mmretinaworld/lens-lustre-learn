@@ -71,7 +71,7 @@ export default function ReviewCardPrompt() {
           <DialogTitle>Share your experience</DialogTitle>
           <DialogDescription className="sr-only">A review on {store} helps other photographers find 50mm Retina World.</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter className="gap-2 sm:gap-0 sm:justify-center">
           <Button variant="outline" onClick={notNow}>Not now</Button>
           <Button onClick={writeReview}>Write a review</Button>
         </DialogFooter>
