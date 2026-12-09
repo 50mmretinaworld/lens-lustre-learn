@@ -820,7 +820,6 @@ async function resolveHome(meta: Metadata) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME_FALLBACK,
-    alternateName: "50mm Retina",
     url: `${site}/`,
     description: ORG_DESCRIPTION,
     inLanguage: "en",

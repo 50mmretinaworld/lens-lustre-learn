@@ -36,7 +36,7 @@ const SiteFooter = () => {
     <footer className="border-t border-border/40 bg-card/50 backdrop-blur-sm mt-auto" style={bodyFont}>
       <div className="container mx-auto px-4 py-2.5 pb-14 lg:pb-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
         <Link to="/" className="font-semibold text-foreground/80 hover:text-primary transition-colors text-[11px]">
-          50mm Retina
+          50mm Retina World
         </Link>
 
         <span className="text-border hidden sm:inline">|</span>

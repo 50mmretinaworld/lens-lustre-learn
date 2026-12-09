@@ -10,7 +10,7 @@ import { toast } from "@/hooks/core/use-toast";
 import { useProfileCore } from "@/hooks/profile/useProfileData";
 import { timedRpc } from "@/lib/logger";
 import OptimizedImage from "@/components/OptimizedImage";
-import { StoryTile, STORY_TILE_LABEL } from "@/components/stories/StoryTile";
+import { StoryTile, STORY_TILE_LABEL, STORY_TILE_LABEL_WRAP } from "@/components/stories/StoryTile";
 import { fetchProfileMap } from "@/lib/profileMapCache";
 import { useVideoPoster } from "@/hooks/video/useVideoPoster";
 import {
@@ -198,8 +198,8 @@ const FeedStoriesBar = () => {
             >
               <BarTile b={b} />
               <span className="flex items-center justify-center gap-0.5 max-w-[80px]">
-                <span className={STORY_TILE_LABEL} style={headingFont}>
-                  {b.is_official ? "50mm Retina" : displayName(b.full_name)}
+                <span className={b.is_official ? STORY_TILE_LABEL_WRAP : STORY_TILE_LABEL} style={headingFont}>
+                  {b.is_official ? "50mm Retina World" : displayName(b.full_name)}
                 </span>
                 <AutoBadge userId={b.user_id} only="verified" />
               </span>

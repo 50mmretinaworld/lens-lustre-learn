@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-title Send 50mm Retina code to GitHub
+title Send 50mm Retina World code to GitHub
 color 0B
 
 echo.

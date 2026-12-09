@@ -62,15 +62,16 @@ export default function ReviewCardPrompt() {
       {/* No button is focused on open: a ring on "Not now" read as the suggested answer (staging check 8 Dec). */}
       <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-xl" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader className="items-center text-center sm:text-center">
-          <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Star className="h-6 w-6" strokeWidth={1.5} />
+          {/* Owner 9 Dec: five filled yellow stars, no line of text under the title (kept for screen readers only). */}
+          <span className="mb-2 flex items-center justify-center gap-1.5" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Star key={i} className="h-8 w-8 fill-yellow-400 text-yellow-400" strokeWidth={1.5} />
+            ))}
           </span>
           <DialogTitle>Share your experience</DialogTitle>
-          <DialogDescription className="pt-1">
-            Tell other photographers what you think of 50mm Retina World. A review on {store} helps them find us.
-          </DialogDescription>
+          <DialogDescription className="sr-only">A review on {store} helps other photographers find 50mm Retina World.</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter className="gap-2 sm:gap-0 sm:justify-center">
           <Button variant="outline" onClick={notNow}>Not now</Button>
           <Button onClick={writeReview}>Write a review</Button>
         </DialogFooter>

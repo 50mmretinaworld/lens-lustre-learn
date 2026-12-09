@@ -437,7 +437,7 @@ const gu: Dict = {
   "wal.credited": "તમારા વૉલેટમાં રકમ જમા થઈ છે",
   "wal.dontClose": "કૃપા કરી આ પેજ બંધ ન કરો.",
   "wal.noCharge": "કોઈ ચાર્જ લેવાયો નથી.",
-  "wal.returnHome": "50mm Retina પર પાછા ફરો",
+  "wal.returnHome": "50mm Retina World પર પાછા ફરો",
   "wal.expiringSoon": "ટૂંક સમયમાં સમાપ્ત",
   "wal.giftCreditsExpiry": "સમાપ્તિ સાથે ગિફ્ટ ક્રેડિટ",
   "wal.next": "આગળ:",

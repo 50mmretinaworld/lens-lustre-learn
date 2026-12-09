@@ -17,6 +17,8 @@ export const RING_SEEN = "bg-muted-foreground/25";
 
 /** The name / title under a tile. */
 export const STORY_TILE_LABEL = "text-[10px]  text-muted-foreground truncate max-w-[80px]";
+/** Same label, allowed onto two lines (the official "50mm Retina World" tile: the full name never truncated). */
+export const STORY_TILE_LABEL_WRAP = "text-[10px] leading-tight text-muted-foreground text-center line-clamp-2 max-w-[80px]";
 
 interface StoryTileProps {
   /** unseen = blue→gold, seen = grey, none = no ring (an empty "+" tile) */
