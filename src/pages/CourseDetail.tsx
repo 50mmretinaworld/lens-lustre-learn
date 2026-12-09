@@ -51,7 +51,10 @@ const CourseDetail = () => {
     if (!user) { navigate("/login"); return; }
     if (!course) return;
 
-    if (!course.is_free && course.price && course.price > 0) {
+    // App Store 3.1.1 / 2.5.19: no paid enrolment in the iPhone app — and, in the iOS build
+    // (isNativeIOSApp() folded to true), no wallet-balance code in its app file either.
+    if (isNativeIOSApp() && isPaidCourse(course)) return;
+    if (!isNativeIOSApp() && !course.is_free && course.price && course.price > 0) {
       if (balance < course.price) {
         toast({ title: t("wal.insufficientBalance"), description: `${t("crs.insufficientDesc")} (${t("csub.required")}: ${formatUSDFixed(course.price)} · ${t("csub.available")}: ${formatUSDFixed(balance)})`, variant: "destructive" });
         return;

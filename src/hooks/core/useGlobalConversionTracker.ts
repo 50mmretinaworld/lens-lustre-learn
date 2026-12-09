@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { fireConversion } from "@/lib/adConversionContext";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 
 /**
  * Global conversion tracker — automatically fires ad conversions for:
@@ -19,6 +20,9 @@ export const useGlobalConversionTracker = () => {
 
   // ── 1. Payment success route detection ──
   useEffect(() => {
+    // App Store 2.5.19: the iPhone app takes no payment, so it has no payment-success step
+    // (the iOS build folds this to `if (true) return` and drops the rest — scripts/ios-no-payments.mjs).
+    if (isNativeIOSApp()) return;
     const params = new URLSearchParams(search);
     const isPaymentSuccess =
       PAYMENT_SUCCESS_PARAMS.some((key) => params.get(key) === "true" || params.get(key) === "success") ||
