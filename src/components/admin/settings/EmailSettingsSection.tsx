@@ -165,7 +165,7 @@ export default function EmailSettingsSection({ user, smtp, setSmtp }: Props) {
           </div>
           <div>
             <label className={labelClass}>From Name</label>
-            <input className={inputClass} placeholder="50mm Retina" value={smtp.from_name} onChange={(e) => setSmtp({ ...smtp, from_name: e.target.value })} />
+            <input className={inputClass} placeholder="50mm Retina World" value={smtp.from_name} onChange={(e) => setSmtp({ ...smtp, from_name: e.target.value })} />
           </div>
           {smtp.provider === "smtp" && (
             <>
