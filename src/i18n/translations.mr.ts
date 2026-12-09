@@ -437,7 +437,7 @@ const mr: Dict = {
   "wal.credited": "तुमच्या वॉलेटमध्ये रक्कम जमा झाली आहे",
   "wal.dontClose": "कृपया हे पेज बंद करू नका.",
   "wal.noCharge": "कोणतेही शुल्क आकारले नाही.",
-  "wal.returnHome": "50mm Retina वर परत या",
+  "wal.returnHome": "50mm Retina World वर परत या",
   "wal.expiringSoon": "लवकरच कालबाह्य",
   "wal.giftCreditsExpiry": "कालबाह्यता असलेली गिफ्ट क्रेडिट",
   "wal.next": "पुढील:",

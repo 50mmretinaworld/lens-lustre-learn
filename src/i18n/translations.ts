@@ -448,7 +448,7 @@ const en: Dict = {
   "wal.credited": "Your wallet has been credited",
   "wal.dontClose": "Please don't close this page.",
   "wal.noCharge": "No charge was made.",
-  "wal.returnHome": "Return to 50mm Retina",
+  "wal.returnHome": "Return to 50mm Retina World",
   "wal.expiringSoon": "expiring soon",
   "wal.giftCreditsExpiry": "gift credit(s) with expiry",
   "wal.next": "Next:",

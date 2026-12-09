@@ -254,7 +254,7 @@ Deno.serve(async (req) => {
       if (mErr) return json({ error: mErr.message }, 500);
       if (!mine?.length) {
         return json({ success: true, test: true, devices: 0, sent: 0,
-          note: "Your account has no phone registered. Open the 50mm Retina app on your phone, sign in, and allow notifications." });
+          note: "Your account has no phone registered. Open the 50mm Retina World app on your phone, sign in, and allow notifications." });
       }
       const fcm = await fcmReady();
       // the test shows {name} exactly as a member sees it — with the admin's own first name

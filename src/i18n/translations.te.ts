@@ -437,7 +437,7 @@ const te: Dict = {
   "wal.credited": "మీ వాలెట్‌లో మొత్తం జమ చేయబడింది",
   "wal.dontClose": "దయచేసి ఈ పేజీని మూసివేయవద్దు.",
   "wal.noCharge": "ఎటువంటి ఛార్జీ వసూలు కాలేదు.",
-  "wal.returnHome": "50mm Retinaకు తిరిగి వెళ్లండి",
+  "wal.returnHome": "50mm Retina Worldకు తిరిగి వెళ్లండి",
   "wal.expiringSoon": "త్వరలో గడువు ముగుస్తుంది",
   "wal.giftCreditsExpiry": "గడువుతో గిఫ్ట్ క్రెడిట్‌లు",
   "wal.next": "తదుపరి:",
