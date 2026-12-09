@@ -42,6 +42,44 @@ describe("App Store review compliance", () => {
     expect(read("src/App.tsx")).toMatch(/path="\/wallet" element=\{isNativeIOSApp\(\)/);
   });
 
+  /**
+   * iOS 1.8 (build 42) was rejected 9 Dec 2026 under 2.5.19 "hidden features: card payment
+   * collection outside of in-app purchase". Switching the wallet off was not enough — the code
+   * was still inside the app file. The iOS build now leaves it out and a CI step proves it.
+   */
+  it("2.5.19 — the iOS build leaves payment code out of the app file, and CI proves it", async () => {
+    const yml = read(".github/workflows/ios-build.yml");
+    expect(yml).toMatch(/VITE_APP_TARGET: ios\s*\n\s*run: npm run build/);
+    expect(yml).toMatch(/rm -f dist\/_headers dist\/_redirects dist\/llms\.txt dist\/llms-full\.txt[^\n]*\n\s*node scripts\/ios-no-payments-check\.mjs dist/);
+    expect(read("vite.config.ts")).toMatch(/plugins: \[\s*iosNoPaymentsPlugin\(\),/);
+    // 2.3.1 / 5.6.1: the server-switched "Share your experience" pre-prompt is not in the iPhone app.
+    expect(read("src/App.tsx")).toMatch(/\{!isNativeIOSApp\(\) && \(isNativeCapacitorApp\(\) \|\| reviewCardPreview\(\)\) && <Suspense/);
+
+    const mod = await import("../../scripts/ios-no-payments.mjs");
+    for (const f of ["src/pages/Wallet.tsx", "src/pages/Referrals.tsx", "src/pages/AdminPanel.tsx", "src/hooks/wallet/useWallet.ts", "src/hooks/wallet/useWalletSummary.ts", "src/components/ReviewCardPrompt.tsx"]) {
+      read(f); // the file it replaces still exists (a rename would silently ship the real one)
+      expect(mod.STUB_MODULES[f], f).toBeTruthy();
+      expect(mod.STUB_MODULES[f], f).not.toMatch(mod.PAYMENT_WORDS);
+    }
+    expect(mod.foldIosChecks("if (isNativeIOSApp()) a(); else b();")).toBe("if ((true)) a(); else b();");
+    expect(mod.isMoneyLine('  "wal.payViaUpi": "Pay via UPI",')).toBe(true);
+    expect(mod.isMoneyLine('  "aw.noWithdrawals": "No withdrawal requests.",')).toBe(true);
+    expect(mod.isMoneyLine('  "csub.walletBalance": "Wallet balance:",')).toBe(true);
+    expect(mod.isMoneyLine('  "nav.feed": "Feed",')).toBe(false);
+    expect(mod.stripMoneyLines('{\n  "a.b": "Feed",\n  "wal.x": "Deposit",\n}')).toBe('{\n  "a.b": "Feed",\n}');
+    // The Help page in the iPhone app: every planned edit still finds its sentence (else the build stops),
+    // and what is left talks about no money the app never shows.
+    const help = mod.iosHelpText(read("src/lib/answers/answers.ts"));
+    expect(help).not.toMatch(mod.PAYMENT_WORDS);
+    for (const slug of mod.IOS_HELP_DROP_SLUGS) expect(help).not.toContain(`slug: "${slug}"`);
+    expect(help).toContain('slug: "what-do-winners-receive"');
+    // Off for the website and Android: no VITE_APP_TARGET → no plugin.
+    const prev = process.env.VITE_APP_TARGET;
+    delete process.env.VITE_APP_TARGET;
+    expect(mod.iosNoPaymentsPlugin()).toBeNull();
+    if (prev !== undefined) process.env.VITE_APP_TARGET = prev;
+  });
+
   it("user_blocks migration is closed to anon and has a rollback and a probe", () => {
     const m = read("supabase/migrations/20261003_0001_user_blocks.sql");
     expect(m).toMatch(/ENABLE ROW LEVEL SECURITY/);

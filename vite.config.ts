@@ -9,6 +9,9 @@ import { laneDefine, laneHtmlTokens } from "./scripts/lane-config.mjs";
 import { buildCommitPlugin } from "./scripts/web-build-commit.mjs";
 // VID-1: the AAC WASM core for browsers without native AAC (Firefox) → plain ESM.
 import { aacCoreEsmPlugin } from "./scripts/web-aac-core-esm.mjs";
+// App Store 2.5.19 (iOS 1.8 rejected 9 Dec 2026): with VITE_APP_TARGET=ios the iPhone app file
+// carries no payment code at all. Returns null (no-op) for the website and Android builds.
+import { iosNoPaymentsPlugin } from "./scripts/ios-no-payments.mjs";
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -64,6 +67,7 @@ export default defineConfig(({ mode }) => ({
   worker: { format: "es" as const, plugins: () => [aacCoreEsmPlugin()] },
   optimizeDeps: { exclude: ["@mediabunny-aac-core"] },
   plugins: [
+    iosNoPaymentsPlugin(),
     aacCoreEsmPlugin(),
     laneHtmlPlugin(),
     buildCommitPlugin(),
