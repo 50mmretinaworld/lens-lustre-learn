@@ -1010,6 +1010,10 @@ jobs:
       # (setOngoing + setTimeoutAfter in PushRichNotifier, #1454), Meta box one text box (#1427), one Confirm/Reject
       # and Approve/Remove (central Button), push {name}, friends-only post push, style batch 2 profile + side panels
       # (#1448), welcome chat message, C1 reply nudge + C3 say hi (#1450). iOS stays on 1.8 (no iOS build).
+      # 2026-12-09: bumped 1.2.67 -> 1.2.68 (Owner: "build Only 1.2.68 android"). "Share your experience" review
+      # card with Google Play's in-app review box (@capawesome/capacitor-app-review 8.1.0, #1491; five yellow stars
+      # #1495; admin switch review_card, Off), push colour in the Android shade, style batches 3-7, name always
+      # "50mm Retina World" (#1495). Auto-run 48218250278 (vc1190) was still 1.2.67 = throwaway. iOS stays on 1.8.
       - name: Set app version (monotonic versionCode from run number)
         run: |
           VC=$(( 1000 + ${{ github.run_number }} ))
@@ -1023,8 +1027,8 @@ jobs:
             exit 1
           fi
           # Version history + the versionCode rules: the comment block ABOVE this step. Kept out of this script on purpose: GitHub refuses a run step over 21,000 characters (1.2.59 run 45679260559, 25 Nov).
-          sed -i 's/versionName "1.0"/versionName "1.2.67"/' android/app/build.gradle
-          echo "versionCode=${VC} versionName=1.2.67 (1.2.66 handed to the Owner 30 Nov)"
+          sed -i 's/versionName "1.0"/versionName "1.2.68"/' android/app/build.gradle
+          echo "versionCode=${VC} versionName=1.2.68 (1.2.67 handed to the Owner 5 Dec)"
           grep -E "versionCode|versionName" android/app/build.gradle
           cat android/variables.gradle
           # S11: prove both edits landed — exactly one versionCode, the derived
