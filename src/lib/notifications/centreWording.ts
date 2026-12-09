@@ -12,6 +12,8 @@
  *
  * Big moments (awards, features, a certificate) render as a highlighted card.
  */
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
+
 type Headline = { key: string; fallback: string };
 
 const HEADLINES: Record<string, string> = {
@@ -41,8 +43,9 @@ const HEADLINES: Record<string, string> = {
   ticket_reply: "Support replied",
   role_approved: "Role approved",
   role_rejected: "Role application update",
-  deposit_approved: "Deposit approved",
-  deposit_rejected: "Deposit not approved",
+  // App Store 2.5.19: the iPhone app has no wallet, so its app file carries no deposit wording
+  // (the iOS build folds isNativeIOSApp() to true and drops this branch — scripts/ios-no-payments.mjs).
+  ...(isNativeIOSApp() ? {} : { deposit_approved: "Deposit approved", deposit_rejected: "Deposit not approved" }),
   admin_verification_pending: "Verification pending",
   admin_verification_submitted: "Verification submitted",
   admin_announcement: "Announcement",   // 20261104_0220; the detail is the admin's title + message

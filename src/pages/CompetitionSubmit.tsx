@@ -305,7 +305,9 @@ const CompetitionSubmit = () => {
     }
 
     // Pre-flight UX guard (atomic RPC will re-validate server-side):
-    if (entryFee > 0 && balance < entryFee) {
+    // !isNativeIOSApp(): paid entries never reach here in the iPhone app (see the early return below);
+    // in the iOS build it folds to false, so no wallet code stays in that app file (App Store 2.5.19).
+    if (!isNativeIOSApp() && entryFee > 0 && balance < entryFee) {
       toast({ title: t("csub.insufficientBalance"), description: `${t("csub.required")}: ${formatUSDFixed(entryFee)} · ${t("csub.available")}: ${formatUSDFixed(Number(balance))}`, variant: "destructive" });
       return;
     }
@@ -657,7 +659,7 @@ const CompetitionSubmit = () => {
           </div>
 
           {/* Entry fee */}
-          {entryFee > 0 && (
+          {!isNativeIOSApp() && entryFee > 0 && (
             <div className="p-4 border border-border bg-muted/30 space-y-2">
               <p className="text-xs" style={HEAD}>{t("csub.entryFeeLabel")} <strong>{formatUSDFixed(entryFee)}</strong></p>
               <p className="text-xs text-muted-foreground" style={BODY}>
@@ -696,14 +698,14 @@ const CompetitionSubmit = () => {
                 submitting ||
                 photos.length === 0 ||
                 !ownershipDisclaimer ||
-                (entryFee > 0 && balance < entryFee) ||
+                (!isNativeIOSApp() && entryFee > 0 && balance < entryFee) ||
                 (!aiImagesAllowed && anyAiSelected)
               }
               className="inline-flex items-center gap-2 px-8 py-3.5 bg-primary text-primary-foreground text-xs hover:opacity-90 transition-opacity duration-500 disabled:opacity-50"
               style={HEAD}
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-              {entryFee > 0 ? `${t("csub.pay")} ${formatUSDFixed(entryFee)} ${t("csub.andSubmit")}` : t("csub.submitEntry")}
+              {!isNativeIOSApp() && entryFee > 0 ? `${t("csub.pay")} ${formatUSDFixed(entryFee)} ${t("csub.andSubmit")}` : t("csub.submitEntry")}
             </button>
           </div>
         </form>

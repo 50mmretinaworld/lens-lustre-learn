@@ -126,7 +126,17 @@ jobs:
           # iOS "Update available" prompt opens the App Store page, which needs the numeric Apple ID — read from
           # App Store Connect in the step above (repo variable IOS_APP_STORE_ID as fallback). Empty → prompt off on iOS.
           VITE_IOS_APP_STORE_ID: ${{ steps.apple.outputs.app_store_id }}
+          # App Store 2.5.19 (iOS 1.8 rejected 9 Dec 2026, "card payment collection outside of in-app
+          # purchase"): the iPhone app file carries NO payment code — see scripts/ios-no-payments.mjs.
+          VITE_APP_TARGET: ios
         run: npm run build
+
+      - name: iPhone app file has no payment code (App Store 2.5.19 / 3.1.1)
+        run: |
+          # Website-only files have no place in the app: the Cloudflare files (the CSP names the payment
+          # hosts) and the robots' files (llms*.txt describe the website's wallet, fees and prizes).
+          rm -f dist/_headers dist/_redirects dist/llms.txt dist/llms-full.txt dist/sitemap.xml dist/robots.txt
+          node scripts/ios-no-payments-check.mjs dist
 
       - name: Install Capacitor + iOS-safe native plugins (pinned)
         run: |
