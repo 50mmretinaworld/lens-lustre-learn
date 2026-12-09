@@ -4,7 +4,7 @@
  * settings still said "50mm Retina". This ratchet reads every text file the site, the
  * apps and the server functions are built from and fails on the short form.
  * A line break inside a comment ("50mm Retina\n * World") still counts as the full name.
- * supabase/migrations is history (applied SQL), so it is not scanned.
+ * Applied SQL migrations are history, so they are not scanned.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
