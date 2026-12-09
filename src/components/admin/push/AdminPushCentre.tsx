@@ -52,7 +52,7 @@ export default function AdminPushCentre() {
           <h2 className="flex items-center gap-2 text-lg font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
             <Bell className="h-5 w-5 text-primary" /> Push notifications
           </h2>
-          <p className="text-xs text-muted-foreground">Messages to members' phones through the 50mm Retina app. The website cannot receive them.</p>
+          <p className="text-xs text-muted-foreground">Messages to members' phones through the 50mm Retina World app. The website cannot receive them.</p>
         </div>
         {c && (
           <div className="flex flex-wrap gap-2 text-[11px]" data-testid="push-reach-summary">

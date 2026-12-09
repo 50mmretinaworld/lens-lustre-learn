@@ -437,7 +437,7 @@ const ta: Dict = {
   "wal.credited": "உங்கள் வாலட்டில் பணம் சேர்க்கப்பட்டது",
   "wal.dontClose": "தயவுசெய்து இந்தப் பக்கத்தை மூடாதீர்கள்.",
   "wal.noCharge": "எந்தக் கட்டணமும் வசூலிக்கப்படவில்லை.",
-  "wal.returnHome": "50mm Retina-க்குத் திரும்பு",
+  "wal.returnHome": "50mm Retina World-க்குத் திரும்பு",
   "wal.expiringSoon": "விரைவில் காலாவதியாகும்",
   "wal.giftCreditsExpiry": "காலாவதி கொண்ட பரிசு கிரெடிட்",
   "wal.next": "அடுத்து:",

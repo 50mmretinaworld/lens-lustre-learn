@@ -437,7 +437,7 @@ const bn: Dict = {
   "wal.credited": "আপনার ওয়ালেটে টাকা জমা হয়েছে",
   "wal.dontClose": "অনুগ্রহ করে এই পৃষ্ঠা বন্ধ করবেন না।",
   "wal.noCharge": "কোনো চার্জ নেওয়া হয়নি।",
-  "wal.returnHome": "50mm Retina-এ ফিরুন",
+  "wal.returnHome": "50mm Retina World-এ ফিরুন",
   "wal.expiringSoon": "শীঘ্রই মেয়াদ শেষ",
   "wal.giftCreditsExpiry": "মেয়াদসহ গিফট ক্রেডিট",
   "wal.next": "পরবর্তী:",

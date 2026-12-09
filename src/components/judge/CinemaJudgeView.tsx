@@ -1209,7 +1209,7 @@ const CinemaJudgeView = (props: CinemaJudgeViewProps) => {
                     after the redundant "Show All Photos" button was removed. */}
                 <div className="mt-auto border-t border-border/40 px-4 py-4">
                   <p className="text-[11px] text-muted-foreground/30 text-center">
-                    50mm Retina · Judge Panel
+                    50mm Retina World · Judge Panel
                   </p>
                 </div>
               </div>
