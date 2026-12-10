@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-10T21:17:31.093Z",
+  "at": "2026-12-10T22:47:36.867Z",
   "window": 12,
   "lanes": {
     "live": {
@@ -7,25 +7,25 @@
         "home": {
           "ok": true,
           "status": 200,
-          "ttfb": 387,
+          "ttfb": 410,
           "p95": 1820
         },
         "site_settings": {
           "ok": true,
           "status": 200,
-          "ttfb": 1020,
+          "ttfb": 1250,
           "p95": 3008
         },
         "feed_rest": {
           "ok": true,
           "status": 200,
-          "ttfb": 614,
+          "ttfb": 746,
           "p95": 976
         },
         "cdn_image": {
           "ok": true,
           "status": 200,
-          "ttfb": 459,
+          "ttfb": 404,
           "p95": 854
         }
       },
@@ -43,19 +43,19 @@
         "site_settings": {
           "ok": true,
           "status": 200,
-          "ttfb": 961,
+          "ttfb": 1093,
           "p95": 1441
         },
         "feed_rest": {
           "ok": true,
           "status": 200,
-          "ttfb": 983,
+          "ttfb": 891,
           "p95": 1002
         },
         "cdn_image": {
           "ok": true,
           "status": 200,
-          "ttfb": 367,
+          "ttfb": 427,
           "p95": 785
         }
       },
