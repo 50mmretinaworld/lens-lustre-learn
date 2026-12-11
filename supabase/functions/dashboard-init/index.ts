@@ -31,6 +31,64 @@ function setCache(key: string, data: Record<string, unknown>) {
   }
 }
 
+/* ── People You May Know: new names on every refresh (Owner 11 Dec 2026, SQL 20261211_7960) ── */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** At most this many "just shown" ids are read from the request (the SQL reads 60 too). */
+const SKIP_MAX = 60;
+
+interface SuggestionAsk {
+  /** One value per refresh, made by the app; empty = the daily mix of 7950. */
+  seed: string;
+  /** People shown on the member's last few refreshes: put at the end of the ranking. */
+  skip: string[];
+}
+
+function readSuggestionAsk(body: unknown): SuggestionAsk {
+  const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  const seed = typeof b.suggestion_seed === "string" ? b.suggestion_seed.slice(0, 64) : "";
+  const skip = Array.isArray(b.suggestion_skip)
+    ? (b.suggestion_skip as unknown[])
+      .filter((x): x is string => typeof x === "string" && UUID_RE.test(x))
+      .slice(0, SKIP_MAX)
+    : [];
+  return { seed, skip };
+}
+
+/**
+ * The ONE place dashboard-init asks the database for People You May Know.
+ * With a seed it uses the per-refresh form (7960); a lane without 7960 answers
+ * "function does not exist" and the daily form (7950) is asked instead. Returns
+ * null only when neither exists — the caller then uses its old in-function pick.
+ */
+// deno-lint-ignore no-explicit-any
+async function pickSuggestions(admin: any, viewer: string, ask: SuggestionAsk): Promise<any[] | null> {
+  // deno-lint-ignore no-explicit-any
+  const shape = (rows: any[]) => rows.map((p: any) => ({
+    id: p.id,
+    full_name: p.full_name,
+    avatar_url: p.avatar_url,
+    custom_url: p.custom_url,
+    mutual_count: p.mutual_count ?? 0,
+  }));
+  if (ask.seed) {
+    const { data, error } = await admin.rpc("get_people_suggestions", {
+      _viewer: viewer,
+      _limit: SUGGESTIONS_LIMIT,
+      _seed: ask.seed,
+      _skip: ask.skip,
+    });
+    if (!error && Array.isArray(data)) return shape(data);
+    if (error) console.warn("dashboard-init: per-refresh suggestions unavailable, using the daily list:", error.message);
+  }
+  const { data, error } = await admin.rpc("get_people_suggestions", {
+    _viewer: viewer,
+    _limit: SUGGESTIONS_LIMIT,
+  });
+  if (!error && Array.isArray(data)) return shape(data);
+  if (error) console.warn("dashboard-init: get_people_suggestions unavailable, using the old pick:", error.message);
+  return null;
+}
+
 Deno.serve(async (req) => {
   const headers = getSecureHeaders(req);
 
@@ -57,9 +115,22 @@ Deno.serve(async (req) => {
     // SECURITY (D-1): identity is derived ONLY from a verified JWT.
     // The previous body.user_id fallback allowed unauthenticated callers
     // to impersonate any UUID. Drain the body harmlessly to avoid leaks.
-    try { await req.json(); } catch { /* no body */ }
+    // The body is read ONLY for the People You May Know refresh ask (seed +
+    // ids just shown) — never for identity.
+    let body: unknown = {};
+    try { body = await req.json(); } catch { /* no body */ }
+    const suggestionAsk = readSuggestionAsk(body);
 
     const targetUserId = userId;
+
+    /* ── 1b. Pull-to-refresh: only People You May Know, nothing else ── */
+    if ((body as Record<string, unknown> | null)?.suggestions_only === true) {
+      const picked = targetUserId ? await pickSuggestions(admin, targetUserId, suggestionAsk) : [];
+      return new Response(JSON.stringify({ suggestions: picked ?? [], user_id: targetUserId }), {
+        status: 200,
+        headers: { ...headers, "Cache-Control": "no-store" },
+      });
+    }
 
     /* ── 2. Check cache ── */
     const [
@@ -105,6 +176,18 @@ Deno.serve(async (req) => {
     const cacheKey = `${targetUserId ?? "__anon__"}:${settingsVersion}:${competitionVersion}:${entryVersion}:${entryCountVersion}:${voteVersion}:${voteCountVersion}`;
     const cached = getCached(cacheKey);
     if (cached) {
+      // A refresh (it carries a seed) deals People You May Know again even when
+      // the rest of the payload comes from the 60 s cache.
+      if (targetUserId && suggestionAsk.seed) {
+        const picked = await pickSuggestions(admin, targetUserId, suggestionAsk);
+        if (picked) {
+          const sidebar = (cached.sidebar ?? {}) as Record<string, unknown>;
+          return new Response(JSON.stringify({ ...cached, sidebar: { ...sidebar, suggestions: picked } }), {
+            status: 200,
+            headers: { ...headers, "X-Cache": "HIT" },
+          });
+        }
+      }
       return new Response(JSON.stringify(cached), {
         status: 200,
         headers: { ...headers, "X-Cache": "HIT" },
@@ -458,27 +541,18 @@ Deno.serve(async (req) => {
     // Owner 11 Dec 2026 ("Fix both"): the list is picked in the database by
     // get_people_suggestions (SQL 20261211_7950) — all active members, ranked by
     // mutual friends, shared interests, city, activity and photos, mixed per
-    // member per day, minus anyone the member tapped ✕ on. The old in-function
-    // pick below stays ONLY as the fallback for a lane where 7950 is not applied
-    // yet (it looked at the same 50 profiles and barely changed day to day).
+    // member per day, minus anyone the member tapped ✕ on. Since 7960 (same day)
+    // the mix is per REFRESH (the app's seed) and the people just shown go last.
+    // The old in-function pick below stays ONLY as the fallback for a lane where
+    // 7950 is not applied yet (it looked at the same 50 profiles and barely
+    // changed day to day).
     let suggestions: any[] = [];
     let suggestionsFromDb = false;
     if (targetUserId) {
-      const { data: picked, error: pickErr } = await admin.rpc("get_people_suggestions", {
-        _viewer: targetUserId,
-        _limit: SUGGESTIONS_LIMIT,
-      });
-      if (!pickErr && Array.isArray(picked)) {
-        suggestions = picked.map((p: any) => ({
-          id: p.id,
-          full_name: p.full_name,
-          avatar_url: p.avatar_url,
-          custom_url: p.custom_url,
-          mutual_count: p.mutual_count ?? 0,
-        }));
+      const picked = await pickSuggestions(admin, targetUserId, suggestionAsk);
+      if (picked) {
+        suggestions = picked;
         suggestionsFromDb = true;
-      } else if (pickErr) {
-        console.warn("dashboard-init: get_people_suggestions unavailable, using the old pick:", pickErr.message);
       }
     }
     if (targetUserId && !suggestionsFromDb) {

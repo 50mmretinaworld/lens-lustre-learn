@@ -119,7 +119,9 @@ describe("the client asks again every time it mounts", () => {
     const feed = read("src/pages/Feed.tsx");
     expect(read("src/pages/Feed.tsx")).toMatch(/onRefresh=\{async \(\) => \{ await refetch\(\); \}\}/);
     const start = feed.indexOf("const refetch = useCallback(");
-    const end = feed.indexOf("}, [tracker, flushBuffer, refreshFeed]);");
+    // 11 Dec 2026: the same refresh also deals People You May Know again
+    // (refreshPeopleSuggestions), so the deps list grew past refreshFeed.
+    const end = feed.indexOf("}, [tracker, flushBuffer, refreshFeed");
     expect(start).toBeGreaterThan(-1);
     expect(end).toBeGreaterThan(start);
     const body = feed.slice(start, end);
