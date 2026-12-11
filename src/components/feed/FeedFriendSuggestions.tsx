@@ -8,6 +8,7 @@ import { useDashboardContext } from "@/hooks/core/DashboardContext";
 import { useSendFriendRequest } from "@/hooks/social/useFriendshipMutations";
 import { getAdminIds } from "@/lib/adminBrand";
 import { isNativeCapacitorApp } from "@/lib/native/authDeepLink";
+import { rememberDismissedSuggestion } from "@/lib/social/dismissSuggestion";
 import { useT } from "@/i18n/I18nContext";
 
 /**
@@ -273,7 +274,10 @@ const FeedFriendSuggestions = () => {
               {/* 44px target; the visible mark is the small dark circle on the photo. */}
               <button
                 type="button"
-                onClick={() => setDismissed((prev) => new Set(prev).add(s.id))}
+                onClick={() => {
+                  setDismissed((prev) => new Set(prev).add(s.id));
+                  rememberDismissedSuggestion(s.id);
+                }}
                 aria-label={t("feedSuggest.dismiss", "Not interested")}
                 className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center"
               >

@@ -8,6 +8,8 @@ interface CacheEntry {
 }
 const cache = new Map<string, CacheEntry>();
 const CACHE_TTL = 60_000;
+/** People You May Know: how many people one payload carries (the app's feed row holds 12). */
+const SUGGESTIONS_LIMIT = 12;
 
 function getCached(key: string): Record<string, unknown> | null {
   const entry = cache.get(key);
@@ -453,8 +455,33 @@ Deno.serve(async (req) => {
     }
 
     // ── People suggestions (only for authenticated users) ──
+    // Owner 11 Dec 2026 ("Fix both"): the list is picked in the database by
+    // get_people_suggestions (SQL 20261211_7950) — all active members, ranked by
+    // mutual friends, shared interests, city, activity and photos, mixed per
+    // member per day, minus anyone the member tapped ✕ on. The old in-function
+    // pick below stays ONLY as the fallback for a lane where 7950 is not applied
+    // yet (it looked at the same 50 profiles and barely changed day to day).
     let suggestions: any[] = [];
+    let suggestionsFromDb = false;
     if (targetUserId) {
+      const { data: picked, error: pickErr } = await admin.rpc("get_people_suggestions", {
+        _viewer: targetUserId,
+        _limit: SUGGESTIONS_LIMIT,
+      });
+      if (!pickErr && Array.isArray(picked)) {
+        suggestions = picked.map((p: any) => ({
+          id: p.id,
+          full_name: p.full_name,
+          avatar_url: p.avatar_url,
+          custom_url: p.custom_url,
+          mutual_count: p.mutual_count ?? 0,
+        }));
+        suggestionsFromDb = true;
+      } else if (pickErr) {
+        console.warn("dashboard-init: get_people_suggestions unavailable, using the old pick:", pickErr.message);
+      }
+    }
+    if (targetUserId && !suggestionsFromDb) {
       const [friendsRes2, followsRes2, roleUsersRes] = await Promise.all([
         admin.from("friendships").select("requester_id, addressee_id")
           .or(`requester_id.eq.${targetUserId},addressee_id.eq.${targetUserId}`),
@@ -632,7 +659,8 @@ Deno.serve(async (req) => {
         voting_thumbnails: votingThumbnails,
         milestones: milestones.slice(0, 3),
         birthdays: birthdays.slice(0, 3),
-        suggestions: suggestions.slice(0, 5),
+        // 12 fills the app's feed row; the web sidebar shows its own first 5.
+        suggestions: suggestions.slice(0, SUGGESTIONS_LIMIT),
       },
       user_id: targetUserId,
       cached: false,
