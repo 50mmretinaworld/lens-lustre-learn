@@ -1,10 +1,11 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import PremiumMemberCard from "@/components/premium/PremiumMemberCard";
 import { usePremiumFollow } from "@/components/premium/usePremiumFollow";
 import { usePremiumMembers } from "@/hooks/feed/usePremiumMembers";
+import { rotateDaily } from "@/lib/premium/premiumMember";
 
 /**
  * "MEET OUR PREMIUM MEMBERS" — the feed row (Owner-approved plan, Parts 3 + 7).
@@ -33,7 +34,8 @@ export default function FeedPremiumMembers() {
   const { isFollowing, follow, busyId, prompt, selfId } = usePremiumFollow(members);
   // The row invites you to meet OTHERS: your own card is never in it (Owner 27 Nov).
   // The /premium-members honour list still shows everyone.
-  const shown = members.filter((m) => m.user_id !== selfId);
+  // Turns by one place a day so every Premium Member gets a turn at the front (Owner 11 Dec 2026).
+  const shown = useMemo(() => rotateDaily(members.filter((m) => m.user_id !== selfId)), [members, selfId]);
 
   const railRef = useRef<HTMLDivElement | null>(null);
   const [canLeft, setCanLeft] = useState(false);

@@ -23,6 +23,20 @@ export function verifiedTickMessage(name: string, assignedAt: string | null | un
   return `${name} was honoured by the 50mm Retina World curators${when ? ` in ${when}` : ""}. This tick cannot be requested or bought.`;
 }
 
+/**
+ * The feed's "Meet our Premium Members" row turns by one place every day
+ * (Owner 11 Dec 2026: "Fix both"), so each Premium Member gets a day at the
+ * front instead of the newest honours always leading. Same order for everyone
+ * on the same day (UTC); the /premium-members page keeps honour-date order.
+ */
+export function rotateDaily<T>(list: readonly T[], now: Date = new Date()): T[] {
+  const n = list.length;
+  if (n < 2) return [...list];
+  const day = Math.floor(now.getTime() / 86_400_000);
+  const start = ((day % n) + n) % n;
+  return [...list.slice(start), ...list.slice(0, start)];
+}
+
 /** The card's photo: a set photo's 600 copy; an old photo's stored thumbnail, else the photo itself. */
 export function premiumPhotoSrc(m: { photo_url: string | null; thumb_url: string | null }): string | null {
   const p = m.photo_url;
