@@ -108,7 +108,8 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
     return () => { cancelled = true; };
   }, [rawSuggestions]);
 
-  const suggestions = rawSuggestions.filter((s: any) => !adminIds.has(s.id));
+  // The payload carries up to 12 (the app's feed row); the sidebar keeps its 5.
+  const suggestions = rawSuggestions.filter((s: any) => !adminIds.has(s.id)).slice(0, 5);
 
   /*
    * ITEM 5 — THE NAME AND THE AVATAR WERE NOT LINKS AT ALL.
