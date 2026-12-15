@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-15T09:56:28.407Z",
+  "at": "2026-12-15T11:38:09.276Z",
   "window": 12,
   "lanes": {
     "live": {
@@ -7,25 +7,25 @@
         "home": {
           "ok": true,
           "status": 200,
-          "ttfb": 1474,
+          "ttfb": 285,
           "p95": 1474
         },
         "site_settings": {
           "ok": true,
           "status": 200,
-          "ttfb": 852,
-          "p95": 2029
+          "ttfb": 1223,
+          "p95": 1651
         },
         "feed_rest": {
           "ok": true,
           "status": 200,
-          "ttfb": 435,
-          "p95": 777
+          "ttfb": 795,
+          "p95": 795
         },
         "cdn_image": {
           "ok": true,
           "status": 200,
-          "ttfb": 559,
+          "ttfb": 354,
           "p95": 769
         }
       },
@@ -37,25 +37,25 @@
         "home": {
           "ok": true,
           "status": 200,
-          "ttfb": 1737,
+          "ttfb": 1678,
           "p95": 1958
         },
         "site_settings": {
           "ok": true,
           "status": 200,
-          "ttfb": 896,
+          "ttfb": 958,
           "p95": 1388
         },
         "feed_rest": {
           "ok": true,
           "status": 200,
-          "ttfb": 669,
+          "ttfb": 801,
           "p95": 986
         },
         "cdn_image": {
           "ok": true,
           "status": 200,
-          "ttfb": 402,
+          "ttfb": 297,
           "p95": 574
         }
       },
@@ -63,7 +63,5 @@
       "feed_page_images": 8
     }
   },
-  "problems": [
-    "live site_settings p95 2029 ms > 2000 ms"
-  ]
+  "problems": []
 }
