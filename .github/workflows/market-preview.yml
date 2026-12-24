@@ -1,0 +1,137 @@
+name: Marketplace previews — watermark + hash new uploads (lane-guarded)
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Photo Marketplace step 2 (Owner 24 Dec 2026). Runs tools/market-preview/run.mjs:
+# takes queued marketplace uploads one by one (claim → private original →
+# sha256 + pHash + watermarked WebP ≤ 1200 px → /api/market/preview/done),
+# then sweeps abandoned / failed originals.
+#
+# TRIGGERS: every 10 minutes and on dispatch. A run first asks (as anon, yes/no)
+# mp_preview_pending; nothing to do → it stops there (no install, no sign-in).
+#
+# LANES: STAGING ONLY for now — the Owner: "full done in staging 1st not in live".
+# Production is refused until his word (then add it to the case below).
+# Scheduled runs come from main, so the CODE is checked out from the lane's own
+# branch (staging → refs/heads/staging): what runs against a lane is that lane's code.
+#
+# WHO IT RUNS AS: the converter account (MEDIA_WORKER_EMAIL / _PASSWORD, environment
+# secrets, as photo-blur.yml). Token masked, 0600, removed. No ${{ inside any run: block.
+# ═══════════════════════════════════════════════════════════════════════════
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "staging only for now (production waits for the Owner)"
+        required: true
+        type: choice
+        options: [staging]
+      max:
+        description: "at most this many photos in this run (1-100)"
+        required: true
+        type: string
+        default: "20"
+  schedule:
+    - cron: "*/10 * * * *"
+
+concurrency:
+  group: market-preview-${{ inputs.target || 'staging' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: marketplace previews on ${{ inputs.target || 'staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.target || 'staging' }}
+    env:
+      TARGET_LANE: ${{ inputs.target || 'staging' }}
+      BRANCH_REF: ${{ github.ref }}
+      EVENT: ${{ github.event_name }}
+      MAX: ${{ inputs.max || '20' }}
+    steps:
+      - name: The lane is fixed by the target; its code comes from its own branch
+        run: |
+          set -euo pipefail
+          case "$TARGET_LANE" in
+            staging) CODE_REF=staging; SITE=https://staging.50mmretina.com; SB=https://fpszggreishhuvdpkmdr.supabase.co
+                     ANON=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwc3pnZ3JlaXNoaHV2ZHBrbWRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxMDcyNDUsImV4cCI6MjEwNDY4MzI0NX0.h3t2eZ8hwXDev6JydjsDnA8CpXFlKve4CaUlXp_mwiQ ;;
+            *) echo "::error::Only staging for now (production waits for the Owner). Got '$TARGET_LANE'."; exit 1 ;;
+          esac
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$BRANCH_REF" != "refs/heads/$CODE_REF" ]; then
+            echo "::error::target='$TARGET_LANE' must be dispatched from 'refs/heads/$CODE_REF', not '$BRANCH_REF'. Refusing."
+            exit 1
+          fi
+          case "$MAX" in ''|*[!0-9]*) echo "::error::max must be a whole number"; exit 1 ;; esac
+          if [ "$MAX" -lt 1 ] || [ "$MAX" -gt 100 ]; then echo "::error::max must be 1..100"; exit 1; fi
+          { echo "CODE_REF=$CODE_REF"; echo "SITE=$SITE"; echo "SB_URL=$SB"; echo "SB_ANON=$ANON"; } >> "$GITHUB_ENV"
+          echo "Lane OK: $TARGET_LANE ($SITE), code from $CODE_REF, max $MAX."
+
+      - name: Anything to do?
+        run: |
+          set -euo pipefail
+          CODE=$(curl -sS -o "$RUNNER_TEMP/pending.txt" -w '%{http_code}' -X POST "$SB_URL/rest/v1/rpc/mp_preview_pending" \
+                   -H "apikey: $SB_ANON" -H "authorization: Bearer $SB_ANON" -H 'content-type: application/json' -d '{}')
+          ANSWER=$(tr -d '[:space:]' < "$RUNNER_TEMP/pending.txt")
+          if [ "$CODE" = "200" ] && [ "$ANSWER" = "true" ]; then echo "Marketplace uploads waiting: yes."; exit 0; fi
+          if [ "$CODE" = "200" ] && [ "$ANSWER" = "false" ]; then echo "Nothing waiting."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+          if [ "$CODE" = "404" ] && grep -q PGRST202 "$RUNNER_TEMP/pending.txt"; then
+            echo "20261224_8010 is not applied on this lane yet — nothing to do."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+          fi
+          echo "::error::mp_preview_pending answered HTTP $CODE"; exit 1
+
+      - name: Refuse to start without the worker account
+        if: env.SKIP != '1'
+        env:
+          WORKER_EMAIL: ${{ secrets.MEDIA_WORKER_EMAIL }}
+          WORKER_PASSWORD: ${{ secrets.MEDIA_WORKER_PASSWORD }}
+        run: |
+          if [ -z "$WORKER_EMAIL" ] || [ -z "$WORKER_PASSWORD" ]; then
+            echo "::error::MEDIA_WORKER_EMAIL / MEDIA_WORKER_PASSWORD are not set on the '$TARGET_LANE' environment."
+            exit 1
+          fi
+          echo "Worker account secrets present. Their values are never printed."
+
+      - uses: actions/checkout@v4
+        if: env.SKIP != '1'
+        with:
+          ref: ${{ env.CODE_REF }}
+
+      - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
+        with:
+          node-version: 22
+          cache: npm
+
+      # Before any secret is in a step's env: npm install scripts never see them.
+      - name: Install (npm ci)
+        if: env.SKIP != '1'
+        run: npm ci --no-audit --no-fund
+
+      - name: Sign in as the worker account (token masked, 0600 file)
+        if: env.SKIP != '1'
+        env:
+          WORKER_EMAIL: ${{ secrets.MEDIA_WORKER_EMAIL }}
+          WORKER_PASSWORD: ${{ secrets.MEDIA_WORKER_PASSWORD }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          node tools/media-derivatives/worker-session.mjs --out "$RUNNER_TEMP/worker.jwt"
+          [ -s "$RUNNER_TEMP/worker.jwt" ] || { echo "::error::the sign-in tool wrote no token"; exit 1; }
+          echo "MEDIA_WORKER_JWT_FILE=$RUNNER_TEMP/worker.jwt" >> "$GITHUB_ENV"
+
+      - name: Self-test the image work (no network)
+        if: env.SKIP != '1'
+        run: node tools/market-preview/selftest.mjs
+
+      - name: Make previews, then sweep
+        if: env.SKIP != '1'
+        run: node tools/market-preview/run.mjs --site "$SITE" --max "$MAX"
+
+      - name: Forget the token
+        if: always()
+        run: rm -f "$RUNNER_TEMP/worker.jwt"

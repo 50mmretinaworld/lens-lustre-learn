@@ -57,6 +57,42 @@ export function sampleMarketAudit() {
   ];
 }
 
+// ── step 2 · photos (20261224_8010) ─────────────────────────────────────────────────────────────────────────────
+const photo = (n: number, o: Record<string, unknown>) => ({
+  id: `00000000-0000-4000-8000-0000000000c${n}`, description: "", tags: [], price_std: 499, price_ext: 1999,
+  model_release: false, property_release: false, preview_key: `market/preview/00000000-0000-4000-8000-0000000000c${n}.webp`,
+  preview_w: 1200, preview_h: 900, width: 6000, height: 4500, fail_code: null, review_note: null, created_at: at(1),
+  ready_at: at(1, 11), reviewed_at: null, seller_id: SELLERS[2].user_id, seller_name: "Meera Iyer", seller_handle: "meera.iyer",
+  original_bytes: 18_400_000, dup_of: null, ...o,
+});
+
+const PHOTOS = [
+  photo(1, { status: "live", title: "Brihadeeswarar temple at first light", tags: ["thanjavur", "temple", "architecture"],
+    description: "The vimana lit by the first sun, shot from the east courtyard.", price_std: 999, price_ext: 4999, reviewed_at: at(0, 9), created_at: at(3) }),
+  photo(2, { status: "review", title: "Kapaleeshwarar gopuram, Mylapore", tags: ["chennai", "gopuram"], property_release: true }),
+  photo(3, { status: "processing", title: "Meenakshi temple corridor", preview_key: null, preview_w: null, preview_h: null, width: null, height: null, ready_at: null, created_at: at(0, 9) }),
+  photo(4, { status: "rejected", title: "Shore temple at dusk", review_note: "The horizon is tilted. Please straighten it and upload again.", reviewed_at: at(0, 8) }),
+  photo(5, { status: "failed", title: "Chettinad doorway", fail_code: "too_small", width: 1600, height: 1200, preview_key: null }),
+];
+
+/** mp_my_photos — the approved sample seller's photos (?seller=approved). */
+export function sampleMyPhotos() {
+  return new URLSearchParams(location.search).get("seller") === "approved" ? PHOTOS : [];
+}
+
+const OTHER = [
+  photo(6, { status: "review", title: "Howrah bridge in the monsoon", seller_id: SELLERS[0].user_id, seller_name: "Ananya Mukherjee",
+    seller_handle: "ananya.frames", tags: ["kolkata", "monsoon"], price_std: 299, price_ext: 1499, original_bytes: 9_800_000, width: 5472, height: 3648, preview_h: 800 }),
+  photo(7, { status: "review", title: "Temple at first light", seller_id: SELLERS[1].user_id, seller_name: "Rohit Nair", seller_handle: "rohit.wild",
+    dup_of: "00000000-0000-4000-8000-0000000000c1", created_at: at(0, 7), ready_at: at(0, 7) }),
+];
+
+/** admin_mp_photos(_status) */
+export function sampleAdminPhotos(b: Record<string, unknown>) {
+  const s = typeof b._status === "string" ? b._status : null;
+  return [...OTHER, ...PHOTOS].filter((r) => !s || r.status === s);
+}
+
 /** The switch card's state for `marketplace` (Selected members: the Owner and one tester). */
 export function sampleMarketplaceFeatureState() {
   return {
