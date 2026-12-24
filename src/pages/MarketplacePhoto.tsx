@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Check, Download, ImageOff, Loader2, ShieldCheck } from "lucide-react";
+import { Check, Download, ImageOff, Loader2, ShieldCheck, Tag, X } from "lucide-react";
 import OptimizedImage from "@/components/OptimizedImage";
 import MemberName from "@/components/MemberName";
 import PageSEO from "@/components/PageSEO";
@@ -16,12 +16,14 @@ import PresenceAvatar from "@/components/PresenceAvatar";
 import NotFound from "@/pages/NotFound";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cleanCode, COUPON_RE, quoteCoupon, type Quote } from "@/lib/marketplace/coupons";
 import { Chip, chipCls, PageHeader, Panel } from "@/components/ui/page-kit";
 import { ShopClosed, ShopGrid, ShopLoading } from "@/components/marketplace/ShopParts";
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { buyLicence, downloadLicence, PURCHASES_PATH } from "@/lib/marketplace/orders";
-import { CURRENCY_WORDS, currenciesOf, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
+import { CURRENCY_WORDS, currenciesOf, formatMinor, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
 import {
   defaultCurrency, fileSize, LICENCE_POINTS, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos,
@@ -42,6 +44,10 @@ export default function MarketplacePhoto() {
   const [cur, setCur] = useState<Currency | null>(null);
   const [buy, setBuy] = useState<Buy>({ s: "idle" });
   const [dl, setDl] = useState(false);
+  const [code, setCode] = useState("");
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [quoting, setQuoting] = useState(false);
+  const [codeErr, setCodeErr] = useState<string | null>(null);
   const { user } = useAuth();
   const [more, setMore] = useState<ShopPhoto[]>([]);
 
@@ -51,6 +57,9 @@ export default function MarketplacePhoto() {
     setPick("standard");
     setCur(null);
     setBuy({ s: "idle" });
+    setQuote(null);
+    setCode("");
+    setCodeErr(null);
     shopPhoto(id)
       .then((p) => { if (live) setLoad(p ? { state: "ready", p } : { state: "missing" }); })
       .catch((e) => { if (live) setLoad(e instanceof ShopClosedError ? { state: "closed" } : { state: "error", message: marketErrorText(e) }); });
@@ -81,6 +90,14 @@ export default function MarketplacePhoto() {
   const curs = currenciesOf(p);
   const c: Currency = cur && curs.includes(cur) ? cur : defaultCurrency(curs);
   const price = licencePrice(p, c, pick) ?? 0;
+  // a coupon price belongs to one licence + currency; any change asks again
+  const q = quote && quote.shown_minor === (c === "inr" ? price * 100 : price) ? quote : null;
+  const applyCode = () => {
+    const k = cleanCode(code);
+    if (!COUPON_RE.test(k)) { setCodeErr("A coupon code is 4 to 20 letters or numbers."); return; }
+    setQuoting(true); setCodeErr(null);
+    quoteCoupon(p.id, pick, c, k).then(setQuote, (e) => { setQuote(null); setCodeErr(marketErrorText(e)); }).finally(() => setQuoting(false));
+  };
   const priceWords = curs.map((x) => `Standard licence ${formatPrice(licencePrice(p, x, "standard")!, x)}, Extended ${formatPrice(licencePrice(p, x, "extended")!, x)}`).join("; ");
   const mp = megapixels(p.width, p.height);
   const ratio = p.preview_w && p.preview_h ? `${p.preview_w} / ${p.preview_h}` : "4 / 3";
@@ -122,14 +139,14 @@ export default function MarketplacePhoto() {
               <h2 className="font-semibold">Choose a licence</h2>
               {curs.length > 1 && (
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Pay in">
-                  {curs.map((x) => <Chip key={x} on={c === x} onClick={() => setCur(x)}>{CURRENCY_WORDS[x]}</Chip>)}
+                  {curs.map((x) => <Chip key={x} on={c === x} onClick={() => { setCur(x); setQuote(null); }}>{CURRENCY_WORDS[x]}</Chip>)}
                 </div>
               )}
               <div role="radiogroup" aria-label="Licence" className="space-y-2">
                 {(["standard", "extended"] as const).map((l) => {
                   const on = pick === l;
                   return (
-                    <button key={l} type="button" role="radio" aria-checked={on} onClick={() => setPick(l)}
+                    <button key={l} type="button" role="radio" aria-checked={on} onClick={() => { setPick(l); setQuote(null); }}
                       className={cn("w-full rounded-lg border p-3 text-left transition-colors", on ? "border-primary bg-primary/5" : "border-border hover:border-foreground/40")}>
                       <span className="flex items-baseline justify-between gap-2">
                         <span className="font-medium">{l === "standard" ? "Standard licence" : "Extended licence"}</span>
@@ -159,15 +176,30 @@ export default function MarketplacePhoto() {
                 </div>
               ) : (
                 <>
+                  {q ? (
+                    <div className="flex items-center justify-between gap-2 rounded-md border border-primary/40 bg-primary/5 px-3 py-2 text-sm">
+                      <span className="flex items-center gap-2"><Tag className="h-4 w-4 text-primary" aria-hidden />Coupon <strong className="font-mono">{q.code}</strong>: {q.pct}% off</span>
+                      <Button variant="ghost" size="sm" aria-label="Remove coupon" onClick={() => { setQuote(null); setCode(""); }}><X /></Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); applyCode(); }}>
+                        <Input value={code} onChange={(e) => { setCode(cleanCode(e.target.value)); setCodeErr(null); }} placeholder="Coupon code"
+                          aria-label="Coupon code" maxLength={20} className="font-mono" autoComplete="off" />
+                        <Button type="submit" variant="outline" disabled={quoting || !code}>{quoting && <Loader2 className="animate-spin" />} Apply</Button>
+                      </form>
+                      {codeErr && <p className="text-xs text-destructive" role="alert">{codeErr}</p>}
+                    </div>
+                  )}
                   <Button className="w-full" disabled={buy.s === "starting" || buy.s === "confirming"} onClick={() => {
                     setBuy({ s: "starting" });
-                    buyLicence(p.id, pick, c, { email: user.email ?? undefined }, () => setBuy({ s: "confirming" }))
+                    buyLicence(p.id, pick, c, { email: user.email ?? undefined }, () => setBuy({ s: "confirming" }), q?.code)
                       .then((r) => setBuy(r.kind === "paid" ? { s: "done", orderId: r.orderId, licenceNo: r.licenceNo }
                         : r.kind === "waiting" ? { s: "waiting" } : { s: "idle" }))
                       .catch((e) => setBuy({ s: "error", message: marketErrorText(e) }));
                   }}>
                     {(buy.s === "starting" || buy.s === "confirming") && <Loader2 className="animate-spin" />}
-                    {buy.s === "confirming" ? "Confirming your payment…" : `Buy for ${formatPrice(price, c)}`}
+                    {buy.s === "confirming" ? "Confirming your payment…" : `Buy for ${q ? formatMinor(q.due_minor, c) : formatPrice(price, c)}`}
                   </Button>
                   {buy.s === "waiting" && <Alert><AlertDescription>Your payment is still being confirmed. It will appear in <Link to={PURCHASES_PATH} className="text-primary underline">My purchases</Link> within a few minutes. You are never charged twice.</AlertDescription></Alert>}
                   {buy.s === "error" && <Alert variant="destructive"><AlertDescription>{buy.message}</AlertDescription></Alert>}

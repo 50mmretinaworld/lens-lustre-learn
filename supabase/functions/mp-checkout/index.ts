@@ -32,10 +32,12 @@ Deno.serve(async (req) => {
     const photo = String(body.photo_id ?? "");
     const licence = String(body.licence ?? "");
     const currency = String(body.currency ?? "");
+    // step 5 (SQL 8050): an optional coupon code — the database checks it (accepted by this photographer, dates, caps)
+    const coupon = typeof body.coupon === "string" && /^[A-Za-z0-9]{1,20}$/.test(body.coupon) ? body.coupon.toUpperCase() : null;
     if (!UUID.test(photo)) return reply(400, { error: "MP-ORDER-008: this photo is not for sale" });
 
     // 1 · the database decides the price, as the buyer
-    const { data: rows, error: placeErr } = await user.rpc("mp_order_place", { _photo: photo, _licence: licence, _currency: currency });
+    const { data: rows, error: placeErr } = await user.rpc("mp_order_place", { _photo: photo, _licence: licence, _currency: currency, _coupon: coupon });
     if (placeErr) return reply(400, { error: placeErr.message });
     const o = (rows as Array<{ order_id: string; amount_minor: number; currency: string; gateway_order_id: string | null; title: string }> | null)?.[0];
     if (!o?.order_id) return reply(500, { error: "MP-ORDER-009: the order was not made" });

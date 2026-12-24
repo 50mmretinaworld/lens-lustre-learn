@@ -138,9 +138,9 @@ export async function confirmOrder(orderId: string, tries = 6): Promise<BuyResul
 
 /** The whole purchase. `onPaying` fires once Razorpay says the buyer paid (the server is then checking it). */
 export async function buyLicence(photoId: string, licence: Licence, currency: Currency, buyer: { name?: string; email?: string },
-                                 onPaying?: () => void): Promise<BuyResult> {
+                                 onPaying?: () => void, coupon?: string | null): Promise<BuyResult> {
   const c = await invoke<{ order_id: string; key_id: string; razorpay_order_id: string; amount: number; currency: string; title: string }>(
-    "mp-checkout", { photo_id: photoId, licence, currency });
+    "mp-checkout", { photo_id: photoId, licence, currency, ...(coupon ? { coupon } : {}) });
   const paid = await openRazorpay({
     key: c.key_id,
     amount: c.amount,
