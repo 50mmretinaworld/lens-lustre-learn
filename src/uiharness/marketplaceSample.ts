@@ -11,8 +11,9 @@ export function marketplaceSampleOn(): boolean {
 const at = (daysAgo: number, h = 10) => new Date(Date.UTC(2026, 11, 24 - daysAgo, h, 15)).toISOString();
 
 export const sampleMarketSettings = {
-  id: true, commission_pct: 10, store_fee_pct: 15, coupon_max_pct: 50, hold_days: 7, max_original_mb: 40,
+  id: true, commission_pct: 10, commission_pct_usd: 30, store_fee_pct: 15, coupon_max_pct: 50, hold_days: 7, max_original_mb: 40,
   max_photos_per_seller: 50, price_steps: [99, 149, 199, 249, 299, 399, 499, 699, 999, 1499, 1999, 2999, 4999],
+  price_steps_usd: [100, 200, 300, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 20000, 30000, 50000, 60000, 100000],
   agreement_version: "2026-12-v1", updated_at: at(0, 9), updated_by: null,
 };
 
@@ -94,16 +95,18 @@ export function sampleAdminPhotos(b: Record<string, unknown>) {
 }
 
 // ── step 3 · shop (20261224_8020) ───────────────────────────────────────────────────────────────────────────────
-const shopRow = (n: number, title: string, who: 0 | 1 | 2, tags: string[], std: number, ext: number, w = 1200, h = 800) => ({
+// ₹ in whole rupees, $ in cents (SQL 8030); a photo may be sold in one currency only.
+const shopRow = (n: number, title: string, who: 0 | 1 | 2, tags: string[], std: number | null, ext: number | null, w = 1200, h = 800,
+                 stdUsd: number | null = null, extUsd: number | null = null) => ({
   id: `00000000-0000-4000-8000-0000000000d${n}`, seller_id: SELLERS[who].user_id,
   seller_name: ["Ananya Mukherjee", "Rohit Nair", "Meera Iyer"][who], seller_handle: ["ananya.frames", "rohit.wild", "meera.iyer"][who],
-  seller_avatar: null, title, tags, price_std: std, price_ext: ext,
+  seller_avatar: null, title, tags, price_std: std, price_ext: ext, price_std_usd: stdUsd, price_ext_usd: extUsd,
   preview_key: `market/preview/00000000-0000-4000-8000-0000000000d${n}.webp`, preview_w: w, preview_h: h, listed_at: at(n),
 });
 const SHOP = [
-  shopRow(1, "Brihadeeswarar temple at first light", 2, ["thanjavur", "temple", "architecture"], 999, 4999),
+  shopRow(1, "Brihadeeswarar temple at first light", 2, ["thanjavur", "temple", "architecture"], 999, 4999, 1200, 800, 2000, 7500),
   shopRow(2, "Howrah bridge in the monsoon rain, from the Mallick Ghat flower market", 0, ["kolkata", "monsoon", "bridge"], 299, 1499),
-  shopRow(3, "Tiger crossing the track, Tadoba", 1, ["wildlife", "tiger"], 1999, 9999, 1200, 900),
+  shopRow(3, "Tiger crossing the track, Tadoba", 1, ["wildlife", "tiger"], null, null, 1200, 900, 5000, 60000),
   shopRow(4, "Chai stall, Darjeeling morning", 0, ["darjeeling", "street"], 199, 999),
   shopRow(5, "Kingfisher on a bamboo stem", 1, ["wildlife", "birds"], 499, 2999, 900, 1200),
   shopRow(6, "Kumartuli idol makers", 0, ["kolkata", "street", "festival"], 399, 1999),
@@ -116,8 +119,9 @@ export function sampleShopPhotos(b: Record<string, unknown>) {
   const tag = typeof b._tag === "string" ? b._tag : null;
   let rows = SHOP.filter((r) => (!b._seller || r.seller_id === b._seller) && (!tag || r.tags.includes(tag))
     && (!q || `${r.title} ${r.tags.join(" ")} ${r.seller_name}`.toLowerCase().includes(q)));
-  if (b._sort === "price_low") rows = [...rows].sort((a, c) => a.price_std - c.price_std);
-  if (b._sort === "price_high") rows = [...rows].sort((a, c) => c.price_std - a.price_std);
+  const worth = (r: (typeof SHOP)[number]) => r.price_std ?? ((r.price_std_usd ?? 0) * 85) / 100;
+  if (b._sort === "price_low") rows = [...rows].sort((a, c) => worth(a) - worth(c));
+  if (b._sort === "price_high") rows = [...rows].sort((a, c) => worth(c) - worth(a));
   const off = Number(b._offset ?? 0);
   return rows.slice(off, off + Number(b._limit ?? 24)).map((r) => ({ ...r, total: rows.length }));
 }

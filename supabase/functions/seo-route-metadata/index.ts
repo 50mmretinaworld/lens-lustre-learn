@@ -782,7 +782,18 @@ const JOURNAL_ANSWERS = ["what-is-50mm-retina-world", "who-owns-the-photos"];
  * "noindex", never a 404 — the pages exist for selected members. Only the WATERMARKED preview is ever named.
  */
 const mpPreview = shopPreviewUrl;
-const mpRupees = (n: unknown) => `₹${Number(n).toLocaleString("en-IN")}`;
+// Two currencies (SQL 8030): ₹ in whole rupees, $ in cents — separate prices, either may be missing.
+const mpMoney = (v: unknown, usd: boolean): string | null => {
+  if (v == null) return null;
+  const n = Number(v);
+  if (!usd) return `₹${n.toLocaleString("en-IN")}`;
+  return `$${(n / 100).toLocaleString("en-US", { minimumFractionDigits: n % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+};
+const mpFrom = (p: any) => [mpMoney(p.price_std, false), mpMoney(p.price_std_usd, true)].filter(Boolean).join(" · ");
+const mpPriceText = (p: any) => [[p.price_std, p.price_ext, false], [p.price_std_usd, p.price_ext_usd, true]]
+  .filter(([s, e]) => s != null && e != null)
+  .map(([s, e, usd]) => `Standard licence ${mpMoney(s, usd as boolean)} · Extended licence ${mpMoney(e, usd as boolean)}.`)
+  .join(" ");
 
 async function resolveMarketplace(segments: string[], meta: Metadata, global: any) {
   const site = SITE_URL();
@@ -794,7 +805,7 @@ async function resolveMarketplace(segments: string[], meta: Metadata, global: an
     try { return await shopRead(fn, args); } catch (e) { if (e instanceof ShopReadError && e.closed) return null; throw e; }
   };
   const shopItems = (rows: any[]): ReadableItem[] => rows.map((p) => ({
-    url: `${site}/marketplace/photo/${p.id}`, title: `${p.title} — from ${mpRupees(p.price_std)}`, image: mpPreview(p.preview_key) || undefined,
+    url: `${site}/marketplace/photo/${p.id}`, title: `${p.title} — from ${mpFrom(p)}`, image: mpPreview(p.preview_key) || undefined,
   }));
 
   if (segments.length === 1) {
@@ -817,7 +828,7 @@ async function resolveMarketplace(segments: string[], meta: Metadata, global: an
     if (!p) return missing(meta, "marketplace-photo");
     const img = mpPreview(p.preview_key);
     const by = p.seller_name || `a ${SITE_NAME_FALLBACK} photographer`;
-    const prices = `Standard licence ${mpRupees(p.price_std)} · Extended licence ${mpRupees(p.price_ext)}.`;
+    const prices = mpPriceText(p);
     const size = p.width && p.height ? `${p.width} × ${p.height} pixels, ${p.file_type}.` : "";
     meta.title = applyTitleTemplate(`${p.title} — photo licence`, global);
     meta.description = clampDesc(`${p.title} by ${by}. ${prices} ${plainText(p.description, 200)}`);

@@ -169,7 +169,7 @@ export default function MarketplaceSell() {
             <Panel className="space-y-2 p-4" as="section">
               <h2 className="font-semibold">How the money works</h2>
               <p className="text-sm text-muted-foreground">
-                For each sale, the payment fee is taken first. 50mm Retina World keeps <strong className="text-foreground">{load.settings.commission_pct}%</strong> of the price shown to the buyer, and you get the rest in your 50mm Wallet.
+                You can sell in ₹, in $, or both, with a separate price for each. For each sale, the payment fee is taken first. 50mm Retina World keeps <strong className="text-foreground">{load.settings.commission_pct}%</strong> of the price shown to the buyer on ₹ sales and <strong className="text-foreground">{load.settings.commission_pct_usd}%</strong> on $ sales, and you get the rest in your 50mm Wallet ($ sales in dollars; ₹ sales changed to dollars at the Wallet rate on the day they become available).
                 It stays pending for {load.settings.hold_days} days (the refund window), then you can withdraw it.
               </p>
               <p className="text-sm text-muted-foreground">

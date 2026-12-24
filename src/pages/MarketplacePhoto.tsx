@@ -15,13 +15,13 @@ import PresenceAvatar from "@/components/PresenceAvatar";
 import NotFound from "@/pages/NotFound";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { chipCls, PageHeader, Panel } from "@/components/ui/page-kit";
+import { Chip, chipCls, PageHeader, Panel } from "@/components/ui/page-kit";
 import { ShopClosed, ShopGrid, ShopLoading } from "@/components/marketplace/ShopParts";
 import { marketErrorText } from "@/lib/marketplace/api";
-import { formatRupees } from "@/lib/marketplace/money";
+import { CURRENCY_WORDS, currenciesOf, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
 import {
-  fileSize, LICENCE_POINTS, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos,
+  defaultCurrency, fileSize, LICENCE_POINTS, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos,
   type ShopPhoto, type ShopPhotoDetail, useShopNoindex } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
@@ -34,12 +34,14 @@ export default function MarketplacePhoto() {
   const { id = "" } = useParams();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [pick, setPick] = useState<Licence>("standard");
+  const [cur, setCur] = useState<Currency | null>(null);
   const [more, setMore] = useState<ShopPhoto[]>([]);
 
   useEffect(() => {
     let live = true;
     setLoad({ state: "loading" });
     setPick("standard");
+    setCur(null);
     shopPhoto(id)
       .then((p) => { if (live) setLoad(p ? { state: "ready", p } : { state: "missing" }); })
       .catch((e) => { if (live) setLoad(e instanceof ShopClosedError ? { state: "closed" } : { state: "error", message: marketErrorText(e) }); });
@@ -67,13 +69,16 @@ export default function MarketplacePhoto() {
 
   const p = load.p;
   const src = previewUrl(p.preview_key);
-  const price = pick === "standard" ? p.price_std : p.price_ext;
+  const curs = currenciesOf(p);
+  const c: Currency = cur && curs.includes(cur) ? cur : defaultCurrency(curs);
+  const price = licencePrice(p, c, pick) ?? 0;
+  const priceWords = curs.map((x) => `Standard licence ${formatPrice(licencePrice(p, x, "standard")!, x)}, Extended ${formatPrice(licencePrice(p, x, "extended")!, x)}`).join("; ");
   const mp = megapixels(p.width, p.height);
   const ratio = p.preview_w && p.preview_h ? `${p.preview_w} / ${p.preview_h}` : "4 / 3";
 
   return (
     <main className="min-h-screen bg-background">
-      <PageSEO title={`${p.title} — photo licence`} description={`${p.title} by ${p.seller_name ?? "a 50mm Retina World photographer"}. Standard licence ${formatRupees(p.price_std * 100)}, Extended ${formatRupees(p.price_ext * 100)}.`} noindex={noindex} />
+      <PageSEO title={`${p.title} — photo licence`} description={`${p.title} by ${p.seller_name ?? "a 50mm Retina World photographer"}. ${priceWords}.`} noindex={noindex} />
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-12 pt-5 md:py-10">
         <PageHeader back={{ label: "Photo Marketplace", to: "/marketplace" }} title={p.title} />
 
@@ -106,6 +111,11 @@ export default function MarketplacePhoto() {
 
             <Panel className="space-y-3 p-4" as="section">
               <h2 className="font-semibold">Choose a licence</h2>
+              {curs.length > 1 && (
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Pay in">
+                  {curs.map((x) => <Chip key={x} on={c === x} onClick={() => setCur(x)}>{CURRENCY_WORDS[x]}</Chip>)}
+                </div>
+              )}
               <div role="radiogroup" aria-label="Licence" className="space-y-2">
                 {(["standard", "extended"] as const).map((l) => {
                   const on = pick === l;
@@ -114,7 +124,7 @@ export default function MarketplacePhoto() {
                       className={cn("w-full rounded-lg border p-3 text-left transition-colors", on ? "border-primary bg-primary/5" : "border-border hover:border-foreground/40")}>
                       <span className="flex items-baseline justify-between gap-2">
                         <span className="font-medium">{l === "standard" ? "Standard licence" : "Extended licence"}</span>
-                        <span className="whitespace-nowrap font-semibold tabular-nums">{formatRupees((l === "standard" ? p.price_std : p.price_ext) * 100)}</span>
+                        <span className="whitespace-nowrap font-semibold tabular-nums">{formatPrice(licencePrice(p, c, l) ?? 0, c)}</span>
                       </span>
                       <ul className="mt-2 space-y-1">
                         {LICENCE_POINTS[l].map((pt) => (
@@ -125,7 +135,7 @@ export default function MarketplacePhoto() {
                   );
                 })}
               </div>
-              <Button className="w-full" disabled>Buy for {formatRupees(price * 100)} — opening soon</Button>
+              <Button className="w-full" disabled>Buy for {formatPrice(price, c)} — opening soon</Button>
               <p className="text-xs text-muted-foreground">Payments open in the next update. The photographer is paid for every licence.</p>
             </Panel>
 

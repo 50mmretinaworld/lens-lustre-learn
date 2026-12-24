@@ -50,6 +50,69 @@ export function formatRupees(paise: number): string {
   return `${neg ? "−" : ""}₹${p ? `${r}.${String(p).padStart(2, "0")}` : r}`;
 }
 
+/** $6 · $6.50 · $1,200 (from cents). */
+export function formatDollars(cents: number): string {
+  const neg = cents < 0;
+  const abs = Math.abs(Math.round(cents));
+  const d = Math.floor(abs / 100);
+  const c = abs % 100;
+  const s = d.toLocaleString("en-US");
+  return `${neg ? "−" : ""}$${c ? `${s}.${String(c).padStart(2, "0")}` : s}`;
+}
+
+/**
+ * Two currencies (Owner 24 Dec, SQL 20261224_8030): every photo has a ₹ price and a $ price set SEPARATELY by the
+ * photographer — never a conversion. Either may be missing (never both). ₹ list prices are whole rupees, $ list
+ * prices are cents; money amounts (orders, shares) are always in the smallest unit (paise / cents).
+ */
+export type Currency = "inr" | "usd";
+export const CURRENCIES: readonly Currency[] = ["inr", "usd"];
+export const CURRENCY_WORDS: Record<Currency, string> = { inr: "₹ Rupees", usd: "$ US dollars" };
+export const CURRENCY_SIGN: Record<Currency, string> = { inr: "₹", usd: "$" };
+
+/** An amount in the smallest unit: paise for ₹, cents for $. */
+export function formatMinor(minor: number, cur: Currency): string {
+  return cur === "inr" ? formatRupees(minor) : formatDollars(minor);
+}
+
+/** A LIST price as stored: ₹ in whole rupees, $ in cents. */
+export function formatPrice(value: number, cur: Currency): string {
+  return cur === "inr" ? formatRupees(value * 100) : formatDollars(value);
+}
+
+/** A list price → the smallest unit (₹199 → 19900 paise; $ is already in cents). */
+export const priceToMinor = (value: number, cur: Currency): number => (cur === "inr" ? value * 100 : value);
+
+export interface PricePairs {
+  price_std: number | null;
+  price_ext: number | null;
+  price_std_usd: number | null;
+  price_ext_usd: number | null;
+}
+export type Licence = "standard" | "extended";
+
+/** Which currencies a photo is sold in, ₹ first. */
+export function currenciesOf(p: PricePairs): Currency[] {
+  const out: Currency[] = [];
+  if (p.price_std != null && p.price_ext != null) out.push("inr");
+  if (p.price_std_usd != null && p.price_ext_usd != null) out.push("usd");
+  return out;
+}
+
+/** The list price of one licence in one currency, or null when the photo is not sold in it. */
+export function licencePrice(p: PricePairs, cur: Currency, licence: Licence): number | null {
+  if (cur === "inr") return licence === "standard" ? p.price_std : p.price_ext;
+  return licence === "standard" ? p.price_std_usd : p.price_ext_usd;
+}
+
+/** "₹199 · $2" — the Standard price in every currency the photo is sold in. */
+export function fromPrices(p: PricePairs): string {
+  return currenciesOf(p).map((c) => formatPrice(licencePrice(p, c, "standard")!, c)).join(" · ");
+}
+
+/** Database numbers arrive as numbers or strings; null stays null. */
+export const numOrNull = (v: unknown): number | null => (v == null || v === "" ? null : Number(v));
+
 /** Razorpay's usual charge: 2% plus 18% GST on that fee = 2.36% of what the buyer pays (examples only;
  *  real sales use the fee Razorpay reports for that payment). */
 export const RAZORPAY_EXAMPLE_PCT = 2.36;

@@ -10,7 +10,7 @@ import OptimizedImage from "@/components/OptimizedImage";
 import MemberName from "@/components/MemberName";
 import { Panel } from "@/components/ui/page-kit";
 import PageSEO from "@/components/PageSEO";
-import { formatRupees } from "@/lib/marketplace/money";
+import { fromPrices } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
 import { noSave, photoShopPath, type ShopPhoto } from "@/lib/marketplace/shop";
 
@@ -18,7 +18,7 @@ export function ShopPhotoCard({ p, showSeller = true }: { p: ShopPhoto; showSell
   const src = previewUrl(p.preview_key);
   return (
     <Panel className="group overflow-hidden" as="section">
-      <Link to={photoShopPath(p.id)} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${p.title}, from ${formatRupees(p.price_std * 100)}`}>
+      <Link to={photoShopPath(p.id)} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${p.title}, from ${fromPrices(p)}`}>
         <div className="flex aspect-[4/3] select-none items-center justify-center overflow-hidden bg-muted" {...noSave}>
           {src
             ? <OptimizedImage src={src} alt={p.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
@@ -31,7 +31,7 @@ export function ShopPhotoCard({ p, showSeller = true }: { p: ShopPhoto; showSell
           {showSeller
             ? <span className="min-w-0 truncate text-muted-foreground">by <MemberName userId={p.seller_id} name={p.seller_name} /></span>
             : <span />}
-          <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">from {formatRupees(p.price_std * 100)}</span>
+          <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">from {fromPrices(p)}</span>
         </div>
       </div>
     </Panel>

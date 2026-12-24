@@ -1,6 +1,7 @@
 /**
  * POST /api/market/upload-start   (Photo Marketplace step 2)
- * body: { title, description?, tags?, price_std, price_ext, model_release, property_release,
+ * body: { title, description?, tags?, price_std?, price_ext? (whole ₹), price_std_usd?, price_ext_usd? (US cents),
+ *         model_release, property_release,
  *         rights_confirmed, mime: image/jpeg|image/png|image/tiff, bytes }
  *
  * As the seller. mp_photo_start (SQL) refuses anyone who is not an approved seller with the switch open, a price
@@ -10,8 +11,12 @@
 import { HttpError, amzDateOf, asMember, handleError, json, member, needEnv, presign, readJson, withCors } from "../video/_lib";
 import { MIME_EXT, UPLOAD_URL_TTL_S, isOriginalKey, type MarketEnv } from "./_lib";
 
+/** A price or null (a currency the photo is not sold in). The database checks it against the price list. */
+const price = (v: unknown): number | null => (v == null || v === "" ? null : Number(v));
+
 interface StartBody {
   title?: unknown; description?: unknown; tags?: unknown; price_std?: unknown; price_ext?: unknown;
+  price_std_usd?: unknown; price_ext_usd?: unknown;
   model_release?: unknown; property_release?: unknown; rights_confirmed?: unknown; mime?: unknown; bytes?: unknown;
 }
 
@@ -39,7 +44,8 @@ async function uploadStart(request: Request, env: MarketEnv, now: Date, fetchImp
       method: "POST",
       body: JSON.stringify({
         _title: String(b.title ?? ""), _description: b.description == null ? null : String(b.description), _tags: tags,
-        _price_std: Number(b.price_std), _price_ext: Number(b.price_ext), _model_release: b.model_release === true,
+        _price_std: price(b.price_std), _price_ext: price(b.price_ext),
+        _price_std_usd: price(b.price_std_usd), _price_ext_usd: price(b.price_ext_usd), _model_release: b.model_release === true,
         _property_release: b.property_release === true, _rights_confirmed: b.rights_confirmed === true, _mime: mime, _bytes: bytes,
       }),
     }, fetchImpl);

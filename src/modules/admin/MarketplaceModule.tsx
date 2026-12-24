@@ -31,7 +31,7 @@ import {
   AUDIT_WORDS, adminAudit, adminDecide, adminListSellers, decisionsFor, getSettings, marketErrorText, updateSettings,
   type AdminSellerRow, type AuditRow, type MarketSettings, type SellerDecision, type SellerStatus, type SettingsPatch,
 } from "@/lib/marketplace/api";
-import { exampleRows, formatRupees, RAZORPAY_EXAMPLE_PCT } from "@/lib/marketplace/money";
+import { CURRENCIES, CURRENCY_SIGN, exampleRows, formatMinor, RAZORPAY_EXAMPLE_PCT, type Currency } from "@/lib/marketplace/money";
 
 import PhotoReviewTab from "@/components/admin/marketplace/PhotoReviewTab";
 import { adminPhotos } from "@/lib/marketplace/photos";
@@ -170,14 +170,18 @@ function SellersTab() {
 }
 
 // ── Settings ───────────────────────────────────────────────────────────────────────────────────────────────────
-type Form = Record<"commission_pct" | "store_fee_pct" | "coupon_max_pct" | "hold_days" | "max_original_mb" | "max_photos_per_seller" | "price_steps" | "agreement_version", string>;
+type Form = Record<"commission_pct" | "commission_pct_usd" | "store_fee_pct" | "coupon_max_pct" | "hold_days" | "max_original_mb" | "max_photos_per_seller" | "price_steps" | "price_steps_usd" | "agreement_version", string>;
+/** $ list shown in dollars ("0.99, 5, 600"), stored in cents. */
+const dollarsText = (cents: number[]) => cents.map((c) => (c % 100 ? (c / 100).toFixed(2) : String(c / 100))).join(", ");
 const toForm = (s: MarketSettings): Form => ({
-  commission_pct: String(s.commission_pct), store_fee_pct: String(s.store_fee_pct), coupon_max_pct: String(s.coupon_max_pct),
-  hold_days: String(s.hold_days), max_original_mb: String(s.max_original_mb), max_photos_per_seller: String(s.max_photos_per_seller),
-  price_steps: s.price_steps.join(", "), agreement_version: s.agreement_version,
+  commission_pct: String(s.commission_pct), commission_pct_usd: String(s.commission_pct_usd), store_fee_pct: String(s.store_fee_pct),
+  coupon_max_pct: String(s.coupon_max_pct), hold_days: String(s.hold_days), max_original_mb: String(s.max_original_mb),
+  max_photos_per_seller: String(s.max_photos_per_seller), price_steps: s.price_steps.join(", "),
+  price_steps_usd: dollarsText(s.price_steps_usd), agreement_version: s.agreement_version,
 });
-const FIELDS: Array<{ key: Exclude<keyof Form, "price_steps" | "agreement_version">; label: string; hint: string; step?: string }> = [
-  { key: "commission_pct", label: "50mm commission %", hint: "Of the price shown to the buyer. 0 to 50.", step: "0.01" },
+const FIELDS: Array<{ key: Exclude<keyof Form, "price_steps" | "price_steps_usd" | "agreement_version">; label: string; hint: string; step?: string }> = [
+  { key: "commission_pct", label: "50mm commission % on ₹ sales", hint: "Of the ₹ price shown to the buyer. 0 to 50.", step: "0.01" },
+  { key: "commission_pct_usd", label: "50mm commission % on $ sales", hint: "Of the $ price shown to the buyer. 0 to 50.", step: "0.01" },
   { key: "store_fee_pct", label: "App store fee %", hint: "What Apple / Google keep on an app sale. 0 to 30.", step: "0.01" },
   { key: "coupon_max_pct", label: "Largest coupon %", hint: "Coupons above this are refused. 0 to 90." },
   { key: "hold_days", label: "Hold days", hint: "The photographer's share stays pending this long (refund window). 0 to 60." },
@@ -191,6 +195,7 @@ function SettingsTab() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [example, setExample] = useState(100);
+  const [exCur, setExCur] = useState<Currency>("inr");
 
   useEffect(() => {
     getSettings().then((s) => { setSaved(s); setForm(toForm(s)); }, (e) => setErr(marketErrorText(e)));
@@ -199,8 +204,9 @@ function SettingsTab() {
   const rows = useMemo(() => {
     if (!form) return [];
     const n = (v: string) => Number(v);
-    return exampleRows(example, n(form.commission_pct), n(form.store_fee_pct), n(form.coupon_max_pct));
-  }, [form, example]);
+    return exampleRows(example, n(exCur === "inr" ? form.commission_pct : form.commission_pct_usd), n(form.store_fee_pct), n(form.coupon_max_pct));
+  }, [form, example, exCur]);
+  const examples: Record<Currency, number[]> = { inr: [99, 100, 199, 499], usd: [1, 5, 10, 600] };
 
   if (!form || !saved) {
     return err ? <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>
@@ -220,6 +226,13 @@ function SettingsTab() {
       const steps = form.price_steps.split(/[,\s]+/).filter(Boolean).map(Number);
       if (!steps.length || steps.some((s) => !Number.isInteger(s))) return "Price list: whole rupees separated by commas, e.g. 99, 149, 199.";
       p.price_steps = steps;
+    }
+    if (form.price_steps_usd.trim() !== old.price_steps_usd) {
+      const dollars = form.price_steps_usd.split(/[,\s]+/).filter(Boolean).map(Number);
+      if (!dollars.length || dollars.some((d) => !Number.isFinite(d) || Math.round(d * 100) !== Math.round(d * 1000) / 10)) {
+        return "$ price list: dollars separated by commas, at most 2 decimals, e.g. 0.99, 5, 600.";
+      }
+      p.price_steps_usd = dollars.map((d) => Math.round(d * 100));
     }
     if (form.agreement_version.trim() !== old.agreement_version) p.agreement_version = form.agreement_version.trim();
     return p;
@@ -254,9 +267,13 @@ function SettingsTab() {
           </div>
         ))}
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="mp-steps">Price list (₹)</Label>
+          <Label htmlFor="mp-steps">Price list (₹, whole rupees)</Label>
           <Input id="mp-steps" value={form.price_steps} onChange={set("price_steps")} />
-          <p className="text-xs text-muted-foreground">Photographers pick their Standard and Extended prices from this list. Apple and Google need fixed prices, so the website uses the same list. Lowest first.</p>
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="mp-steps-usd">Price list ($, US dollars)</Label>
+          <Input id="mp-steps-usd" value={form.price_steps_usd} onChange={set("price_steps_usd")} />
+          <p className="text-xs text-muted-foreground">Photographers pick their Standard and Extended prices from these lists: a ₹ price, a $ price, or both (separate prices, not a conversion). Apple and Google need fixed prices, so the website uses the same lists. Lowest first.</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="mp-ver">Seller agreement version</Label>
@@ -271,7 +288,9 @@ function SettingsTab() {
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">Who gets what</h2>
           <span className="text-sm text-muted-foreground">for a photo shown at</span>
-          {[99, 100, 199, 499].map((v) => <Chip key={v} on={example === v} onClick={() => setExample(v)}>₹{v}</Chip>)}
+          {CURRENCIES.flatMap((c) => examples[c].map((v) => (
+            <Chip key={`${c}${v}`} on={exCur === c && example === v} onClick={() => { setExCur(c); setExample(v); }}>{CURRENCY_SIGN[c]}{v}</Chip>
+          )))}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-sm">
@@ -282,10 +301,10 @@ function SettingsTab() {
               {rows.map((r) => (
                 <tr key={r.label}>
                   <td className="py-1.5 pr-3">{r.label}</td>
-                  <td className="pr-3">{formatRupees(r.paidPaise)}</td>
-                  <td className="pr-3">{formatRupees(r.feePaise)}</td>
-                  <td className="pr-3">{r.split ? formatRupees(r.split.commissionPaise) : "—"}</td>
-                  <td className="font-semibold">{r.split ? formatRupees(r.split.photographerPaise) : <span className="text-destructive">refused: below ₹0</span>}</td>
+                  <td className="pr-3">{formatMinor(r.paidPaise, exCur)}</td>
+                  <td className="pr-3">{formatMinor(r.feePaise, exCur)}</td>
+                  <td className="pr-3">{r.split ? formatMinor(r.split.commissionPaise, exCur) : "—"}</td>
+                  <td className="font-semibold">{r.split ? formatMinor(r.split.photographerPaise, exCur) : <span className="text-destructive">refused: below {CURRENCY_SIGN[exCur]}0</span>}</td>
                 </tr>
               ))}
             </tbody>

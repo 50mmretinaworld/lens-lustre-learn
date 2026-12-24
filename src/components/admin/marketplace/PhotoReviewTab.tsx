@@ -18,7 +18,7 @@ import MemberName from "@/components/MemberName";
 import { toast } from "@/hooks/core/use-toast";
 import { memberPath } from "@/lib/urlHelpers";
 import { marketErrorText } from "@/lib/marketplace/api";
-import { formatRupees } from "@/lib/marketplace/money";
+import { currenciesOf, formatPrice, licencePrice } from "@/lib/marketplace/money";
 import {
   FAIL_WORDS, STATUS_WORDS, adminDecidePhoto, adminPhotos, photoDecisionsFor, previewUrl,
   type AdminPhotoRow, type PhotoDecision, type PhotoStatus,
@@ -124,7 +124,9 @@ export default function PhotoReviewTab() {
                     )}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    <span className="whitespace-nowrap">Standard {formatRupees(r.price_std * 100)}</span> · <span className="whitespace-nowrap">Extended {formatRupees(r.price_ext * 100)}</span>
+                    {currenciesOf(r).map((cur, i) => (
+                      <span key={cur}>{i > 0 && <br />}<span className="whitespace-nowrap">Standard {formatPrice(licencePrice(r, cur, "standard")!, cur)}</span> · <span className="whitespace-nowrap">Extended {formatPrice(licencePrice(r, cur, "extended")!, cur)}</span></span>
+                    ))}
                     {r.width && r.height ? ` · ${r.width} × ${r.height} px` : ""} · {(r.original_bytes / 1048576).toFixed(1)} MB · uploaded {day(r.created_at)}
                   </p>
                   <p className="text-sm text-muted-foreground">

@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { numOrNull, type Currency, type PricePairs } from "./money";
 
 type Rpc = (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 const rpc: Rpc = (fn, a) => (supabase.rpc as unknown as Rpc)(fn, a);
@@ -27,7 +28,8 @@ export type ShopSort = "new" | "price_low" | "price_high";
 export const SORT_WORDS: Record<ShopSort, string> = { new: "Newest", price_low: "Price: low to high", price_high: "Price: high to low" };
 export const PAGE_SIZE = 24;
 
-export interface ShopPhoto {
+/** Prices: ₹ pair (whole rupees) and/or $ pair (cents), never a conversion (SQL 8030). */
+export interface ShopPhoto extends PricePairs {
   id: string;
   seller_id: string;
   seller_name: string | null;
@@ -35,8 +37,6 @@ export interface ShopPhoto {
   seller_avatar: string | null;
   title: string;
   tags: string[];
-  price_std: number;
-  price_ext: number;
   preview_key: string | null;
   preview_w: number | null;
   preview_h: number | null;
@@ -73,6 +73,10 @@ export interface ShopQuery {
 }
 
 const n = (v: unknown) => (typeof v === "number" ? v : Number(v));
+const prices = (r: Record<string, unknown>): PricePairs => ({
+  price_std: numOrNull(r.price_std), price_ext: numOrNull(r.price_ext),
+  price_std_usd: numOrNull(r.price_std_usd), price_ext_usd: numOrNull(r.price_ext_usd),
+});
 
 export async function shopOpen(): Promise<boolean> {
   const { data, error } = await rpc("mp_shop_open");
@@ -105,7 +109,7 @@ export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]
   fail(error);
   const raw = (data as Record<string, unknown>[] | null) ?? [];
   return {
-    rows: raw.map((r) => ({ ...(r as unknown as ShopPhoto), price_std: n(r.price_std), price_ext: n(r.price_ext), tags: (r.tags as string[]) ?? [] })),
+    rows: raw.map((r) => ({ ...(r as unknown as ShopPhoto), ...prices(r), tags: (r.tags as string[]) ?? [] })),
     total: raw.length ? n(raw[0].total) : 0,
   };
 }
@@ -118,8 +122,7 @@ export async function shopPhoto(id: string): Promise<ShopPhotoDetail | null> {
   if (!r) return null;
   return {
     ...(r as unknown as ShopPhotoDetail),
-    price_std: n(r.price_std),
-    price_ext: n(r.price_ext),
+    ...prices(r),
     file_bytes: n(r.file_bytes),
     tags: (r.tags as string[]) ?? [],
   };
@@ -144,6 +147,14 @@ export function sellerShopPath(s: { seller_handle: string | null; seller_id: str
 }
 
 export const photoShopPath = (id: string) => `/marketplace/photo/${id}`;
+
+/** When a photo is sold in both currencies: ₹ for a visitor whose device is set to India time, else $. */
+export function defaultCurrency(list: Currency[]): Currency {
+  if (list.length < 2) return list[0] ?? "inr";
+  let tz = "";
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""; } catch { /* keep ₹ */ }
+  return tz === "Asia/Kolkata" || tz === "Asia/Calcutta" || tz === "" ? "inr" : "usd";
+}
 
 /** Spread on a preview's box: no right-click menu, no drag. A courtesy only — the original never reaches a browser. */
 export const noSave = {
