@@ -22,6 +22,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
+import { publicUrl } from "@/lib/publicUrl";
 import {
   checkLicence, LICENCE_RE, myReports, photoIdFrom, REPORT_KIND_WORDS, REPORT_STATUS_WORDS, submitReport,
   type LicenceCheck, type MyReport, type ReportKind,
@@ -152,7 +153,7 @@ function ReportForm({ photo, onSent }: { photo: string; onSent: () => void }) {
 export default function MarketplaceReport() {
   const [params] = useSearchParams();
   const photoParam = photoIdFrom(params.get("photo") ?? "") ?? "";
-  const photo = photoParam ? `${window.location.origin}/marketplace/photo/${photoParam}` : "";
+  const photo = photoParam ? publicUrl(`/marketplace/photo/${photoParam}`) : "";
   const { user } = useAuth();
   const [mine, setMine] = useState<MyReport[] | null>(null);
   const loadMine = useCallback(() => { if (user) myReports().then(setMine, () => setMine([])); }, [user]);

@@ -9,6 +9,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { postPath } from "@/lib/posts/postPath";
 import type { Licence } from "./money";
 
 const db = supabase as unknown as SupabaseClient;
@@ -56,10 +57,9 @@ export function likeness(distance: number): string {
   return "Very similar";
 }
 
-/** Where the matching photo can be opened on the site. */
-export function foundPath(f: Pick<TheftFlag, "kind" | "item_id" | "uploader">): string | null {
-  if (f.kind === "post") return `/post/${f.item_id}`;
-  return f.uploader ? `/profile/${f.uploader}` : null;
+/** Where the matching post can be opened (other kinds: the uploader's name links to their profile). */
+export function foundPath(f: Pick<TheftFlag, "kind" | "item_id">): string | null {
+  return f.kind === "post" ? postPath(f.item_id) : null;
 }
 
 export async function adminTheftFlags(status: FlagStatus | null): Promise<TheftFlag[]> {

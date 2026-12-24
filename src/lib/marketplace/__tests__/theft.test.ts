@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { handleScanClaim } from "../../../../functions/api/market/scan/claim";
 import { handleScanDone } from "../../../../functions/api/market/scan/done";
+import { postPath } from "@/lib/posts/postPath";
 import { foundPath, likeness, LICENCE_RE, photoIdFrom } from "../theft";
 
 const U = "11111111-1111-4111-8111-111111111111";
@@ -78,8 +79,7 @@ describe("theft helpers", () => {
     expect(likeness(0)).toBe("Same picture");
     expect(likeness(5)).toBe("Almost the same");
     expect(likeness(10)).toBe("Very similar");
-    expect(foundPath({ kind: "post", item_id: ITEM, uploader: U })).toBe(`/post/${ITEM}`);
-    expect(foundPath({ kind: "story", item_id: ITEM, uploader: U })).toBe(`/profile/${U}`);
-    expect(foundPath({ kind: "entry", item_id: ITEM, uploader: null })).toBeNull();
+    expect(foundPath({ kind: "post", item_id: ITEM })).toBe(postPath(ITEM));
+    expect(foundPath({ kind: "story", item_id: ITEM })).toBeNull();
   });
 });
