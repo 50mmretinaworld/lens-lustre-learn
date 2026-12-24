@@ -23,6 +23,7 @@ DROP FUNCTION IF EXISTS public.mp_sweep_done(uuid[]);
 DROP FUNCTION IF EXISTS public.mp_sweep_list(integer);
 DROP FUNCTION IF EXISTS public.mp_preview_fail(uuid, uuid, text);
 DROP FUNCTION IF EXISTS public.mp_preview_done(uuid, uuid, integer, integer, text, text, integer, integer);
+DROP FUNCTION IF EXISTS public.mp_preview_check(uuid, uuid);
 DROP FUNCTION IF EXISTS public.mp_preview_claim();
 DROP FUNCTION IF EXISTS public.mp_require_converter();
 DROP FUNCTION IF EXISTS public.mp_photo_uploaded(uuid, text, boolean, text);

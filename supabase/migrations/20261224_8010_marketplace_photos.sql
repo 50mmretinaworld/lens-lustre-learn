@@ -319,6 +319,24 @@ $fn$;
 REVOKE ALL ON FUNCTION public.mp_preview_claim() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.mp_preview_claim() TO authenticated;
 
+-- the Pages Function asks this BEFORE it writes a preview byte: a live claim, this token, this photo
+CREATE FUNCTION public.mp_preview_check(_id uuid, _token uuid)
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+BEGIN
+  PERFORM public.mp_require_converter();
+  RETURN EXISTS (SELECT 1 FROM public.mp_photos
+                  WHERE id = _id AND status = 'processing' AND claim_token = _token
+                    AND claimed_at > now() - interval '15 minutes');
+END
+$fn$;
+REVOKE ALL ON FUNCTION public.mp_preview_check(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.mp_preview_check(uuid, uuid) TO authenticated;
+
 CREATE FUNCTION public.mp_preview_done(_id uuid, _token uuid, _width integer, _height integer, _sha256 text,
                                        _phash text, _preview_w integer, _preview_h integer)
 RETURNS text

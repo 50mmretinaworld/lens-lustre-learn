@@ -131,6 +131,7 @@ BEGIN
   -- a member is not the worker and not an admin
   PERFORM pg_temp.mp_expect('SELECT * FROM public.mp_preview_claim()', 'MP-JOB-001');
   PERFORM pg_temp.mp_expect('SELECT * FROM public.mp_sweep_list(5)', 'MP-JOB-001');
+  PERFORM pg_temp.mp_expect(format('SELECT public.mp_preview_check(%L, %L)', _id, gen_random_uuid()), 'MP-JOB-001');
   PERFORM pg_temp.mp_expect('SELECT * FROM public.admin_mp_photos(NULL)', 'MP-ADMIN-001');
   PERFORM pg_temp.mp_expect(format('SELECT public.admin_mp_photo_decide(%L, %L)', _id, 'approve'), 'MP-ADMIN-001');
 
@@ -140,6 +141,9 @@ BEGIN
   IF _r.photo_id IS DISTINCT FROM _id OR _r.original_key <> _key THEN RAISE EXCEPTION 'PROBE FAIL: claim did not return the queued photo'; END IF;
   _tok := _r.claim_token;
   IF EXISTS (SELECT 1 FROM public.mp_preview_claim()) THEN RAISE EXCEPTION 'PROBE FAIL: one photo claimed twice'; END IF;
+  IF NOT public.mp_preview_check(_id, _tok) OR public.mp_preview_check(_id, gen_random_uuid()) THEN
+    RAISE EXCEPTION 'PROBE FAIL: claim check wrong';
+  END IF;
   PERFORM pg_temp.mp_expect(format('SELECT public.mp_preview_done(%L, %L, 4000, 3000, %L, %L, 1200, 900)',
                                    _id, gen_random_uuid(), repeat('a', 64), repeat('b', 16)), 'MP-JOB-002');
   PERFORM pg_temp.mp_expect(format('SELECT public.mp_preview_done(%L, %L, 4000, 3000, %L, %L, 1600, 1200)',
