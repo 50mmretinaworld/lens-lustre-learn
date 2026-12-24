@@ -36,6 +36,8 @@ import { hex } from "../../../src/lib/video/shared/rules";
 /** As much of the R2 binding as these Functions use. */
 export interface R2ObjectLike {
   size: number;
+  /** The real binding streams the object (marketplace download sends a large original without holding it). */
+  body?: ReadableStream | null;
   arrayBuffer(): Promise<ArrayBuffer>;
 }
 export interface R2BucketLike {

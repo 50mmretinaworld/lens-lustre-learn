@@ -52,6 +52,12 @@ export const STUB_MODULES = {
   // Photo Marketplace seller application (20261224_8000): commission, Razorpay fee and Wallet payout text.
   // Seller tools stay on the website and Android; App.tsx also redirects the route on iPhone.
   "src/pages/MarketplaceSell.tsx": notInAppScreen("MarketplaceSell"),
+  // Photo Marketplace buying (step 4, Razorpay) is website + Android only until the iPhone gets Apple in-app purchase
+  // (step 7). The shop pages carry the Buy button and Razorpay Checkout, so the whole shop stays out of the app file.
+  "src/pages/MarketplaceShop.tsx": notInAppScreen("MarketplaceShop"),
+  "src/pages/MarketplacePhoto.tsx": notInAppScreen("MarketplacePhoto"),
+  "src/pages/MarketplaceSeller.tsx": notInAppScreen("MarketplaceSeller"),
+  "src/pages/MarketplacePurchases.tsx": notInAppScreen("MarketplacePurchases"),
   // Admins run the site from the website; the admin panel holds the payment-gateway settings.
   "src/pages/AdminPanel.tsx": notInAppScreen("Admin"),
   "src/hooks/wallet/useWallet.ts": `

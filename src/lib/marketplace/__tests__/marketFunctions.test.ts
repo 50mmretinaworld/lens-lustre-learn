@@ -5,6 +5,8 @@ import { handlePreviewClaim } from "../../../../functions/api/market/preview/cla
 import { handlePreviewDone } from "../../../../functions/api/market/preview/done";
 import { handleSweep } from "../../../../functions/api/market/sweep";
 import { isOriginalKey, sniffImage } from "../../../../functions/api/market/_lib";
+import { fileStem, handleDownload } from "../../../../functions/api/market/download";
+import { feeInOrderCurrency } from "../../../../supabase/functions/_shared/razorpayFee";
 
 const S = "11111111-1111-4111-8111-111111111111";   // seller
 const P = "22222222-2222-4222-8222-222222222222";   // photo
@@ -192,5 +194,61 @@ describe("preview job routes", () => {
     expect(res.status).toBe(200);
     expect(s.deletes).toEqual([KEY, `market/preview/${P}.webp`]);
     expect(s.bodies.mp_sweep_done).toEqual({ _ids: [P] });
+  });
+});
+
+describe("download (step 4, 20261224_8040)", () => {
+  const O = "44444444-4444-4444-8444-444444444444";
+  const CLAIM = [{ seller_id: S, photo_id: P, mime: "image/jpeg", licence_no: "50MM-2026-000001", title: "Dusk over Kolkata!", licence: "standard", downloads: 1, download_limit: 5 }];
+
+  function withGets(s: ReturnType<typeof setup>) {
+    const gets: string[] = [];
+    const media = (s.env as unknown as { MEDIA: { get: (k: string) => Promise<unknown> } }).MEDIA;
+    const orig = media.get;
+    media.get = async (k: string) => { gets.push(k); return orig(k); };
+    return gets;
+  }
+
+  it("streams the original from the key it builds itself, named with the licence number", async () => {
+    const s = setup({ mp_download_claim: CLAIM });
+    const gets = withGets(s);
+    const res = await handleDownload(s.post("/api/market/download", { order_id: O }), s.env, s.fetchImpl);
+    expect(res.status).toBe(200);
+    expect(gets).toEqual([KEY]);
+    expect(res.headers.get("content-disposition")).toBe('attachment; filename="Dusk-over-Kolkata-50MM-2026-000001.jpg"');
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
+    expect((s.bodies.mp_download_claim as Record<string, unknown>)._order).toBe(O);
+  });
+  it("passes the database refusal through and reads no file (e.g. 6th download)", async () => {
+    const s = setup({ mp_download_claim: new Error("MP-DL-003: all 5 downloads used") });
+    const gets = withGets(s);
+    const res = await handleDownload(s.post("/api/market/download", { order_id: O }), s.env, s.fetchImpl);
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(gets).toEqual([]);
+  });
+  it("refuses a bad order id before asking the database", async () => {
+    const s = setup({ mp_download_claim: CLAIM });
+    const res = await handleDownload(s.post("/api/market/download", { order_id: "../x" }), s.env, s.fetchImpl);
+    expect(res.status).toBe(400);
+    expect(s.calls).not.toContain("mp_download_claim");
+  });
+  it("file names keep only safe characters", () => {
+    expect(fileStem("  Rain / Howrah: bridge  ")).toBe("Rain-Howrah-bridge");
+    expect(fileStem("!!!")).toBe("photo");
+  });
+});
+
+describe("Razorpay fee in the order's currency", () => {
+  it("₹ payment: fee and GST as Razorpay reports them (paise)", () => {
+    expect(feeInOrderCurrency({ currency: "INR", amount: 10000, fee: 236, tax: 36 })).toEqual({ fee: 236, tax: 36 });
+  });
+  it("$ payment: the ₹ fee is turned into cents by that payment's own base_amount", () => {
+    // $10.00 paid = ₹850.00 base; fee ₹25.50 (2550 paise) → 2550 × 1000 / 85000 = 30 cents
+    expect(feeInOrderCurrency({ currency: "USD", amount: 1000, base_amount: 85000, base_currency: "INR", fee: 2550, tax: 389 }))
+      .toEqual({ fee: 30, tax: 5 });
+  });
+  it("fee not reported yet → null (ask again)", () => {
+    expect(feeInOrderCurrency({ currency: "INR", amount: 10000, fee: null, tax: null })).toBeNull();
+    expect(feeInOrderCurrency(null)).toBeNull();
   });
 });

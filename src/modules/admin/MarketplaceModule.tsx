@@ -34,6 +34,7 @@ import {
 import { CURRENCIES, CURRENCY_SIGN, exampleRows, formatMinor, RAZORPAY_EXAMPLE_PCT, type Currency } from "@/lib/marketplace/money";
 
 import PhotoReviewTab from "@/components/admin/marketplace/PhotoReviewTab";
+import OrdersTab from "@/components/admin/marketplace/OrdersTab";
 import { adminPhotos } from "@/lib/marketplace/photos";
 
 const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
@@ -375,11 +376,13 @@ export default function MarketplaceModule() {
         <TabsList>
           <TabsTrigger value="sellers">Sellers</TabsTrigger>
           <TabsTrigger value="photos">Photos</TabsTrigger>
+          <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
         <TabsContent value="sellers" className="mt-4"><SellersTab /></TabsContent>
         <TabsContent value="photos" className="mt-4"><PhotoReviewTab /></TabsContent>
+        <TabsContent value="orders" className="mt-4"><OrdersTab /></TabsContent>
         <TabsContent value="settings" className="mt-4"><SettingsTab /></TabsContent>
         <TabsContent value="activity" className="mt-4"><ActivityTab /></TabsContent>
       </Tabs>
