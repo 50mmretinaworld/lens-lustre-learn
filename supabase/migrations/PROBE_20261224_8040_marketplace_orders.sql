@@ -222,7 +222,7 @@ BEGIN
     RAISE EXCEPTION 'PROBE FAIL: the ₹ share was not converted at the Admin rate';
   END IF;
   SELECT coalesce((SELECT balance FROM public.wallets WHERE user_id = _m), 0) INTO _bal1;
-  IF _bal1 - _bal0 <> _s.wallet_usd + CASE WHEN _r.status = 'released' THEN _r.wallet_usd ELSE 0 END THEN
+  IF (_bal1 - _bal0) <> (_s.wallet_usd + (CASE WHEN _r.status = 'released' THEN _r.wallet_usd ELSE 0 END)) THEN
     RAISE EXCEPTION 'PROBE FAIL: the Wallet balance did not grow by the released shares';
   END IF;
   IF (SELECT status FROM public.mp_orders WHERE id = _o1) <> 'paid' THEN RAISE EXCEPTION 'PROBE FAIL: a held share was released early'; END IF;
