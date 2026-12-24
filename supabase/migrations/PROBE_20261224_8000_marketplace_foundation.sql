@@ -90,7 +90,9 @@ BEGIN
      AND NOT EXISTS (SELECT 1 FROM public.mp_sellers s WHERE s.user_id = p.id)
      AND EXISTS (SELECT 1 FROM auth.users au WHERE au.id = p.id)
    ORDER BY p.last_active_at DESC NULLS LAST LIMIT 1;
-  SELECT r.user_id INTO _a FROM public.user_roles r WHERE r.role = 'admin'::public.app_role LIMIT 1;
+  -- user_roles.role is text on staging (enum elsewhere): compare as text.
+  SELECT r.user_id INTO _a FROM public.user_roles r
+   WHERE r.role::text = 'admin' AND public.has_role(r.user_id, 'admin'::public.app_role) LIMIT 1;
   IF _m IS NULL OR _a IS NULL THEN
     RAISE NOTICE 'PROBE PASS (structure + money only: no ordinary member or no admin on this lane)';
     RETURN;
