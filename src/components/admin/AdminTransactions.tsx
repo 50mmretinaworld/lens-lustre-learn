@@ -49,9 +49,11 @@ const txnTypeLabel: Record<string, string> = {
   promo_credit: "Promo Credit",
   platform_revenue: "Platform Revenue",
   course_revenue: "Course Revenue",
+  marketplace_sale: "Marketplace Sale",
+  marketplace_refund: "Marketplace Refund",
 };
 
-const creditTypes = ["deposit", "prize_winning", "refund", "referral_earning", "referral_bonus", "honorarium", "gift", "promo_credit", "vote_reward"];
+const creditTypes = ["deposit", "prize_winning", "refund", "referral_earning", "referral_bonus", "honorarium", "gift", "promo_credit", "vote_reward", "marketplace_sale"];
 
 const PRESETS = [
   { label: "Last 7 days", days: 7 },

@@ -37,10 +37,12 @@ const txnTypeLabel: Record<string, string> = {
   gift_expiry: "Gift Expired",
   vote_reward: "Vote Reward",
   promo_credit: "Promo Credit",
+  marketplace_sale: "Marketplace Sale",
+  marketplace_refund: "Marketplace Refund",
 };
 
 const txnIcon = (type: string) => {
-  const credit = ["deposit", "prize_winning", "refund", "referral_earning", "referral_bonus", "honorarium", "gift", "promo_credit", "vote_reward"];
+  const credit = ["deposit", "prize_winning", "refund", "referral_earning", "referral_bonus", "honorarium", "gift", "promo_credit", "vote_reward", "marketplace_sale"];
   return credit.includes(type) ? (
     <ArrowDownLeft className="h-4 w-4 text-primary" />
   ) : (

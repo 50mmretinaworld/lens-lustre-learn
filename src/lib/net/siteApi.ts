@@ -41,6 +41,7 @@ export const SITE_API = {
   mediaCleanCopy: "/api/media/clean-copy",
   marketUploadStart: "/api/market/upload-start",
   marketUploadDone: "/api/market/upload-done",
+  marketDownload: "/api/market/download",
   siteSettings: "/config/site-settings",
 } as const;
 

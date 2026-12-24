@@ -59,6 +59,7 @@ export const APP_ROUTES: readonly string[] = [
   "/marketplace",
   "/marketplace/by/:handle",
   "/marketplace/photo/:id",
+  "/marketplace/purchases",
   "/marketplace/sell",
   "/messages/*",
   "/my-stories",

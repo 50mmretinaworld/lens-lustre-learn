@@ -167,6 +167,8 @@ const MarketplaceSell = lazyRetry(() => import("./pages/MarketplaceSell"), "Mark
 const MarketplaceShop = lazyRetry(() => import("./pages/MarketplaceShop"), "MarketplaceShop");
 const MarketplacePhoto = lazyRetry(() => import("./pages/MarketplacePhoto"), "MarketplacePhoto");
 const MarketplaceSeller = lazyRetry(() => import("./pages/MarketplaceSeller"), "MarketplaceSeller");
+// Photo Marketplace step 4 (20261224_8040): a buyer's licences and downloads (guards its own sign-in, like /wallet).
+const MarketplacePurchases = lazyRetry(() => import("./pages/MarketplacePurchases"), "MarketplacePurchases");
 const JudgePanel = lazyRetry(() => import(/* webpackChunkName: "judge-panel", vite: { chunkName: "judge-panel" } */ "./pages/JudgePanel"), "JudgePanel");
 const Wallet = lazyRetry(() => import("./pages/Wallet"), "Wallet");
 const PublicProfile = lazyRetry(() => import("./pages/PublicProfile"), "PublicProfile");
@@ -481,6 +483,7 @@ const App = () => {
                 <Route path="/marketplace" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplaceShop />} />
                 <Route path="/marketplace/photo/:id" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplacePhoto />} />
                 <Route path="/marketplace/by/:handle" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplaceSeller />} />
+                <Route path="/marketplace/purchases" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplacePurchases />} />
                 <Route path="/wallet" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Wallet />} />
                 <Route path="/featured-artist/:slug" element={<FeaturedArtistPage />} />
                 <Route path="/referrals" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Referrals />} />

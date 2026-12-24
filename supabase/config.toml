@@ -71,6 +71,11 @@ project_id = "jtdtehuqtinjxropkkcn"
     verify_jwt = false
   [functions.create-payment-session]
     verify_jwt = false
+  # Photo Marketplace step 4 (SQL 8040): buyer-only, the gateway checks the JWT first; both also getClaims().
+  [functions.mp-checkout]
+    verify_jwt = true
+  [functions.mp-confirm]
+    verify_jwt = true
   [functions.dashboard-init]
     verify_jwt = false
   [functions.s3-delete]

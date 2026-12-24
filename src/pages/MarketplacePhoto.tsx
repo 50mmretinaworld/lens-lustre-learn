@@ -2,12 +2,13 @@
  * /marketplace/photo/:id — one photo in the Photo Marketplace (step 3, SQL 20261224_8020).
  *
  * The large WATERMARKED preview, title, photographer, both licences with their prices, and the facts a buyer needs
- * (pixel size, file type and size, releases). Buying opens in step 4 (web checkout); until then the choice is shown
- * with "Buying opens soon". Prices come from the database; nothing on this page decides a price.
+ * (pixel size, file type and size, releases). Buying (step 4, SQL 8040): mp-checkout makes the order — the DATABASE
+ * reads the price — Razorpay takes the payment, mp-confirm reads it back from Razorpay and issues the licence.
+ * Nothing on this page decides a price or an amount.
  */
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Check, ImageOff, ShieldCheck } from "lucide-react";
+import { Check, Download, ImageOff, Loader2, ShieldCheck } from "lucide-react";
 import OptimizedImage from "@/components/OptimizedImage";
 import MemberName from "@/components/MemberName";
 import PageSEO from "@/components/PageSEO";
@@ -17,7 +18,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Chip, chipCls, PageHeader, Panel } from "@/components/ui/page-kit";
 import { ShopClosed, ShopGrid, ShopLoading } from "@/components/marketplace/ShopParts";
+import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
+import { buyLicence, downloadLicence, PURCHASES_PATH } from "@/lib/marketplace/orders";
 import { CURRENCY_WORDS, currenciesOf, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
 import {
@@ -26,6 +29,8 @@ import {
 import { cn } from "@/lib/utils";
 
 type Licence = "standard" | "extended";
+type Buy = { s: "idle" } | { s: "starting" } | { s: "confirming" } | { s: "done"; orderId: string; licenceNo: string | null }
+  | { s: "waiting" } | { s: "error"; message: string };
 type Load = { state: "loading" } | { state: "closed" } | { state: "missing" } | { state: "error"; message: string }
   | { state: "ready"; p: ShopPhotoDetail };
 
@@ -35,6 +40,9 @@ export default function MarketplacePhoto() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [pick, setPick] = useState<Licence>("standard");
   const [cur, setCur] = useState<Currency | null>(null);
+  const [buy, setBuy] = useState<Buy>({ s: "idle" });
+  const [dl, setDl] = useState(false);
+  const { user } = useAuth();
   const [more, setMore] = useState<ShopPhoto[]>([]);
 
   useEffect(() => {
@@ -42,6 +50,7 @@ export default function MarketplacePhoto() {
     setLoad({ state: "loading" });
     setPick("standard");
     setCur(null);
+    setBuy({ s: "idle" });
     shopPhoto(id)
       .then((p) => { if (live) setLoad(p ? { state: "ready", p } : { state: "missing" }); })
       .catch((e) => { if (live) setLoad(e instanceof ShopClosedError ? { state: "closed" } : { state: "error", message: marketErrorText(e) }); });
@@ -135,8 +144,36 @@ export default function MarketplacePhoto() {
                   );
                 })}
               </div>
-              <Button className="w-full" disabled>Buy for {formatPrice(price, c)} — opening soon</Button>
-              <p className="text-xs text-muted-foreground">Payments open in the next update. The photographer is paid for every licence.</p>
+              {!user ? (
+                <Button asChild className="w-full"><Link to="/login">Sign in to buy</Link></Button>
+              ) : user.id === p.seller_id ? (
+                <p className="text-sm text-muted-foreground">This is your photo.</p>
+              ) : buy.s === "done" ? (
+                <div className="space-y-2">
+                  <Alert><AlertDescription>Paid. Your licence number is <strong className="font-mono">{buy.licenceNo ?? "being issued"}</strong>. You can download the full photo up to 5 times.</AlertDescription></Alert>
+                  <Button className="w-full" disabled={dl} onClick={() => {
+                    setDl(true);
+                    downloadLicence(buy.orderId).catch((e) => setBuy({ s: "error", message: marketErrorText(e) })).finally(() => setDl(false));
+                  }}>{dl ? <Loader2 className="animate-spin" /> : <Download />} Download the photo</Button>
+                  <Button asChild variant="outline" className="w-full"><Link to={PURCHASES_PATH}>My purchases</Link></Button>
+                </div>
+              ) : (
+                <>
+                  <Button className="w-full" disabled={buy.s === "starting" || buy.s === "confirming"} onClick={() => {
+                    setBuy({ s: "starting" });
+                    buyLicence(p.id, pick, c, { email: user.email ?? undefined }, () => setBuy({ s: "confirming" }))
+                      .then((r) => setBuy(r.kind === "paid" ? { s: "done", orderId: r.orderId, licenceNo: r.licenceNo }
+                        : r.kind === "waiting" ? { s: "waiting" } : { s: "idle" }))
+                      .catch((e) => setBuy({ s: "error", message: marketErrorText(e) }));
+                  }}>
+                    {(buy.s === "starting" || buy.s === "confirming") && <Loader2 className="animate-spin" />}
+                    {buy.s === "confirming" ? "Confirming your payment…" : `Buy for ${formatPrice(price, c)}`}
+                  </Button>
+                  {buy.s === "waiting" && <Alert><AlertDescription>Your payment is still being confirmed. It will appear in <Link to={PURCHASES_PATH} className="text-primary underline">My purchases</Link> within a few minutes. You are never charged twice.</AlertDescription></Alert>}
+                  {buy.s === "error" && <Alert variant="destructive"><AlertDescription>{buy.message}</AlertDescription></Alert>}
+                  <p className="text-xs text-muted-foreground">Secure payment by Razorpay. The photographer is paid for every licence.</p>
+                </>
+              )}
             </Panel>
 
             <Panel className="p-4" as="section">
