@@ -22,7 +22,9 @@ import { Label } from "@/components/ui/label";
 import { Chip, PageHeader, Panel, StatTile } from "@/components/ui/page-kit";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import MemberName from "@/components/MemberName";
 import { toast } from "@/hooks/core/use-toast";
+import { memberPath } from "@/lib/urlHelpers";
 import { AGREEMENT_VERSION } from "@/lib/marketplace/agreement";
 import {
   AUDIT_WORDS, adminAudit, adminDecide, adminListSellers, decisionsFor, getSettings, marketErrorText, updateSettings,
@@ -66,7 +68,7 @@ function DecideDialog({ row, decision, onClose, onDone }: {
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{DECISION_WORD[decision]} {row.full_name ?? row.legal_name}?</DialogTitle>
+          <DialogTitle>{DECISION_WORD[decision]} <MemberName userId={row.user_id} name={row.full_name ?? row.legal_name} />?</DialogTitle>
           <DialogDescription>
             Legal name {row.legal_name} · PAN ending {row.pan_last4} · applied {day(row.applied_at)}
           </DialogDescription>
@@ -80,7 +82,7 @@ function DecideDialog({ row, decision, onClose, onDone }: {
           </div>
         )}
         <div className="space-y-1.5">
-          <Label htmlFor="mp-note">{needsNote ? "Reason (the member sees it)" : "Note (optional, the member sees it)"}</Label>
+          <Label htmlFor="mp-note">{needsNote ? "Reason (shown to them)" : "Note (optional, shown to them)"}</Label>
           <Textarea id="mp-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3} />
         </div>
         {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
@@ -130,8 +132,10 @@ function SellersTab() {
                 </Avatar>
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{r.full_name ?? "—"}</span>
-                    <a href={`/profile/${r.user_id}`} target="_blank" rel="noreferrer" className="text-sm text-muted-foreground hover:underline">{r.handle ? `@${r.handle}` : "profile"}</a>
+                    <MemberName userId={r.user_id} name={r.full_name ?? "—"} className="font-medium" />
+                    {memberPath(r.handle) && (
+                      <a href={memberPath(r.handle) ?? undefined} target="_blank" rel="noreferrer" className="text-sm text-muted-foreground hover:underline">@{r.handle}</a>
+                    )}
                     <Badge variant={r.status === "approved" ? "default" : r.status === "pending" ? "secondary" : "destructive"}>{STATUS_WORD[r.status]}</Badge>
                   </div>
                   <p className="text-sm">Legal name: {r.legal_name} · PAN ending <span className="font-mono">{r.pan_last4}</span></p>
@@ -312,9 +316,9 @@ function ActivityTab() {
           {rows.map((r) => (
             <div key={r.id} className="flex flex-wrap gap-x-2 px-4 py-2.5 text-sm">
               <span className="text-muted-foreground tabular-nums">{stamp(r.at)}</span>
-              <span className="font-medium">{r.actor_name ?? "System"}</span>
+              <MemberName userId={r.actor} name={r.actor_name ?? "System"} className="font-medium" />
               <span>{AUDIT_WORDS[r.action] ?? r.action}</span>
-              {r.target_name && r.action !== "seller_apply" && r.action !== "seller_reapply" && <span className="font-medium">{r.target_name}</span>}
+              {r.target_name && r.action !== "seller_apply" && r.action !== "seller_reapply" && <MemberName userId={r.target_user} name={r.target_name} className="font-medium" />}
               {typeof r.detail?.note === "string" && r.detail.note && <span className="text-muted-foreground">“{r.detail.note}”</span>}
             </div>
           ))}
