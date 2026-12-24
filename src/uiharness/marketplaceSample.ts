@@ -58,7 +58,7 @@ export function sampleMarketAudit() {
 }
 
 // ── step 2 · photos (20261224_8010) ─────────────────────────────────────────────────────────────────────────────
-const photo = (n: number, o: Record<string, unknown>) => ({
+const photo = (n: number, o: { status: string } & Record<string, unknown>) => ({
   id: `00000000-0000-4000-8000-0000000000c${n}`, description: "", tags: [], price_std: 499, price_ext: 1999,
   model_release: false, property_release: false, preview_key: `market/preview/00000000-0000-4000-8000-0000000000c${n}.webp`,
   preview_w: 1200, preview_h: 900, width: 6000, height: 4500, fail_code: null, review_note: null, created_at: at(1),

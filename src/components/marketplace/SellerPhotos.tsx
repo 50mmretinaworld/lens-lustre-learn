@@ -7,6 +7,7 @@
  * server a few minutes later (market-preview.yml), then an admin reviews it.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
 import { ImageOff, Loader2, Pencil, Trash2, Upload } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -251,11 +252,7 @@ export default function SellerPhotos({ settings }: { settings: MarketSettings })
   useEffect(() => { void refresh(); }, [refresh]);
   // while a photo waits for its preview, look again every 20 seconds
   const waiting = photos?.some((p) => BUSY.includes(p.status)) ?? false;
-  useEffect(() => {
-    if (!waiting) return;
-    const t = setInterval(() => void refresh(), 20000);
-    return () => clearInterval(t);
-  }, [waiting, refresh]);
+  useVisibilityInterval(() => void refresh(), waiting ? 20000 : null, { runOnVisible: true });
 
   const remove = async () => {
     if (!removing) return;
