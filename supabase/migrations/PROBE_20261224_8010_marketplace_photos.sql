@@ -194,7 +194,11 @@ BEGIN
   IF public.mp_photo_update(_id, 'Probe photo 2', NULL, ARRAY['dusk'], 299, 999, true, false) <> 'review' THEN
     RAISE EXCEPTION 'PROBE FAIL: edited rejected photo did not go back to review';
   END IF;
-  IF public.mp_photo_remove(_id3) <> 'removed' OR EXISTS (SELECT 1 FROM public.mp_my_photos() x WHERE x.id = _id3) THEN
+  -- Two statements: a STABLE function in the same statement as the remove would read the pre-remove snapshot.
+  IF public.mp_photo_remove(_id3) <> 'removed' THEN
+    RAISE EXCEPTION 'PROBE FAIL: remove did not return removed';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.mp_my_photos() x WHERE x.id = _id3) THEN
     RAISE EXCEPTION 'PROBE FAIL: removed photo still listed';
   END IF;
 
