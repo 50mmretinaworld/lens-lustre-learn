@@ -449,6 +449,24 @@ $fn$;
 REVOKE ALL ON FUNCTION public.mp_sweep_done(uuid[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.mp_sweep_done(uuid[]) TO authenticated;
 
+-- the scheduled job's gate (as anon, yes/no only — no ids, no counts): anything to preview or sweep?
+CREATE FUNCTION public.mp_preview_pending()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+  SELECT EXISTS (SELECT 1 FROM public.mp_photos p
+                  WHERE p.status = 'queued'
+                     OR (p.status = 'processing' AND p.claimed_at < now() - interval '15 minutes')
+                     OR (p.original_deleted_at IS NULL
+                         AND ((p.status = 'uploading' AND p.created_at < now() - interval '24 hours')
+                           OR (p.status = 'failed' AND p.updated_at < now() - interval '1 hour'))))
+$fn$;
+REVOKE ALL ON FUNCTION public.mp_preview_pending() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.mp_preview_pending() TO anon, authenticated;
+
 -- 6 · seller: list, edit, remove ───────────────────────────────────────────────────────────────────────────────────
 CREATE FUNCTION public.mp_my_photos()
 RETURNS TABLE (id uuid, status text, title text, description text, tags text[], price_std integer, price_ext integer,

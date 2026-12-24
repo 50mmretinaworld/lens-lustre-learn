@@ -19,6 +19,7 @@ DROP FUNCTION IF EXISTS public.admin_mp_photos(text);
 DROP FUNCTION IF EXISTS public.mp_photo_remove(uuid);
 DROP FUNCTION IF EXISTS public.mp_photo_update(uuid, text, text, text[], integer, integer, boolean, boolean);
 DROP FUNCTION IF EXISTS public.mp_my_photos();
+DROP FUNCTION IF EXISTS public.mp_preview_pending();
 DROP FUNCTION IF EXISTS public.mp_sweep_done(uuid[]);
 DROP FUNCTION IF EXISTS public.mp_sweep_list(integer);
 DROP FUNCTION IF EXISTS public.mp_preview_fail(uuid, uuid, text);

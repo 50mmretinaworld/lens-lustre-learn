@@ -126,6 +126,7 @@ BEGIN
   END IF;
   PERFORM pg_temp.mp_expect(format('SELECT public.mp_photo_uploaded(%L, %L, false, %L)', _id, 'e', 'made_up'), 'MP-PHOTO-031');
   IF public.mp_photo_uploaded(_id, 'etag-1', true) <> 'queued' THEN RAISE EXCEPTION 'PROBE FAIL: upload not queued'; END IF;
+  IF NOT public.mp_preview_pending() THEN RAISE EXCEPTION 'PROBE FAIL: the job gate does not see the queued photo'; END IF;
   PERFORM pg_temp.mp_expect(format('SELECT public.mp_photo_uploaded(%L, %L, true)', _id, 'e'), 'MP-PHOTO-030');   -- only once
 
   -- a member is not the worker and not an admin
