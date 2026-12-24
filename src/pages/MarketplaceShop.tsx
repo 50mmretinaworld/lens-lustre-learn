@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ShopClosed, ShopEmpty, ShopGrid, ShopLoading } from "@/components/marketplace/ShopParts";
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
-import { ShopClosedError, shopPhotos, shopTags, SORT_WORDS, type ShopPhoto, type ShopSort } from "@/lib/marketplace/shop";
+import { ShopClosedError, shopPhotos, shopTags, SORT_WORDS, type ShopPhoto, type ShopSort, useShopNoindex } from "@/lib/marketplace/shop";
 
 const SORTS = Object.keys(SORT_WORDS) as ShopSort[];
 
@@ -26,6 +26,7 @@ type Load = { state: "loading" } | { state: "closed" } | { state: "error"; messa
   | { state: "ready"; rows: ShopPhoto[]; total: number };
 
 export default function MarketplaceShop() {
+  const noindex = useShopNoindex();
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
@@ -85,7 +86,7 @@ export default function MarketplaceShop() {
       <PageSEO
         title="Photo Marketplace — licences for real photographers' photos"
         description="Buy a Standard or Extended licence for photos by 50mm Retina World photographers. Watermarked previews; the full photo after payment."
-        noindex
+        noindex={noindex}
       />
       <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-12 pt-5 md:py-10">
         <PageHeader

@@ -4,6 +4,7 @@
  * Every read goes through an mp_shop_* function: only live photos of approved sellers in good standing, only the
  * WATERMARKED preview. A closed shop answers MP-SHOP-001 → `ShopClosedError` (the page shows "not open yet").
  */
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Rpc = (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
@@ -77,6 +78,19 @@ export async function shopOpen(): Promise<boolean> {
   const { data, error } = await rpc("mp_shop_open");
   fail(error);
   return data === true;
+}
+
+/** True only when the shop is open to EVERYONE (SQL 8021): then search engines may index the shop pages. */
+export async function shopPublic(): Promise<boolean> {
+  const { data, error } = await rpc("mp_shop_public");
+  return !error && data === true;
+}
+
+/** Shop pages say "noindex" until the shop is open to everyone (Selected / admin preview stays out of Google). */
+export function useShopNoindex(): boolean {
+  const [pub, setPub] = useState(false);
+  useEffect(() => { let live = true; void shopPublic().then((v) => { if (live) setPub(v); }); return () => { live = false; }; }, []);
+  return !pub;
 }
 
 export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]; total: number }> {

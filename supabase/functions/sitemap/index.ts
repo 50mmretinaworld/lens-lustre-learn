@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
+import { canonicalOrigin, cdnHost } from "../_shared/laneConfig.ts"; // one address (A2); marketplace previews (CDN)
 import { postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
 import { ANSWERS } from "../_shared/answers.ts"; // AEO: one answer list
 import { moderatedSet } from "../_shared/moderated.ts"; // B: the head's own "not offered to search" rule
@@ -279,6 +279,36 @@ Deno.serve(async () => {
           "daily",
           "0.5"
         );
+      }
+    }
+
+    // 10. Photo Marketplace (SQL 8020): the shop, each photo on sale, each photographer's shop. Read through the same
+    // mp_shop_* functions a visitor uses: with no member they answer only when the switch is Everyone, so a shop open
+    // to selected members only (MP-SHOP-001) adds nothing here. Only the watermarked preview is named as the image.
+    {
+      const first = await supabase.rpc("mp_shop_photos", { _limit: 60, _offset: 0 });
+      if (!first.error) {
+        xml += urlEntry(`${SITE_URL()}/marketplace`, today, "daily", "0.7");
+        const sellers = new Map<string, string>();
+        let page = (first.data ?? []) as any[];
+        for (let off = 0, n = 0; page.length && n < HARD_CAP_PER_SECTION; ) {
+          for (const p of page) {
+            const img = typeof p.preview_key === "string" && /^market\/preview\/[0-9a-f-]{36}\.webp$/.test(p.preview_key)
+              ? `https://${cdnHost()}/${p.preview_key}` : undefined;
+            xml += urlEntry(`${SITE_URL()}/marketplace/photo/${p.id}`, p.listed_at?.split("T")[0], "weekly", "0.6", img);
+            sellers.set(p.seller_handle || p.seller_id, p.listed_at?.split("T")[0] ?? today);
+            n++;
+          }
+          off += page.length;
+          if (page.length < 60 || off >= 5000) break;
+          const next = await supabase.rpc("mp_shop_photos", { _limit: 60, _offset: off });
+          page = next.error ? [] : (next.data ?? []) as any[];
+        }
+        for (const [h, last] of sellers) {
+          xml += urlEntry(`${SITE_URL()}/marketplace/by/${encodeURIComponent(h)}`, last, "weekly", "0.5");
+        }
+      } else if (!/^MP-SHOP-001\b/.test(first.error.message ?? "")) {
+        console.error("[sitemap] marketplace read failed:", first.error.message);
       }
     }
 

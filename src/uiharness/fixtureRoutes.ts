@@ -385,6 +385,7 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   mp_photo_remove: () => "removed",
   // step 3 · shop (20261224_8020)
   mp_shop_open: () => marketplaceSampleOn(),
+  mp_shop_public: () => false,
   mp_shop_photos: (b) => (marketplaceSampleOn() ? sampleShopPhotos(b) : []),
   mp_shop_photo: (b) => (marketplaceSampleOn() ? sampleShopPhoto(b) : []),
   mp_shop_seller: (b) => (marketplaceSampleOn() ? sampleShopSeller(b) : []),

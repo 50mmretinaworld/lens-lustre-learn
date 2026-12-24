@@ -22,8 +22,7 @@ import { formatRupees } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
 import {
   fileSize, LICENCE_POINTS, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos,
-  type ShopPhoto, type ShopPhotoDetail,
-} from "@/lib/marketplace/shop";
+  type ShopPhoto, type ShopPhotoDetail, useShopNoindex } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
 type Licence = "standard" | "extended";
@@ -31,6 +30,7 @@ type Load = { state: "loading" } | { state: "closed" } | { state: "missing" } | 
   | { state: "ready"; p: ShopPhotoDetail };
 
 export default function MarketplacePhoto() {
+  const noindex = useShopNoindex();
   const { id = "" } = useParams();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [pick, setPick] = useState<Licence>("standard");
@@ -73,7 +73,7 @@ export default function MarketplacePhoto() {
 
   return (
     <main className="min-h-screen bg-background">
-      <PageSEO title={`${p.title} — photo licence`} description={`${p.title} by ${p.seller_name ?? "a 50mm Retina World photographer"}. Standard licence ${formatRupees(p.price_std * 100)}, Extended ${formatRupees(p.price_ext * 100)}.`} noindex />
+      <PageSEO title={`${p.title} — photo licence`} description={`${p.title} by ${p.seller_name ?? "a 50mm Retina World photographer"}. Standard licence ${formatRupees(p.price_std * 100)}, Extended ${formatRupees(p.price_ext * 100)}.`} noindex={noindex} />
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-12 pt-5 md:py-10">
         <PageHeader back={{ label: "Photo Marketplace", to: "/marketplace" }} title={p.title} />
 

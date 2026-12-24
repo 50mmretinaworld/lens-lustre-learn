@@ -14,13 +14,14 @@ import { Button } from "@/components/ui/button";
 import { PageHeader, Panel } from "@/components/ui/page-kit";
 import { ShopClosed, ShopEmpty, ShopGrid, ShopLoading } from "@/components/marketplace/ShopParts";
 import { marketErrorText } from "@/lib/marketplace/api";
-import { ShopClosedError, shopPhotos, shopSeller, type ShopPhoto, type ShopSeller } from "@/lib/marketplace/shop";
+import { ShopClosedError, shopPhotos, shopSeller, type ShopPhoto, type ShopSeller, useShopNoindex } from "@/lib/marketplace/shop";
 import { memberPath } from "@/lib/urlHelpers";
 
 type Load = { state: "loading" } | { state: "closed" } | { state: "missing" } | { state: "error"; message: string }
   | { state: "ready"; s: ShopSeller; rows: ShopPhoto[]; total: number };
 
 export default function MarketplaceSeller() {
+  const noindex = useShopNoindex();
   const { handle = "" } = useParams();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [more, setMore] = useState(false);
@@ -69,7 +70,7 @@ export default function MarketplaceSeller() {
   const since = s.selling_since ? new Date(s.selling_since).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : null;
   return (
     <main className="min-h-screen bg-background">
-      <PageSEO title={`${name} — photos for licence`} description={`Buy licences for photos by ${name} on the 50mm Retina World Photo Marketplace.`} noindex />
+      <PageSEO title={`${name} — photos for licence`} description={`Buy licences for photos by ${name} on the 50mm Retina World Photo Marketplace.`} noindex={noindex} />
       <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-12 pt-5 md:py-10">
         <PageHeader back={{ label: "Photo Marketplace", to: "/marketplace" }} title="Photographer's shop" />
         <Panel className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center" as="section">
