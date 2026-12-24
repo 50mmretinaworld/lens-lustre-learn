@@ -20,7 +20,7 @@ BEGIN
     RAISE EXCEPTION 'ROLLBACK 8030 REFUSED: % photo(s) are sold only in $ — remove or give them a ₹ price first',
       (SELECT count(*) FROM public.mp_photos WHERE price_std IS NULL);
   END IF;
-  IF to_regprocedure('public.mp_orders_place(uuid, text, text)') IS NOT NULL THEN
+  IF to_regclass('public.mp_orders') IS NOT NULL THEN
     RAISE EXCEPTION 'ROLLBACK 8030 REFUSED: roll back the orders unit (8040) first';
   END IF;
 END
