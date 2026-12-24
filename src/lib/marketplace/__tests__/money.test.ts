@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { exampleRows, formatRupees, moneySplit, MoneyError } from "../money";
+import {
+  currenciesOf, exampleRows, formatDollars, formatPrice, formatRupees, fromPrices, licencePrice, moneySplit, MoneyError,
+} from "../money";
 
 // The Owner's table (24 Dec 2026) — the SAME six cases the database PROBE checks (PROBE_20261224_8000).
 const CASES: Array<[string, number, number, number, number, number]> = [
@@ -51,6 +53,30 @@ describe("formatRupees", () => {
     expect(formatRupees(8764)).toBe("₹87.64");
     expect(formatRupees(6840)).toBe("₹68.40");
     expect(formatRupees(14999900)).toBe("₹1,49,999");
+  });
+});
+
+describe("two currencies (Owner 24 Dec: separate ₹ and $ prices, not a conversion)", () => {
+  const both = { price_std: 50, price_ext: 199, price_std_usd: 60000, price_ext_usd: 100000 };
+  const usdOnly = { price_std: null, price_ext: null, price_std_usd: 99, price_ext_usd: 500 };
+  it("formats dollars from cents", () => {
+    expect(formatDollars(60000)).toBe("$600");
+    expect(formatDollars(99)).toBe("$0.99");
+    expect(formatDollars(123450)).toBe("$1,234.50");
+    expect(formatPrice(50, "inr")).toBe("₹50");
+    expect(formatPrice(650, "usd")).toBe("$6.50");
+  });
+  it("knows which currencies a photo is sold in and its prices", () => {
+    expect(currenciesOf(both)).toEqual(["inr", "usd"]);
+    expect(currenciesOf(usdOnly)).toEqual(["usd"]);
+    expect(licencePrice(both, "usd", "extended")).toBe(100000);
+    expect(licencePrice(usdOnly, "inr", "standard")).toBeNull();
+    expect(fromPrices(both)).toBe("₹50 · $600");
+    expect(fromPrices(usdOnly)).toBe("$0.99");
+  });
+  it("splits a $ sale with the $ commission (the money rule is the same in cents)", () => {
+    // $600 shown, 30% $ commission, fee 2.36% → 1416 cents
+    expect(moneySplit(60000, 60000, 1416, 30)).toEqual({ commissionPaise: 18000, receivedPaise: 58584, photographerPaise: 40584 });
   });
 });
 

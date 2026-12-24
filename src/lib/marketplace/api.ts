@@ -16,13 +16,19 @@ export type SellerStatus = "pending" | "approved" | "rejected" | "suspended";
 export type SellerDecision = "approve" | "reject" | "suspend" | "reinstate";
 
 export interface MarketSettings {
+  /** ₹ sales (Owner: ₹ and $ commissions are set separately). */
   commission_pct: number;
+  /** $ sales. */
+  commission_pct_usd: number;
   store_fee_pct: number;
   coupon_max_pct: number;
   hold_days: number;
   max_original_mb: number;
   max_photos_per_seller: number;
+  /** ₹ price list, whole rupees. */
   price_steps: number[];
+  /** $ price list, cents. */
+  price_steps_usd: number[];
   agreement_version: string;
   updated_at: string;
 }
@@ -74,12 +80,14 @@ const num = (v: unknown) => (typeof v === "number" ? v : Number(v));
 function toSettings(r: Record<string, unknown>): MarketSettings {
   return {
     commission_pct: num(r.commission_pct),
+    commission_pct_usd: num(r.commission_pct_usd ?? r.commission_pct),
     store_fee_pct: num(r.store_fee_pct),
     coupon_max_pct: num(r.coupon_max_pct),
     hold_days: num(r.hold_days),
     max_original_mb: num(r.max_original_mb),
     max_photos_per_seller: num(r.max_photos_per_seller),
     price_steps: Array.isArray(r.price_steps) ? r.price_steps.map(num) : [],
+    price_steps_usd: Array.isArray(r.price_steps_usd) ? r.price_steps_usd.map(num) : [],
     agreement_version: String(r.agreement_version ?? ""),
     updated_at: String(r.updated_at ?? ""),
   };

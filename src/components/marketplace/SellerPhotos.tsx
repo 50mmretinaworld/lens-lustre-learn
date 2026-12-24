@@ -26,7 +26,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/core/use-toast";
-import { formatRupees } from "@/lib/marketplace/money";
+import { CURRENCIES, CURRENCY_SIGN, currenciesOf, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { marketErrorText, type MarketSettings } from "@/lib/marketplace/api";
 import {
   ACCEPTED_TYPES, FAIL_WORDS, STATUS_WORDS, myPhotos, parseTags, previewUrl, removePhoto, updatePhoto, uploadPhoto,
@@ -36,7 +36,19 @@ import {
 const BUSY: PhotoStatus[] = ["uploading", "queued", "processing"];
 const EDITABLE: PhotoStatus[] = ["review", "rejected", "live"];
 
-const EMPTY: PhotoDetails = { title: "", description: "", tags: [], price_std: 0, price_ext: 0, model_release: false, property_release: false };
+const EMPTY: PhotoDetails = {
+  title: "", description: "", tags: [], price_std: null, price_ext: null, price_std_usd: null, price_ext_usd: null,
+  model_release: false, property_release: false,
+};
+
+/** The two price lists: ₹ in whole rupees, $ in cents (Admin → Marketplace → Settings). */
+type Steps = Record<Currency, number[]>;
+const stepsOf = (s: MarketSettings): Steps => ({ inr: s.price_steps, usd: s.price_steps_usd });
+const KEYS: Record<Currency, { std: "price_std" | "price_std_usd"; ext: "price_ext" | "price_ext_usd" }> = {
+  inr: { std: "price_std", ext: "price_ext" },
+  usd: { std: "price_std_usd", ext: "price_ext_usd" },
+};
+const NONE = "none";
 
 function statusTone(s: PhotoStatus): "default" | "secondary" | "destructive" | "outline" {
   if (s === "live") return "default";
@@ -45,18 +57,39 @@ function statusTone(s: PhotoStatus): "default" | "secondary" | "destructive" | "
   return "outline";
 }
 
-/** Title, description, tags, both prices, releases — shared by the upload form and the edit dialog. */
+/** Title, description, tags, ₹ and $ prices, releases — shared by the upload form and the edit dialog. */
 function DetailsFields({ d, set, steps, idPrefix }: {
-  d: PhotoDetails & { tagText: string }; set: (p: Partial<PhotoDetails & { tagText: string }>) => void; steps: number[]; idPrefix: string;
+  d: PhotoDetails & { tagText: string }; set: (p: Partial<PhotoDetails & { tagText: string }>) => void; steps: Steps; idPrefix: string;
 }) {
-  const priceSelect = (id: string, value: number, onChange: (v: number) => void, min = 0) => (
-    <Select value={value ? String(value) : ""} onValueChange={(v) => onChange(Number(v))}>
-      <SelectTrigger id={id} className="w-40"><SelectValue placeholder="Choose" /></SelectTrigger>
+  const priceSelect = (cur: Currency, id: string, value: number | null, onChange: (v: number | null) => void, min = 0) => (
+    <Select value={value != null ? String(value) : NONE} onValueChange={(v) => onChange(v === NONE ? null : Number(v))}>
+      <SelectTrigger id={id} className="w-44"><SelectValue /></SelectTrigger>
       <SelectContent>
-        {steps.filter((s) => s > min).map((s) => <SelectItem key={s} value={String(s)}>{formatRupees(s * 100)}</SelectItem>)}
+        <SelectItem value={NONE}>Not sold in {CURRENCY_SIGN[cur]}</SelectItem>
+        {steps[cur].filter((s) => s > min).map((s) => <SelectItem key={s} value={String(s)}>{formatPrice(s, cur)}</SelectItem>)}
       </SelectContent>
     </Select>
   );
+  const priceRow = (cur: Currency) => {
+    const k = KEYS[cur];
+    const std = d[k.std];
+    const ext = d[k.ext];
+    return (
+      <fieldset key={cur} className="space-y-1.5">
+        <legend className="text-sm font-medium">Price in {CURRENCY_SIGN[cur]} {cur === "usd" ? "(US dollars)" : "(rupees)"}</legend>
+        <div className="flex flex-wrap gap-4">
+          <div className="space-y-1">
+            <Label htmlFor={`${idPrefix}-${cur}-std`} className="text-xs text-muted-foreground">Standard licence</Label>
+            {priceSelect(cur, `${idPrefix}-${cur}-std`, std, (v) => set({ [k.std]: v, [k.ext]: v != null && ext != null && ext > v ? ext : null }))}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`${idPrefix}-${cur}-ext`} className="text-xs text-muted-foreground">Extended licence</Label>
+            {priceSelect(cur, `${idPrefix}-${cur}-ext`, ext, (v) => set({ [k.ext]: v }), std ?? 0)}
+          </div>
+        </div>
+      </fieldset>
+    );
+  };
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
@@ -72,17 +105,8 @@ function DetailsFields({ d, set, steps, idPrefix }: {
         <Label htmlFor={`${idPrefix}-tags`}>Tags (optional, separated by commas)</Label>
         <Input id={`${idPrefix}-tags`} value={d.tagText} onChange={(e) => set({ tagText: e.target.value })} placeholder="For example: street, kolkata" />
       </div>
-      <div className="flex flex-wrap gap-4">
-        <div className="space-y-1.5">
-          <Label htmlFor={`${idPrefix}-std`}>Standard licence price</Label>
-          {priceSelect(`${idPrefix}-std`, d.price_std, (v) => set({ price_std: v, price_ext: d.price_ext > v ? d.price_ext : 0 }))}
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor={`${idPrefix}-ext`}>Extended licence price</Label>
-          {priceSelect(`${idPrefix}-ext`, d.price_ext, (v) => set({ price_ext: v }), d.price_std)}
-        </div>
-      </div>
-      <p className="text-xs text-muted-foreground">Standard covers everyday use such as websites, social media and small print runs. Extended also covers products for sale and large print runs. Prices come from a fixed list so the same price works in the apps.</p>
+      <div className="space-y-4">{CURRENCIES.map(priceRow)}</div>
+      <p className="text-xs text-muted-foreground">Set a ₹ price, a $ price, or both. They are separate prices, not a conversion: buyers pay in the currency you set, and choose when you set both. Standard covers everyday use such as websites, social media and small print runs. Extended also covers products for sale and large print runs. Prices come from a fixed list so the same price works in the apps.</p>
       <div className="space-y-2">
         <div className="flex items-start gap-2">
           <Checkbox id={`${idPrefix}-model`} checked={d.model_release} onCheckedChange={(v) => set({ model_release: v === true })} className="mt-0.5" />
@@ -99,8 +123,13 @@ function DetailsFields({ d, set, steps, idPrefix }: {
 
 function checkDetails(d: PhotoDetails): string | null {
   if (d.title.trim().length < 2) return "Give the photo a title (2 to 120 characters).";
-  if (!d.price_std || !d.price_ext) return "Choose both prices.";
-  if (d.price_ext <= d.price_std) return "The Extended price must be higher than the Standard price.";
+  for (const cur of CURRENCIES) {
+    const std = licencePrice(d, cur, "standard");
+    const ext = licencePrice(d, cur, "extended");
+    if ((std == null) !== (ext == null)) return `Choose both ${CURRENCY_SIGN[cur]} prices, or set both to "Not sold in ${CURRENCY_SIGN[cur]}".`;
+    if (std != null && ext != null && ext <= std) return "The Extended price must be higher than the Standard price.";
+  }
+  if (!currenciesOf(d).length) return "Give a ₹ price, a $ price, or both.";
   return null;
 }
 
@@ -159,7 +188,7 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
             onChange={(e) => pick(e.target.files?.[0] ?? null)} />
           {file && <p className="text-xs text-muted-foreground">{file.name} · {(file.size / 1048576).toFixed(1)} MB</p>}
         </div>
-        <DetailsFields d={d} set={set} steps={settings.price_steps} idPrefix="mp-new" />
+        <DetailsFields d={d} set={set} steps={stepsOf(settings)} idPrefix="mp-new" />
         <div className="flex items-start gap-2">
           <Checkbox id="mp-rights" checked={rights} onCheckedChange={(v) => setRights(v === true)} className="mt-0.5" />
           <Label htmlFor="mp-rights" className="text-sm font-normal leading-snug">I took this photo myself and I own its copyright. I understand that selling someone else's photo is against the law and my account will be closed.</Label>
@@ -172,13 +201,14 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
   );
 }
 
-function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps: number[]; onClose: () => void; onSaved: () => void }) {
+function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps: Steps; onClose: () => void; onSaved: () => void }) {
   const [d, setD] = useState({ ...photo, tagText: photo.tags.join(", ") });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
     const details: PhotoDetails = {
       title: d.title, description: d.description, tags: parseTags(d.tagText), price_std: d.price_std, price_ext: d.price_ext,
+      price_std_usd: d.price_std_usd, price_ext_usd: d.price_ext_usd,
       model_release: d.model_release, property_release: d.property_release,
     };
     const bad = checkDetails(details);
@@ -225,9 +255,11 @@ function PhotoCard({ p, onEdit, onRemove }: { p: MyPhoto; onEdit: () => void; on
       <div className="space-y-2 p-3">
         <Badge variant={statusTone(p.status)}>{STATUS_WORDS[p.status]}</Badge>
         <p className="line-clamp-2 font-medium" title={p.title}>{p.title}</p>
-        <p className="text-sm text-muted-foreground">
-          <span className="whitespace-nowrap">Standard {formatRupees(p.price_std * 100)}</span> · <span className="whitespace-nowrap">Extended {formatRupees(p.price_ext * 100)}</span>
-        </p>
+        {currenciesOf(p).map((cur) => (
+          <p key={cur} className="text-sm text-muted-foreground">
+            <span className="whitespace-nowrap">Standard {formatPrice(licencePrice(p, cur, "standard")!, cur)}</span> · <span className="whitespace-nowrap">Extended {formatPrice(licencePrice(p, cur, "extended")!, cur)}</span>
+          </p>
+        ))}
         {p.width && p.height && <p className="text-xs text-muted-foreground">{p.width} × {p.height} px</p>}
         {note && <p className="text-sm text-destructive">{p.status === "rejected" ? `Reason: ${note}` : note}</p>}
         <div className="flex gap-2">
@@ -281,7 +313,7 @@ export default function SellerPhotos({ settings }: { settings: MarketSettings })
       </Panel>
 
       {editing && (
-        <EditDialog photo={editing} steps={settings.price_steps} onClose={() => setEditing(null)}
+        <EditDialog photo={editing} steps={stepsOf(settings)} onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); void refresh(); }} />
       )}
       <AlertDialog open={!!removing} onOpenChange={(o) => { if (!o) setRemoving(null); }}>

@@ -12,18 +12,18 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { SITE_API, siteFetch } from "@/lib/net/siteApi";
 import { CDN_PREFIX } from "@/lib/env";
+import { numOrNull, type PricePairs } from "./money";
 
 const db = supabase as unknown as SupabaseClient;
 
 export type PhotoStatus = "uploading" | "queued" | "processing" | "review" | "live" | "rejected" | "failed" | "removed";
 export type PhotoDecision = "approve" | "reject" | "remove";
 
-export interface PhotoDetails {
+/** Prices: ₹ pair in whole rupees and/or $ pair in cents (SQL 8030) — a missing pair is null. */
+export interface PhotoDetails extends PricePairs {
   title: string;
   description: string;
   tags: string[];
-  price_std: number;
-  price_ext: number;
   model_release: boolean;
   property_release: boolean;
 }
@@ -93,8 +93,10 @@ function toPhoto<T extends MyPhoto>(r: Record<string, unknown>): T {
     ...(r as unknown as T),
     tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
     description: (r.description as string | null) ?? "",
-    price_std: Number(r.price_std),
-    price_ext: Number(r.price_ext),
+    price_std: numOrNull(r.price_std),
+    price_ext: numOrNull(r.price_ext),
+    price_std_usd: numOrNull(r.price_std_usd),
+    price_ext_usd: numOrNull(r.price_ext_usd),
     preview_w: num(r.preview_w),
     preview_h: num(r.preview_h),
     width: num(r.width),
@@ -111,7 +113,7 @@ export async function myPhotos(): Promise<MyPhoto[]> {
 export async function updatePhoto(id: string, d: PhotoDetails): Promise<PhotoStatus> {
   const { data, error } = await db.rpc("mp_photo_update", {
     _id: id, _title: d.title, _description: d.description, _tags: d.tags, _price_std: d.price_std, _price_ext: d.price_ext,
-    _model_release: d.model_release, _property_release: d.property_release,
+    _price_std_usd: d.price_std_usd, _price_ext_usd: d.price_ext_usd, _model_release: d.model_release, _property_release: d.property_release,
   });
   fail(error);
   return data as PhotoStatus;
