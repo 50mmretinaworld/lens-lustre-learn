@@ -164,11 +164,15 @@ BEGIN
   EXECUTE _good INTO _id3, _key;
   PERFORM public.mp_photo_uploaded(_id3, 'etag-3', true);
   PERFORM pg_temp.mp_as(_c);
+  -- both were queued in this transaction (same timestamp), so either may come first: follow what the claim returns
   SELECT * INTO _r FROM public.mp_preview_claim();
+  IF _r.photo_id NOT IN (_id2, _id3) THEN RAISE EXCEPTION 'PROBE FAIL: claim returned another photo'; END IF;
+  _id2 := _r.photo_id;
   IF public.mp_preview_done(_r.photo_id, _r.claim_token, 1500, 1000, repeat('c', 64), repeat('d', 16), 1200, 800) <> 'failed' THEN
     RAISE EXCEPTION 'PROBE FAIL: a 1500 px photo was accepted';
   END IF;
   SELECT * INTO _r FROM public.mp_preview_claim();
+  _id3 := _r.photo_id;   -- the one still to finish; the review/remove steps below use it
   PERFORM public.mp_preview_done(_r.photo_id, _r.claim_token, 4000, 3000, repeat('a', 64), repeat('e', 16), 1200, 900);
   IF (SELECT dup_of FROM public.mp_photos WHERE id = _r.photo_id) IS DISTINCT FROM _id THEN
     RAISE EXCEPTION 'PROBE FAIL: the same file twice was not marked';
