@@ -6,7 +6,8 @@ name: Marketplace previews — watermark + hash new uploads (lane-guarded)
 # sha256 + pHash + watermarked WebP ≤ 1200 px → /api/market/preview/done),
 # then sweeps abandoned / failed originals.
 #
-# TRIGGERS: every 10 minutes and on dispatch. A run first asks (as anon, yes/no)
+# TRIGGERS: every 10 minutes and on dispatch (both need this file on main), and a push to the staging-only
+# test branch market-preview-run (works before main).A run first asks (as anon, yes/no)
 # mp_preview_pending; nothing to do → it stops there (no install, no sign-in).
 #
 # LANES: STAGING ONLY for now — the Owner: "full done in staging 1st not in live".
@@ -31,6 +32,11 @@ on:
         required: true
         type: string
         default: "20"
+  # Owner 24 Dec: everything is seen on STAGING before anything goes to main. Scheduled and dispatched runs need
+  # this file on main, so on staging a run is started by pushing a commit to the test branch market-preview-run.
+  # Whatever that branch holds, the job checks out the STAGING branch's code and is fixed to the staging lane.
+  push:
+    branches: [market-preview-run]
   schedule:
     - cron: "*/10 * * * *"
 
