@@ -17,7 +17,7 @@ export type AdminTab =
   | "users" | "account_reviews" | "messages" | "applications" | "referrals" | "engagement"
   | "employee"
   | "comments" | "keyword_blocklist" | "reports" | "post_reports"
-  | "wallet" | "gifts" | "transactions" | "orders"
+  | "wallet" | "gifts" | "transactions" | "orders" | "marketplace"
   | "seo" | "advertisements" | "features" | "push_notification" | "performance" | "announcements" | "newsletter_faq"
   | "video_posts" | "video_ads" | "video_music_check" | "video_conversion" | "personal_feed" | "feed_order" | "app_footer" | "app_review" | "upload_resume"
   | "new_photos" | "competition_fullsize" | "mention_groups" | "mention_all_blocked"

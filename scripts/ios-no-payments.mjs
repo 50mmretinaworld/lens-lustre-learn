@@ -49,6 +49,9 @@ export const __iosStub = ${JSON.stringify(name)};
 export const STUB_MODULES = {
   "src/pages/Wallet.tsx": notInAppScreen("Wallet"),
   "src/pages/Referrals.tsx": notInAppScreen("Referrals"),
+  // Photo Marketplace seller application (20261224_8000): commission, Razorpay fee and Wallet payout text.
+  // Seller tools stay on the website and Android; App.tsx also redirects the route on iPhone.
+  "src/pages/MarketplaceSell.tsx": notInAppScreen("MarketplaceSell"),
   // Admins run the site from the website; the admin panel holds the payment-gateway settings.
   "src/pages/AdminPanel.tsx": notInAppScreen("Admin"),
   "src/hooks/wallet/useWallet.ts": `

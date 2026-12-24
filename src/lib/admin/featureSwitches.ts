@@ -10,7 +10,7 @@
  * audit row); a page that hides a control is never the enforcement.
  */
 export type FeatureKey = "video_posts" | "video_ads" | "copyright_music_check" | "personal_feed" | "media_ladder_feed" | "media_private_photos" | "photo_upload_resume"
-  | "photo_set_v2" | "competition_fullsize_purge" | "mention_groups" | "mention_all_blocked" | "feed_newest_first" | "floating_footer" | "magazine" | "review_card";
+  | "photo_set_v2" | "competition_fullsize_purge" | "mention_groups" | "mention_all_blocked" | "feed_newest_first" | "floating_footer" | "magazine" | "review_card" | "marketplace";
 export type FeatureMode = "off" | "selected" | "everyone";
 
 export const FEATURE_MODES: ReadonlyArray<{ mode: FeatureMode; label: string }> = [
@@ -99,6 +99,15 @@ export const FEATURE_INFO: Record<FeatureKey, { title: string; blurb: string; mo
       everyone: "Every signed-in member sees the card once in the apps.",
     },
   },
+  // Photo Marketplace (20261224_8000, Owner 24 Dec 2026): mp_seller_apply() and /marketplace/sell read it.
+  marketplace: {
+    title: "Photo Marketplace: who can see it",
+    blurb: "Who sees the marketplace pages and can apply to sell photos. Step 1 has only the \"Sell your photos\" application (/marketplace/sell); buying opens in a later step. Keep it on Selected members until the lawyer has checked the seller agreement.",
+    modeText: {
+      off: "Nobody sees the marketplace.",
+      everyone: "Every signed-in member can open /marketplace/sell and apply.",
+    },
+  },
 };
 
 export const NOTE_MAX = 500;
@@ -122,7 +131,7 @@ export interface FeatureState {
 }
 
 const FEATURES = new Set<string>(["video_posts", "video_ads", "copyright_music_check", "personal_feed", "media_ladder_feed", "media_private_photos", "photo_upload_resume",
-  "photo_set_v2", "competition_fullsize_purge", "mention_groups", "mention_all_blocked", "feed_newest_first", "floating_footer", "magazine", "review_card"]);
+  "photo_set_v2", "competition_fullsize_purge", "mention_groups", "mention_all_blocked", "feed_newest_first", "floating_footer", "magazine", "review_card", "marketplace"]);
 const MODES = new Set<string>(["off", "selected", "everyone"]);
 
 /** feature_admin_state() → cards. Unknown features / modes are dropped, never guessed. */

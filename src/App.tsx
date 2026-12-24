@@ -161,6 +161,8 @@ const PremiumMembers = lazyRetry(() => import("./pages/PremiumMembers"), "Premiu
 const Magazine = lazyRetry(() => import("./pages/Magazine"), "Magazine");
 const MagazineIssue = lazyRetry(() => import("./pages/MagazineIssue"), "MagazineIssue");
 const MagazineReader = lazyRetry(() => import("./pages/MagazineReader"), "MagazineReader");
+// Photo Marketplace step 1 (20261224_8000): "Sell your photos" application, behind the `marketplace` switch.
+const MarketplaceSell = lazyRetry(() => import("./pages/MarketplaceSell"), "MarketplaceSell");
 const JudgePanel = lazyRetry(() => import(/* webpackChunkName: "judge-panel", vite: { chunkName: "judge-panel" } */ "./pages/JudgePanel"), "JudgePanel");
 const Wallet = lazyRetry(() => import("./pages/Wallet"), "Wallet");
 const PublicProfile = lazyRetry(() => import("./pages/PublicProfile"), "PublicProfile");
@@ -471,6 +473,7 @@ const App = () => {
                 <Route path="/magazine" element={<Magazine />} />
                 <Route path="/magazine/:slug" element={<MagazineIssue />} />
                 <Route path="/magazine/:slug/read" element={<MagazineReader />} />
+                <Route path="/marketplace/sell" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplaceSell />} />
                 <Route path="/wallet" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Wallet />} />
                 <Route path="/featured-artist/:slug" element={<FeaturedArtistPage />} />
                 <Route path="/referrals" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Referrals />} />
