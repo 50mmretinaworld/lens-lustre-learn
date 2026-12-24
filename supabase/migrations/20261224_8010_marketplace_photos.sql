@@ -99,10 +99,15 @@ CREATE TABLE public.mp_photos (
 );
 COMMENT ON TABLE public.mp_photos IS
   'Photo Marketplace (20261224_8010): one row per photo for sale. No direct member access; read and written only through mp_* / admin_mp_* functions. original_key is private.';
+-- P28: mp_photos · ~0 rows at launch, ≤ 50 per seller · a seller's own list, limit counts.
 CREATE INDEX mp_photos_seller_idx ON public.mp_photos (seller_id, created_at DESC);
+-- P28: mp_photos · partial, only queued/processing rows (a handful) · the preview job's claim every 10 min.
 CREATE INDEX mp_photos_queue_idx  ON public.mp_photos (status, uploaded_at) WHERE status IN ('queued', 'processing');
+-- P28: mp_photos · admin review list and (step 3) the storefront, by status, newest first.
 CREATE INDEX mp_photos_status_idx ON public.mp_photos (status, ready_at DESC);
+-- P28: mp_photos · exact-copy check on every finished preview (same file listed twice = theft flag).
 CREATE INDEX mp_photos_sha_idx    ON public.mp_photos (original_sha256) WHERE original_sha256 IS NOT NULL;
+-- P28: mp_photos · perceptual-hash lookups for theft detection (step 8).
 CREATE INDEX mp_photos_phash_idx  ON public.mp_photos (phash) WHERE phash IS NOT NULL;
 
 ALTER TABLE public.mp_photos ENABLE ROW LEVEL SECURITY;
