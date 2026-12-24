@@ -137,6 +137,7 @@ export default function MarketplacePhoto() {
                 : <ImageOff className="h-8 w-8 text-muted-foreground" aria-hidden />}
             </div>
             <p className="text-xs text-muted-foreground">Preview with watermark. You get the full photo, without the watermark, after you buy a licence.</p>
+            <p className="text-xs"><Link to={`/marketplace/report?photo=${p.id}`} className="text-muted-foreground underline">Check a licence or report a problem with this photo</Link></p>
             {p.description && <p className="whitespace-pre-line text-sm">{p.description}</p>}
             {p.tags.length > 0 && (
               <div className="flex flex-wrap gap-2">

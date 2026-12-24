@@ -36,6 +36,7 @@ import { CURRENCIES, CURRENCY_SIGN, exampleRows, formatMinor, RAZORPAY_EXAMPLE_P
 import PhotoReviewTab from "@/components/admin/marketplace/PhotoReviewTab";
 import OrdersTab from "@/components/admin/marketplace/OrdersTab";
 import CouponsTab from "@/components/admin/marketplace/CouponsTab";
+import TheftTab from "@/components/admin/marketplace/TheftTab";
 import StoreProducts from "@/components/admin/marketplace/StoreProducts";
 import { adminPhotos } from "@/lib/marketplace/photos";
 
@@ -381,6 +382,7 @@ export default function MarketplaceModule() {
           <TabsTrigger value="photos">Photos</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="coupons">Coupons</TabsTrigger>
+          <TabsTrigger value="theft">Theft &amp; reports</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
@@ -388,6 +390,7 @@ export default function MarketplaceModule() {
         <TabsContent value="photos" className="mt-4"><PhotoReviewTab /></TabsContent>
         <TabsContent value="orders" className="mt-4"><OrdersTab /></TabsContent>
         <TabsContent value="coupons" className="mt-4"><CouponsTab /></TabsContent>
+        <TabsContent value="theft" className="mt-4"><TheftTab /></TabsContent>
         <TabsContent value="settings" className="mt-4"><SettingsTab /></TabsContent>
         <TabsContent value="activity" className="mt-4"><ActivityTab /></TabsContent>
       </Tabs>

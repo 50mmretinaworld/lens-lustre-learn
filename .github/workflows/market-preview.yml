@@ -81,6 +81,9 @@ jobs:
       - name: Anything to do?
         run: |
           set -euo pipefail
+          # Theft scan (Photo Marketplace step 8): once an hour (the */10 run that lands in minutes 00-09) the job
+          # runs even with no upload waiting, to hash new member photos. The repository is public: no paid minutes.
+          if [ "$(date -u +%M)" -lt 10 ]; then echo "Theft scan hour: yes."; echo "SCAN=1" >> "$GITHUB_ENV"; exit 0; fi
           CODE=$(curl -sS -o "$RUNNER_TEMP/pending.txt" -w '%{http_code}' -X POST "$SB_URL/rest/v1/rpc/mp_preview_pending" \
                    -H "apikey: $SB_ANON" -H "authorization: Bearer $SB_ANON" -H 'content-type: application/json' -d '{}')
           ANSWER=$(tr -d '[:space:]' < "$RUNNER_TEMP/pending.txt")
@@ -138,7 +141,12 @@ jobs:
 
       - name: Make previews, then sweep
         if: env.SKIP != '1'
-        run: node tools/market-preview/run.mjs --site "$SITE" --max "$MAX"
+        run: |
+          if [ "${SCAN:-0}" = "1" ] || [ "$EVENT" = "workflow_dispatch" ]; then
+            node tools/market-preview/run.mjs --site "$SITE" --max "$MAX" --scan
+          else
+            node tools/market-preview/run.mjs --site "$SITE" --max "$MAX"
+          fi
 
       - name: Forget the token
         if: always()

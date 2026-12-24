@@ -5,7 +5,8 @@
  */
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
-import { makePreview, PreviewError, previewSize } from "./preview.mjs";
+import { makePreview, phashOf, PreviewError, previewSize } from "./preview.mjs";
+import { fetchable } from "./scan.mjs";
 
 const outDir = (() => { const i = process.argv.indexOf("--out"); return i > 0 ? process.argv[i + 1] : null; })();
 const fail = (m) => { console.error(`SELFTEST FAIL: ${m}`); process.exit(1); };
@@ -53,5 +54,18 @@ if ((await code(makePreview(await sharp({ create: { width: 64, height: 64, chann
 if ((await code(makePreview(big, ID, { expectedMime: "image/png" }))) !== "not_an_image") fail("jpeg accepted as png");
 if (JSON.stringify(previewSize(1201, 1)) !== JSON.stringify({ width: 1200, height: 1 })) fail("previewSize floor");
 
+// THEFT SCAN (step 8): someone re-posts the WATERMARKED preview, or a small feed copy of the original — both must
+// stay within mp_theft_max_distance() = 10 bits of the photo's hash; another picture must not.
+const dist = (a, b) => [...Array(16).keys()].reduce((n, i) => n + ((parseInt(a[i], 16) ^ parseInt(b[i], 16)).toString(2).match(/1/g)?.length ?? 0), 0);
+const stolen = dist(r.phash, await phashOf(r.preview));
+if (stolen > 10) fail(`the watermarked preview is ${stolen} bits from its photo (scan would miss it)`);
+const feedCopy = dist(r.phash, await phashOf(await sharp(big).resize(600).webp({ quality: 70 }).toBuffer()));
+if (feedCopy > 10) fail(`a 600 px WebP copy is ${feedCopy} bits from its photo`);
+const otherSvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200"><rect width="100%" height="100%" fill="#f4f1de"/><rect x="900" y="100" width="600" height="1000" fill="#264653"/><circle cx="400" cy="900" r="250" fill="#2a9d8f"/></svg>`);
+const other = dist(r.phash, await phashOf(await sharp(otherSvg).jpeg().toBuffer()));
+if (other <= 10) fail(`a different picture is only ${other} bits away`);
+if (fetchable("http://x.example.com/a.jpg") || fetchable("https://10.0.0.1/a.jpg") || fetchable("https://localhost/a")
+    || !fetchable("https://cdn.50mmretina.com/a.webp")) fail("scan address rule");
+
 if (outDir) writeFileSync(`${outDir}/market-preview-sample.webp`, r.preview);
-console.log(`SELFTEST PASS: 4000x3000 → 1200x900 (${r.preview.length} bytes), re-encode pHash Δ${bits} bits, orientation, PNG, TIFF, refusals`);
+console.log(`SELFTEST PASS: 4000x3000 → 1200x900 (${r.preview.length} bytes), re-encode pHash Δ${bits} bits, orientation, PNG, TIFF, refusals; scan: preview Δ${stolen}, feed copy Δ${feedCopy}, other photo Δ${other}`);

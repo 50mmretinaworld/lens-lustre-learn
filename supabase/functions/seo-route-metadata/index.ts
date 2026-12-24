@@ -798,7 +798,7 @@ const mpPriceText = (p: any) => [[p.price_std, p.price_ext, false], [p.price_std
 async function resolveMarketplace(segments: string[], meta: Metadata, global: any) {
   const site = SITE_URL();
   meta.source = "marketplace";
-  if (segments[1] === "sell" || segments[1] === "purchases") { meta.noindex = true; return; }
+  if (segments[1] === "sell" || segments[1] === "purchases" || segments[1] === "report") { meta.noindex = true; return; }
   const closed = () => { meta.noindex = true; meta.source = "marketplace-closed"; };
   // A closed shop is noindex (never 404); any other failed read throws → the caller keeps defaults (never 404).
   const read = async (fn: string, args: Record<string, unknown>): Promise<any[] | null> => {

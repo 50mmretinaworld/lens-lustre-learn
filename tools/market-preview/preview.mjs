@@ -97,6 +97,13 @@ export function watermarkSvg(width, height, label) {
   );
 }
 
+/** The perceptual hash of ANY image (the theft scan, scan.mjs) — exactly the recipe makePreview uses. */
+export async function phashOf(bytes) {
+  const small = await sharp(bytes, { limitInputPixels: MAX_PIXELS, failOn: "error" }).rotate()
+    .resize(32, 32, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  return phashFromPixels(small.data, small.info.channels);
+}
+
 /** All the work for one original. `id` is the photo id (its first 8 characters go into the watermark). */
 export async function makePreview(bytes, id, { expectedMime } = {}) {
   const sha256 = createHash("sha256").update(bytes).digest("hex");
