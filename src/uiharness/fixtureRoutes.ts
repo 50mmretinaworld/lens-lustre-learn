@@ -35,7 +35,7 @@ import {
 import { adminPushSampleOn, sampleAudience, sampleAutomations, sampleBroadcasts, samplePlaces, samplePushCompetitions, sampleSendResult } from "./adminPushSample";
 import { adminJobsSampleOn, sampleJobsOverview, sampleJobsList } from "./adminJobsSample";
 import {
-  marketplaceSampleOn, sampleAdminPhotos, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
+  marketplaceSampleOn, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
   sampleMyPhotos, sampleMySellerRows,
 } from "./marketplaceSample";
 import { sampleMessageBroadcasts, sampleBroadcastReport, sampleBroadcastRecipients, sampleBroadcastAudience } from "./adminBroadcastsSample";
@@ -383,6 +383,12 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   admin_mp_photo_decide: (b) => ({ approve: "live", reject: "rejected", remove: "removed" } as Record<string, string>)[String(b._decision)] ?? "review",
   mp_photo_update: () => "review",
   mp_photo_remove: () => "removed",
+  // step 3 · shop (20261224_8020)
+  mp_shop_open: () => marketplaceSampleOn(),
+  mp_shop_photos: (b) => (marketplaceSampleOn() ? sampleShopPhotos(b) : []),
+  mp_shop_photo: (b) => (marketplaceSampleOn() ? sampleShopPhoto(b) : []),
+  mp_shop_seller: (b) => (marketplaceSampleOn() ? sampleShopSeller(b) : []),
+  mp_shop_tags: () => (marketplaceSampleOn() ? sampleShopTags() : []),
   // M8b Messages admin page (screen-admin-messages*). Reads answer from the sample; writes answer as the SQL would.
   message_admin_state: () => (adminMessagesSampleOn() ? sampleMessageAdminState() : { mode: "allowed_selected", groups_enabled: false, updated_at: null, members: [], rules: [], log: [] }),
   admin_message_word_rules: () => (adminMessagesSampleOn() ? sampleWordRules() : []),

@@ -93,6 +93,57 @@ export function sampleAdminPhotos(b: Record<string, unknown>) {
   return [...OTHER, ...PHOTOS].filter((r) => !s || r.status === s);
 }
 
+// ── step 3 · shop (20261224_8020) ───────────────────────────────────────────────────────────────────────────────
+const shopRow = (n: number, title: string, who: 0 | 1 | 2, tags: string[], std: number, ext: number, w = 1200, h = 800) => ({
+  id: `00000000-0000-4000-8000-0000000000d${n}`, seller_id: SELLERS[who].user_id,
+  seller_name: ["Ananya Mukherjee", "Rohit Nair", "Meera Iyer"][who], seller_handle: ["ananya.frames", "rohit.wild", "meera.iyer"][who],
+  seller_avatar: null, title, tags, price_std: std, price_ext: ext,
+  preview_key: `market/preview/00000000-0000-4000-8000-0000000000d${n}.webp`, preview_w: w, preview_h: h, listed_at: at(n),
+});
+const SHOP = [
+  shopRow(1, "Brihadeeswarar temple at first light", 2, ["thanjavur", "temple", "architecture"], 999, 4999),
+  shopRow(2, "Howrah bridge in the monsoon rain, from the Mallick Ghat flower market", 0, ["kolkata", "monsoon", "bridge"], 299, 1499),
+  shopRow(3, "Tiger crossing the track, Tadoba", 1, ["wildlife", "tiger"], 1999, 9999, 1200, 900),
+  shopRow(4, "Chai stall, Darjeeling morning", 0, ["darjeeling", "street"], 199, 999),
+  shopRow(5, "Kingfisher on a bamboo stem", 1, ["wildlife", "birds"], 499, 2999, 900, 1200),
+  shopRow(6, "Kumartuli idol makers", 0, ["kolkata", "street", "festival"], 399, 1999),
+  shopRow(7, "Backwaters at dusk, Alleppey", 2, ["kerala", "landscape"], 699, 2999),
+];
+
+/** mp_shop_photos */
+export function sampleShopPhotos(b: Record<string, unknown>) {
+  const q = typeof b._q === "string" ? b._q.toLowerCase() : "";
+  const tag = typeof b._tag === "string" ? b._tag : null;
+  let rows = SHOP.filter((r) => (!b._seller || r.seller_id === b._seller) && (!tag || r.tags.includes(tag))
+    && (!q || `${r.title} ${r.tags.join(" ")} ${r.seller_name}`.toLowerCase().includes(q)));
+  if (b._sort === "price_low") rows = [...rows].sort((a, c) => a.price_std - c.price_std);
+  if (b._sort === "price_high") rows = [...rows].sort((a, c) => c.price_std - a.price_std);
+  const off = Number(b._offset ?? 0);
+  return rows.slice(off, off + Number(b._limit ?? 24)).map((r) => ({ ...r, total: rows.length }));
+}
+
+/** mp_shop_photo */
+export function sampleShopPhoto(b: Record<string, unknown>) {
+  const r = SHOP.find((x) => x.id === b._id);
+  return r ? [{ ...r, description: "Shot at 6:10 am from the east courtyard, as the first sun lit the vimana. No people in frame.",
+    width: 6000, height: 4000, file_type: "JPEG", file_bytes: 18_400_000, model_release: false, property_release: true }] : [];
+}
+
+/** mp_shop_seller */
+export function sampleShopSeller(b: Record<string, unknown>) {
+  const r = SHOP.find((x) => x.seller_handle === b._handle || x.seller_id === b._handle);
+  return r ? [{ seller_id: r.seller_id, seller_name: r.seller_name, seller_handle: r.seller_handle, seller_avatar: null,
+    bio: "Temples, rivers and the people around them. Based in Chennai.", selling_since: at(30),
+    photo_count: SHOP.filter((x) => x.seller_id === r.seller_id).length }] : [];
+}
+
+/** mp_shop_tags */
+export function sampleShopTags() {
+  const m = new Map<string, number>();
+  for (const r of SHOP) for (const t of r.tags) m.set(t, (m.get(t) ?? 0) + 1);
+  return [...m].sort((a, c) => c[1] - a[1] || a[0].localeCompare(c[0])).map(([tag, photos]) => ({ tag, photos }));
+}
+
 /** The switch card's state for `marketplace` (Selected members: the Owner and one tester). */
 export function sampleMarketplaceFeatureState() {
   return {
