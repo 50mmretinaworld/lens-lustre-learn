@@ -36,6 +36,7 @@ import { postPath } from "@/lib/posts/postPath";
  * it, it must be unmistakable rather than looking like a designed empty state.
  */
 const Login = lazy(() => import("@/pages/Login"));
+const MarketplaceSell = lazy(() => import("@/pages/MarketplaceSell"));
 /** The home page (/home for a signed-in member) — where "Ask anything" lives. */
 const Index = lazy(() => import("@/pages/Index"));
 const Feed = lazy(() => import("@/pages/Feed"));
@@ -514,6 +515,21 @@ export const A11Y_ONLY_SCREENS: Record<string, () => JSX.Element> = {
     (globalThis as { __harnessRoles?: string[] }).__harnessRoles = ["admin"];
     (globalThis as { __harnessAdminJobs?: boolean }).__harnessAdminJobs = true;
     return screen(<AdminPanel />, "/admin/jobs", "/admin/*");
+  },
+  /**
+   * Photo Marketplace step 1 · Admin → Marketplace, the REAL AdminPanel route with the synthetic sample
+   * (marketplaceSample.ts): switch on Selected members, 2 waiting, 1 approved, 1 turned down.
+   */
+  "screen-admin-marketplace": () => {
+    (globalThis as { __harnessRoles?: string[] }).__harnessRoles = ["admin"];
+    (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
+    return screen(<AdminPanel />, "/admin/marketplace", "/admin/*");
+  },
+  /** /marketplace/sell for a member the switch lets in. ?seller=pending|approved|rejected shows that state; none = the form. */
+  "screen-marketplace-sell": () => {
+    (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
+    (globalThis as { __harnessFeatures?: string[] }).__harnessFeatures = ["marketplace"];
+    return screen(<MarketplaceSell />, "/marketplace/sell", "/marketplace/sell");
   },
   /** M8b · Admin → Messages, the REAL AdminPanel route with the messages sample (adminMessagesSample.ts). &tab=words|held|chats|history opens that tab. */
   "screen-admin-messages": () => {

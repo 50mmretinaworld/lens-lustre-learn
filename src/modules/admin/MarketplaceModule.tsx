@@ -331,8 +331,9 @@ export default function MarketplaceModule() {
     Promise.all([adminListSellers("pending"), adminListSellers("approved")])
       .then(([p, a]) => setCounts({ pending: p.length, approved: a.length }), () => setCounts(null));
   }, [tab]);
+  // Same width and centring as the shared switch card (mx-auto max-w-5xl), so every edge lines up.
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
         title="Marketplace"
         subtitle="Approved photographers sell licences for their photos. Step 1: switch, seller applications and settings. Buying is not open yet."
