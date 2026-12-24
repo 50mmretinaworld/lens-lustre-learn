@@ -144,6 +144,9 @@ jobs:
           #  - @capacitor-firebase/messaging@8.4.0 (same as Android) only when the push switch is ON (step "apple").
           #    It starts Firebase itself (FirebaseApp.configure) and registers with APNs; the token hand-off lines
           #    go into AppDelegate.swift in "Wire push into the iOS project" below.
+          #  - @capgo/native-purchases@8.11.2 (same as Android): Apple In-App Purchase for the Photo Marketplace
+          #    (step 7, src/lib/marketplace/storeBuy.ts). StoreKit needs no entitlement; the products are made in
+          #    App Store Connect (Admin -> Marketplace -> Settings lists their ids).
           PUSH_PLUGIN=""
           if [ "${{ steps.apple.outputs.push }}" = "true" ]; then PUSH_PLUGIN="@capacitor-firebase/messaging@8.4.0"; fi
           npm install --no-audit --no-fund \
@@ -151,7 +154,8 @@ jobs:
             @capacitor/share@8.0.1 @capacitor/splash-screen@8.0.2 \
             @capacitor/filesystem@8.1.2 @capacitor/camera@8.2.2 \
             @capacitor/app@8.1.1 @capacitor/browser@8.0.4 \
-            @capawesome/capacitor-app-update@8.0.3 @capawesome/capacitor-app-review@8.1.0 $PUSH_PLUGIN
+            @capawesome/capacitor-app-update@8.0.3 @capawesome/capacitor-app-review@8.1.0 \
+            @capgo/native-purchases@8.11.2 $PUSH_PLUGIN
 
       - name: Add iOS platform
         run: npx cap add ios

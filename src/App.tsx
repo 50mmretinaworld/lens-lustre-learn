@@ -480,10 +480,10 @@ const App = () => {
                 <Route path="/magazine/:slug" element={<MagazineIssue />} />
                 <Route path="/magazine/:slug/read" element={<MagazineReader />} />
                 <Route path="/marketplace/sell" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplaceSell />} />
-                <Route path="/marketplace" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplaceShop />} />
-                <Route path="/marketplace/photo/:id" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplacePhoto />} />
-                <Route path="/marketplace/by/:handle" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplaceSeller />} />
-                <Route path="/marketplace/purchases" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplacePurchases />} />
+                <Route path="/marketplace" element={<MarketplaceShop />} />
+                <Route path="/marketplace/photo/:id" element={<MarketplacePhoto />} />
+                <Route path="/marketplace/by/:handle" element={<MarketplaceSeller />} />
+                <Route path="/marketplace/purchases" element={<MarketplacePurchases />} />
                 <Route path="/wallet" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Wallet />} />
                 <Route path="/featured-artist/:slug" element={<FeaturedArtistPage />} />
                 <Route path="/referrals" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Referrals />} />
