@@ -55,7 +55,7 @@ function LicenceChecker({ photo }: { photo: string }) {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="mp-check-photo">Photo link</Label>
-            <Input id="mp-check-photo" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://50mmretina.com/marketplace/photo/…" autoComplete="off" maxLength={300} />
+            <Input id="mp-check-photo" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Paste the photo's marketplace link" autoComplete="off" maxLength={300} />
           </div>
         </div>
         <Button type="submit" variant="outline" disabled={res.s === "busy"}>{res.s === "busy" && <Loader2 className="animate-spin" />} Check</Button>
