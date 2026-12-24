@@ -1,0 +1,163 @@
+/**
+ * Photo Marketplace step 8 — theft flags, reports / takedown and the licence check, in ONE place (SQL 20261224_8070).
+ *
+ *   admin    admin_mp_theft_flags · admin_mp_theft_decide · admin_mp_reports · admin_mp_report_decide
+ *   member   mp_report_submit (signed in, 5 a day) · mp_my_reports
+ *   anyone   mp_licence_check(licence number, photo) — valid / refunded, never who bought it
+ * The theft scan itself runs in the preview job (tools/market-preview/scan.mjs). Nothing here decides anything:
+ * the database checks every field again.
+ */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+import { postPath } from "@/lib/posts/postPath";
+import type { Licence } from "./money";
+
+const db = supabase as unknown as SupabaseClient;
+
+function fail(error: { message: string } | null): void {
+  if (error) throw new Error(error.message);
+}
+
+export type FlagStatus = "open" | "dismissed" | "confirmed";
+export type FlagKind = "post" | "story" | "entry" | "gallery";
+
+export const FLAG_KIND_WORDS: Record<FlagKind, string> = {
+  post: "a post",
+  story: "a story",
+  entry: "a competition entry",
+  gallery: "the gallery",
+};
+
+export interface TheftFlag {
+  id: string;
+  created_at: string;
+  status: FlagStatus;
+  distance: number;
+  licensed: boolean;
+  note: string | null;
+  decided_at: string | null;
+  photo_id: string;
+  photo_title: string;
+  preview_key: string | null;
+  photo_status: string;
+  seller_id: string;
+  seller_name: string | null;
+  kind: FlagKind;
+  item_id: string;
+  idx: number;
+  uploader: string | null;
+  uploader_name: string | null;
+  found_url: string | null;
+}
+
+/** How alike, in words (0 bits = the same picture; the scan flags up to 10 of 64). */
+export function likeness(distance: number): string {
+  if (distance <= 2) return "Same picture";
+  if (distance <= 6) return "Almost the same";
+  return "Very similar";
+}
+
+/** Where the matching post can be opened (other kinds: the uploader's name links to their profile). */
+export function foundPath(f: Pick<TheftFlag, "kind" | "item_id">): string | null {
+  return f.kind === "post" ? postPath(f.item_id) : null;
+}
+
+export async function adminTheftFlags(status: FlagStatus | null): Promise<TheftFlag[]> {
+  const { data, error } = await db.rpc("admin_mp_theft_flags", { _status: status });
+  fail(error);
+  return ((data ?? []) as TheftFlag[]).map((r) => ({ ...r, distance: Number(r.distance), idx: Number(r.idx) }));
+}
+
+export async function decideTheft(id: string, status: "dismissed" | "confirmed", note: string): Promise<void> {
+  const { error } = await db.rpc("admin_mp_theft_decide", { _id: id, _status: status, _note: note });
+  fail(error);
+}
+
+export type ReportKind = "stolen_elsewhere" | "not_the_owner" | "licence_misuse" | "other";
+export type ReportStatus = "new" | "in_review" | "actioned" | "rejected";
+
+export const REPORT_KIND_WORDS: Record<ReportKind, string> = {
+  stolen_elsewhere: "A marketplace photo is used somewhere without a licence",
+  not_the_owner: "A photo on sale is mine — the seller is not its owner",
+  licence_misuse: "A licence is used beyond what it allows",
+  other: "Something else",
+};
+
+export const REPORT_STATUS_WORDS: Record<ReportStatus, string> = {
+  new: "Received",
+  in_review: "Being looked at",
+  actioned: "Action taken",
+  rejected: "Closed, no action",
+};
+
+export interface ReportInput {
+  kind: ReportKind;
+  photoId: string | null;
+  licenceNo: string | null;
+  where: string | null;
+  details: string;
+  email: string | null;
+}
+
+export async function submitReport(r: ReportInput): Promise<string> {
+  const { data, error } = await db.rpc("mp_report_submit", {
+    _kind: r.kind, _photo: r.photoId, _licence_no: r.licenceNo, _where: r.where, _details: r.details, _email: r.email,
+  });
+  fail(error);
+  return data as string;
+}
+
+export interface MyReport { id: string; created_at: string; kind: ReportKind; photo_id: string | null; status: ReportStatus; decided_at: string | null }
+
+export async function myReports(): Promise<MyReport[]> {
+  const { data, error } = await db.rpc("mp_my_reports");
+  fail(error);
+  return (data ?? []) as MyReport[];
+}
+
+export interface AdminReport {
+  id: string;
+  created_at: string;
+  kind: ReportKind;
+  status: ReportStatus;
+  photo_id: string | null;
+  photo_title: string | null;
+  licence_no: string | null;
+  where_url: string | null;
+  details: string;
+  contact_email: string | null;
+  admin_note: string | null;
+  decided_at: string | null;
+  reporter: string;
+  reporter_name: string | null;
+}
+
+export async function adminReports(status: ReportStatus | null): Promise<AdminReport[]> {
+  const { data, error } = await db.rpc("admin_mp_reports", { _status: status });
+  fail(error);
+  return (data ?? []) as AdminReport[];
+}
+
+export async function decideReport(id: string, status: Exclude<ReportStatus, "new">, note: string): Promise<void> {
+  const { error } = await db.rpc("admin_mp_report_decide", { _id: id, _status: status, _note: note });
+  fail(error);
+}
+
+export interface LicenceCheck { licence_no: string; licence: Licence; year: number; valid: boolean; photo_title: string }
+
+export const LICENCE_RE = /^50MM-[0-9]{4}-[0-9]{6,}$/;
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+/** The photo id inside a marketplace link (or a bare id), or null. */
+export function photoIdFrom(text: string): string | null {
+  const m = UUID.exec(text.trim());
+  return m ? m[0].toLowerCase() : null;
+}
+
+/** null = no licence with that number for that photo. */
+export async function checkLicence(licenceNo: string, photoId: string): Promise<LicenceCheck | null> {
+  const { data, error } = await db.rpc("mp_licence_check", { _licence_no: licenceNo.trim().toUpperCase(), _photo: photoId });
+  fail(error);
+  const r = (data as LicenceCheck[] | null)?.[0];
+  return r ? { ...r, year: Number(r.year) } : null;
+}

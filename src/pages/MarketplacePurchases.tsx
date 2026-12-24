@@ -18,6 +18,7 @@ import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { formatMinor } from "@/lib/marketplace/money";
 import { downloadLicence, myPurchases, type Purchase } from "@/lib/marketplace/orders";
+import { recoverInApp } from "@/lib/marketplace/storeBuy";
 import { previewUrl } from "@/lib/marketplace/photos";
 import { noSave, photoShopPath } from "@/lib/marketplace/shop";
 
@@ -80,6 +81,11 @@ export default function MarketplacePurchases() {
     }
   }, [user]);
   useEffect(() => { void refresh(); }, [refresh]);
+  // in the apps: a store purchase the app could not hand over before (closed, offline) is handed over now
+  useEffect(() => {
+    if (!user) return;
+    void recoverInApp().then((n) => { if (n > 0) void refresh(); });
+  }, [user, refresh]);
 
   if (!authLoading && !user) return <Navigate to="/login" replace />;
   return (

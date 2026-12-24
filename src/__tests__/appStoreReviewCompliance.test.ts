@@ -54,7 +54,7 @@ describe("App Store review compliance", () => {
     expect(read("src/App.tsx")).toMatch(/\{!isNativeIOSApp\(\) && \(isNativeCapacitorApp\(\) \|\| reviewCardPreview\(\)\) && <Suspense/);
 
     const mod = await import("../../scripts/ios-no-payments.mjs");
-    for (const f of ["src/pages/Wallet.tsx", "src/pages/Referrals.tsx", "src/pages/AdminPanel.tsx", "src/hooks/wallet/useWallet.ts", "src/hooks/wallet/useWalletSummary.ts", "src/components/ReviewCardPrompt.tsx"]) {
+    for (const f of ["src/pages/Wallet.tsx", "src/pages/Referrals.tsx", "src/pages/AdminPanel.tsx", "src/hooks/wallet/useWallet.ts", "src/hooks/wallet/useWalletSummary.ts", "src/components/ReviewCardPrompt.tsx", "src/lib/marketplace/webBuy.ts"]) {
       read(f); // the file it replaces still exists (a rename would silently ship the real one)
       expect(mod.STUB_MODULES[f], f).toBeTruthy();
       expect(mod.STUB_MODULES[f], f).not.toMatch(mod.PAYMENT_WORDS);

@@ -32,6 +32,7 @@ const PLUGIN_PKG: Record<string, string> = {
   AppReview: "@capawesome/capacitor-app-review",
   Filesystem: "@capacitor/filesystem",
   Share: "@capacitor/share",
+  NativePurchases: "@capgo/native-purchases",
 };
 /** Named local types that stand for a plugin (file → type name → Plugins key). */
 const NAMED: [string, string, string][] = [
@@ -42,6 +43,7 @@ const NAMED: [string, string, string][] = [
   ["src/lib/native/appReview.ts", "ReviewAppPlugin", "App"],
   ["src/lib/saveFile.ts", "FilesystemPlugin", "Filesystem"],
   ["src/lib/saveFile.ts", "SharePlugin", "Share"],
+  ["src/lib/marketplace/storeBuy.ts", "NativePurchasesPlugin", "NativePurchases"],
   ["src/lib/appVersion.ts", "AppPlugin", "App"],
   ["src/hooks/core/useAndroidBackButton.ts", "AppPlugin", "App"],
   ["src/hooks/feed/useFeedEventTracker.ts", "CapApp", "App"],

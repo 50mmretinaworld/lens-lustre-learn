@@ -10,12 +10,14 @@
  *     PUT  /api/market/preview/done?…      → the Function checks the claim, writes market/preview/<id>.webp, and
  *                                             SQL moves the photo to 'review' (or 'failed' too_small)
  *   then POST /api/market/sweep once (abandoned / failed originals deleted).
+ *   --scan: then the theft scan (scan.mjs, step 8): member photos hashed and compared with photos on sale.
  * Prints counts and photo ids only — never a URL, never a token.
  *
  * USAGE  MEDIA_WORKER_JWT_FILE=… node tools/market-preview/run.mjs --site https://staging.50mmretina.com [--max 10]
  */
 import { readFileSync } from "node:fs";
 import { makePreview, PreviewError } from "./preview.mjs";
+import { scan } from "./scan.mjs";
 
 const arg = (name, dflt) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -97,3 +99,10 @@ for (let n = 0; n < max; n++) {
 const sw = await call("/api/market/sweep", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 say(`sweep: ${sw.status === 200 ? `listed ${sw.body.listed}, deleted ${sw.body.deleted}, marked ${sw.body.marked}` : `answered ${sw.status}`}`);
 say(`DONE: previews ${made}, failed ${failed}, back to queue ${retried}`);
+
+if (process.argv.includes("--scan")) {
+  const s = await scan({ call, say });
+  say(s.available
+    ? `SCAN: hashed ${s.scanned}, flagged ${s.flagged}, could not read ${s.failed}, try later ${s.later}`
+    : "SCAN: not on this lane yet (20261224_8070 not applied)");
+}

@@ -4,6 +4,8 @@
  * The large WATERMARKED preview, title, photographer, both licences with their prices, and the facts a buyer needs
  * (pixel size, file type and size, releases). Buying (step 4, SQL 8040): mp-checkout makes the order — the DATABASE
  * reads the price — Razorpay takes the payment, mp-confirm reads it back from Razorpay and issues the licence.
+ * In the apps (steps 6–7, SQL 8060) the store takes the payment instead (lib/marketplace/storeBuy.ts); the iPhone
+ * app file holds no other way to pay (isNativeIOSApp() is folded to true there: scripts/ios-no-payments.mjs).
  * Nothing on this page decides a price or an amount.
  */
 import { useEffect, useState } from "react";
@@ -22,7 +24,10 @@ import { Chip, chipCls, PageHeader, Panel } from "@/components/ui/page-kit";
 import { ShopClosed, ShopGrid, ShopLoading } from "@/components/marketplace/ShopParts";
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
-import { buyLicence, downloadLicence, PURCHASES_PATH } from "@/lib/marketplace/orders";
+import { downloadLicence, PURCHASES_PATH } from "@/lib/marketplace/orders";
+import { buyLicence } from "@/lib/marketplace/webBuy";
+import { appStore, buyInApp, inAppReady, storePrice, storeProductId } from "@/lib/marketplace/storeBuy";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { CURRENCY_WORDS, currenciesOf, formatMinor, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
 import {
@@ -50,6 +55,7 @@ export default function MarketplacePhoto() {
   const [codeErr, setCodeErr] = useState<string | null>(null);
   const { user } = useAuth();
   const [more, setMore] = useState<ShopPhoto[]>([]);
+  const [storeText, setStoreText] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -73,6 +79,21 @@ export default function MarketplacePhoto() {
       .then((r) => setMore(r.rows.filter((x) => x.id !== id).slice(0, 8)))
       .catch(() => setMore([]));
   }, [sellerId, id]);
+
+  // in the apps the Buy button shows the STORE's own price (the member's App Store / Google Play currency)
+  const ready = load.state === "ready" ? load.p : null;
+  useEffect(() => {
+    setStoreText(null);
+    if (!ready || !inAppReady()) return;
+    const cs = currenciesOf(ready);
+    const cc = cur && cs.includes(cur) ? cur : defaultCurrency(cs);
+    const pr = licencePrice(ready, cc, pick);
+    const pid = pr == null ? null : storeProductId(cc, cc === "inr" ? pr * 100 : pr);
+    if (!pid) return;
+    let live = true;
+    void storePrice(pid).then((t) => { if (live) setStoreText(t); });
+    return () => { live = false; };
+  }, [ready, cur, pick]);
 
   if (load.state === "loading") return <ShopLoading />;
   if (load.state === "closed") return <ShopClosed />;
@@ -116,6 +137,7 @@ export default function MarketplacePhoto() {
                 : <ImageOff className="h-8 w-8 text-muted-foreground" aria-hidden />}
             </div>
             <p className="text-xs text-muted-foreground">Preview with watermark. You get the full photo, without the watermark, after you buy a licence.</p>
+            <p className="text-xs"><Link to={`/marketplace/report?photo=${p.id}`} className="text-muted-foreground underline">Check a licence or report a problem with this photo</Link></p>
             {p.description && <p className="whitespace-pre-line text-sm">{p.description}</p>}
             {p.tags.length > 0 && (
               <div className="flex flex-wrap gap-2">
@@ -174,9 +196,12 @@ export default function MarketplacePhoto() {
                   }}>{dl ? <Loader2 className="animate-spin" /> : <Download />} Download the photo</Button>
                   <Button asChild variant="outline" className="w-full"><Link to={PURCHASES_PATH}>My purchases</Link></Button>
                 </div>
+              ) : appStore() !== null && !inAppReady() ? (
+                <Alert><AlertDescription>Update the 50mm Retina World app from {isNativeIOSApp() ? "the App Store" : "Google Play"} to buy photos in the app.</AlertDescription></Alert>
               ) : (
                 <>
-                  {q ? (
+                  {/* coupons are not offered in the iPhone app (Apple prices are fixed App Store products) */}
+                  {!isNativeIOSApp() && (q ? (
                     <div className="flex items-center justify-between gap-2 rounded-md border border-primary/40 bg-primary/5 px-3 py-2 text-sm">
                       <span className="flex items-center gap-2"><Tag className="h-4 w-4 text-primary" aria-hidden />Coupon <strong className="font-mono">{q.code}</strong>: {q.pct}% off</span>
                       <Button variant="ghost" size="sm" aria-label="Remove coupon" onClick={() => { setQuote(null); setCode(""); }}><X /></Button>
@@ -190,20 +215,23 @@ export default function MarketplacePhoto() {
                       </form>
                       {codeErr && <p className="text-xs text-destructive" role="alert">{codeErr}</p>}
                     </div>
-                  )}
+                  ))}
                   <Button className="w-full" disabled={buy.s === "starting" || buy.s === "confirming"} onClick={() => {
                     setBuy({ s: "starting" });
-                    buyLicence(p.id, pick, c, { email: user.email ?? undefined }, () => setBuy({ s: "confirming" }), q?.code)
+                    // inside the apps the store's own payment, never Razorpay (steps 6–7, SQL 8060)
+                    (isNativeIOSApp() || inAppReady()
+                      ? buyInApp(p.id, pick, c, q?.code ?? null, () => setBuy({ s: "confirming" }))
+                      : buyLicence(p.id, pick, c, { email: user.email ?? undefined }, () => setBuy({ s: "confirming" }), q?.code))
                       .then((r) => setBuy(r.kind === "paid" ? { s: "done", orderId: r.orderId, licenceNo: r.licenceNo }
                         : r.kind === "waiting" ? { s: "waiting" } : { s: "idle" }))
                       .catch((e) => setBuy({ s: "error", message: marketErrorText(e) }));
                   }}>
                     {(buy.s === "starting" || buy.s === "confirming") && <Loader2 className="animate-spin" />}
-                    {buy.s === "confirming" ? "Confirming your payment…" : `Buy for ${q ? formatMinor(q.due_minor, c) : formatPrice(price, c)}`}
+                    {buy.s === "confirming" ? "Confirming your payment…" : `Buy for ${q ? formatMinor(q.due_minor, c) : storeText ?? formatPrice(price, c)}`}
                   </Button>
                   {buy.s === "waiting" && <Alert><AlertDescription>Your payment is still being confirmed. It will appear in <Link to={PURCHASES_PATH} className="text-primary underline">My purchases</Link> within a few minutes. You are never charged twice.</AlertDescription></Alert>}
                   {buy.s === "error" && <Alert variant="destructive"><AlertDescription>{buy.message}</AlertDescription></Alert>}
-                  <p className="text-xs text-muted-foreground">Secure payment by Razorpay. The photographer is paid for every licence.</p>
+                  <p className="text-xs text-muted-foreground">{isNativeIOSApp() ? "Paid through the App Store." : inAppReady() ? "Paid through Google Play." : "Secure payment by Razorpay."} The photographer is paid for every licence.</p>
                 </>
               )}
             </Panel>
