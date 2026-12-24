@@ -29,7 +29,7 @@ export function ShopPhotoCard({ p, showSeller = true }: { p: ShopPhoto; showSell
         <Link to={photoShopPath(p.id)} className="line-clamp-1 font-medium hover:underline" title={p.title}>{p.title}</Link>
         <div className="flex items-baseline justify-between gap-2 text-sm">
           {showSeller
-            ? <span className="min-w-0 truncate text-muted-foreground">by <MemberName userId={p.seller_id} name={p.seller_name ?? "Photographer"} /></span>
+            ? <span className="min-w-0 truncate text-muted-foreground">by <MemberName userId={p.seller_id} name={p.seller_name} /></span>
             : <span />}
           <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">from {formatRupees(p.price_std * 100)}</span>
         </div>

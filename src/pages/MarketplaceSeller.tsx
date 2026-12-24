@@ -66,17 +66,17 @@ export default function MarketplaceSeller() {
   }
 
   const { s } = load;
-  const name = s.seller_name ?? "Photographer";
+  const name = s.seller_name ?? "";
   const since = s.selling_since ? new Date(s.selling_since).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : null;
   return (
     <main className="min-h-screen bg-background">
-      <PageSEO title={`${name} — photos for licence`} description={`Buy licences for photos by ${name} on the 50mm Retina World Photo Marketplace.`} noindex={noindex} />
+      <PageSEO title={`Photos for licence${name ? ` by ${name}` : ""}`} description={`Buy licences for photos${name ? ` by ${name}` : ""} on the 50mm Retina World Photo Marketplace.`} noindex={noindex} />
       <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-12 pt-5 md:py-10">
         <PageHeader back={{ label: "Photo Marketplace", to: "/marketplace" }} title="Photographer's shop" />
         <Panel className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center" as="section">
           <PresenceAvatar src={s.seller_avatar} name={name} userId={s.seller_id} size={72} showDot={false} showRing={false} />
           <div className="min-w-0 flex-1 space-y-1">
-            <h2 className="text-xl font-semibold"><MemberName userId={s.seller_id} name={s.seller_name ?? "Photographer"} /></h2>
+            <h2 className="text-xl font-semibold"><MemberName userId={s.seller_id} name={s.seller_name} /></h2>
             <p className="text-sm text-muted-foreground">
               {s.photo_count === 1 ? "1 photo for sale" : `${s.photo_count.toLocaleString("en-IN")} photos for sale`}
               {since ? ` · selling since ${since}` : ""}

@@ -12,7 +12,8 @@ const corsHeaders = {
   "Content-Type": "application/json",
 };
 
-import { canonicalOrigin, cdnHost } from "../_shared/laneConfig.ts"; // one address (A2); marketplace previews (CDN)
+import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
+import { shopPreviewUrl, shopRead, ShopReadError } from "../_shared/marketShop.ts"; // Photo Marketplace, read as a visitor
 import { isPostHandle, postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
 import { answersBody, captionTags, homeBody, listBody, pageBody, postBody, snippet, type HomeSection, type ReadableItem } from "./readable.ts"; // B: readable pages
 import { hashtagKey, hashtagPattern } from "../_shared/hashtagRule.ts"; // H1: one hashtag rule
@@ -780,9 +781,7 @@ const JOURNAL_ANSWERS = ["what-is-50mm-retina-world", "who-owns-the-photos"];
  * client has no member, so the shop answers only when the switch is Everyone; a closed shop (MP-SHOP-001) is
  * "noindex", never a 404 — the pages exist for selected members. Only the WATERMARKED preview is ever named.
  */
-const MP_PREVIEW_KEY = /^market\/preview\/[0-9a-f-]{36}\.webp$/;
-const mpPreview = (k: unknown) => (typeof k === "string" && MP_PREVIEW_KEY.test(k) ? `https://${cdnHost()}/${k}` : "");
-const mpClosed = (e: unknown) => /^MP-SHOP-001\b/.test(String((e as { message?: unknown })?.message ?? ""));
+const mpPreview = shopPreviewUrl;
 const mpRupees = (n: unknown) => `₹${Number(n).toLocaleString("en-IN")}`;
 
 async function resolveMarketplace(segments: string[], meta: Metadata, global: any) {
@@ -790,14 +789,18 @@ async function resolveMarketplace(segments: string[], meta: Metadata, global: an
   meta.source = "marketplace";
   if (segments[1] === "sell") { meta.noindex = true; return; }
   const closed = () => { meta.noindex = true; meta.source = "marketplace-closed"; };
+  // A closed shop is noindex (never 404); any other failed read throws → the caller keeps defaults (never 404).
+  const read = async (fn: string, args: Record<string, unknown>): Promise<any[] | null> => {
+    try { return await shopRead(fn, args); } catch (e) { if (e instanceof ShopReadError && e.closed) return null; throw e; }
+  };
   const shopItems = (rows: any[]): ReadableItem[] => rows.map((p) => ({
     url: `${site}/marketplace/photo/${p.id}`, title: `${p.title} — from ${mpRupees(p.price_std)}`, image: mpPreview(p.preview_key) || undefined,
   }));
 
   if (segments.length === 1) {
-    const r = await supabase.rpc("mp_shop_photos", { _limit: 40 });
-    if (r.error) { if (mpClosed(r.error)) return closed(); throw r.error; }
-    const items = shopItems((r.data ?? []) as any[]);
+    const rows = await read("mp_shop_photos", { _limit: 40 });
+    if (!rows) return closed();
+    const items = shopItems(rows);
     meta.title = applyTitleTemplate("Photo Marketplace — licences for photos", global);
     meta.description = clampDesc(`Buy a Standard or Extended licence for photos by ${SITE_NAME_FALLBACK} photographers. Every photo is checked by our team before it goes on sale.`);
     meta.body = listBody("marketplace", "Photo Marketplace",
@@ -808,9 +811,9 @@ async function resolveMarketplace(segments: string[], meta: Metadata, global: an
 
   if (segments[1] === "photo" && segments[2] && segments.length === 3) {
     if (!/^[0-9a-f-]{36}$/i.test(segments[2])) return missing(meta, "marketplace-photo");
-    const r = await supabase.rpc("mp_shop_photo", { _id: segments[2] });
-    if (r.error) { if (mpClosed(r.error)) return closed(); throw r.error; }
-    const p = ((r.data ?? []) as any[])[0];
+    const rows = await read("mp_shop_photo", { _id: segments[2] });
+    if (!rows) return closed();
+    const p = rows[0];
     if (!p) return missing(meta, "marketplace-photo");
     const img = mpPreview(p.preview_key);
     const by = p.seller_name || `a ${SITE_NAME_FALLBACK} photographer`;
@@ -840,13 +843,12 @@ async function resolveMarketplace(segments: string[], meta: Metadata, global: an
   }
 
   if (segments[1] === "by" && segments[2] && segments.length === 3) {
-    const s = await supabase.rpc("mp_shop_seller", { _handle: segments[2] });
-    if (s.error) { if (mpClosed(s.error)) return closed(); throw s.error; }
-    const seller = ((s.data ?? []) as any[])[0];
+    const sellers = await read("mp_shop_seller", { _handle: segments[2] });
+    if (!sellers) return closed();
+    const seller = sellers[0];
     if (!seller) return missing(meta, "marketplace-seller");
-    const r = orThrow(await supabase.rpc("mp_shop_photos", { _seller: seller.seller_id, _limit: 40 }));
-    const items = shopItems((r.data ?? []) as any[]);
-    const name = seller.seller_name || "Photographer";
+    const items = shopItems((await read("mp_shop_photos", { _seller: seller.seller_id, _limit: 40 })) ?? []);
+    const name = seller.seller_name || `A ${SITE_NAME_FALLBACK} photographer`;
     meta.title = applyTitleTemplate(`${name} — photos for licence`, global);
     meta.description = clampDesc(`Buy licences for ${seller.photo_count} photos by ${name} on the ${SITE_NAME_FALLBACK} Photo Marketplace. ${plainText(seller.bio, 200)}`);
     meta.body = listBody("marketplace-seller", `Photos by ${name}`, plainText(seller.bio, 600), items, site);

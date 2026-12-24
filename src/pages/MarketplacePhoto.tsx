@@ -99,7 +99,7 @@ export default function MarketplacePhoto() {
             <Panel className="flex items-center gap-3 p-4">
               <PresenceAvatar src={p.seller_avatar} name={p.seller_name} userId={p.seller_id} size={44} to={sellerShopPath(p)} showDot={false} showRing={false} />
               <div className="min-w-0">
-                <p className="truncate font-medium"><MemberName userId={p.seller_id} name={p.seller_name ?? "Photographer"} /></p>
+                <p className="truncate font-medium"><MemberName userId={p.seller_id} name={p.seller_name} /></p>
                 <Link to={sellerShopPath(p)} className="text-sm text-primary hover:underline">See all their photos</Link>
               </div>
             </Panel>
