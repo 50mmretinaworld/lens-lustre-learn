@@ -159,6 +159,13 @@ export const AUDIT_WORDS: Record<string, string> = {
   photo_withdraw: "took a photo off sale",
   photo_resubmit: "sent a photo for review again",
   photo_edit: "edited a photo",
+  order_place: "started buying a photo by",
+  order_paid: "paid for a photo by",
+  order_refund: "refunded a sale of",
+  coupon_create: "made a coupon",
+  coupon_end: "ended a coupon",
+  coupon_accept: "accepted a coupon",
+  coupon_decline: "declined a coupon",
 };
 
 /** Which decisions an admin may take from a status (same table as admin_mp_seller_decide). */

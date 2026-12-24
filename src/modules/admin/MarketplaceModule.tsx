@@ -35,6 +35,7 @@ import { CURRENCIES, CURRENCY_SIGN, exampleRows, formatMinor, RAZORPAY_EXAMPLE_P
 
 import PhotoReviewTab from "@/components/admin/marketplace/PhotoReviewTab";
 import OrdersTab from "@/components/admin/marketplace/OrdersTab";
+import CouponsTab from "@/components/admin/marketplace/CouponsTab";
 import { adminPhotos } from "@/lib/marketplace/photos";
 
 const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
@@ -364,7 +365,7 @@ export default function MarketplaceModule() {
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
         title="Marketplace"
-        subtitle="Approved photographers sell licences for their photos. Now open: switch, seller applications, photo uploads with review, and settings. Buying is not open yet."
+        subtitle="Approved photographers sell licences for their photos. Switch, seller applications, photo review, orders and refunds, coupons, and settings. Buyers pay on the website (Razorpay); the iPhone app does not sell yet."
       />
       <Suspense fallback={null}><AdminVideoFeature feature="marketplace" /></Suspense>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -377,12 +378,14 @@ export default function MarketplaceModule() {
           <TabsTrigger value="sellers">Sellers</TabsTrigger>
           <TabsTrigger value="photos">Photos</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
+          <TabsTrigger value="coupons">Coupons</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
         <TabsContent value="sellers" className="mt-4"><SellersTab /></TabsContent>
         <TabsContent value="photos" className="mt-4"><PhotoReviewTab /></TabsContent>
         <TabsContent value="orders" className="mt-4"><OrdersTab /></TabsContent>
+        <TabsContent value="coupons" className="mt-4"><CouponsTab /></TabsContent>
         <TabsContent value="settings" className="mt-4"><SettingsTab /></TabsContent>
         <TabsContent value="activity" className="mt-4"><ActivityTab /></TabsContent>
       </Tabs>

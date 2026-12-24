@@ -56,6 +56,7 @@ export default function SellerSales() {
                     {s.licence === "standard" ? "Standard" : "Extended"} · {s.channel === "web" ? "Website" : s.channel === "android" ? "Android app" : "iPhone app"} · {when(s.paid_at)} · {s.licence_no}
                   </p>
                   <p className="text-xs text-muted-foreground">
+                    {s.paid_minor < s.shown_minor && `Price ${formatMinor(s.shown_minor, s.currency)}, coupon −${formatMinor(s.shown_minor - s.paid_minor, s.currency)} · `}
                     Paid {formatMinor(s.paid_minor, s.currency)} − fee {formatMinor(s.fee_minor, s.currency)} − 50mm {s.commission_pct}% {formatMinor(s.commission_minor, s.currency)}
                     {s.status === "paid" && ` · in Wallet after ${when(s.hold_until)}`}
                     {s.status === "released" && s.wallet_usd != null && ` · $${s.wallet_usd.toFixed(2)} added ${when(s.released_at)}`}

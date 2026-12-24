@@ -26,6 +26,7 @@ import { toast } from "@/hooks/core/use-toast";
 import { AGREEMENT_IS_DRAFT, AGREEMENT_POINTS, AGREEMENT_VERSION } from "@/lib/marketplace/agreement";
 import SellerPhotos from "@/components/marketplace/SellerPhotos";
 import SellerSales from "@/components/marketplace/SellerSales";
+import SellerCoupons from "@/components/marketplace/SellerCoupons";
 import { applyAsSeller, getMySeller, getSettings, marketErrorText, type MarketSettings, type MySeller } from "@/lib/marketplace/api";
 
 type Rpc = (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message?: string } | null }>;
@@ -160,6 +161,7 @@ export default function MarketplaceSell() {
         {load.state === "error" && <Alert variant="destructive"><AlertDescription>{load.message}</AlertDescription></Alert>}
         {mine && <StatusPanel mine={mine} />}
         {mine?.status === "approved" && load.state === "ready" && <SellerPhotos settings={load.settings} />}
+        {mine?.status === "approved" && load.state === "ready" && <SellerCoupons settings={load.settings} />}
         {mine && mine.status !== "pending" && mine.status !== "rejected" && <SellerSales />}
 
         {load.state === "ready" && !versionOk && (
