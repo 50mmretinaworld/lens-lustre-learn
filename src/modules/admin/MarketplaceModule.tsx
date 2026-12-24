@@ -3,6 +3,7 @@
  *
  *   Switch    who can see the marketplace (Off / Selected members / All members) — the shared switch card
  *   Sellers   applications → Approve (needs "ID and bank checked") / Turn down (reason) / Suspend / Reinstate
+ *   Photos    uploaded photos with their watermarked preview → Approve / Turn down / Remove (step 2, 20261224_8010)
  *   Settings  commission %, app-store fee %, largest coupon %, hold days, upload limits, price list, agreement version,
  *             with a live "who gets what" example drawn by the same rule as the database (lib/marketplace/money)
  *   Activity  every seller and settings action (append-only log)
@@ -31,6 +32,9 @@ import {
   type AdminSellerRow, type AuditRow, type MarketSettings, type SellerDecision, type SellerStatus, type SettingsPatch,
 } from "@/lib/marketplace/api";
 import { exampleRows, formatRupees, RAZORPAY_EXAMPLE_PCT } from "@/lib/marketplace/money";
+
+import PhotoReviewTab from "@/components/admin/marketplace/PhotoReviewTab";
+import { adminPhotos } from "@/lib/marketplace/photos";
 
 const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
 
@@ -318,7 +322,7 @@ function ActivityTab() {
               <span className="text-muted-foreground tabular-nums">{stamp(r.at)}</span>
               <MemberName userId={r.actor} name={r.actor_name ?? "System"} className="font-medium" />
               <span>{AUDIT_WORDS[r.action] ?? r.action}</span>
-              {r.target_name && r.action !== "seller_apply" && r.action !== "seller_reapply" && <MemberName userId={r.target_user} name={r.target_name} className="font-medium" />}
+              {r.target_name && r.target_user !== r.actor && <MemberName userId={r.target_user} name={r.target_name} className="font-medium" />}
               {typeof r.detail?.note === "string" && r.detail.note && <span className="text-muted-foreground">“{r.detail.note}”</span>}
             </div>
           ))}
@@ -330,30 +334,33 @@ function ActivityTab() {
 
 export default function MarketplaceModule() {
   const [tab, setTab] = useState("sellers");
-  const [counts, setCounts] = useState<{ pending: number; approved: number } | null>(null);
+  const [counts, setCounts] = useState<{ pending: number; approved: number; photos: number } | null>(null);
   useEffect(() => {
-    Promise.all([adminListSellers("pending"), adminListSellers("approved")])
-      .then(([p, a]) => setCounts({ pending: p.length, approved: a.length }), () => setCounts(null));
+    Promise.all([adminListSellers("pending"), adminListSellers("approved"), adminPhotos("review")])
+      .then(([p, a, ph]) => setCounts({ pending: p.length, approved: a.length, photos: ph.length }), () => setCounts(null));
   }, [tab]);
   // Same width and centring as the shared switch card (mx-auto max-w-5xl), so every edge lines up.
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
         title="Marketplace"
-        subtitle="Approved photographers sell licences for their photos. Step 1: switch, seller applications and settings. Buying is not open yet."
+        subtitle="Approved photographers sell licences for their photos. Now open: switch, seller applications, photo uploads with review, and settings. Buying is not open yet."
       />
       <Suspense fallback={null}><AdminVideoFeature feature="marketplace" /></Suspense>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <StatTile label="Waiting for review" value={counts ? counts.pending : "—"} />
+        <StatTile label="Sellers waiting for review" value={counts ? counts.pending : "—"} />
         <StatTile label="Approved photographers" value={counts ? counts.approved : "—"} />
+        <StatTile label="Photos waiting for review" value={counts ? counts.photos : "—"} />
       </div>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="sellers">Sellers</TabsTrigger>
+          <TabsTrigger value="photos">Photos</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
         <TabsContent value="sellers" className="mt-4"><SellersTab /></TabsContent>
+        <TabsContent value="photos" className="mt-4"><PhotoReviewTab /></TabsContent>
         <TabsContent value="settings" className="mt-4"><SettingsTab /></TabsContent>
         <TabsContent value="activity" className="mt-4"><ActivityTab /></TabsContent>
       </Tabs>

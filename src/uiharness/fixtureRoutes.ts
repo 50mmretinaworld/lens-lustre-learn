@@ -35,7 +35,8 @@ import {
 import { adminPushSampleOn, sampleAudience, sampleAutomations, sampleBroadcasts, samplePlaces, samplePushCompetitions, sampleSendResult } from "./adminPushSample";
 import { adminJobsSampleOn, sampleJobsOverview, sampleJobsList } from "./adminJobsSample";
 import {
-  marketplaceSampleOn, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState, sampleMySellerRows,
+  marketplaceSampleOn, sampleAdminPhotos, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
+  sampleMyPhotos, sampleMySellerRows,
 } from "./marketplaceSample";
 import { sampleMessageBroadcasts, sampleBroadcastReport, sampleBroadcastRecipients, sampleBroadcastAudience } from "./adminBroadcastsSample";
 import { adminMessagesSampleOn, sampleMessageAdminState, sampleWordRules, sampleReports, sampleWatchlist, sampleMemberSearch, sampleProfileSearch } from "./adminMessagesSample";
@@ -376,6 +377,12 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   admin_mp_seller_decide: (b) => ({ approve: "approved", reject: "rejected", suspend: "suspended", reinstate: "approved" } as Record<string, string>)[String(b._decision)] ?? "pending",
   admin_mp_settings_update: (b) => ({ ...sampleMarketSettings, ...(b._patch as Record<string, unknown>), updated_at: new Date().toISOString() }),
   mp_seller_apply: () => "pending",
+  // step 2 · photos (20261224_8010)
+  mp_my_photos: () => (marketplaceSampleOn() ? sampleMyPhotos() : []),
+  admin_mp_photos: (b) => (marketplaceSampleOn() ? sampleAdminPhotos(b) : []),
+  admin_mp_photo_decide: (b) => ({ approve: "live", reject: "rejected", remove: "removed" } as Record<string, string>)[String(b._decision)] ?? "review",
+  mp_photo_update: () => "review",
+  mp_photo_remove: () => "removed",
   // M8b Messages admin page (screen-admin-messages*). Reads answer from the sample; writes answer as the SQL would.
   message_admin_state: () => (adminMessagesSampleOn() ? sampleMessageAdminState() : { mode: "allowed_selected", groups_enabled: false, updated_at: null, members: [], rules: [], log: [] }),
   admin_message_word_rules: () => (adminMessagesSampleOn() ? sampleWordRules() : []),

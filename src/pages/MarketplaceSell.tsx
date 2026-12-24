@@ -5,6 +5,7 @@
  * Shown only while the `marketplace` switch lets the member in; otherwise the page does not exist (NotFound).
  * The database checks the same switch, the agreement version and every field again (mp_seller_apply), so this
  * screen is never the enforcement. Only the last 4 PAN characters are asked for and kept.
+ * Approved sellers upload and manage their photos here (step 2, SellerPhotos, 20261224_8010).
  * iPhone app: redirected away in App.tsx (seller money tools stay on the website and Android).
  */
 import { useCallback, useEffect, useState } from "react";
@@ -23,6 +24,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/core/useAuth";
 import { toast } from "@/hooks/core/use-toast";
 import { AGREEMENT_IS_DRAFT, AGREEMENT_POINTS, AGREEMENT_VERSION } from "@/lib/marketplace/agreement";
+import SellerPhotos from "@/components/marketplace/SellerPhotos";
 import { applyAsSeller, getMySeller, getSettings, marketErrorText, type MarketSettings, type MySeller } from "@/lib/marketplace/api";
 
 type Rpc = (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message?: string } | null }>;
@@ -52,7 +54,7 @@ function StatusPanel({ mine }: { mine: MySeller }) {
         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
         <div>
           <h2 className="font-semibold">You are an approved marketplace photographer</h2>
-          <p className="text-sm text-muted-foreground">Approved {when(mine.reviewed_at)}. Uploading photos for sale opens in the next step of the marketplace.</p>
+          <p className="text-sm text-muted-foreground">Approved {when(mine.reviewed_at)}. Upload your photos below. Each one is reviewed by an admin before it goes on sale.</p>
         </div>
       </Panel>
     );
@@ -156,6 +158,7 @@ export default function MarketplaceSell() {
 
         {load.state === "error" && <Alert variant="destructive"><AlertDescription>{load.message}</AlertDescription></Alert>}
         {mine && <StatusPanel mine={mine} />}
+        {mine?.status === "approved" && load.state === "ready" && <SellerPhotos settings={load.settings} />}
 
         {load.state === "ready" && !versionOk && (
           <Alert><AlertDescription>The seller agreement is being updated. Please come back a little later.</AlertDescription></Alert>

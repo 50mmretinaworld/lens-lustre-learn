@@ -102,7 +102,7 @@ export const FEATURE_INFO: Record<FeatureKey, { title: string; blurb: string; mo
   // Photo Marketplace (20261224_8000, Owner 24 Dec 2026): mp_seller_apply() and /marketplace/sell read it.
   marketplace: {
     title: "Photo Marketplace: who can see it",
-    blurb: "Who sees the marketplace pages and can apply to sell photos. Step 1 has only the \"Sell your photos\" application (/marketplace/sell); buying opens in a later step. Keep it on Selected members until the lawyer has checked the seller agreement.",
+    blurb: "Who sees the marketplace pages and can apply to sell photos. Open now: the \"Sell your photos\" page (/marketplace/sell) for applying, and for approved photographers to upload photos for review. Buying opens in a later step. Keep it on Selected members until the lawyer has checked the seller agreement.",
     modeText: {
       off: "Nobody sees the marketplace.",
       everyone: "Every signed-in member can open /marketplace/sell and apply.",

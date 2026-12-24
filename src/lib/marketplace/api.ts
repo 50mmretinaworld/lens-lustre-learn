@@ -143,6 +143,14 @@ export const AUDIT_WORDS: Record<string, string> = {
   seller_suspend: "suspended seller",
   seller_reinstate: "reinstated seller",
   settings_update: "changed marketplace settings",
+  photo_start: "started uploading a photo",
+  photo_ready: "made the preview of a photo by",
+  photo_approve: "put on sale a photo by",
+  photo_reject: "turned down a photo by",
+  photo_remove: "removed a photo by",
+  photo_withdraw: "took a photo off sale",
+  photo_resubmit: "sent a photo for review again",
+  photo_edit: "edited a photo",
 };
 
 /** Which decisions an admin may take from a status (same table as admin_mp_seller_decide). */
