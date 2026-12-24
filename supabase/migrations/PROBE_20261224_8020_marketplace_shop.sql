@@ -54,7 +54,7 @@ $f$;
 DO $p$
 DECLARE
   _m uuid; _x uuid; _y uuid; _a uuid; _ver text;
-  _A uuid; _B uuid; _C uuid; _D uuid; _E uuid;
+  _pa uuid; _pb uuid; _pc uuid; _pd uuid; _pe uuid;
   _n bigint; _first uuid; _r record; _tag text := 'probetag' || substr(md5(random()::text), 1, 6);
 BEGIN
   IF coalesce(current_setting('p32.lane', true), '') NOT IN ('staging', 'production') THEN
@@ -120,11 +120,11 @@ BEGIN
   VALUES (_m, 'approved',  'Probe One',   '123A', _ver, now(), true, now()),
          (_x, 'approved',  'Probe Two',   '123B', _ver, now(), true, now()),   -- account will be suspended
          (_y, 'suspended', 'Probe Three', '123C', _ver, now(), true, now());   -- seller suspended
-  _A := pg_temp.mp_photo(_m, 'live',   'Probe shop alpha', ARRAY['street'],      499, 1999, 5);
-  _B := pg_temp.mp_photo(_m, 'live',   'Probe shop beta',  ARRAY[_tag, 'dusk'],  199,  999, 10);
-  _C := pg_temp.mp_photo(_m, 'review', 'Probe shop gamma', ARRAY[_tag],          299,  999, 1);
-  _D := pg_temp.mp_photo(_x, 'live',   'Probe shop delta', ARRAY[_tag],          299,  999, 1);
-  _E := pg_temp.mp_photo(_y, 'live',   'Probe shop eps',   ARRAY[_tag],          299,  999, 1);
+  _pa := pg_temp.mp_photo(_m, 'live',   'Probe shop alpha', ARRAY['street'],      499, 1999, 5);
+  _pb := pg_temp.mp_photo(_m, 'live',   'Probe shop beta',  ARRAY[_tag, 'dusk'],  199,  999, 10);
+  _pc := pg_temp.mp_photo(_m, 'review', 'Probe shop gamma', ARRAY[_tag],          299,  999, 1);
+  _pd := pg_temp.mp_photo(_x, 'live',   'Probe shop delta', ARRAY[_tag],          299,  999, 1);
+  _pe := pg_temp.mp_photo(_y, 'live',   'Probe shop eps',   ARRAY[_tag],          299,  999, 1);
   PERFORM pg_temp.mp_as(_a);   -- a profile guard may allow suspension only by an admin
   UPDATE public.profiles SET is_suspended = true WHERE id = _x;
 
@@ -134,7 +134,7 @@ BEGIN
   PERFORM pg_temp.mp_as(NULL);
   IF public.mp_shop_open() THEN RAISE EXCEPTION 'PROBE FAIL: closed shop open for a visitor'; END IF;
   PERFORM pg_temp.mp_expect('SELECT * FROM public.mp_shop_photos()', 'MP-SHOP-001');
-  PERFORM pg_temp.mp_expect(format('SELECT * FROM public.mp_shop_photo(%L)', _A), 'MP-SHOP-001');
+  PERFORM pg_temp.mp_expect(format('SELECT * FROM public.mp_shop_photo(%L)', _pa), 'MP-SHOP-001');
   PERFORM pg_temp.mp_expect(format('SELECT * FROM public.mp_shop_seller(%L)', _m), 'MP-SHOP-001');
   PERFORM pg_temp.mp_expect('SELECT * FROM public.mp_shop_tags()', 'MP-SHOP-001');
   PERFORM pg_temp.mp_as(_y);
@@ -154,11 +154,11 @@ BEGIN
   SELECT count(*) INTO _n FROM public.mp_shop_photos(_tag => _tag, _limit => 60);
   IF _n <> 1 THEN RAISE EXCEPTION 'PROBE FAIL: tag list has % (want 1 — review, suspended account and suspended seller hidden)', _n; END IF;
   SELECT x.id INTO _first FROM public.mp_shop_photos(_seller => _m, _sort => 'price_low') x LIMIT 1;
-  IF _first <> _B THEN RAISE EXCEPTION 'PROBE FAIL: price_low order'; END IF;
+  IF _first <> _pb THEN RAISE EXCEPTION 'PROBE FAIL: price_low order'; END IF;
   SELECT x.id INTO _first FROM public.mp_shop_photos(_seller => _m, _sort => 'price_high') x LIMIT 1;
-  IF _first <> _A THEN RAISE EXCEPTION 'PROBE FAIL: price_high order'; END IF;
+  IF _first <> _pa THEN RAISE EXCEPTION 'PROBE FAIL: price_high order'; END IF;
   SELECT x.id INTO _first FROM public.mp_shop_photos(_seller => _m) x LIMIT 1;
-  IF _first <> _A THEN RAISE EXCEPTION 'PROBE FAIL: newest-first order'; END IF;
+  IF _first <> _pa THEN RAISE EXCEPTION 'PROBE FAIL: newest-first order'; END IF;
   SELECT count(*) INTO _n FROM public.mp_shop_photos(_q => 'shop ALPHA', _seller => _m);
   IF _n <> 1 THEN RAISE EXCEPTION 'PROBE FAIL: search found % (want 1)', _n; END IF;
   SELECT count(*) INTO _n FROM public.mp_shop_photos(_q => 'Probe%alpha', _seller => _m);
@@ -166,12 +166,12 @@ BEGIN
   SELECT x.total INTO _n FROM public.mp_shop_photos(_seller => _m, _limit => 1) x;
   IF _n <> 2 THEN RAISE EXCEPTION 'PROBE FAIL: total is % (want 2)', _n; END IF;
 
-  SELECT * INTO _r FROM public.mp_shop_photo(_A);
-  IF _r.id IS DISTINCT FROM _A OR _r.file_type <> 'JPEG' OR _r.width <> 4000 OR _r.preview_key IS NULL THEN
+  SELECT * INTO _r FROM public.mp_shop_photo(_pa);
+  IF _r.id IS DISTINCT FROM _pa OR _r.file_type <> 'JPEG' OR _r.width <> 4000 OR _r.preview_key IS NULL THEN
     RAISE EXCEPTION 'PROBE FAIL: one-photo read';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.mp_shop_photo(_C)) OR EXISTS (SELECT 1 FROM public.mp_shop_photo(_D))
-     OR EXISTS (SELECT 1 FROM public.mp_shop_photo(_E)) THEN
+  IF EXISTS (SELECT 1 FROM public.mp_shop_photo(_pc)) OR EXISTS (SELECT 1 FROM public.mp_shop_photo(_pd))
+     OR EXISTS (SELECT 1 FROM public.mp_shop_photo(_pe)) THEN
     RAISE EXCEPTION 'PROBE FAIL: a hidden photo opens by its id';
   END IF;
 
