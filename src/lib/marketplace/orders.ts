@@ -103,7 +103,7 @@ function fail(error: { message: string } | null): void {
 }
 
 /** The edge functions answer { error: "MP-…: words" } with a non-2xx status; supabase-js hides the body. */
-async function invoke<T>(fn: string, body: Record<string, unknown>): Promise<T> {
+export async function invoke<T>(fn: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke(fn, { body });
   if (error) {
     let msg = error.message;
@@ -196,6 +196,15 @@ export async function downloadLicence(orderId: string): Promise<void> {
   const cd = res.headers.get("content-disposition") ?? "";
   const name = /filename="([^"]+)"/.exec(cd)?.[1] ?? "photo.jpg";
   await saveBlob(await res.blob(), name);
+}
+
+export interface StoreProduct { product_id: string; currency: Currency; price_minor: number; price_text: string }
+
+/** Admin: every in-app product id the stores must have (one per price step, SQL 8060). */
+export async function adminStoreProducts(): Promise<StoreProduct[]> {
+  const { data, error } = await db.rpc("admin_mp_store_products");
+  fail(error);
+  return ((data ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as StoreProduct), price_minor: Number(r.price_minor) }));
 }
 
 /** Sum of shares by currency for a set of sales (smallest unit). */

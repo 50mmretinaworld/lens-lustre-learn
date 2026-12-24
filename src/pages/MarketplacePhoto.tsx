@@ -23,6 +23,7 @@ import { ShopClosed, ShopGrid, ShopLoading } from "@/components/marketplace/Shop
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { buyLicence, downloadLicence, PURCHASES_PATH } from "@/lib/marketplace/orders";
+import { appStore, buyInApp, inAppReady } from "@/lib/marketplace/storeBuy";
 import { CURRENCY_WORDS, currenciesOf, formatMinor, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
 import {
@@ -174,6 +175,8 @@ export default function MarketplacePhoto() {
                   }}>{dl ? <Loader2 className="animate-spin" /> : <Download />} Download the photo</Button>
                   <Button asChild variant="outline" className="w-full"><Link to={PURCHASES_PATH}>My purchases</Link></Button>
                 </div>
+              ) : appStore() === "android" && !inAppReady() ? (
+                <Alert><AlertDescription>Update the 50mm Retina World app from Google Play to buy photos in the app.</AlertDescription></Alert>
               ) : (
                 <>
                   {q ? (
@@ -193,7 +196,10 @@ export default function MarketplacePhoto() {
                   )}
                   <Button className="w-full" disabled={buy.s === "starting" || buy.s === "confirming"} onClick={() => {
                     setBuy({ s: "starting" });
-                    buyLicence(p.id, pick, c, { email: user.email ?? undefined }, () => setBuy({ s: "confirming" }), q?.code)
+                    // inside the Android app the store's own payment, never Razorpay (step 6, SQL 8060)
+                    (inAppReady()
+                      ? buyInApp(p.id, pick, c, q?.code ?? null, () => setBuy({ s: "confirming" }))
+                      : buyLicence(p.id, pick, c, { email: user.email ?? undefined }, () => setBuy({ s: "confirming" }), q?.code))
                       .then((r) => setBuy(r.kind === "paid" ? { s: "done", orderId: r.orderId, licenceNo: r.licenceNo }
                         : r.kind === "waiting" ? { s: "waiting" } : { s: "idle" }))
                       .catch((e) => setBuy({ s: "error", message: marketErrorText(e) }));
@@ -203,7 +209,7 @@ export default function MarketplacePhoto() {
                   </Button>
                   {buy.s === "waiting" && <Alert><AlertDescription>Your payment is still being confirmed. It will appear in <Link to={PURCHASES_PATH} className="text-primary underline">My purchases</Link> within a few minutes. You are never charged twice.</AlertDescription></Alert>}
                   {buy.s === "error" && <Alert variant="destructive"><AlertDescription>{buy.message}</AlertDescription></Alert>}
-                  <p className="text-xs text-muted-foreground">Secure payment by Razorpay. The photographer is paid for every licence.</p>
+                  <p className="text-xs text-muted-foreground">{inAppReady() ? "Paid through Google Play." : "Secure payment by Razorpay."} The photographer is paid for every licence.</p>
                 </>
               )}
             </Panel>

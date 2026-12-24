@@ -36,6 +36,7 @@ import { CURRENCIES, CURRENCY_SIGN, exampleRows, formatMinor, RAZORPAY_EXAMPLE_P
 import PhotoReviewTab from "@/components/admin/marketplace/PhotoReviewTab";
 import OrdersTab from "@/components/admin/marketplace/OrdersTab";
 import CouponsTab from "@/components/admin/marketplace/CouponsTab";
+import StoreProducts from "@/components/admin/marketplace/StoreProducts";
 import { adminPhotos } from "@/lib/marketplace/photos";
 
 const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
@@ -323,6 +324,7 @@ function SettingsTab() {
         <Button variant="ghost" onClick={() => { setForm(toForm(saved)); setErr(null); }} disabled={busy}>Undo changes</Button>
         <span className="text-sm text-muted-foreground">Last saved {stamp(saved.updated_at)}</span>
       </div>
+      <StoreProducts key={saved.updated_at} />
     </div>
   );
 }
@@ -365,7 +367,7 @@ export default function MarketplaceModule() {
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
         title="Marketplace"
-        subtitle="Approved photographers sell licences for their photos. Switch, seller applications, photo review, orders and refunds, coupons, and settings. Buyers pay on the website (Razorpay); the iPhone app does not sell yet."
+        subtitle="Approved photographers sell licences for their photos. Switch, seller applications, photo review, orders and refunds, coupons, and settings. Buyers pay on the website (Razorpay) and in the Android app (Google Play); the iPhone app does not sell yet."
       />
       <Suspense fallback={null}><AdminVideoFeature feature="marketplace" /></Suspense>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

@@ -76,6 +76,8 @@ project_id = "jtdtehuqtinjxropkkcn"
     verify_jwt = true
   [functions.mp-confirm]
     verify_jwt = true
+  [functions.mp-store-verify]
+    verify_jwt = true
   [functions.dashboard-init]
     verify_jwt = false
   [functions.s3-delete]
