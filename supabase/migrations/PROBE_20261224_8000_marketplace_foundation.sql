@@ -84,18 +84,34 @@ BEGIN
   END;
 
   -- ── as a member ─────────────────────────────────────────
+  -- An ordinary member: no role other than the default 'user' row (staging gives every member one).
   SELECT p.id INTO _m FROM public.profiles p
    WHERE NOT p.is_suspended
-     AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p.id)
+     AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p.id AND r.role::text <> 'user')
      AND NOT EXISTS (SELECT 1 FROM public.mp_sellers s WHERE s.user_id = p.id)
      AND EXISTS (SELECT 1 FROM auth.users au WHERE au.id = p.id)
    ORDER BY p.last_active_at DESC NULLS LAST LIMIT 1;
+  IF _m IS NULL THEN
+    RAISE EXCEPTION 'PROBE FAIL: no ordinary member found to test with (member and admin checks cannot run)';
+  END IF;
   -- user_roles.role is text on staging (enum elsewhere): compare as text.
   SELECT r.user_id INTO _a FROM public.user_roles r
-   WHERE r.role::text = 'admin' AND public.has_role(r.user_id, 'admin'::public.app_role) LIMIT 1;
-  IF _m IS NULL OR _a IS NULL THEN
-    RAISE NOTICE 'PROBE PASS (structure + money only: no ordinary member or no admin on this lane)';
-    RETURN;
+   WHERE r.role::text = 'admin' AND r.user_id <> _m
+     AND public.has_role(r.user_id, 'admin'::public.app_role) LIMIT 1;
+  IF _a IS NULL THEN
+    -- No admin on this lane: make a second ordinary member admin for this transaction only (ROLLBACK undoes it).
+    SELECT p.id INTO _a FROM public.profiles p
+     WHERE p.id <> _m AND EXISTS (SELECT 1 FROM auth.users au WHERE au.id = p.id)
+       AND NOT EXISTS (SELECT 1 FROM public.mp_sellers s WHERE s.user_id = p.id)
+     LIMIT 1;
+    IF _a IS NULL THEN
+      RAISE EXCEPTION 'PROBE FAIL: no second member to stand in as admin';
+    END IF;
+    INSERT INTO public.user_roles (user_id, role) VALUES (_a, 'admin');
+    IF NOT public.has_role(_a, 'admin'::public.app_role) THEN
+      RAISE EXCEPTION 'PROBE FAIL: stand-in admin not seen by has_role';
+    END IF;
+    RAISE NOTICE 'PROBE: no admin on this lane, a stand-in admin is used (rolled back)';
   END IF;
 
   PERFORM set_config('request.jwt.claims', json_build_object('sub', _m, 'role', 'authenticated')::text, true);
