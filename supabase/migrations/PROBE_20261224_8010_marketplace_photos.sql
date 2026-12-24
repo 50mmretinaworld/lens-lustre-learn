@@ -213,7 +213,7 @@ BEGIN
   EXECUTE 'RESET ROLE';
 
   SELECT count(*) INTO _n FROM public.mp_audit
-   WHERE target_user = _m AND action IN ('photo_start', 'photo_ready', 'photo_approve', 'photo_reject', 'photo_resubmit', 'photo_remove');
+   WHERE target_user = _m AND action IN ('photo_start', 'photo_ready', 'photo_approve', 'photo_reject', 'photo_resubmit', 'photo_withdraw');
   IF _n < 8 THEN RAISE EXCEPTION 'PROBE FAIL: audit has % photo rows (want 8 or more)', _n; END IF;
 
   RAISE NOTICE 'PROBE PASS: structure, seller refusals + upload, worker claim/done/fail, too-small, duplicate, admin review, edit, remove, audit';

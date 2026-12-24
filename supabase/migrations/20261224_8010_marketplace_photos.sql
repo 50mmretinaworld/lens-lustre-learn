@@ -548,7 +548,7 @@ BEGIN
   END IF;
   UPDATE public.mp_photos SET status = 'removed', removed_at = now(), updated_at = now() WHERE id = _id;
   INSERT INTO public.mp_audit (actor, action, target_user, detail)
-  VALUES (_uid, 'photo_remove', _uid, jsonb_build_object('photo', _id, 'from', _cur));
+  VALUES (_uid, 'photo_withdraw', _uid, jsonb_build_object('photo', _id, 'from', _cur));
   RETURN 'removed';
 END
 $fn$;
