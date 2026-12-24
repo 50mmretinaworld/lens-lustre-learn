@@ -16,7 +16,7 @@ export const sampleMarketSettings = {
   agreement_version: "2026-12-v1", updated_at: at(0, 9), updated_by: null,
 };
 
-const seller = (n: number, o: Record<string, unknown>) => ({
+const seller = <T extends { status: string } & Record<string, unknown>>(n: number, o: T) => ({
   user_id: `00000000-0000-4000-8000-0000000000b${n}`, avatar_url: null, about_work: null,
   agreement_version: "2026-12-v1", agreement_accepted_at: at(2), kyc_checked: false, applied_at: at(2), reviewed_at: null, admin_note: null, ...o,
 });
