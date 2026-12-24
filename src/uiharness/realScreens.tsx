@@ -37,6 +37,9 @@ import { postPath } from "@/lib/posts/postPath";
  */
 const Login = lazy(() => import("@/pages/Login"));
 const MarketplaceSell = lazy(() => import("@/pages/MarketplaceSell"));
+const MarketplaceShop = lazy(() => import("@/pages/MarketplaceShop"));
+const MarketplacePhoto = lazy(() => import("@/pages/MarketplacePhoto"));
+const MarketplaceSeller = lazy(() => import("@/pages/MarketplaceSeller"));
 /** The home page (/home for a signed-in member) — where "Ask anything" lives. */
 const Index = lazy(() => import("@/pages/Index"));
 const Feed = lazy(() => import("@/pages/Feed"));
@@ -530,6 +533,21 @@ export const A11Y_ONLY_SCREENS: Record<string, () => JSX.Element> = {
     (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
     (globalThis as { __harnessFeatures?: string[] }).__harnessFeatures = ["marketplace"];
     return screen(<MarketplaceSell />, "/marketplace/sell", "/marketplace/sell");
+  },
+  /** Photo Marketplace step 3 · the shop with 7 sample photos (marketplaceSample.ts SHOP); a visitor, nothing to buy yet. */
+  "screen-marketplace-shop": () => {
+    (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
+    return screen(<MarketplaceShop />, "/marketplace", "/marketplace");
+  },
+  /** One photo with both licences (sample d1). */
+  "screen-marketplace-photo": () => {
+    (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
+    return screen(<MarketplacePhoto />, "/marketplace/photo/00000000-0000-4000-8000-0000000000d1", "/marketplace/photo/:id");
+  },
+  /** A photographer's shop (Ananya, 3 photos). */
+  "screen-marketplace-seller": () => {
+    (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
+    return screen(<MarketplaceSeller />, "/marketplace/by/ananya.frames", "/marketplace/by/:handle");
   },
   /** M8b · Admin → Messages, the REAL AdminPanel route with the messages sample (adminMessagesSample.ts). &tab=words|held|chats|history opens that tab. */
   "screen-admin-messages": () => {

@@ -13,6 +13,7 @@ const corsHeaders = {
 };
 
 import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
+import { shopPreviewUrl, shopRead, ShopReadError } from "../_shared/marketShop.ts"; // Photo Marketplace, read as a visitor
 import { isPostHandle, postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
 import { answersBody, captionTags, homeBody, listBody, pageBody, postBody, snippet, type HomeSection, type ReadableItem } from "./readable.ts"; // B: readable pages
 import { hashtagKey, hashtagPattern } from "../_shared/hashtagRule.ts"; // H1: one hashtag rule
@@ -775,6 +776,87 @@ const COMPETITION_ANSWERS = ["how-to-enter-a-photography-competition", "are-comp
 const COURSE_ANSWERS = ["photography-courses", "how-to-verify-a-certificate"];
 const JOURNAL_ANSWERS = ["what-is-50mm-retina-world", "who-owns-the-photos"];
 
+/**
+ * Photo Marketplace step 3c (SQL 8020/8021). Read through the same mp_shop_* functions a visitor uses. This
+ * client has no member, so the shop answers only when the switch is Everyone; a closed shop (MP-SHOP-001) is
+ * "noindex", never a 404 — the pages exist for selected members. Only the WATERMARKED preview is ever named.
+ */
+const mpPreview = shopPreviewUrl;
+const mpRupees = (n: unknown) => `₹${Number(n).toLocaleString("en-IN")}`;
+
+async function resolveMarketplace(segments: string[], meta: Metadata, global: any) {
+  const site = SITE_URL();
+  meta.source = "marketplace";
+  if (segments[1] === "sell") { meta.noindex = true; return; }
+  const closed = () => { meta.noindex = true; meta.source = "marketplace-closed"; };
+  // A closed shop is noindex (never 404); any other failed read throws → the caller keeps defaults (never 404).
+  const read = async (fn: string, args: Record<string, unknown>): Promise<any[] | null> => {
+    try { return await shopRead(fn, args); } catch (e) { if (e instanceof ShopReadError && e.closed) return null; throw e; }
+  };
+  const shopItems = (rows: any[]): ReadableItem[] => rows.map((p) => ({
+    url: `${site}/marketplace/photo/${p.id}`, title: `${p.title} — from ${mpRupees(p.price_std)}`, image: mpPreview(p.preview_key) || undefined,
+  }));
+
+  if (segments.length === 1) {
+    const rows = await read("mp_shop_photos", { _limit: 40 });
+    if (!rows) return closed();
+    const items = shopItems(rows);
+    meta.title = applyTitleTemplate("Photo Marketplace — licences for photos", global);
+    meta.description = clampDesc(`Buy a Standard or Extended licence for photos by ${SITE_NAME_FALLBACK} photographers. Every photo is checked by our team before it goes on sale.`);
+    meta.body = listBody("marketplace", "Photo Marketplace",
+      "Licences for photos by real photographers. You see a watermarked preview; the full photo is sent after payment.", items, site);
+    meta.jsonLd = collectionJsonLd(meta, "Photo Marketplace", items);
+    return;
+  }
+
+  if (segments[1] === "photo" && segments[2] && segments.length === 3) {
+    if (!/^[0-9a-f-]{36}$/i.test(segments[2])) return missing(meta, "marketplace-photo");
+    const rows = await read("mp_shop_photo", { _id: segments[2] });
+    if (!rows) return closed();
+    const p = rows[0];
+    if (!p) return missing(meta, "marketplace-photo");
+    const img = mpPreview(p.preview_key);
+    const by = p.seller_name || `a ${SITE_NAME_FALLBACK} photographer`;
+    const prices = `Standard licence ${mpRupees(p.price_std)} · Extended licence ${mpRupees(p.price_ext)}.`;
+    const size = p.width && p.height ? `${p.width} × ${p.height} pixels, ${p.file_type}.` : "";
+    meta.title = applyTitleTemplate(`${p.title} — photo licence`, global);
+    meta.description = clampDesc(`${p.title} by ${by}. ${prices} ${plainText(p.description, 200)}`);
+    if (img) meta.ogImage = img;
+    meta.body = pageBody("marketplace-photo", p.title, [`Photo by ${by}.`, plainText(p.description, 2000), prices, size],
+      [["More photos in the Photo Marketplace", "/marketplace"]], site);
+    const page = `${site}/marketplace/photo/${p.id}`;
+    meta.jsonLd = [{
+      "@context": "https://schema.org",
+      "@type": "ImageObject",
+      name: p.title,
+      ...(p.description ? { description: plainText(p.description, 500) } : {}),
+      ...(img ? { contentUrl: img, thumbnailUrl: img } : {}),
+      url: page,
+      creator: { "@type": "Person", name: by },
+      creditText: by,
+      copyrightNotice: `© ${by}`,
+      license: page,
+      acquireLicensePage: page,
+    }];
+    meta.source = "marketplace-photo";
+    return;
+  }
+
+  if (segments[1] === "by" && segments[2] && segments.length === 3) {
+    const sellers = await read("mp_shop_seller", { _handle: segments[2] });
+    if (!sellers) return closed();
+    const seller = sellers[0];
+    if (!seller) return missing(meta, "marketplace-seller");
+    const items = shopItems((await read("mp_shop_photos", { _seller: seller.seller_id, _limit: 40 })) ?? []);
+    const name = seller.seller_name || `A ${SITE_NAME_FALLBACK} photographer`;
+    meta.title = applyTitleTemplate(`${name} — photos for licence`, global);
+    meta.description = clampDesc(`Buy licences for ${seller.photo_count} photos by ${name} on the ${SITE_NAME_FALLBACK} Photo Marketplace. ${plainText(seller.bio, 200)}`);
+    meta.body = listBody("marketplace-seller", `Photos by ${name}`, plainText(seller.bio, 600), items, site);
+    meta.jsonLd = collectionJsonLd(meta, `Photos by ${name}`, items);
+    meta.source = "marketplace-seller";
+  }
+}
+
 async function listCompetitions(meta: Metadata) {
   const site = SITE_URL();
   const items = await competitionItems(site, 40);
@@ -879,6 +961,8 @@ async function resolve(path: string): Promise<Metadata> {
       await resolvePost(segments[1], meta, global);
     } else if (segments[0] === "hashtag" && segments[1] && segments.length === 2) {
       await resolveHashtag(segments[1], meta, global); // B: hashtag pages readable
+    } else if (segments[0] === "marketplace") {
+      await resolveMarketplace(segments, meta, global); // Photo Marketplace (SQL 8020/8021)
     } else if (segments[0] === "premium-members" && segments.length === 1) {
       await resolvePremiumMembers(meta); // Premium Members honour list (SQL 6000)
     } else if (segments[0] === "help" && segments.length <= 2) {
