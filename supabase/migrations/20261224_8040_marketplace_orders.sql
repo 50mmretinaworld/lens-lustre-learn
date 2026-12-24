@@ -131,6 +131,8 @@ CREATE UNIQUE INDEX mp_orders_licence_uidx ON public.mp_orders (licence_no) WHER
 CREATE INDEX mp_orders_buyer_idx ON public.mp_orders (buyer_id, created_at DESC);
 -- P28: mp_orders · a photographer's sales, newest first (My sales).
 CREATE INDEX mp_orders_seller_idx ON public.mp_orders (seller_id, created_at DESC);
+-- P28: mp_orders · a photo's orders (the "already own this licence" check + reusing an open checkout).
+CREATE INDEX mp_orders_photo_idx ON public.mp_orders (photo_id, buyer_id);
 -- P28: mp_orders · partial, held shares only · the hourly release task.
 CREATE INDEX mp_orders_due_idx ON public.mp_orders (hold_until) WHERE status = 'paid';
 -- P28: mp_orders · partial, unpaid orders only · the hourly expiry of abandoned checkouts.
