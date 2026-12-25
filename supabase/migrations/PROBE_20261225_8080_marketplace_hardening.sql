@@ -115,7 +115,7 @@ DECLARE
   _s1 int; _s2 int; _u1 int; _u2 int; _np int;
   _ph uuid; _pk uuid; _pnp uuid; _pe uuid; _pd uuid; _pf uuid; _pold uuid;
   _pc uuid; _prp uuid; _pfl uuid; _prm uuid; _pself uuid; _pne uuid; _prj_old uuid; _prj_new uuid; _pu1 uuid; _pu2 uuid;
-  _o1 uuid; _o1u uuid; _ol uuid; _oa uuid; _ocp uuid; _ocp2 uuid; _ouq1 uuid; _ouq2 uuid;
+  _o1 uuid; _o1u uuid; _ol uuid; _oa uuid; _ocp uuid; _ocp2 uuid; _ouq1 uuid; _ouq2 uuid; _res text;
   _oc1 uuid; _oc2 uuid; _orp uuid; _ofl uuid; _orm uuid; _osf uuid; _one uuid;
   _k1 uuid; _k2 uuid; _k3 uuid;
   _r record; _s record; _lic1 text; _lic text; _e text; _et text; _tok text; _prod text;
@@ -209,8 +209,11 @@ BEGIN
   PERFORM pg_temp.mp_expect(format('SELECT public.mp_photo_uploaded(%L, ''not-an-etag'', true)', _pu1), 'MP-PHOTO-032');
   PERFORM pg_temp.mp_expect(format('SELECT public.mp_photo_uploaded(%L, %L, true)', _pu1, md5('x') || '-123456'), 'MP-PHOTO-032');
   _et := md5('probe8080') || '-3';
-  IF public.mp_photo_uploaded(_pu1, '"' || _et || '"', true) <> 'queued'
-     OR (SELECT original_etag FROM public.mp_photos WHERE id = _pu1) IS DISTINCT FROM _et THEN
+  -- two statements: a sub-select in the same statement would read the row as it was BEFORE the call
+  IF public.mp_photo_uploaded(_pu1, '"' || _et || '"', true) <> 'queued' THEN
+    RAISE EXCEPTION 'PROBE FAIL: a quoted multipart ETag was not accepted';
+  END IF;
+  IF (SELECT original_etag FROM public.mp_photos WHERE id = _pu1) IS DISTINCT FROM _et THEN
     RAISE EXCEPTION 'PROBE FAIL: a quoted multipart ETag was not accepted / not stored clean';
   END IF;
   IF public.mp_photo_uploaded(_pu2, NULL, false, 'missing') <> 'failed' THEN
@@ -246,7 +249,8 @@ BEGIN
   PERFORM pg_temp.mp_expect(format('SELECT * FROM public.mp_order_paid(%L, ''order_P8080B2'', ''pay_P8080B2'', 500, 15, 0)', _o1u), 'MP-PAY-040');
   PERFORM pg_temp.mp_expect(format('SELECT public.mp_order_void(%L, ''pay_P8080B2'', '' '')', _o1u), 'MP-PAY-042');
   PERFORM pg_temp.mp_expect(format('SELECT public.mp_order_void(%L, ''pay_P8080B1'', ''probe'')', _o1), 'MP-PAY-041');
-  IF public.mp_order_void(_o1u, 'pay_P8080B2', 'already_owned') <> 'voided'
+  _res := public.mp_order_void(_o1u, 'pay_P8080B2', 'already_owned');   -- own statement: later reads see its change
+  IF _res <> 'voided'
      OR (SELECT status FROM public.mp_orders WHERE id = _o1u) <> 'expired'
      OR (SELECT gateway_detail -> 'mp_void' ->> 'reason' FROM public.mp_orders WHERE id = _o1u) IS DISTINCT FROM 'already_owned'
      OR (SELECT gateway_detail -> 'mp_void' ->> 'payment_ref' FROM public.mp_orders WHERE id = _o1u) IS DISTINCT FROM 'pay_P8080B2' THEN
@@ -365,7 +369,8 @@ BEGIN
   _pe := pg_temp.mp_photo(_m, 'live', _s1, _s2, NULL, NULL, true);
   UPDATE public.mp_photos SET reviewed_by = _a, review_note = 'probe ok' WHERE id = _pe;
   PERFORM pg_temp.mp_as(_m);
-  IF public.mp_photo_update(_pe, 'Probe 8080 photo', NULL, '{}', _s1, _s2, false, false, _u1, _u2) <> 'live'
+  _res := public.mp_photo_update(_pe, 'Probe 8080 photo', NULL, '{}', _s1, _s2, false, false, _u1, _u2);
+  IF _res <> 'live'
      OR (SELECT reviewed_at FROM public.mp_photos WHERE id = _pe) IS NULL THEN
     RAISE EXCEPTION 'PROBE FAIL: a price-only edit did not stay live';
   END IF;
@@ -427,7 +432,8 @@ BEGIN
     RAISE EXCEPTION 'PROBE FAIL: admin takedown not marked';
   END IF;
   PERFORM pg_temp.mp_as(_m);
-  IF public.mp_photo_remove(_pself) <> 'removed' OR (SELECT removed_by_admin FROM public.mp_photos WHERE id = _pself) THEN
+  _res := public.mp_photo_remove(_pself);
+  IF _res <> 'removed' OR (SELECT removed_by_admin FROM public.mp_photos WHERE id = _pself) THEN
     RAISE EXCEPTION 'PROBE FAIL: a seller withdrawal was marked as an admin takedown';
   END IF;
   PERFORM pg_temp.mp_as(NULL);                                            -- the background task has no member
@@ -473,7 +479,8 @@ BEGIN
      OR coalesce((SELECT balance FROM public.wallets WHERE user_id = _m), 0) <> _bal0 - _s.wallet_usd THEN
     RAISE EXCEPTION 'PROBE FAIL: reverse twice is not harmless';
   END IF;
-  IF public.mp_order_reverse(_orp, 'pay_P8080F3', 'dispute lost disp_P8080F3') <> 'refunded'
+  _res := public.mp_order_reverse(_orp, 'pay_P8080F3', 'dispute lost disp_P8080F3');
+  IF _res <> 'refunded'
      OR (SELECT status FROM public.mp_orders WHERE id = _orp) <> 'refunded' THEN
     RAISE EXCEPTION 'PROBE FAIL: reverse of a held sale';
   END IF;
@@ -484,7 +491,8 @@ BEGIN
   IF _bal1 > 0 THEN
     PERFORM public.wallet_transaction(_m, 'marketplace_refund', -_bal1, 'probe 8080: empty the Wallet', NULL, NULL, NULL);
   END IF;
-  IF public.mp_order_reverse(_oc2, 'pay_P8080F2', 'refund rfnd_P8080F2') <> 'refunded'
+  _res := public.mp_order_reverse(_oc2, 'pay_P8080F2', 'refund rfnd_P8080F2');
+  IF _res <> 'refunded'
      OR (SELECT status FROM public.mp_orders WHERE id = _oc2) <> 'refunded'
      OR NOT EXISTS (SELECT 1 FROM public.mp_audit a WHERE a.action = 'reverse_wallet_short' AND a.detail ->> 'order' = _oc2::text
                        AND (a.detail ->> 'owed_usd')::numeric = (SELECT wallet_usd FROM public.mp_orders WHERE id = _oc2))
@@ -521,7 +529,8 @@ BEGIN
     RAISE EXCEPTION 'PROBE FAIL: preview keys after the sweep';
   END IF;
   PERFORM pg_temp.mp_as(_m);
-  IF public.mp_photo_update(_prj_old, 'Probe 8080 photo', NULL, '{}', _s1, _s2, false, false) <> 'queued'
+  _res := public.mp_photo_update(_prj_old, 'Probe 8080 photo', NULL, '{}', _s1, _s2, false, false);
+  IF _res <> 'queued'
      OR (SELECT attempts FROM public.mp_photos WHERE id = _prj_old) <> 0 THEN
     RAISE EXCEPTION 'PROBE FAIL: a swept rejected photo was not re-queued for a new preview';
   END IF;
