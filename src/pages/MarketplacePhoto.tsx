@@ -136,6 +136,19 @@ export default function MarketplacePhoto() {
                 ? <OptimizedImage src={src} alt={p.title} loading="eager" fetchPriority="high" className="h-full w-full object-contain" />
                 : <ImageOff className="h-8 w-8 text-muted-foreground" aria-hidden />}
             </div>
+            {/* phones (Owner 25 Dec, "pro eCommerce"): price + Buy right under the photo; it jumps to the licence box */}
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 lg:hidden">
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">{pick === "standard" ? "Standard licence" : "Extended licence"}</p>
+                <p className="text-lg font-semibold tabular-nums">{q ? formatMinor(q.due_minor, c) : storeText ?? formatPrice(price, c)}</p>
+              </div>
+              <Button className="shrink-0 px-6" onClick={() => {
+                const box = document.getElementById("mp-buy");
+                box?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}>
+                {buy.s === "done" ? "Download" : user && user.id === p.seller_id ? "Your photo" : "Buy"}
+              </Button>
+            </div>
             <p className="text-xs text-muted-foreground">Preview with watermark. You get the full photo, without the watermark, after you buy a licence.</p>
             <p className="text-xs"><Link to={`/marketplace/report?photo=${p.id}`} className="text-muted-foreground underline">Check a licence or report a problem with this photo</Link></p>
             {p.description && <p className="whitespace-pre-line text-sm">{p.description}</p>}
@@ -157,6 +170,7 @@ export default function MarketplacePhoto() {
               </div>
             </Panel>
 
+            <div id="mp-buy" className="-mt-4 scroll-mt-20" aria-hidden />
             <Panel className="space-y-3 p-4" as="section">
               <h2 className="font-semibold">Choose a licence</h2>
               {curs.length > 1 && (
