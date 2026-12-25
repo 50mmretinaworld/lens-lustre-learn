@@ -1,0 +1,158 @@
+/**
+ * Photo Marketplace step 1 harness sample (20261224_8000) — what mp_settings / mp_sellers / admin_mp_* answer.
+ * Synthetic photographers (no real member). Only answers when __harnessMarketplace is set
+ * (scenes screen-admin-marketplace, screen-marketplace-sell). ?seller=pending|approved|rejected shows the
+ * member page for that state; no ?seller = a member who has not applied yet.
+ */
+export function marketplaceSampleOn(): boolean {
+  return (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace === true;
+}
+
+const at = (daysAgo: number, h = 10) => new Date(Date.UTC(2026, 11, 24 - daysAgo, h, 15)).toISOString();
+
+export const sampleMarketSettings = {
+  id: true, commission_pct: 10, commission_pct_usd: 30, store_fee_pct: 15, coupon_max_pct: 50, hold_days: 7, max_original_mb: 40,
+  max_photos_per_seller: 50, price_steps: [99, 149, 199, 249, 299, 399, 499, 699, 999, 1499, 1999, 2999, 4999],
+  price_steps_usd: [100, 200, 300, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 20000, 30000, 50000, 60000, 100000],
+  agreement_version: "2026-12-v1", remove_gps: true, updated_at: at(0, 9), updated_by: null,
+};
+
+const seller = <T extends { status: string } & Record<string, unknown>>(n: number, o: T) => ({
+  user_id: `00000000-0000-4000-8000-0000000000b${n}`, avatar_url: null, about_work: null,
+  agreement_version: "2026-12-v1", agreement_accepted_at: at(2), kyc_checked: false, applied_at: at(2), reviewed_at: null, admin_note: null, ...o,
+});
+
+const SELLERS = [
+  seller(1, { full_name: "Ananya Mukherjee", handle: "ananya.frames", status: "pending", legal_name: "Ananya Mukherjee", pan_last4: "482K",
+    about_work: "Street and festival photography in Kolkata for 9 years. Durga Puja, Howrah markets, tram lines.", applied_at: at(0, 8), agreement_accepted_at: at(0, 8) }),
+  seller(2, { full_name: "Rohit Nair", handle: "rohit.wild", status: "pending", legal_name: "Rohit K Nair", pan_last4: "905M",
+    about_work: "Wildlife in the Western Ghats and Kabini. Birds, big cats, monsoon forests.", applied_at: at(1), agreement_accepted_at: at(1) }),
+  seller(3, { full_name: "Meera Iyer", handle: "meera.iyer", status: "approved", legal_name: "Meera Iyer", pan_last4: "117P", kyc_checked: true,
+    about_work: "Architecture and temple photography across Tamil Nadu.", applied_at: at(5), reviewed_at: at(4) }),
+  seller(4, { full_name: "Karan Gill", handle: null, status: "rejected", legal_name: "Karan Gill", pan_last4: "330A", applied_at: at(6), reviewed_at: at(5),
+    admin_note: "The name on the bank account is different from the legal name. Please add a bank account in your own name and apply again." }),
+];
+
+/** admin_mp_sellers(_status) */
+export function sampleAdminSellers(b: Record<string, unknown>) {
+  const s = typeof b._status === "string" ? b._status : null;
+  return SELLERS.filter((r) => !s || r.status === s);
+}
+
+/** mp_sellers as the signed-in member reads it (RLS: own row only), chosen by ?seller=. */
+export function sampleMySellerRows(): unknown[] {
+  const q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("seller") : null;
+  if (q === "pending") return [{ ...SELLERS[0] }];
+  if (q === "approved") return [{ ...SELLERS[2] }];
+  if (q === "rejected") return [{ ...SELLERS[3] }];
+  return [];
+}
+
+export function sampleMarketAudit() {
+  return [
+    { id: 6, at: at(0, 8), actor: SELLERS[0].user_id, actor_name: "Ananya Mukherjee", action: "seller_apply", target_user: SELLERS[0].user_id, target_name: "Ananya Mukherjee", detail: {} },
+    { id: 5, at: at(1), actor: SELLERS[1].user_id, actor_name: "Rohit Nair", action: "seller_apply", target_user: SELLERS[1].user_id, target_name: "Rohit Nair", detail: {} },
+    { id: 4, at: at(4), actor: null, actor_name: "Admin", action: "seller_approve", target_user: SELLERS[2].user_id, target_name: "Meera Iyer", detail: { note: null } },
+    { id: 3, at: at(5), actor: null, actor_name: "Admin", action: "seller_reject", target_user: SELLERS[3].user_id, target_name: "Karan Gill", detail: { note: "The name on the bank account is different from the legal name." } },
+    { id: 2, at: at(5, 9), actor: null, actor_name: "Admin", action: "settings_update", target_user: null, target_name: null, detail: {} },
+  ];
+}
+
+// ── step 2 · photos (20261224_8010) ─────────────────────────────────────────────────────────────────────────────
+const photo = (n: number, o: { status: string } & Record<string, unknown>) => ({
+  id: `00000000-0000-4000-8000-0000000000c${n}`, description: "", tags: [], price_std: 499, price_ext: 1999,
+  model_release: false, property_release: false, preview_key: `market/preview/00000000-0000-4000-8000-0000000000c${n}.webp`,
+  preview_w: 1200, preview_h: 900, width: 6000, height: 4500, fail_code: null, review_note: null, created_at: at(1),
+  ready_at: at(1, 11), reviewed_at: null, seller_id: SELLERS[2].user_id, seller_name: "Meera Iyer", seller_handle: "meera.iyer",
+  original_bytes: 18_400_000, dup_of: null, ...o,
+});
+
+const PHOTOS = [
+  photo(1, { status: "live", title: "Brihadeeswarar temple at first light", tags: ["thanjavur", "temple", "architecture"],
+    description: "The vimana lit by the first sun, shot from the east courtyard.", price_std: 999, price_ext: 4999, reviewed_at: at(0, 9), created_at: at(3) }),
+  photo(2, { status: "review", title: "Kapaleeshwarar gopuram, Mylapore", tags: ["chennai", "gopuram"], property_release: true }),
+  photo(3, { status: "processing", title: "Meenakshi temple corridor", preview_key: null, preview_w: null, preview_h: null, width: null, height: null, ready_at: null, created_at: at(0, 9) }),
+  photo(4, { status: "rejected", title: "Shore temple at dusk", review_note: "The horizon is tilted. Please straighten it and upload again.", reviewed_at: at(0, 8) }),
+  photo(5, { status: "failed", title: "Chettinad doorway", fail_code: "too_small", width: 1600, height: 1200, preview_key: null }),
+];
+
+/** mp_my_photos — the approved sample seller's photos (?seller=approved). */
+export function sampleMyPhotos() {
+  return new URLSearchParams(location.search).get("seller") === "approved" ? PHOTOS : [];
+}
+
+const OTHER = [
+  photo(6, { status: "review", title: "Howrah bridge in the monsoon", seller_id: SELLERS[0].user_id, seller_name: "Ananya Mukherjee",
+    seller_handle: "ananya.frames", tags: ["kolkata", "monsoon"], price_std: 299, price_ext: 1499, original_bytes: 9_800_000, width: 5472, height: 3648, preview_h: 800 }),
+  photo(7, { status: "review", title: "Temple at first light", seller_id: SELLERS[1].user_id, seller_name: "Rohit Nair", seller_handle: "rohit.wild",
+    dup_of: "00000000-0000-4000-8000-0000000000c1", created_at: at(0, 7), ready_at: at(0, 7) }),
+];
+
+/** admin_mp_photos(_status) */
+export function sampleAdminPhotos(b: Record<string, unknown>) {
+  const s = typeof b._status === "string" ? b._status : null;
+  return [...OTHER, ...PHOTOS].filter((r) => !s || r.status === s);
+}
+
+// ── step 3 · shop (20261224_8020) ───────────────────────────────────────────────────────────────────────────────
+// ₹ in whole rupees, $ in cents (SQL 8030); a photo may be sold in one currency only.
+const shopRow = (n: number, title: string, who: 0 | 1 | 2, tags: string[], std: number | null, ext: number | null, w = 1200, h = 800,
+                 stdUsd: number | null = null, extUsd: number | null = null) => ({
+  id: `00000000-0000-4000-8000-0000000000d${n}`, seller_id: SELLERS[who].user_id,
+  seller_name: ["Ananya Mukherjee", "Rohit Nair", "Meera Iyer"][who], seller_handle: ["ananya.frames", "rohit.wild", "meera.iyer"][who],
+  seller_avatar: null, title, tags, price_std: std, price_ext: ext, price_std_usd: stdUsd, price_ext_usd: extUsd,
+  preview_key: `market/preview/00000000-0000-4000-8000-0000000000d${n}.webp`, preview_w: w, preview_h: h, listed_at: at(n),
+});
+const SHOP = [
+  shopRow(1, "Brihadeeswarar temple at first light", 2, ["thanjavur", "temple", "architecture"], 999, 4999, 1200, 800, 2000, 7500),
+  shopRow(2, "Howrah bridge in the monsoon rain, from the Mallick Ghat flower market", 0, ["kolkata", "monsoon", "bridge"], 299, 1499),
+  shopRow(3, "Tiger crossing the track, Tadoba", 1, ["wildlife", "tiger"], null, null, 1200, 900, 5000, 60000),
+  shopRow(4, "Chai stall, Darjeeling morning", 0, ["darjeeling", "street"], 199, 999),
+  shopRow(5, "Kingfisher on a bamboo stem", 1, ["wildlife", "birds"], 499, 2999, 900, 1200),
+  shopRow(6, "Kumartuli idol makers", 0, ["kolkata", "street", "festival"], 399, 1999),
+  shopRow(7, "Backwaters at dusk, Alleppey", 2, ["kerala", "landscape"], 699, 2999),
+];
+
+/** mp_shop_photos */
+export function sampleShopPhotos(b: Record<string, unknown>) {
+  const q = typeof b._q === "string" ? b._q.toLowerCase() : "";
+  const tag = typeof b._tag === "string" ? b._tag : null;
+  let rows = SHOP.filter((r) => (!b._seller || r.seller_id === b._seller) && (!tag || r.tags.includes(tag))
+    && (!q || `${r.title} ${r.tags.join(" ")} ${r.seller_name}`.toLowerCase().includes(q)));
+  const worth = (r: (typeof SHOP)[number]) => r.price_std ?? ((r.price_std_usd ?? 0) * 85) / 100;
+  if (b._sort === "price_low") rows = [...rows].sort((a, c) => worth(a) - worth(c));
+  if (b._sort === "price_high") rows = [...rows].sort((a, c) => worth(c) - worth(a));
+  const off = Number(b._offset ?? 0);
+  return rows.slice(off, off + Number(b._limit ?? 24)).map((r) => ({ ...r, total: rows.length }));
+}
+
+/** mp_shop_photo */
+export function sampleShopPhoto(b: Record<string, unknown>) {
+  const r = SHOP.find((x) => x.id === b._id);
+  return r ? [{ ...r, description: "Shot at 6:10 am from the east courtyard, as the first sun lit the vimana. No people in frame.",
+    width: 6000, height: 4000, file_type: "JPEG", file_bytes: 18_400_000, model_release: false, property_release: true }] : [];
+}
+
+/** mp_shop_seller */
+export function sampleShopSeller(b: Record<string, unknown>) {
+  const r = SHOP.find((x) => x.seller_handle === b._handle || x.seller_id === b._handle);
+  return r ? [{ seller_id: r.seller_id, seller_name: r.seller_name, seller_handle: r.seller_handle, seller_avatar: null,
+    bio: "Temples, rivers and the people around them. Based in Chennai.", selling_since: at(30),
+    photo_count: SHOP.filter((x) => x.seller_id === r.seller_id).length }] : [];
+}
+
+/** mp_shop_tags */
+export function sampleShopTags() {
+  const m = new Map<string, number>();
+  for (const r of SHOP) for (const t of r.tags) m.set(t, (m.get(t) ?? 0) + 1);
+  return [...m].sort((a, c) => c[1] - a[1] || a[0].localeCompare(c[0])).map(([tag, photos]) => ({ tag, photos }));
+}
+
+/** The switch card's state for `marketplace` (Selected members: the Owner and one tester). */
+export function sampleMarketplaceFeatureState() {
+  return {
+    feature: "marketplace", mode: "selected", note: "Staging test only until the lawyer has checked the agreement", updated_at: at(0, 9), key_configured: null,
+    members: [{ user_id: "00000000-0000-4000-8000-0000000000a1", full_name: "Asha Rao", username: "asha.rao", avatar_url: null, added_at: at(0, 9), note: null }],
+    history: [{ at: at(0, 9), actor: null, action: "mode", old: null, new: "off", user_id: null, note: "20261224_8000: switch created, Off (no marketplace)" }],
+  };
+}

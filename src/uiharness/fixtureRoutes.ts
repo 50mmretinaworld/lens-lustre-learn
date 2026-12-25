@@ -34,6 +34,10 @@ import {
 } from "./adminUsersSample";
 import { adminPushSampleOn, sampleAudience, sampleAutomations, sampleBroadcasts, samplePlaces, samplePushCompetitions, sampleSendResult } from "./adminPushSample";
 import { adminJobsSampleOn, sampleJobsOverview, sampleJobsList } from "./adminJobsSample";
+import {
+  marketplaceSampleOn, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
+  sampleMyPhotos, sampleMySellerRows,
+} from "./marketplaceSample";
 import { sampleMessageBroadcasts, sampleBroadcastReport, sampleBroadcastRecipients, sampleBroadcastAudience } from "./adminBroadcastsSample";
 import { adminMessagesSampleOn, sampleMessageAdminState, sampleWordRules, sampleReports, sampleWatchlist, sampleMemberSearch, sampleProfileSearch } from "./adminMessagesSample";
 import { messagesFlag, messagesSampleOn, sampleConversations, sampleThread, sampleUnread } from "./messagesSample";
@@ -336,7 +340,8 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   // Feed order switch (screen-admin-feed-order, 20261123_4600): the row as the
   // migration creates it (Off). ?mode=selected shows two members on the list.
   feature_admin_state: () => {
-    const q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("mode") : null;
+    if (marketplaceSampleOn()) return [sampleMarketplaceFeatureState()];
+    const q =typeof location !== "undefined" ? new URLSearchParams(location.search).get("mode") : null;
     const mode = q === "selected" ? "selected" : q === "everyone" ? "everyone" : "off";
     const members = mode === "selected" ? [
       { user_id: "00000000-0000-4000-8000-0000000000a1", full_name: "Asha Rao", username: "asha.rao", avatar_url: null, added_at: "2026-11-23T09:05:00Z", note: null },
@@ -362,6 +367,25 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   // J5a Job Engine page (screen-admin-jobs): read-only sample shaped like production 18 Nov.
   admin_jobs_overview: () => (adminJobsSampleOn() ? sampleJobsOverview() : { checked_at: null, switches: {}, kinds: [], alarms: [] }),
   admin_jobs_list: (b) => (adminJobsSampleOn() ? sampleJobsList(b) : []),
+  // Photo Marketplace step 1 (screen-admin-marketplace, screen-marketplace-sell). Writes answer as the SQL would.
+  admin_mp_sellers: (b) => (marketplaceSampleOn() ? sampleAdminSellers(b) : []),
+  admin_mp_audit: () => (marketplaceSampleOn() ? sampleMarketAudit() : []),
+  admin_mp_seller_decide: (b) => ({ approve: "approved", reject: "rejected", suspend: "suspended", reinstate: "approved" } as Record<string, string>)[String(b._decision)] ?? "pending",
+  admin_mp_settings_update: (b) => ({ ...sampleMarketSettings, ...(b._patch as Record<string, unknown>), updated_at: new Date().toISOString() }),
+  mp_seller_apply: () => "pending",
+  // step 2 · photos (20261224_8010)
+  mp_my_photos: () => (marketplaceSampleOn() ? sampleMyPhotos() : []),
+  admin_mp_photos: (b) => (marketplaceSampleOn() ? sampleAdminPhotos(b) : []),
+  admin_mp_photo_decide: (b) => ({ approve: "live", reject: "rejected", remove: "removed" } as Record<string, string>)[String(b._decision)] ?? "review",
+  mp_photo_update: () => "review",
+  mp_photo_remove: () => "removed",
+  // step 3 · shop (20261224_8020)
+  mp_shop_open: () => marketplaceSampleOn(),
+  mp_shop_public: () => false,
+  mp_shop_photos: (b) => (marketplaceSampleOn() ? sampleShopPhotos(b) : []),
+  mp_shop_photo: (b) => (marketplaceSampleOn() ? sampleShopPhoto(b) : []),
+  mp_shop_seller: (b) => (marketplaceSampleOn() ? sampleShopSeller(b) : []),
+  mp_shop_tags: () => (marketplaceSampleOn() ? sampleShopTags() : []),
   // M8b Messages admin page (screen-admin-messages*). Reads answer from the sample; writes answer as the SQL would.
   message_admin_state: () => (adminMessagesSampleOn() ? sampleMessageAdminState() : { mode: "allowed_selected", groups_enabled: false, updated_at: null, members: [], rules: [], log: [] }),
   admin_message_word_rules: () => (adminMessagesSampleOn() ? sampleWordRules() : []),
@@ -430,7 +454,7 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   features_allowed_me: () => {
     const on = (globalThis as { __harnessFeatures?: string[] }).__harnessFeatures ?? [];
     const all = ["video_posts", "video_ads", "copyright_music_check", "personal_feed", "media_ladder_feed",
-      "media_private_photos", "photo_upload_resume", "photo_set_v2", "floating_footer", "review_card"];
+      "media_private_photos", "photo_upload_resume", "photo_set_v2", "floating_footer", "review_card", "marketplace"];
     return Object.fromEntries(all.map((f) => [f, on.includes(f)]));
   },
   // N6-1 (20261124_5200): the one start-up answer, built from the SAME harness answers the separate reads get, so a
@@ -814,6 +838,10 @@ export const fixtureRoutes: FakeRoute[] = [
     if (table === "profiles_public_data" && tagRenameOn()) return countable([...profilesPublicData, ...sampleTagProfiles()], method);
     // ?stories=1: the story authors have profiles with a handle, so tapping a name in the viewer has somewhere to go.
     if (table === "profiles_public_data" && storySampleOn()) return countable([...profilesPublicData, ...sampleStoryProfiles()], method);
+    // Photo Marketplace sample: the settings row and the member's own seller row (RLS: own row only).
+    if (marketplaceSampleOn() && table === "mp_settings") return countable([sampleMarketSettings], method);
+    if (marketplaceSampleOn() && table === "mp_sellers") return countable(sampleMySellerRows(), method);
+    if (marketplaceSampleOn() && (table === "support_tickets" || table === "admin_notifications")) return countable([], method);
     // Admin → Messages sample: AdminPanel's own header counters (nothing open, nothing unread).
     if ((adminMessagesSampleOn() || (globalThis as { __harnessAdminCounters?: boolean }).__harnessAdminCounters)
         && (table === "support_tickets" || table === "admin_notifications")) return countable([], method);

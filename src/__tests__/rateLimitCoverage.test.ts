@@ -84,6 +84,12 @@ const COST_UPSTREAM_LEDGER: Record<string, string> = {
     "signed-in only; abuse creates junk checkout sessions at Stripe/Razorpay/PayPal, who apply their own per-merchant throttles. Nuisance, not loss",
   "paypal-capture-order":
     "signed-in, ownership-checked, and idempotency-keyed on the capture id, so a replay cannot double-credit; upstream calls are bounded by real orders",
+  "mp-checkout":
+    "signed-in only; mp_order_place reuses the buyer's open order for the same photo, licence and currency, so a loop gets the same Razorpay order back instead of new ones; Razorpay applies its own per-merchant throttle. Nuisance, not loss",
+  "mp-confirm":
+    "signed-in, buyer-of-the-order only, and the payment id is accepted once (mp_order_paid refuses a replay); upstream calls are bounded by real orders",
+  "mp-store-verify":
+    "signed-in, buyer-of-the-order only (mp_store_order), app orders only; a store token is accepted once (mp_store_paid) and an already-paid order only repeats the consume call (no new payment is recorded). The Google Play Developer API is free with its own per-project quota, so a loop costs nothing but that quota",
   "razorpay-verify-payment":
     "signed-in, ownership-checked, and idempotency-keyed on the payment id; upstream calls are bounded by real orders",
   "send-push":

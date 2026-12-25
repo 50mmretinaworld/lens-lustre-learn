@@ -44,7 +44,7 @@ interface ExchangeRateValue {
 interface GatewayConfig {
   stripe: { enabled: boolean; publishable_key: string; secret_key: string };
   paypal: { enabled: boolean; client_id: string; secret: string; mode: string };
-  razorpay: { enabled: boolean; key_id: string; key_secret: string };
+  razorpay: { enabled: boolean; key_id: string; key_secret: string; webhook_secret?: string };
   upi: { enabled: boolean; upi_id: string; merchant_name: string };
   bank: { enabled: boolean; account_name: string; account_number: string; ifsc: string; bank_name: string };
 }
@@ -286,6 +286,8 @@ const AdminWalletTab = ({ user }: { user: User | null }) => {
             <div className="flex flex-wrap gap-4">
               <GatewayField label="Key ID" value={gateways.razorpay.key_id} onChange={v => setGateways(g => ({ ...g, razorpay: { ...g.razorpay, key_id: v } }))} placeholder="rzp_test_..." />
               <GatewayField label="Key Secret" value={gateways.razorpay.key_secret} onChange={v => setGateways(g => ({ ...g, razorpay: { ...g.razorpay, key_secret: v } }))} placeholder="Secret" type="password" />
+              {/* Photo Marketplace: the secret Razorpay signs its refund / dispute messages with (Razorpay → Webhooks). */}
+              <GatewayField label="Webhook Secret (Marketplace refunds)" value={gateways.razorpay.webhook_secret ?? ""} onChange={v => setGateways(g => ({ ...g, razorpay: { ...g.razorpay, webhook_secret: v } }))} placeholder="Secret" type="password" />
             </div>
           )}
         </div>

@@ -1,0 +1,6 @@
+mp-archivo-var.woff2 — Archivo (variable, latin subset), used only by the Photo Marketplace pages (src/styles/marketplace.css).
+
+Copyright 2019 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The licence is available with a FAQ at: https://openfontlicense.org

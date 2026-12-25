@@ -16,13 +16,14 @@ import {
 import {
   LogOut, Shield, Scale, Wallet, LayoutDashboard, User, ImageIcon,
   Users, Rss, UserPlus, HelpCircle, Settings, Trophy, Edit2, Compass,
-  Sun, Moon, Globe, BookOpen, Award, FileText, Download, Image as ImageLucide, Crown, Bell, Aperture,
+  Sun, Moon, Globe, BookOpen, Award, FileText, Download, Image as ImageLucide, Crown, Bell, Aperture, Store, ShoppingBag, Camera,
 } from "lucide-react";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { storeUrlForThisDevice } from "@/lib/native/appLinks";
 import { useTheme } from "@/hooks/core/useTheme";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/I18nContext";
+import { useFeatureAllowed } from "@/hooks/core/useFeatureAllowed";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 
@@ -63,6 +64,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { balance: walletBalance } = useWalletSummary(!isAdmin ? user?.id : undefined);
+  const marketplaceAllowed = useFeatureAllowed("marketplace");   // Photo Marketplace switch (Owner 25 Dec: account menu)
   const { data: profileCore } = useProfileCore(user?.id);
   const ownPath = memberPath(profileCore?.custom_url);
   const wallPath = ownPath ? `${ownPath}?section=wall` : CLAIM_URL_PATH;
@@ -97,8 +99,15 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
   const showInstallAction = !isNativeApp && !isNativeIOSApp();
 
   // Build quick-action grid
+  // Photo Marketplace (Owner 25 Dec): the shop icon first, Sell photos + My purchases beside it, for everyone the switch allows.
+  const shopActions: QuickAction[] = [
+    { icon: Store, label: "Marketplace", to: "/marketplace", show: marketplaceAllowed },
+    { icon: Camera, label: "Sell photos", to: "/marketplace/sell", show: marketplaceAllowed && !isNativeIOSApp() },
+    { icon: ShoppingBag, label: "My purchases", to: "/marketplace/purchases", show: marketplaceAllowed },
+  ];
   const quickActions: QuickAction[] = isAdmin
     ? [
+        ...shopActions,
         { icon: Shield, label: "Admin", to: "/admin", show: true },
         { icon: Scale, label: "Judge", to: "/judge", show: true },
         { icon: User, label: "Profile", to: "/profile", show: true },
@@ -118,6 +127,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
         { icon: HelpCircle, label: "Help", to: "/help-support", show: true },
       ]
     : [
+        ...shopActions,
         { icon: Scale, label: "Judge", to: "/judge", show: hasRole("judge") },
         { icon: User, label: "Profile", to: "/profile", show: true },
         { icon: Edit2, label: "Edit", to: "/edit-profile", show: true },

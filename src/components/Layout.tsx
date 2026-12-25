@@ -84,7 +84,7 @@ import TopBanners from "@/components/TopBanners";
 const hideNavRoutes = ["/login", "/signup", "/forgot-password", "/reset-password", "/admin"];
 
 /** Routes where sidebars should NOT be shown (even for logged-in users) */
-const hideSidebarRoutes = ["/login", "/signup", "/forgot-password", "/reset-password", "/admin", "/courses", "/journal", "/judge", "/featured-artist", "/messages"];
+const hideSidebarRoutes = ["/login", "/signup", "/forgot-password", "/reset-password", "/admin", "/courses", "/journal", "/judge", "/featured-artist", "/messages", "/marketplace"];
 
 /** Home page gets a transparent overlay navbar */
 const Layout = () => {

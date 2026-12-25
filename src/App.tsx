@@ -157,6 +157,15 @@ const VerifyCertificate = lazyRetry(() => import("./pages/VerifyCertificate"), "
 const CertificateVerifyByToken = lazyRetry(() => import("./pages/CertificateVerifyByToken"), "CertificateVerifyByToken");
 const Winners = lazyRetry(() => import("./pages/Winners"), "Winners");
 const PremiumMembers = lazyRetry(() => import("./pages/PremiumMembers"), "PremiumMembers");
+// Photo Marketplace step 1 (20261224_8000): "Sell your photos" application, behind the `marketplace` switch.
+const MarketplaceSell = lazyRetry(() => import("./pages/MarketplaceSell"), "MarketplaceSell");
+// Photo Marketplace step 3 (20261224_8020): the shop, a photo, a photographer's shop. The database decides who sees it.
+const MarketplaceShop = lazyRetry(() => import("./pages/MarketplaceShop"), "MarketplaceShop");
+const MarketplacePhoto = lazyRetry(() => import("./pages/MarketplacePhoto"), "MarketplacePhoto");
+const MarketplaceSeller = lazyRetry(() => import("./pages/MarketplaceSeller"), "MarketplaceSeller");
+// Photo Marketplace step 4 (20261224_8040): a buyer's licences and downloads (guards its own sign-in, like /wallet).
+const MarketplacePurchases = lazyRetry(() => import("./pages/MarketplacePurchases"), "MarketplacePurchases");
+const MarketplaceReport = lazyRetry(() => import("./pages/MarketplaceReport"), "MarketplaceReport");
 const JudgePanel = lazyRetry(() => import(/* webpackChunkName: "judge-panel", vite: { chunkName: "judge-panel" } */ "./pages/JudgePanel"), "JudgePanel");
 const Wallet = lazyRetry(() => import("./pages/Wallet"), "Wallet");
 const PublicProfile = lazyRetry(() => import("./pages/PublicProfile"), "PublicProfile");
@@ -464,6 +473,12 @@ const App = () => {
                 <Route path="/certificate/:token" element={<CertificateVerifyByToken />} />
                 <Route path="/winners" element={<Winners />} />
                 <Route path="/premium-members" element={<PremiumMembers />} />
+                <Route path="/marketplace/sell" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplaceSell />} />
+                <Route path="/marketplace" element={<MarketplaceShop />} />
+                <Route path="/marketplace/photo/:id" element={<MarketplacePhoto />} />
+                <Route path="/marketplace/by/:handle" element={<MarketplaceSeller />} />
+                <Route path="/marketplace/purchases" element={<MarketplacePurchases />} />
+                <Route path="/marketplace/report" element={<MarketplaceReport />} />
                 <Route path="/wallet" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Wallet />} />
                 <Route path="/featured-artist/:slug" element={<FeaturedArtistPage />} />
                 <Route path="/referrals" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Referrals />} />

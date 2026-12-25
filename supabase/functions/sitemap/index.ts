@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { canonicalOrigin } from "../_shared/laneConfig.ts"; // one address (A2)
+import { shopPreviewUrl, shopRead, ShopReadError } from "../_shared/marketShop.ts"; // Photo Marketplace, read as a visitor
 import { postPath } from "../_shared/postPath.ts"; // A3: one post-address rule
 import { ANSWERS } from "../_shared/answers.ts"; // AEO: one answer list
 import { moderatedSet } from "../_shared/moderated.ts"; // B: the head's own "not offered to search" rule
@@ -280,6 +281,30 @@ Deno.serve(async () => {
           "0.5"
         );
       }
+    }
+
+    // 10. Photo Marketplace (SQL 8020): the shop, each photo on sale, each photographer's shop. Read AS A VISITOR
+    // (_shared/marketShop.ts, publishable key — not the service key): it answers only when the switch is Everyone,
+    // so a shop open to selected members only (MP-SHOP-001) adds nothing. Only the watermarked preview is named.
+    try {
+      let page = await shopRead<any>("mp_shop_photos", { _limit: 60, _offset: 0 });
+      xml += urlEntry(`${SITE_URL()}/marketplace`, today, "daily", "0.7");
+      const sellers = new Map<string, string>();
+      for (let off = 0, n = 0; page.length && n < HARD_CAP_PER_SECTION; ) {
+        for (const p of page) {
+          xml += urlEntry(`${SITE_URL()}/marketplace/photo/${p.id}`, p.listed_at?.split("T")[0], "weekly", "0.6", shopPreviewUrl(p.preview_key) || undefined);
+          sellers.set(p.seller_handle || p.seller_id, p.listed_at?.split("T")[0] ?? today);
+          n++;
+        }
+        off += page.length;
+        if (page.length < 60 || off >= 5000) break;
+        page = await shopRead<any>("mp_shop_photos", { _limit: 60, _offset: off }).catch(() => []);
+      }
+      for (const [h, last] of sellers) {
+        xml += urlEntry(`${SITE_URL()}/marketplace/by/${encodeURIComponent(h)}`, last, "weekly", "0.5");
+      }
+    } catch (e) {
+      if (!(e instanceof ShopReadError && e.closed)) console.error("[sitemap] marketplace read failed:", (e as Error).message);
     }
 
     xml += `</urlset>`;

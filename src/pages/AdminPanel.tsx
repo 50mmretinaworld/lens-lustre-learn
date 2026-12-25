@@ -20,7 +20,7 @@ import {
   Heart, FileText, Globe, BarChart3, Megaphone, Zap, Bell, HeartPulse,
   UserPlus, HelpCircle, Mail, ClipboardList, Database, LogIn,
   ExternalLink, Tag, Gavel, Search, Shield, BookMarked, Wallet, Gift, ShieldCheck,
-  Bug, Film, Clapperboard, Music2, Server, Sparkles, CloudUpload,
+  Bug, Film, Clapperboard, Music2, Server, Sparkles, CloudUpload, Store,
 } from "lucide-react";
 
 // ─── Lazy-loaded modules ────────────────────────────────────
@@ -42,6 +42,7 @@ const AdminCommentReports = lazy(() => import("@/components/admin/AdminCommentRe
 const AdminPostReports = lazy(() => import("@/components/admin/AdminPostReports"));
 const AdminCourses = lazy(() => import("@/components/admin/AdminCourses"));
 const AdminJournal = lazy(() => import("@/components/admin/AdminJournal"));
+const MarketplaceModule = lazy(() => import("@/modules/admin/MarketplaceModule"));
 const AdminCertificates = lazy(() => import("@/components/admin/AdminCertificates"));
 const AdminPhotoOfDay = lazy(() => import("@/components/admin/AdminPhotoOfDay"));
 const AdminExcellence = lazy(() => import("@/components/admin/AdminExcellence"));
@@ -102,7 +103,7 @@ const VALID_ROUTES = new Set([
   "competitions", "competition_health", "entries", "judging_tags", "tag_semantics", "judge_monitoring", "vote_audit", "judge_activity", "vote_rewards",
   "users", "account_reviews", "messages", "applications", "referrals", "engagement", "employee",
   "comments", "keyword_blocklist", "reports", "post_reports",
-  "wallet", "gifts", "transactions", "orders",
+  "wallet", "gifts", "transactions", "orders", "marketplace",
   "seo", "advertisements", "features", "push_notification", "performance", "announcements", "newsletter_faq", "analytics",
   "video_posts", "video_ads", "video_music_check", "video_conversion", "personal_feed", "feed_order", "app_footer", "app_review", "upload_resume",
   "new_photos", "competition_fullsize", "mention_groups", "mention_all_blocked",
@@ -178,6 +179,10 @@ const tabGroups = [
     ["gifts", "Gift Credits", Gift],
     ["transactions", "Transactions", FileText],
     ["orders", "Orders", ClipboardList],
+  ] as const },
+  /* Owner 25 Dec: the Photo Marketplace has its own main menu, not under Finance. */
+  { label: "eCommerce", items: [
+    ["marketplace", "Marketplace", Store],
   ] as const },
   { label: "Marketing & SEO", items: [
     ["seo", "SEO Settings", Globe],
@@ -318,6 +323,7 @@ const AdminPanel = () => {
 
       {/* Editorial */}
       {currentRoute === "journal" && <LazyTab><AdminJournal /></LazyTab>}
+      {currentRoute === "marketplace" && <LazyTab><MarketplaceModule /></LazyTab>}
       {currentRoute === "courses" && <LazyTab><AdminCourses /></LazyTab>}
       {currentRoute === "certificates" && <LazyTab><AdminCertificates user={user} /></LazyTab>}
       {currentRoute === "excellence" && <LazyTab><AdminExcellence user={user} /></LazyTab>}

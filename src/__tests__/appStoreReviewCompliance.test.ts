@@ -56,7 +56,7 @@ describe("App Store review compliance", () => {
     expect(read("src/App.tsx")).toMatch(/\{!isNativeIOSApp\(\) && \(isNativeCapacitorApp\(\) \|\| reviewCardPreview\(\)\) && <Suspense/);
 
     const mod = await import("../../scripts/ios-no-payments.mjs");
-    for (const f of ["src/pages/Wallet.tsx", "src/pages/Referrals.tsx", "src/pages/AdminPanel.tsx", "src/hooks/wallet/useWallet.ts", "src/hooks/wallet/useWalletSummary.ts", "src/components/ReviewCardPrompt.tsx"]) {
+    for (const f of ["src/pages/Wallet.tsx", "src/pages/Referrals.tsx", "src/pages/AdminPanel.tsx", "src/hooks/wallet/useWallet.ts", "src/hooks/wallet/useWalletSummary.ts", "src/components/ReviewCardPrompt.tsx", "src/lib/marketplace/webBuy.ts"]) {
       read(f); // the file it replaces still exists (a rename would silently ship the real one)
       expect(mod.STUB_MODULES[f], f).toBeTruthy();
       expect(mod.STUB_MODULES[f], f).not.toMatch(mod.PAYMENT_WORDS);
@@ -120,6 +120,9 @@ describe("App Store review compliance — final iOS round", () => {
     }
     expect(read("src/components/UserMenu.tsx")).toMatch(/label: "Referrals"[^\n]*show: !isNativeIOSApp\(\)/);
     expect(read("src/components/MobileProfileSheet.tsx")).toMatch(/label: "Referrals"[^\n]*show: !isNativeIOSApp\(\)/);
+    // Photo Marketplace: the seller's menu entry never shows in the iPhone app (its route redirects there).
+    expect(read("src/components/UserMenu.tsx")).toMatch(/to: "\/marketplace\/sell"[^\n]*show: marketplaceAllowed && !isNativeIOSApp\(\)/);
+    expect(read("src/components/MobileProfileSheet.tsx")).toMatch(/to: "\/marketplace\/sell"[^\n]*show: marketplaceAllowed && !isNativeIOSApp\(\)/);
     expect(read("src/App.tsx")).toMatch(/path="\/referrals" element=\{isNativeIOSApp\(\) \? <Navigate to="\/dashboard" replace \/>/);
     expect(read("src/components/Layout.tsx")).toMatch(/!showOnboarding && !isNativeIOSApp\(\) && <GiftCelebrationModal \/>/);
     const bell = read("src/components/NotificationBell.tsx");
