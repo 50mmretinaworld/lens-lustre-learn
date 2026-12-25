@@ -38,6 +38,8 @@ export interface R2ObjectLike {
   size: number;
   /** The real binding streams the object (marketplace download sends a large original without holding it). */
   body?: ReadableStream | null;
+  /** The stored object's ETag (the marketplace download refuses a file that differs from the approved one). */
+  etag?: string;
   arrayBuffer(): Promise<ArrayBuffer>;
 }
 export interface R2BucketLike {

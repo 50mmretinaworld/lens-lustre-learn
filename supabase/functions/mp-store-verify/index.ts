@@ -16,6 +16,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getSecureHeaders } from "../_shared/secureHeaders.ts";
 import { consumePurchase, getPurchase, playConfig, playVerdict } from "../_shared/googlePlay.ts";
 import { appleConfig, appleVerdict, getTransaction } from "../_shared/appStore.ts";
+import { isStagingLane } from "../_shared/marketLane.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PLAY_TOKEN = /^[A-Za-z0-9._-]{20,700}$/;
@@ -100,6 +101,12 @@ Deno.serve(async (req) => {
       if (!v.ok) return reply(409, { error: `${v.code}: ${v.message}` });
       storeOrderId = v.storeOrderId;
       detail = v.detail;
+    }
+
+    // Production never records a sandbox / TestFlight / licence-tester purchase as a sale (it would issue a free
+    // licence and pay the photographer real money). A Google test purchase left unconsumed is refunded by Google.
+    if (detail?.test === true && !isStagingLane()) {
+      return reply(409, { error: "MP-PAY-036: test purchases are not accepted" });
     }
 
     const { data: done, error: paidErr } = await admin.rpc("mp_store_paid", {

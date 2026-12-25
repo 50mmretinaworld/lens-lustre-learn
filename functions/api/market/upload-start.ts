@@ -6,7 +6,7 @@
  *
  * As the seller. mp_photo_start (SQL) refuses anyone who is not an approved seller with the switch open, a price
  * not on the list, no rights, wrong type, too big, too many photos. It names the private key; this Function signs
- * ONE PUT for exactly that key, that type and that size, valid 1 h. Answer: { photo_id, url, headers, expires_in }.
+ * ONE PUT for exactly that key, that type and that size, valid 15 min. Answer: { photo_id, url, headers, expires_in }.
  */
 import { HttpError, amzDateOf, asMember, handleError, json, member, needEnv, presign, readJson, withCors } from "../video/_lib";
 import { MIME_EXT, UPLOAD_URL_TTL_S, isOriginalKey, type MarketEnv } from "./_lib";

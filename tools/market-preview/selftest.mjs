@@ -6,7 +6,7 @@
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { makePreview, phashOf, PreviewError, previewSize } from "./preview.mjs";
-import { fetchable } from "./scan.mjs";
+import { fetchable, hashOne } from "./scan.mjs";
 
 const outDir = (() => { const i = process.argv.indexOf("--out"); return i > 0 ? process.argv[i + 1] : null; })();
 const fail = (m) => { console.error(`SELFTEST FAIL: ${m}`); process.exit(1); };
@@ -66,6 +66,13 @@ const other = dist(r.phash, await phashOf(await sharp(otherSvg).jpeg().toBuffer(
 if (other <= 10) fail(`a different picture is only ${other} bits away`);
 if (fetchable("http://x.example.com/a.jpg") || fetchable("https://10.0.0.1/a.jpg") || fetchable("https://localhost/a")
     || !fetchable("https://cdn.50mmretina.com/a.webp")) fail("scan address rule");
+// a redirect to an internal address is refused at the hop, never fetched
+{
+  const seen = [];
+  const fake = async (u) => { seen.push(u); return new Response(null, { status: 302, headers: { location: "https://10.0.0.5/secret" } }); };
+  const out = await hashOne({ url: "https://cdn.50mmretina.com/a.webp" }, fake);
+  if (!out || out.fail !== "bad_address" || seen.length !== 1) fail("scan redirect rule");
+}
 
 if (outDir) writeFileSync(`${outDir}/market-preview-sample.webp`, r.preview);
 console.log(`SELFTEST PASS: 4000x3000 → 1200x900 (${r.preview.length} bytes), re-encode pHash Δ${bits} bits, orientation, PNG, TIFF, refusals; scan: preview Δ${stolen}, feed copy Δ${feedCopy}, other photo Δ${other}`);

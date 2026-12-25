@@ -33,7 +33,9 @@ export async function handlePreviewClaim(request: Request, env: MarketEnv, now: 
     }
     const obj = await bucket.head(job.original_key);
     const etag = String(obj?.etag ?? "").replace(/"/g, "");
-    if (!obj || obj.size !== Number(job.original_bytes) || (job.original_etag && etag !== job.original_etag)) {
+    // The recorded ETag is required (hardening 25 Dec): the preview is made only from the exact file the upload
+    // check accepted, and the buyer's download later refuses any other file.
+    if (!obj || obj.size !== Number(job.original_bytes) || !job.original_etag || etag !== job.original_etag) {
       await fail();
       return json(409, { error: "MP-JOB-010", message: "the original is missing or changed — the photo was failed", photo_id: job.photo_id });
     }
