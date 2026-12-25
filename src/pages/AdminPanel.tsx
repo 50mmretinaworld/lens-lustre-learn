@@ -182,6 +182,9 @@ const tabGroups = [
     ["gifts", "Gift Credits", Gift],
     ["transactions", "Transactions", FileText],
     ["orders", "Orders", ClipboardList],
+  ] as const },
+  /* Owner 25 Dec: the Photo Marketplace has its own main menu, not under Finance. */
+  { label: "eCommerce", items: [
     ["marketplace", "Marketplace", Store],
   ] as const },
   { label: "Marketing & SEO", items: [
