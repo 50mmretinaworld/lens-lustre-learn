@@ -8,23 +8,24 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
-import { ImageOff, Loader2, Pencil, Trash2, Upload } from "lucide-react";
+import { ImageOff, ImagePlus, Loader2, Pencil, Trash2, Upload, X } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import OptimizedImage from "@/components/OptimizedImage";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Panel } from "@/components/ui/page-kit";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { MP_THEME, StateDot } from "@/components/marketplace/ShopParts";
+import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/core/use-toast";
 import { CURRENCIES, CURRENCY_SIGN, currenciesOf, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { marketErrorText, type MarketSettings } from "@/lib/marketplace/api";
@@ -50,11 +51,11 @@ const KEYS: Record<Currency, { std: "price_std" | "price_std_usd"; ext: "price_e
 };
 const NONE = "none";
 
-function statusTone(s: PhotoStatus): "default" | "secondary" | "destructive" | "outline" {
-  if (s === "live") return "default";
-  if (s === "rejected" || s === "failed") return "destructive";
-  if (s === "review") return "secondary";
-  return "outline";
+function statusTone(s: PhotoStatus): "ok" | "wait" | "bad" | "plain" {
+  if (s === "live") return "ok";
+  if (s === "rejected" || s === "failed") return "bad";
+  if (s === "review") return "wait";
+  return "plain";
 }
 
 /** Title, description, tags, ₹ and $ prices, releases — shared by the upload form and the edit dialog. */
@@ -64,7 +65,7 @@ function DetailsFields({ d, set, steps, idPrefix }: {
   const priceSelect = (cur: Currency, id: string, value: number | null, onChange: (v: number | null) => void, min = 0) => (
     <Select value={value != null ? String(value) : NONE} onValueChange={(v) => onChange(v === NONE ? null : Number(v))}>
       <SelectTrigger id={id} className="w-44"><SelectValue /></SelectTrigger>
-      <SelectContent>
+      <SelectContent className={MP_THEME}>
         <SelectItem value={NONE}>Not sold in {CURRENCY_SIGN[cur]}</SelectItem>
         {steps[cur].filter((s) => s > min).map((s) => <SelectItem key={s} value={String(s)}>{formatPrice(s, cur)}</SelectItem>)}
       </SelectContent>
@@ -140,7 +141,17 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
   const [rights, setRights] = useState(false);
   const [pct, setPct] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [drag, setDrag] = useState(false);
+  const [thumb, setThumb] = useState<string | null>(null);
   const set = (p: Partial<typeof d>) => setD((x) => ({ ...x, ...p }));
+
+  // a small local preview of the chosen file (JPEG/PNG; a TIFF shows an icon — browsers cannot draw it)
+  useEffect(() => {
+    if (!file || file.type === "image/tiff") { setThumb(null); return; }
+    const url = URL.createObjectURL(file);
+    setThumb(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   const pick = (f: File | null) => {
     setError(null);
@@ -175,28 +186,62 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
   };
 
   const busy = pct !== null;
+  const reset = () => { setFile(null); setError(null); if (fileRef.current) fileRef.current.value = ""; };
   return (
     <form onSubmit={(e) => void submit(e)} noValidate>
-      <Panel className="space-y-4 p-4" as="section">
-        <div>
-          <h2 className="font-semibold">Add a photo for sale</h2>
-          <p className="text-sm text-muted-foreground">JPEG, PNG or TIFF, up to {settings.max_original_mb} MB, long side at least 2000 pixels. Upload the full-quality file: buyers get exactly this file.</p>
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="mp-file">Photo file</Label>
-          <Input id="mp-file" ref={fileRef} type="file" accept={ACCEPTED_TYPES.join(",")} disabled={busy}
-            onChange={(e) => pick(e.target.files?.[0] ?? null)} />
-          {file && <p className="text-xs text-muted-foreground">{file.name} · {(file.size / 1048576).toFixed(1)} MB</p>}
-        </div>
-        <DetailsFields d={d} set={set} steps={stepsOf(settings)} idPrefix="mp-new" />
-        <div className="flex items-start gap-2">
-          <Checkbox id="mp-rights" checked={rights} onCheckedChange={(v) => setRights(v === true)} className="mt-0.5" />
-          <Label htmlFor="mp-rights" className="text-sm font-normal leading-snug">I took this photo myself and I own its copyright. I understand that selling someone else's photo is against the law and my account will be closed.</Label>
-        </div>
-        {busy && <div className="space-y-1"><Progress value={pct ?? 0} aria-label="Upload progress" /><p className="text-xs text-muted-foreground">Uploading {pct}%</p></div>}
-        {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-        <Button type="submit" disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload photo</Button>
-      </Panel>
+      <section aria-labelledby="mp-add-h" className="space-y-4">
+        <h2 id="mp-add-h" className="text-base font-bold">Add a photo for sale</h2>
+        {/* the drop zone: a large target for a dropped file, or a tap to choose one (the real file input inside it) */}
+        <label
+          htmlFor="mp-file"
+          onDragOver={(e) => { e.preventDefault(); if (!busy) setDrag(true); }}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); if (!busy) pick(e.dataTransfer.files?.[0] ?? null); }}
+          className={cn(
+            "flex cursor-pointer flex-col items-center gap-4 rounded-3xl border-2 border-dashed p-5 text-center transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background motion-reduce:transition-none sm:flex-row sm:text-left",
+            drag ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60",
+            file ? "sm:p-4" : "py-10 sm:px-8",
+            busy && "pointer-events-none opacity-70",
+          )}
+        >
+          {file ? (
+            <>
+              <span className="mp-edge flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted">
+                {thumb ? <OptimizedImage src={thumb} alt="" className="h-full w-full object-cover" /> : <ImagePlus className="h-6 w-6 text-muted-foreground" aria-hidden />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{file.name}</span>
+                <span className="block text-sm text-muted-foreground">{(file.size / 1048576).toFixed(1)} MB. Tap to choose a different file.</span>
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary" aria-hidden><ImagePlus className="h-7 w-7" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-semibold">Drop your photo here, or <span className="text-primary underline underline-offset-4">choose a file</span></span>
+                <span className="mt-1 block text-sm text-muted-foreground">JPEG, PNG or TIFF, up to {settings.max_original_mb} MB, long side at least 2000 pixels. Upload the full-quality file: buyers get exactly this file.</span>
+              </span>
+            </>
+          )}
+          <Input id="mp-file" ref={fileRef} type="file" accept={ACCEPTED_TYPES.join(",")} disabled={busy} className="sr-only"
+            aria-label="Photo file" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
+        </label>
+        {file && !busy && <Button type="button" variant="ghost" size="sm" className="-mt-2 text-muted-foreground" onClick={reset}><X /> Remove this file</Button>}
+
+        {file && (
+          <div className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <DetailsFields d={d} set={set} steps={stepsOf(settings)} idPrefix="mp-new" />
+            <div className="flex items-start gap-3">
+              <Checkbox id="mp-rights" checked={rights} onCheckedChange={(v) => setRights(v === true)} className="mt-0.5 h-5 w-5" />
+              <Label htmlFor="mp-rights" className="text-sm font-normal leading-snug">I took this photo myself and I own its copyright. I understand that selling someone else's photo is against the law and my account will be closed.</Label>
+            </div>
+            {busy && <div className="space-y-1"><Progress value={pct ?? 0} aria-label="Upload progress" /><p className="text-xs text-muted-foreground">Uploading {pct}%</p></div>}
+            {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+            <Button type="submit" disabled={busy} className="h-12 w-full rounded-full text-base sm:w-auto sm:px-8">{busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload photo</Button>
+          </div>
+        )}
+        {!file && error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+      </section>
     </form>
   );
 }
@@ -226,7 +271,7 @@ function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps:
   };
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className={cn(MP_THEME, "max-h-[90vh] overflow-y-auto sm:max-w-lg")}>
         <DialogHeader><DialogTitle>Edit photo details</DialogTitle></DialogHeader>
         {photo.status === "rejected" && <p className="text-sm text-muted-foreground">Saving sends the photo for review again.</p>}
         <DetailsFields d={d} set={(p) => setD((x) => ({ ...x, ...p }))} steps={steps} idPrefix="mp-edit" />
@@ -244,27 +289,28 @@ function PhotoCard({ p, onEdit, onRemove }: { p: MyPhoto; onEdit: () => void; on
   const src = previewUrl(p.preview_key);
   const note = p.status === "failed" ? FAIL_WORDS[p.fail_code ?? ""] ?? "This photo could not be used." : p.status === "rejected" ? p.review_note : null;
   return (
-    <li className="overflow-hidden rounded-lg border border-border bg-card">
-      <div className="flex aspect-[4/3] select-none items-center justify-center bg-muted" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
+    <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="mp-stage relative flex aspect-[4/3] select-none items-center justify-center" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
         {src
           ? <OptimizedImage src={src} alt={p.title} className="h-full w-full object-contain" />
           : BUSY.includes(p.status)
-            ? <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label={STATUS_WORDS[p.status]} />
-            : <ImageOff className="h-6 w-6 text-muted-foreground" aria-hidden />}
+            ? <Loader2 className="h-6 w-6 animate-spin text-white/70" aria-label={STATUS_WORDS[p.status]} />
+            : <ImageOff className="h-6 w-6 text-white/70" aria-hidden />}
+        <StateDot tone={statusTone(p.status)} className="absolute left-2 top-2 shadow-sm">{STATUS_WORDS[p.status]}</StateDot>
       </div>
-      <div className="space-y-2 p-3">
-        <Badge variant={statusTone(p.status)}>{STATUS_WORDS[p.status]}</Badge>
-        <p className="line-clamp-2 font-medium" title={p.title}>{p.title}</p>
+      <div className="flex flex-1 flex-col gap-2 p-3.5">
+        <p className="line-clamp-2 font-semibold leading-snug" title={p.title}>{p.title}</p>
         {currenciesOf(p).map((cur) => (
-          <p key={cur} className="text-sm text-muted-foreground">
-            <span className="whitespace-nowrap">Standard {formatPrice(licencePrice(p, cur, "standard")!, cur)}</span> · <span className="whitespace-nowrap">Extended {formatPrice(licencePrice(p, cur, "extended")!, cur)}</span>
-          </p>
+          <div key={cur} className="flex flex-wrap gap-x-4 gap-y-0.5 text-sm">
+            <span className="whitespace-nowrap"><span className="text-muted-foreground">Standard </span><span className="font-semibold tabular-nums">{formatPrice(licencePrice(p, cur, "standard")!, cur)}</span></span>
+            <span className="whitespace-nowrap"><span className="text-muted-foreground">Extended </span><span className="font-semibold tabular-nums">{formatPrice(licencePrice(p, cur, "extended")!, cur)}</span></span>
+          </div>
         ))}
         {p.width && p.height && <p className="text-xs text-muted-foreground">{p.width} × {p.height} px</p>}
         {note && <p className="text-sm text-destructive">{p.status === "rejected" ? `Reason: ${note}` : note}</p>}
-        <div className="flex gap-2">
-          {EDITABLE.includes(p.status) && <Button size="sm" variant="outline" onClick={onEdit}><Pencil /> Edit</Button>}
-          {p.status !== "processing" && <Button size="sm" variant="ghost" onClick={onRemove}><Trash2 /> Remove</Button>}
+        <div className="mt-auto flex gap-2 pt-1">
+          {EDITABLE.includes(p.status) && <Button variant="secondary" className="h-10 rounded-full px-4" onClick={onEdit}><Pencil /> Edit</Button>}
+          {p.status !== "processing" && <Button variant="ghost" className="h-10 rounded-full px-4 text-muted-foreground" onClick={onRemove}><Trash2 /> Remove</Button>}
         </div>
       </div>
     </li>
@@ -295,29 +341,39 @@ export default function SellerPhotos({ settings }: { settings: MarketSettings })
 
   const used = photos?.filter((p) => p.status !== "failed").length ?? 0;
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <UploadForm settings={settings} onUploaded={() => void refresh()} />
-      <Panel className="space-y-3 p-4" as="section">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="font-semibold">My photos</h2>
-          <p className="text-sm text-muted-foreground">{used} of {settings.max_photos_per_seller}</p>
+      <section aria-labelledby="mp-mine-h" className="space-y-4">
+        <div className="flex items-end justify-between gap-3">
+          <h2 id="mp-mine-h" className="text-base font-bold">My photos</h2>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span className="tabular-nums"><strong className="font-semibold text-foreground">{used}</strong> of {settings.max_photos_per_seller}</span>
+            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" aria-hidden>
+              <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (used / Math.max(1, settings.max_photos_per_seller)) * 100)}%` }} />
+            </span>
+          </div>
         </div>
         {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-        {photos === null && !error && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label="Loading" />}
-        {photos?.length === 0 && <p className="text-sm text-muted-foreground">No photos yet. Upload your first one above.</p>}
+        {photos === null && !error && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+            <span className="sr-only" role="status">Loading</span>
+            {[0, 1].map((i) => <Skeleton key={i} className="aspect-[4/3] w-full rounded-2xl motion-reduce:animate-none" />)}
+          </div>
+        )}
+        {photos?.length === 0 && <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No photos yet. Upload your first one above.</p>}
         {photos && photos.length > 0 && (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {photos.map((p) => <PhotoCard key={p.id} p={p} onEdit={() => setEditing(p)} onRemove={() => setRemoving(p)} />)}
           </ul>
         )}
-      </Panel>
+      </section>
 
       {editing && (
         <EditDialog photo={editing} steps={stepsOf(settings)} onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); void refresh(); }} />
       )}
       <AlertDialog open={!!removing} onOpenChange={(o) => { if (!o) setRemoving(null); }}>
-        <AlertDialogContent>
+        <AlertDialogContent className={MP_THEME}>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove this photo?</AlertDialogTitle>
             <AlertDialogDescription>It stops being for sale. Buyers who already bought it keep their licence.</AlertDialogDescription>

@@ -1,76 +1,64 @@
 /**
- * "My sales" on /marketplace/sell (Photo Marketplace step 4, 20261224_8040).
+ * "Sales" on /marketplace/sell (Photo Marketplace step 4, 20261224_8040; design v2).
  *
  * Read-only: every figure comes from mp_my_sales (the order's own snapshot at the time of sale), so a later
  * admin change to the commission never alters what is shown here. The share is "held" until the refund window
  * ends; the job engine then puts it in the 50mm Wallet (in dollars; ₹ sales at the Wallet rate of that day).
+ * The page loads the list once (it also feeds the money strip) and hands it in.
  */
-import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Receipt } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Panel } from "@/components/ui/page-kit";
-import { formatMinor, type Currency } from "@/lib/marketplace/money";
-import { mySales, ORDER_WORDS, totalsByCurrency, type Sale } from "@/lib/marketplace/orders";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ShopEmpty, StateDot } from "@/components/marketplace/ShopParts";
+import { formatMinor } from "@/lib/marketplace/money";
+import { ORDER_WORDS, type Sale } from "@/lib/marketplace/orders";
 
 const when = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
+const CHANNEL: Record<Sale["channel"], string> = { web: "Website", android: "Android app", ios: "iPhone app" };
 
-function Totals({ label, t }: { label: string; t: Partial<Record<Currency, number>> }) {
-  const parts = (Object.keys(t) as Currency[]).map((c) => formatMinor(t[c] ?? 0, c));
+export default function SellerSales({ sales, error }: { sales: Sale[] | null; error: string | null; holdDays?: number }) {
   return (
-    <div className="rounded-md border border-border p-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="font-semibold">{parts.length ? parts.join(" · ") : "—"}</p>
-    </div>
-  );
-}
-
-export default function SellerSales() {
-  const [sales, setSales] = useState<Sale[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let live = true;
-    mySales().then((s) => { if (live) setSales(s); }, (e: unknown) => { if (live) setError(e instanceof Error ? e.message : String(e)); });
-    return () => { live = false; };
-  }, []);
-
-  return (
-    <Panel className="space-y-3 p-4" as="section" aria-labelledby="mp-sales-h">
-      <h2 id="mp-sales-h" className="font-semibold">My sales</h2>
+    <section aria-labelledby="mp-sales-h" className="space-y-3">
+      <h2 id="mp-sales-h" className="sr-only">My sales</h2>
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-      {!sales && !error && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label="Loading" />}
-      {sales && sales.length === 0 && <p className="text-sm text-muted-foreground">No sales yet.</p>}
-      {sales && sales.length > 0 && (
-        <>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Totals label="Held (refund window)" t={totalsByCurrency(sales, "paid")} />
-            <Totals label="Sent to your Wallet" t={totalsByCurrency(sales, "released")} />
-          </div>
-          <ul className="divide-y divide-border">
-            {sales.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{s.title}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {s.licence === "standard" ? "Standard" : "Extended"} · {s.channel === "web" ? "Website" : s.channel === "android" ? "Android app" : "iPhone app"} · {when(s.paid_at)} · {s.licence_no}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {s.paid_minor < s.shown_minor && `Price ${formatMinor(s.shown_minor, s.currency)}, coupon −${formatMinor(s.shown_minor - s.paid_minor, s.currency)} · `}
-                    Paid {formatMinor(s.paid_minor, s.currency)} − fee {formatMinor(s.fee_minor, s.currency)} − 50mm {s.commission_pct}% {formatMinor(s.commission_minor, s.currency)}
-                    {s.status === "paid" && ` · in Wallet after ${when(s.hold_until)}`}
-                    {s.status === "released" && s.wallet_usd != null && ` · $${s.wallet_usd.toFixed(2)} added ${when(s.released_at)}`}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-semibold">{formatMinor(s.photographer_minor, s.currency)}</p>
-                  <Badge variant={s.status === "refunded" ? "destructive" : "secondary"}>{ORDER_WORDS[s.status]}</Badge>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
+      {!sales && !error && (
+        <div className="space-y-3" aria-busy="true">
+          <span className="sr-only" role="status">Loading</span>
+          {[0, 1].map((i) => <Skeleton key={i} className="h-20 w-full rounded-2xl motion-reduce:animate-none" />)}
+        </div>
       )}
-    </Panel>
+      {sales && sales.length === 0 && !error && (
+        <ShopEmpty icon={<Receipt />} title="No sales yet">Each licence a buyer pays for shows here, with your share.</ShopEmpty>
+      )}
+      {sales && sales.length > 0 && (
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+          {sales.map((s) => (
+            <li key={s.id} className="flex items-start justify-between gap-3 px-4 py-4">
+              <div className="min-w-0 space-y-1.5">
+                <p className="truncate font-semibold">{s.title}</p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">{s.licence === "standard" ? "Standard" : "Extended"}</span>
+                  <span>{CHANNEL[s.channel]}</span>
+                  <span>{when(s.paid_at)}</span>
+                  <span className="font-mono">{s.licence_no}</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {s.paid_minor < s.shown_minor && <>Price {formatMinor(s.shown_minor, s.currency)}, coupon −{formatMinor(s.shown_minor - s.paid_minor, s.currency)}. </>}
+                  Paid {formatMinor(s.paid_minor, s.currency)} − fee {formatMinor(s.fee_minor, s.currency)} − 50mm {s.commission_pct}% {formatMinor(s.commission_minor, s.currency)}.
+                  {s.status === "paid" && ` In your Wallet after ${when(s.hold_until)}.`}
+                  {s.status === "released" && s.wallet_usd != null && ` $${s.wallet_usd.toFixed(2)} added ${when(s.released_at)}.`}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-1.5">
+                <p className="mp-display text-xl">{formatMinor(s.photographer_minor, s.currency)}</p>
+                <StateDot tone={s.status === "refunded" ? "bad" : s.status === "released" ? "ok" : "wait"} className="bg-transparent px-0 py-0">
+                  {ORDER_WORDS[s.status]}
+                </StateDot>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

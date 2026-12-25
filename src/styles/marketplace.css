@@ -1,0 +1,160 @@
+/*
+ * PHOTO MARKETPLACE — its own look ("darkroom / light table"), Owner 25 Dec 2026: "fully advanced theme model,
+ * more style … don't follow old theme style model".
+ *
+ * Scoped: everything here applies only inside an element with the `mp-theme` class (each marketplace page's <main>,
+ * and the marketplace's pop-ups, which render outside <main>). The rest of the site keeps its own theme.
+ *
+ * Inside `mp-theme` the site's colour tokens (--background, --primary, …) are re-pointed, so the shared pieces
+ * (Button, Input, Sheet, Tabs …) take this look without a single new component. Light and dark both defined;
+ * every text pair is at least WCAG AA.
+ *
+ *   ink        graphite neutrals, no blue cast, so photos keep their own colours
+ *   safelight  the one accent: darkroom amber (deep amber on light, bright amber on dark)
+ *   stage      the photo's surround: always dark, a soft vignette, so a photo glows on it
+ *   glass      frosted bars (search bar, buy bar) with a 1 px hairline instead of grey shadows
+ *   display    Archivo (variable, SIL Open Font License, self-hosted: public/fonts) — wide and heavy for titles and prices
+ */
+@font-face {
+  font-family: "MP Archivo";
+  src: url("/fonts/mp-archivo-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+.mp-theme {
+  --background: 220 16% 97%;
+  --foreground: 240 10% 7%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 7%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 7%;
+  --primary: 25 95% 34%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 92%;
+  --secondary-foreground: 240 10% 10%;
+  --muted: 220 14% 93%;
+  --muted-foreground: 225 8% 36%;
+  --accent: 220 14% 90%;
+  --accent-foreground: 240 10% 10%;
+  --border: 220 12% 87%;
+  --input: 220 12% 84%;
+  --ring: 25 95% 34%;
+  --radius: 0.75rem;
+  --mp-font-display: "MP Archivo", "Inter", Helvetica, Arial, sans-serif;
+  --font-display: var(--mp-font-display);
+  --font-heading: var(--mp-font-display);
+  --mp-ok: 152 60% 30%;
+  --mp-wait: 32 95% 34%;
+  color: hsl(var(--foreground));
+}
+
+.dark .mp-theme,
+.mp-theme.dark {
+  --background: 240 6% 6%;
+  --foreground: 40 20% 96%;
+  --card: 240 5% 9%;
+  --card-foreground: 40 20% 96%;
+  --popover: 240 5% 10%;
+  --popover-foreground: 40 20% 96%;
+  --primary: 38 100% 58%;
+  --primary-foreground: 28 60% 7%;
+  --secondary: 240 4% 14%;
+  --secondary-foreground: 40 20% 96%;
+  --muted: 240 4% 13%;
+  --muted-foreground: 240 5% 66%;
+  --accent: 240 4% 17%;
+  --accent-foreground: 40 20% 96%;
+  --border: 240 4% 17%;
+  --input: 240 4% 21%;
+  --ring: 38 100% 58%;
+  --mp-ok: 152 55% 55%;
+  --mp-wait: 38 100% 62%;
+}
+
+/* titles: Archivo, a little wide */
+.mp-theme h1,
+.mp-theme h2 {
+  font-stretch: 110%;
+}
+
+/* the display face for the big moments: shop title, photo title, prices */
+.mp-display {
+  font-family: var(--mp-font-display);
+  font-stretch: 118%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  font-variant-numeric: tabular-nums;
+}
+
+/* frosted bars: search bar, phone buy bar */
+.mp-glass {
+  background: hsl(var(--background) / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+
+/* the photo's surround: dark in both themes, a soft vignette so the photo glows */
+.mp-stage {
+  background:
+    radial-gradient(120% 90% at 50% 42%, hsl(240 4% 15%) 0%, hsl(240 6% 7%) 62%, hsl(240 8% 4%) 100%);
+  color: hsl(40 20% 96%);
+}
+
+/* a crisp 1 px edge on a photo, light or dark */
+.mp-edge {
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.07);
+}
+
+/* the price pill on a photo: dark glass in both themes, photos vary */
+.mp-pill {
+  background: hsl(240 8% 5% / 0.62);
+  color: hsl(0 0% 100%);
+  border: 1px solid hsl(0 0% 100% / 0.16);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+}
+
+/* gallery photo: lifts a little and catches the safelight on hover / keyboard focus */
+.mp-lift {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease;
+}
+.group:hover .mp-lift,
+.group:focus-visible .mp-lift {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.55), 0 18px 40px -20px hsl(var(--primary) / 0.55);
+}
+
+/* the licence switch: one thumb that slides between Standard and Extended */
+.mp-seg-thumb {
+  transition: transform 0.32s cubic-bezier(0.3, 0.9, 0.2, 1);
+}
+.mp-seg-thumb[data-pos="1"] {
+  transform: translateX(calc(100% + 0.25rem));
+}
+
+/* a short glow when the price changes */
+@keyframes mp-price-in {
+  from { opacity: 0.35; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.mp-price-in {
+  animation: mp-price-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-lift,
+  .mp-seg-thumb {
+    transition: none;
+  }
+  .group:hover .mp-lift,
+  .group:focus-visible .mp-lift {
+    transform: none;
+  }
+  .mp-price-in {
+    animation: none;
+  }
+}
