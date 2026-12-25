@@ -115,7 +115,7 @@ DECLARE
   _s1 int; _s2 int; _u1 int; _u2 int; _np int;
   _ph uuid; _pk uuid; _pnp uuid; _pe uuid; _pd uuid; _pf uuid; _pold uuid;
   _pc uuid; _prp uuid; _pfl uuid; _prm uuid; _pself uuid; _pne uuid; _prj_old uuid; _prj_new uuid; _pu1 uuid; _pu2 uuid;
-  _o1 uuid; _o1u uuid; _ol uuid; _oa uuid; _ocp uuid; _ocp2 uuid; _oA uuid; _oB uuid;
+  _o1 uuid; _o1u uuid; _ol uuid; _oa uuid; _ocp uuid; _ocp2 uuid; _ouq1 uuid; _ouq2 uuid;
   _oc1 uuid; _oc2 uuid; _orp uuid; _ofl uuid; _orm uuid; _osf uuid; _one uuid;
   _k1 uuid; _k2 uuid; _k3 uuid;
   _r record; _s record; _lic1 text; _lic text; _e text; _et text; _tok text; _prod text;
@@ -355,11 +355,11 @@ BEGIN
   PERFORM pg_temp.mp_as(NULL);
   IF public.mp_order_precheck(_ocp2) <> 'coupon_not_accepted' THEN RAISE EXCEPTION 'PROBE FAIL: precheck missed a declined coupon'; END IF;
   PERFORM pg_temp.mp_as(_b);
-  _oA := pg_temp.place(_pk, 'standard', 'usd', 'P8080THR');            -- both B's own: both may be opened
-  _oB := pg_temp.place(_pk, 'extended', 'usd', 'P8080THR');
+  _ouq1 := pg_temp.place(_pk, 'standard', 'usd', 'P8080THR');            -- both B's own: both may be opened
+  _ouq2 := pg_temp.place(_pk, 'extended', 'usd', 'P8080THR');
   PERFORM pg_temp.mp_as(NULL);
-  PERFORM pg_temp.pay(_oA, 'C3');
-  IF public.mp_order_precheck(_oB) <> 'coupon_used_up' THEN RAISE EXCEPTION 'PROBE FAIL: precheck missed a used-up coupon'; END IF;
+  PERFORM pg_temp.pay(_ouq1, 'C3');
+  IF public.mp_order_precheck(_ouq2) <> 'coupon_used_up' THEN RAISE EXCEPTION 'PROBE FAIL: precheck missed a used-up coupon'; END IF;
 
   -- ── 7 · live edits ──────────────────────────────────────
   _pe := pg_temp.mp_photo(_m, 'live', _s1, _s2, NULL, NULL, true);
