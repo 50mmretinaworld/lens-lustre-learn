@@ -6,9 +6,18 @@
  * It never hands out a storage key: this Function builds the private key itself from the photo and seller ids
  * (market/orig/<seller>/<photo>.<ext>, the only shape isOriginalKey accepts) and streams the ORIGINAL file from
  * the private bucket. No link to the file ever exists, so nothing can be shared or replayed.
+ *
+ * GPS (Owner 25 Dec 2026, Admin switch mp_settings.remove_gps, SQL 20261225_8090, default ON): when ON, the GPS
+ * location is removed from the first GPS_HEAD_BYTES of the file IN PLACE (gps.ts: same length, camera details kept)
+ * and the rest streams untouched, so content-length stays the object's size. A failed switch read counts as ON.
+ * Header x-gps-removed: 1 when a location was removed, else 0. OFF → the file exactly as uploaded.
  */
-import { HttpError, UUID_RE, asMember, handleError, member, readJson, withCors } from "../video/_lib";
+import { HttpError, UUID_RE, asMember, handleError, member, readJson, withCors, type R2ObjectLike } from "../video/_lib";
 import { MIME_EXT, isOriginalKey, originals, type MarketEnv } from "./_lib";
+import { scrubGps } from "./gps";
+
+/** How much of the start of the file is checked for a GPS location (EXIF / XMP sit before the image data). */
+export const GPS_HEAD_BYTES = 256 * 1024;
 
 interface Claim { seller_id: string; photo_id: string; mime: string; licence_no: string; title: string; licence: string; downloads: number; original_etag?: string | null }
 
@@ -24,6 +33,72 @@ export function fileStem(title: string): string {
 async function sha256Hex(s: string): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+
+/** The Admin switch, read with the buyer's JWT (members may read mp_settings). A failed read counts as ON. */
+async function removeGpsOn(env: MarketEnv, jwt: string, fetchImpl: typeof fetch): Promise<boolean> {
+  try {
+    const rows = await asMember<Array<{ remove_gps?: unknown }> | null>(env, jwt, "mp_settings?select=remove_gps", { method: "GET" }, fetchImpl);
+    return rows?.[0]?.remove_gps !== false;
+  } catch (e) {
+    console.error("market download: GPS switch not readable, removing GPS", e instanceof Error ? e.message : String(e));
+    return true;
+  }
+}
+
+/**
+ * The object's bytes with the GPS location removed from its first GPS_HEAD_BYTES, same length. Streams: only the
+ * head is held in memory; everything after it is passed through as R2 sends it.
+ */
+async function scrubbedBody(obj: R2ObjectLike, mime: string, photoId: string): Promise<{ body: ReadableStream<Uint8Array> | Uint8Array; removed: boolean }> {
+  const log = (note?: string) => { if (note) console.warn("market download: GPS check", photoId, note); };
+  if (!obj.body) { // test doubles / a binding without streams: the whole file is in memory anyway
+    const all = new Uint8Array(await obj.arrayBuffer());
+    const r = scrubGps(all.subarray(0, GPS_HEAD_BYTES), mime);
+    log(r.note);
+    if (!r.removed) return { body: all, removed: false };
+    const out = new Uint8Array(all);
+    out.set(r.bytes, 0);
+    return { body: out, removed: true };
+  }
+
+  const reader = (obj.body as ReadableStream<Uint8Array>).getReader();
+  const parts: Uint8Array[] = [];
+  let got = 0;
+  let ended = false;
+  while (got < GPS_HEAD_BYTES) {
+    const step = await reader.read();
+    if (step.done) { ended = true; break; }
+    parts.push(step.value);
+    got += step.value.length;
+  }
+  const first = new Uint8Array(got);
+  let at = 0;
+  for (const p of parts) { first.set(p, at); at += p.length; }
+  const headLen = Math.min(GPS_HEAD_BYTES, got);
+  const r = scrubGps(first.subarray(0, headLen), mime);
+  log(r.note);
+  const head = r.bytes;            // scrubbed copy, or the original head when nothing was removed
+  const extra = first.subarray(headLen);
+
+  const out = new ReadableStream<Uint8Array>({
+    start(c) {
+      if (head.length) c.enqueue(head);
+      if (extra.length) c.enqueue(extra);
+      if (ended) c.close();
+    },
+    async pull(c) {
+      const step = await reader.read();
+      if (step.done) c.close(); else c.enqueue(step.value);
+    },
+    cancel(reason) { return reader.cancel(reason); },
+  });
+  // On Workers a FixedLengthStream keeps the exact content-length (and fails the response if the length differs).
+  const Fixed = (globalThis as { FixedLengthStream?: new (n: number) => TransformStream<Uint8Array, Uint8Array> }).FixedLengthStream;
+  if (!Fixed) return { body: out, removed: r.removed };
+  const fixed = new Fixed(obj.size);
+  void out.pipeTo(fixed.writable).catch(() => { /* the client went away or R2 failed: the response errors */ });
+  return { body: fixed.readable, removed: r.removed };
 }
 
 export function handleDownload(request: Request, env: MarketEnv, fetchImpl: typeof fetch = fetch): Promise<Response> {
@@ -62,7 +137,11 @@ async function download(request: Request, env: MarketEnv, fetchImpl: typeof fetc
       throw new HttpError(409, "MP-DL-009", "this file changed after it was approved — it cannot be downloaded; contact support");
     }
     const name = `${fileStem(claim.title)}-${claim.licence_no}.${ext === "tif" ? "tif" : ext}`;
-    return new Response(obj.body ?? (await obj.arrayBuffer()), {
+    // Admin switch "Remove GPS location from the buyer's file" (default ON). OFF → the file exactly as uploaded.
+    const { body, removed } = (await removeGpsOn(env, who.jwt, fetchImpl))
+      ? await scrubbedBody(obj, claim.mime, claim.photo_id)
+      : { body: obj.body ?? (await obj.arrayBuffer()), removed: false };
+    return new Response(body, {
       status: 200,
       headers: {
         "content-type": claim.mime,
@@ -71,6 +150,7 @@ async function download(request: Request, env: MarketEnv, fetchImpl: typeof fetc
         "cache-control": "private, no-store",
         "x-content-type-options": "nosniff",
         "x-licence-no": claim.licence_no,
+        "x-gps-removed": removed ? "1" : "0",
       },
     });
   } catch (e) {

@@ -1,11 +1,15 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment node
+// (Pages Functions run on Workers, not in a browser; node also gives sharp / exifr / streams one realm.)
+import { beforeAll, describe, expect, it } from "vitest";
+import sharp from "sharp";
+import exifr from "exifr";
 import { handleUploadStart } from "../../../../functions/api/market/upload-start";
 import { handleUploadDone } from "../../../../functions/api/market/upload-done";
 import { handlePreviewClaim } from "../../../../functions/api/market/preview/claim";
 import { handlePreviewDone } from "../../../../functions/api/market/preview/done";
 import { handleSweep } from "../../../../functions/api/market/sweep";
 import { isOriginalKey, sniffImage } from "../../../../functions/api/market/_lib";
-import { fileStem, handleDownload } from "../../../../functions/api/market/download";
+import { GPS_HEAD_BYTES, fileStem, handleDownload } from "../../../../functions/api/market/download";
 import { feeInOrderCurrency } from "../../../../supabase/functions/_shared/razorpayFee";
 
 const S = "11111111-1111-4111-8111-111111111111";   // seller
@@ -20,14 +24,26 @@ function webp(w: number, h: number): Uint8Array {
   return new Uint8Array(head);
 }
 
-function setup(rpc: Record<string, unknown> = {}, obj: { size: number; etag?: string; head?: Uint8Array } | null = { size: 5_000_000, etag: "e1", head: JPEG }) {
+type FakeObject = { size: number; etag?: string; head?: Uint8Array; chunk?: number };
+
+/** `rest`: answers for GET /rest/v1/<table> (an Error → HTTP 500). The marketplace settings default to GPS removal ON. */
+function setup(rpc: Record<string, unknown> = {}, obj: FakeObject | null = { size: 5_000_000, etag: "e1", head: JPEG },
+               rest: Record<string, unknown> = { mp_settings: [{ remove_gps: true }] }) {
   const calls: string[] = [];
   const bodies: Record<string, unknown> = {};
   const puts: string[] = [];
   const deletes: string[] = [];
+  const reads: string[] = [];
   const fetchImpl = (async (url: string, init?: RequestInit) => {
     const u = String(url);
     if (u.endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: S }), { status: 200 });
+    const t = /\/rest\/v1\/([a-z_]+)\?/.exec(u);
+    if (t && t[1] in rest) {
+      reads.push(u.slice(u.indexOf("/rest/v1/") + 9));
+      const a = rest[t[1]];
+      if (a instanceof Error) return new Response(JSON.stringify({ message: a.message }), { status: 500 });
+      return new Response(JSON.stringify(a), { status: 200 });
+    }
     const m = /\/rpc\/([a-z_]+)$/.exec(u);
     if (m) {
       calls.push(m[1]);
@@ -40,7 +56,17 @@ function setup(rpc: Record<string, unknown> = {}, obj: { size: number; etag?: st
   }) as unknown as typeof fetch;
   const bucket = {
     head: async () => (obj ? { size: obj.size, etag: obj.etag } : null),
-    get: async () => (obj ? { size: obj.size, etag: obj.etag, arrayBuffer: async () => (obj.head ?? JPEG).buffer as ArrayBuffer } : null),
+    get: async () => (obj ? {
+      size: obj.size, etag: obj.etag, arrayBuffer: async () => (obj.head ?? JPEG).buffer as ArrayBuffer,
+      // `chunk`: stream the bytes in pieces of that size, as the real R2 binding does
+      ...(obj.chunk ? { body: new ReadableStream<Uint8Array>({
+        start(c) {
+          const all = obj.head ?? JPEG;
+          for (let i = 0; i < all.length; i += obj.chunk!) c.enqueue(all.slice(i, i + obj.chunk!));
+          c.close();
+        },
+      }) } : {}),
+    } : null),
     put: async (k: string) => { puts.push(k); return {}; },
     delete: async (k: string | string[]) => { deletes.push(String(k)); },
     list: async () => ({ objects: [], truncated: false }),
@@ -52,7 +78,7 @@ function setup(rpc: Record<string, unknown> = {}, obj: { size: number; etag?: st
   const post = (path: string, body: unknown) => new Request(`https://site.example${path}`, {
     method: "POST", headers: { authorization: "Bearer jwt", "content-type": "application/json" }, body: JSON.stringify(body),
   });
-  return { calls, bodies, puts, deletes, env: env as never, fetchImpl, post };
+  return { calls, bodies, puts, deletes, reads, env: env as never, fetchImpl, post };
 }
 
 const START = { title: "Dusk", price_std: 499, price_ext: 1999, rights_confirmed: true, mime: "image/jpeg", bytes: 5_000_000 };
@@ -254,6 +280,54 @@ describe("download (step 4, 20261224_8040)", () => {
   it("file names keep only safe characters", () => {
     expect(fileStem("  Rain / Howrah: bridge  ")).toBe("Rain-Howrah-bridge");
     expect(fileStem("!!!")).toBe("photo");
+  });
+
+  describe("Admin switch: remove GPS location from the buyer's file (20261225_8090)", () => {
+    let SRC: Uint8Array;
+    beforeAll(async () => {
+      // > GPS_HEAD_BYTES, so the head is scrubbed and the rest streams through untouched
+      const buf = await sharp({ create: { width: 900, height: 900, channels: 3, background: "#808080", noise: { type: "gaussian", mean: 128, sigma: 60 } } })
+        .withExif({ IFD0: { Make: "Canon", Model: "EOS R5" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "22/1 34/1 1234/100", GPSLongitudeRef: "E", GPSLongitude: "88/1 21/1 5678/100" } })
+        .jpeg({ quality: 95 }).toBuffer();
+      SRC = new Uint8Array(buf);
+    });
+    const bytesOf = async (res: Response) => new Uint8Array(await res.arrayBuffer());
+
+    it("ON: GPS removed from the streamed file, same content-length, camera kept, one R2 read", async () => {
+      expect(SRC.length).toBeGreaterThan(GPS_HEAD_BYTES);
+      expect((await exifr.gps(Buffer.from(SRC)))?.latitude).toBeCloseTo(22.5701, 3);
+      const s = setup({ mp_download_claim: CLAIM }, { size: SRC.length, etag: "e1", head: SRC, chunk: 65_536 });
+      const gets = withGets(s);
+      const res = await handleDownload(s.post("/api/market/download", { order_id: O }), s.env, s.fetchImpl);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("x-gps-removed")).toBe("1");
+      expect(res.headers.get("content-length")).toBe(String(SRC.length));
+      expect(res.headers.get("cache-control")).toBe("private, no-store");
+      expect(s.reads).toEqual(["mp_settings?select=remove_gps"]);
+      expect(gets).toEqual([KEY]);
+      const got = await bytesOf(res);
+      expect(got.length).toBe(SRC.length);
+      expect(got.subarray(GPS_HEAD_BYTES)).toEqual(SRC.subarray(GPS_HEAD_BYTES));
+      expect(await exifr.gps(Buffer.from(got)).catch(() => undefined)).toBeUndefined();
+      expect((await exifr.parse(Buffer.from(got)))?.Make).toBe("Canon");
+      expect((await sharp(Buffer.from(got)).metadata()).width).toBe(900);
+    });
+    it("OFF: the buyer gets the file byte-for-byte as uploaded", async () => {
+      const s = setup({ mp_download_claim: CLAIM }, { size: SRC.length, etag: "e1", head: SRC, chunk: 65_536 }, { mp_settings: [{ remove_gps: false }] });
+      const res = await handleDownload(s.post("/api/market/download", { order_id: O }), s.env, s.fetchImpl);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("x-gps-removed")).toBe("0");
+      expect(await bytesOf(res)).toEqual(SRC);
+    });
+    it("switch not readable: treated as ON (GPS removed)", async () => {
+      const s = setup({ mp_download_claim: CLAIM }, { size: SRC.length, etag: "e1", head: SRC }, { mp_settings: new Error("boom") });
+      const res = await handleDownload(s.post("/api/market/download", { order_id: O }), s.env, s.fetchImpl);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("x-gps-removed")).toBe("1");
+      const got = await bytesOf(res);
+      expect(got.length).toBe(SRC.length);
+      expect(await exifr.gps(Buffer.from(got)).catch(() => undefined)).toBeUndefined();
+    });
   });
 });
 
