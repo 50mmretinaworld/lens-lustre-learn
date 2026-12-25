@@ -44,8 +44,8 @@
   --ring: 25 95% 34%;
   --radius: 0.75rem;
   --mp-font-display: "MP Archivo", "Inter", Helvetica, Arial, sans-serif;
-  --font-display: var(--mp-font-display);
-  --font-heading: var(--mp-font-display);
+  --font-display: "MP Archivo", "Inter", Helvetica, Arial, sans-serif;
+  --font-heading: "MP Archivo", "Inter", Helvetica, Arial, sans-serif;
   --mp-ok: 152 60% 30%;
   --mp-wait: 32 95% 34%;
   color: hsl(var(--foreground));

@@ -90,7 +90,7 @@ function PurchaseRow({ p, onDone }: { p: Purchase; onDone: () => void }) {
       </div>
       <div className="col-span-2 flex flex-col gap-2 sm:col-span-1 sm:items-end">
         {refunded ? (
-          <StateDot tone="bad">Refunded</StateDot>
+          <StateDot tone="bad" className="self-start bg-transparent px-0">Refunded</StateDot>
         ) : (
           <>
             <Button className="h-11 w-full rounded-full px-6 sm:w-auto" disabled={busy || !p.can_download} onClick={() => void get()}>
