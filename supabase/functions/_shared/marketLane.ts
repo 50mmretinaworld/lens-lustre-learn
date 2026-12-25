@@ -7,7 +7,7 @@
  *   · production refuses App Store sandbox / TestFlight and Google Play licence-tester purchases.
  * The lane is read from the function's own SUPABASE_URL, never from a request.
  */
-const STAGING_REF = "fpszggreishhuvdpkmdr";
+const STAGING_REF = "fpszggreishhuvdpkmdr"; // isolation-allow: this file must NAME the staging ref to tell the lanes apart (test key only there); any other lane gets the strict live-money rules
 
 export function isStagingLane(url: string = Deno.env.get("SUPABASE_URL") ?? ""): boolean {
   return url.includes(STAGING_REF);

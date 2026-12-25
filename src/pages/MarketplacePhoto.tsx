@@ -255,7 +255,12 @@ export default function MarketplacePhoto() {
     </div>
   );
 
-  const buyArea = !user ? (
+  // Owner 26 Dec: NO buying inside the apps (Google / Apple require their own payment for digital items).
+  // The apps show the photo, prices and licences; no Buy button, no coupon, no link out to pay.
+  const inApp = appStore() !== null || isNativeIOSApp();
+  const buyArea = inApp ? (
+    <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground" data-mp-no-app-buy="">Buying photo licences is not available in the app.</p>
+  ) : !user ? (
     <Button asChild size="lg" className="w-full"><Link to="/login">Sign in to buy</Link></Button>
   ) : own ? (
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">This is your photo.</p>
@@ -421,11 +426,11 @@ export default function MarketplacePhoto() {
         )}
 
         {/* room so the last lines are not hidden under the phone buy bar */}
-        <div className="h-20 lg:hidden" aria-hidden />
+        {!inApp && <div className="h-20 lg:hidden" aria-hidden />}
       </div>
 
-      {/* phones: the buy bar, just above the app's bottom bar */}
-      <div
+      {/* phones: the buy bar, just above the app's bottom bar (never inside the apps: no buying there) */}
+      {!inApp && <div
         className={cn(
           "mp-glass fixed inset-x-0 bottom-[var(--frame-bottom,0px)] z-40 border-t border-border transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none lg:hidden",
           dockSeen && "invisible translate-y-2 opacity-0",
@@ -441,7 +446,7 @@ export default function MarketplacePhoto() {
           </button>
           {barAction}
         </div>
-      </div>
+      </div>}
 
       <Sheet open={sheet} onOpenChange={setSheet}>
         <SheetContent side="bottom" className={cn(MP_THEME, "max-h-[85dvh] overflow-y-auto rounded-t-2xl px-4 pb-[calc(1.25rem+var(--safe-bottom))] pt-5")}>

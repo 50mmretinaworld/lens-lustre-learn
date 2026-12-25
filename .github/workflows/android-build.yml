@@ -602,8 +602,7 @@ jobs:
             @capacitor/app@8.1.1 @capacitor/browser@8.0.4 \
             @capacitor-firebase/messaging@8.4.0 \
             @capawesome/capacitor-app-update@8.0.3 \
-            @capawesome/capacitor-app-review@8.1.0 \
-            @capgo/native-purchases@8.11.2
+            @capawesome/capacitor-app-review@8.1.0
 
       # Proves the pin actually took. `npm install` can silently resolve
       # something else when a transitive peer forces its hand, and a pin that
@@ -633,8 +632,6 @@ jobs:
           check @capacitor-firebase/messaging 8.4.0
           check @capawesome/capacitor-app-update 8.0.3
           check @capawesome/capacitor-app-review 8.1.0
-          # Photo Marketplace step 6 (SQL 8060): Google Play Billing for buying photo licences in the app
-          check @capgo/native-purchases 8.11.2
           echo "All native dependencies match the pin."
 
       # This dist ships inside the APK, so it is built against PRODUCTION —
