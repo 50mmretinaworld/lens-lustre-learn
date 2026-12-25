@@ -61,7 +61,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
-import { getS3Settings, readS3Object, validateStorageKey } from "../_shared/s3.ts";
+import { getS3Settings, readS3Object, readS3ObjectHead, validateStorageKey } from "../_shared/s3.ts";
 import { imageDimsFromBytes } from "../_shared/imageDims.ts";
 
 const corsHeaders = {
@@ -204,7 +204,7 @@ Deno.serve(async (req) => {
 
     const { data: row, error: rowErr } = await adminClient
       .from("media_objects")
-      .select("id, owner_id, sha256, width, height, bytes, mime, state")
+      .select("id, owner_id, sha256, width, height, bytes, mime, state, derivatives")
       .eq("id", mediaId).maybeSingle();
     if (rowErr) throw new Error(`media lookup failed: ${rowErr.message}`);
     if (!row) return json({ error: "No such upload" }, 404);
@@ -223,7 +223,29 @@ Deno.serve(async (req) => {
     if (row.state === "ready") {
       // Idempotent: a retried registration of an already-finished upload is a
       // success, not an error. The client may have lost our first answer.
-      return json({ media_id: row.id, state: "ready", already: true });
+      //
+      // SAME BYTES, NEW NAME (found 25 Dec 2026): media_begin_upload is unique
+      // on (owner, sha256), so a member who posts the SAME photograph again
+      // gets the FIRST upload's media row back, while the browser has just
+      // stored a second copy under a new name. post_publish_with_media builds
+      // the post from the row's stored original, so the browser must send the
+      // thumbnail of THAT file — we tell it which file that is. If the stored
+      // copy (or its -thumb sibling) is gone, we say so and the browser keeps
+      // the legacy path, exactly as before this answer existed.
+      const stored = typeof row.derivatives?.original === "string" ? row.derivatives.original : null;
+      if (!stored || stored === key) {
+        return json({ media_id: row.id, state: "ready", already: true, object_path: stored ?? key });
+      }
+      const s3r = await getS3Settings(adminClient);
+      if (!s3r) return json({ error: "S3 storage not configured/enabled" }, 400);
+      const pre = s3r.path_prefix ? s3r.path_prefix.replace(/\/+$/, "") + "/" : "";
+      const storedThumb = stored.replace(/\.([A-Za-z0-9]+)$/, "-thumb.$1");
+      const present = (await readS3ObjectHead(s3r, pre + stored, 1)) !== null
+        && (await readS3ObjectHead(s3r, pre + storedThumb, 1)) !== null;
+      if (!present) {
+        return json({ error: "The earlier copy of this photograph is no longer in storage", state: "stale" }, 409);
+      }
+      return json({ media_id: row.id, state: "ready", already: true, object_path: stored });
     }
     if (row.state === "quarantined") {
       return json({ error: "This photograph was rejected by verification", state: "quarantined" }, 409);
