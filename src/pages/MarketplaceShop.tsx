@@ -8,7 +8,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Loader2, Search, X } from "lucide-react";
+import { Camera, Loader2, Search, ShoppingBag, X } from "lucide-react";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import PageSEO from "@/components/PageSEO";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -88,14 +89,27 @@ export default function MarketplaceShop() {
         description="Buy a Standard or Extended licence for photos by 50mm Retina World photographers. Watermarked previews; the full photo after payment."
         noindex={noindex}
       />
-      <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-12 pt-5 md:py-10">
+      <div className="mx-auto w-full max-w-6xl space-y-4 px-4 pb-12 pt-4 sm:space-y-5 sm:pt-5 md:py-10">
         <PageHeader
           title="Photo Marketplace"
-          subtitle="Licences for photos by 50mm Retina World photographers. Every photo is checked by our team before it goes on sale."
-          aside={user ? <Button asChild variant="outline" size="sm"><Link to="/marketplace/sell">Sell your photos</Link></Button> : undefined}
+          subtitle={<><span className="sm:hidden">Photo licences by real photographers, checked by our team.</span><span className="hidden sm:inline">Licences for photos by 50mm Retina World photographers. Every photo is checked by our team before it goes on sale.</span></>}
         />
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        {/* shop shortcuts (Owner 25 Dec, "pro eCommerce"): my purchases + selling, one tap away */}
+        {user && (
+          <div className="flex gap-2">
+            <Button asChild variant="outline" size="sm" className="flex-1 sm:flex-none">
+              <Link to="/marketplace/purchases"><ShoppingBag /> My purchases</Link>
+            </Button>
+            {!isNativeIOSApp() && (
+              <Button asChild variant="outline" size="sm" className="flex-1 sm:flex-none">
+                <Link to="/marketplace/sell"><Camera /> Sell your photos</Link>
+              </Button>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-row items-center gap-2 sm:gap-3">
           <form
             role="search"
             className="relative flex-1"
@@ -118,7 +132,7 @@ export default function MarketplaceShop() {
             )}
           </form>
           <Select value={sort} onValueChange={(v) => set("sort", v === "new" ? null : v)}>
-            <SelectTrigger className="sm:w-52" aria-label="Sort"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-32 shrink-0 sm:w-52" aria-label="Sort"><SelectValue /></SelectTrigger>
             <SelectContent>
               {SORTS.map((s) => <SelectItem key={s} value={s}>{SORT_WORDS[s]}</SelectItem>)}
             </SelectContent>
@@ -126,10 +140,11 @@ export default function MarketplaceShop() {
         </div>
 
         {tags.length > 0 && (
-          <div className="flex flex-wrap gap-2" aria-label="Topics">
-            <Chip on={!tag} onClick={() => set("tag", null)}>All</Chip>
+          // phones: one row that scrolls sideways (like a shop's category bar); wider screens: wrapped
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden" aria-label="Topics">
+            <Chip on={!tag} onClick={() => set("tag", null)} className="shrink-0">All</Chip>
             {tags.map((t) => (
-              <Chip key={t.tag} on={tag === t.tag} onClick={() => set("tag", tag === t.tag ? null : t.tag)}>#{t.tag}</Chip>
+              <Chip key={t.tag} on={tag === t.tag} onClick={() => set("tag", tag === t.tag ? null : t.tag)} className="shrink-0">#{t.tag}</Chip>
             ))}
           </div>
         )}

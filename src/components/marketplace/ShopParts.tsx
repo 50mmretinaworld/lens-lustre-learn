@@ -18,20 +18,24 @@ export function ShopPhotoCard({ p, showSeller = true }: { p: ShopPhoto; showSell
   const src = previewUrl(p.preview_key);
   return (
     <Panel className="group overflow-hidden" as="section">
-      <Link to={photoShopPath(p.id)} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${p.title}, from ${fromPrices(p)}`}>
-        <div className="flex aspect-[4/3] select-none items-center justify-center overflow-hidden bg-muted" {...noSave}>
+      <Link to={photoShopPath(p.id)} className="relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${p.title}, from ${fromPrices(p)}`}>
+        {/* shop card (Owner 25 Dec, "pro eCommerce"): square on phones (2 per row), 4:3 from tablet up; price on the photo */}
+        <div className="flex aspect-square select-none items-center justify-center overflow-hidden bg-muted sm:aspect-[4/3]" {...noSave}>
           {src
             ? <OptimizedImage src={src} alt={p.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
             : <ImageOff className="h-6 w-6 text-muted-foreground" aria-hidden />}
         </div>
+        <span className="absolute bottom-2 left-2 rounded-md bg-background/90 px-2 py-0.5 text-xs font-semibold tabular-nums text-foreground shadow-sm backdrop-blur-sm sm:text-sm" aria-hidden>
+          {fromPrices(p)}
+        </span>
       </Link>
-      <div className="space-y-1 p-3">
-        <Link to={photoShopPath(p.id)} className="line-clamp-1 font-medium hover:underline" title={p.title}>{p.title}</Link>
-        <div className="flex items-baseline justify-between gap-2 text-sm">
+      <div className="space-y-0.5 p-2.5 sm:space-y-1 sm:p-3">
+        <Link to={photoShopPath(p.id)} className="line-clamp-1 text-sm font-medium hover:underline sm:text-base" title={p.title}>{p.title}</Link>
+        <div className="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
           {showSeller
             ? <span className="min-w-0 truncate text-muted-foreground">by <MemberName userId={p.seller_id} name={p.seller_name} /></span>
             : <span />}
-          <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">from {fromPrices(p)}</span>
+          <span className="hidden shrink-0 whitespace-nowrap font-semibold tabular-nums sm:inline">from {fromPrices(p)}</span>
         </div>
       </div>
     </Panel>
@@ -40,7 +44,7 @@ export function ShopPhotoCard({ p, showSeller = true }: { p: ShopPhoto; showSell
 
 export function ShopGrid({ rows, showSeller = true }: { rows: ShopPhoto[]; showSeller?: boolean }) {
   return (
-    <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-shop-grid="">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4" data-shop-grid="">
       {rows.map((p) => <ShopPhotoCard key={p.id} p={p} showSeller={showSeller} />)}
     </div>
   );
