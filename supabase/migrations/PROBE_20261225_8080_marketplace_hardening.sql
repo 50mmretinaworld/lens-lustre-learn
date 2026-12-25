@@ -316,7 +316,7 @@ BEGIN
   -- ── 12 + 6 + 2 · app wording, coupon race, coupon at payment ──
   _pk := pg_temp.mp_photo(_m, 'live', _s1, _s2, 500, 1000, true);
   _np := 12345;
-  WHILE _np = ANY ((SELECT s.price_steps FROM public.mp_settings s WHERE s.id)) LOOP _np := _np + 1; END LOOP;
+  WHILE EXISTS (SELECT 1 FROM public.mp_settings s WHERE s.id AND _np = ANY (s.price_steps)) LOOP _np := _np + 1; END LOOP;
   _pnp := pg_temp.mp_photo(_m, 'live', _np, 99999, NULL, NULL, true);
   PERFORM pg_temp.mp_as(_b);
   _e := pg_temp.mp_msg(format('SELECT * FROM public.mp_order_place(%L, ''standard'', ''inr'', NULL, ''ios'')', _pnp));
@@ -391,7 +391,8 @@ BEGIN
   PERFORM pg_temp.mp_as(_a);
   PERFORM pg_temp.mp_expect(format('SELECT public.admin_mp_photo_decide(%L, ''approve'')', _pd), 'MP-ADMIN-013');
   PERFORM pg_temp.mp_expect(format('SELECT public.admin_mp_photo_decide(_id => %L, _decision => ''approve'', _note => NULL)', _pf), 'MP-ADMIN-013');
-  IF public.admin_mp_photo_decide(_id => _pd, _decision => 'approve', _note => 'probe: same file, checked', _override => true) <> 'live'
+  _res := public.admin_mp_photo_decide(_id => _pd, _decision => 'approve', _note => 'probe: same file, checked', _override => true);
+  IF _res <> 'live'
      OR NOT EXISTS (SELECT 1 FROM public.mp_audit WHERE action = 'photo_approve_override' AND detail ->> 'photo' = _pd::text) THEN
     RAISE EXCEPTION 'PROBE FAIL: override approval / its audit';
   END IF;
@@ -427,7 +428,8 @@ BEGIN
   INSERT INTO public.mp_reports (reporter, kind, photo_id, details) VALUES (_b, 'other', _prp, 'Probe 8080: an open report holds the share.');
   INSERT INTO public.mp_theft_flags (photo_id, kind, item_id, idx, uploader, distance) VALUES (_pfl, 'post', gen_random_uuid(), 0, _b, 2);
   PERFORM pg_temp.mp_as(_a);
-  IF public.admin_mp_photo_decide(_prm, 'remove', 'probe 8080 takedown') <> 'removed'
+  _res := public.admin_mp_photo_decide(_prm, 'remove', 'probe 8080 takedown');
+  IF _res <> 'removed'
      OR NOT (SELECT removed_by_admin FROM public.mp_photos WHERE id = _prm) THEN
     RAISE EXCEPTION 'PROBE FAIL: admin takedown not marked';
   END IF;
