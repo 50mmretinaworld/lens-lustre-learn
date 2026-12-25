@@ -116,6 +116,32 @@
         "openAppStore",
         "requestReview"
       ]
+    },
+    "@capgo/native-purchases": {
+      "version": "8.11.2",
+      "interface": "NativePurchasesPlugin",
+      "methods": [
+        "acknowledgePurchase",
+        "addListener",
+        "configure",
+        "consumePurchase",
+        "finishTransaction",
+        "getAppTransaction",
+        "getPluginVersion",
+        "getProduct",
+        "getProducts",
+        "getPurchases",
+        "getStorefront",
+        "getUnfinishedTransactions",
+        "isBillingSupported",
+        "isEntitledToOldBusinessModel",
+        "isSubscriptionReplacementSupported",
+        "manageSubscriptions",
+        "presentOfferCodeRedeemSheet",
+        "purchaseProduct",
+        "removeAllListeners",
+        "restorePurchases"
+      ]
     }
   }
 }

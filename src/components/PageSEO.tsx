@@ -49,6 +49,8 @@ interface PageSEOProps {
   jsonLd?: JsonLdData;
   /** BUG-089: pre-validated raw JSON-LD string rendered as-is (e.g. managed pages). */
   rawJsonLd?: string;
+  /** Keep this page out of search results (marketplace pages that must not be listed). */
+  noindex?: boolean;
 }
 
 // One address (Owner 2026-11-09, A2): canonical + JSON-LD name the served origin (www on production).
@@ -126,7 +128,7 @@ function buildJsonLd(data: JsonLdData, canonicalUrl: string): object {
   }
 }
 
-const PageSEO = ({ title, description, ogImage, ogType, jsonLd, rawJsonLd }: PageSEOProps) => {
+const PageSEO = ({ title, description, ogImage, ogType, jsonLd, rawJsonLd, noindex }: PageSEOProps) => {
   const meta = useSEO(title);
   const qc = useQueryClient();
   const queryCache = qc.getQueryCache();
@@ -172,7 +174,7 @@ const PageSEO = ({ title, description, ogImage, ogType, jsonLd, rawJsonLd }: Pag
       {finalOgImage && <meta name="twitter:image" content={finalOgImage} />}
       {meta.twitterHandle && <meta name="twitter:site" content={meta.twitterHandle} />}
 
-      {meta.noindex ? (
+      {meta.noindex || noindex ? (
         <meta name="robots" content="noindex, nofollow" />
       ) : (
         <meta name="robots" content="index, follow" />

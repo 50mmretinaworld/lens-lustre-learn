@@ -67,6 +67,16 @@ project_id = "jtdtehuqtinjxropkkcn"
     verify_jwt = false
   [functions.create-payment-session]
     verify_jwt = false
+  # Photo Marketplace step 4 (SQL 8040): buyer-only, the gateway checks the JWT first; both also getClaims().
+  [functions.mp-checkout]
+    verify_jwt = true
+  [functions.mp-confirm]
+    verify_jwt = true
+  [functions.mp-store-verify]
+    verify_jwt = true
+  # Hardening 25 Dec: Razorpay calls this (no member JWT); every message is checked with the webhook secret (HMAC).
+  [functions.mp-razorpay-webhook]
+    verify_jwt = false
   [functions.dashboard-init]
     verify_jwt = false
   [functions.s3-delete]

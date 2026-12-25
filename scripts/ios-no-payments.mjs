@@ -49,6 +49,16 @@ export const __iosStub = ${JSON.stringify(name)};
 export const STUB_MODULES = {
   "src/pages/Wallet.tsx": notInAppScreen("Wallet"),
   "src/pages/Referrals.tsx": notInAppScreen("Referrals"),
+  // Photo Marketplace seller application (20261224_8000): commission, Razorpay fee and Wallet payout text.
+  // Seller tools stay on the website and Android; App.tsx also redirects the route on iPhone.
+  "src/pages/MarketplaceSell.tsx": notInAppScreen("MarketplaceSell"),
+  // Photo Marketplace buying IS in the iPhone app (step 7): Apple In-App Purchase only (storeBuy.ts). The website's
+  // way to pay lives in ONE file, webBuy.ts, and that whole file is replaced here — so the app file holds no other
+  // payment path even if a screen still names buyLicence (MarketplacePhoto also folds isNativeIOSApp() to true).
+  "src/lib/marketplace/webBuy.ts": `
+export async function buyLicence() { throw new Error("MP-APP-010: buy in the app"); }
+export async function confirmOrder() { throw new Error("MP-APP-010: buy in the app"); }
+`,
   // Admins run the site from the website; the admin panel holds the payment-gateway settings.
   "src/pages/AdminPanel.tsx": notInAppScreen("Admin"),
   "src/hooks/wallet/useWallet.ts": `

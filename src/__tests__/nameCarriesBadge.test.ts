@@ -30,6 +30,13 @@ const BADGE = /AutoBadge|UserBadgeInline|VerifiedTick|UserIdentityBlock|MemberNa
  * Keep each reason honest — this list is what the Owner reads when asking "where does a name show without a badge".
  */
 const REVIEWED: Record<string, Record<string, string>> = {
+  "src/modules/admin/MarketplaceModule.tsx": {
+    "row.legal_name": "the seller's legal name for the ID check (as on the PAN card), not the display name; MemberName is in the same title",
+    "r.legal_name": "the seller's legal name for the ID check (as on the PAN card); the display name above it carries the badge",
+  },
+  "src/components/marketplace/SellerSales.tsx": {
+    "formatMinor(s.photographer_minor, s.currency)": "the photographer's share of a sale as money, not a name",
+  },
   "src/components/AskAnything.tsx": { typingName: "the AI helper's name, not a member" },
   "src/components/FeaturedArtist.tsx": { "artist.artist_name": "editorial text typed by an admin; the row has no member id" },
   "src/components/PhotoOfTheDay.tsx": { "potd.photographer_name": "editorial text typed by an admin; the row has no member id" },

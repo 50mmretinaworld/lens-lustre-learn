@@ -4,6 +4,7 @@ import { getSiteSetting } from "@/lib/siteSettingsCache";
 import { useCookieConsent } from "@/hooks/core/useCookieConsent";
 import { Cookie } from "lucide-react";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
+import { useFeatureAllowed } from "@/hooks/core/useFeatureAllowed";
 
 const bodyFont = { fontFamily: "var(--font-body)" };
 
@@ -17,6 +18,7 @@ interface FooterPage {
 
 const SiteFooter = () => {
   const { setShowPreferences, cookieChoicesAvailable } = useCookieConsent();
+  const marketplaceAllowed = useFeatureAllowed("marketplace");
 
   // dashboard-init pre-seeds ["footer-pages"] — this queryFn is a fallback only
   const { data: footerPages = [] } = useQuery<FooterPage[]>({
@@ -40,6 +42,13 @@ const SiteFooter = () => {
         </Link>
 
         <span className="text-border hidden sm:inline">|</span>
+
+        {/* Photo Marketplace (Owner 25 Dec): one link to the shop from every page, for everyone the switch allows. */}
+        {marketplaceAllowed && (
+          <Link to="/marketplace" className="hover:text-primary transition-colors">
+            Marketplace
+          </Link>
+        )}
 
         {/* App Store 3.1.1: no refund policy in the iOS app (nothing is sold there). */}
         {footerPages.filter((page) => !(isNativeIOSApp() && page.slug === "refund-policy")).map((page) => (

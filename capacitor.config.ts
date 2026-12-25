@@ -22,6 +22,12 @@ const config: CapacitorConfig = {
     FirebaseMessaging: {
       presentationOptions: ['badge', 'sound', 'alert'],
     },
+    // Photo Marketplace in-app buying (src/lib/marketplace/storeBuy.ts): a store purchase is finished only AFTER our
+    // server has checked it with Google / Apple and recorded it. Auto-finishing would let a paid purchase that
+    // arrives later (Ask to Buy, an interrupted sheet) disappear before it is recorded.
+    NativePurchases: {
+      autoFinishTransactions: false,
+    },
     SplashScreen: {
       launchShowDuration: 800,
       backgroundColor: '#0b1020',

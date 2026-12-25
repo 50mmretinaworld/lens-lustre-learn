@@ -121,6 +121,7 @@ import {
   registerUploadedPhoto,
   registerAllOrNone,
   publishViaMedia,
+  publishThumbnail,
   reportLegacyOnlyPublish,
   type UploadedPhoto,
 } from "@/lib/media/postMediaWrite";
@@ -1621,5 +1622,49 @@ describe("P3 — the two fallback conditions are separated", () => {
     expect(media).toBeGreaterThan(-1);
     expect(legacy).toBeGreaterThan(-1);
     expect(legacy, "the legacy insert must not be tried first").toBeGreaterThan(media);
+  });
+});
+
+/* The SAME photograph posted again (25 Dec 2026): media_begin_upload is unique on (owner, sha256), so the
+   member gets the FIRST upload's row back; the publish must carry the thumbnail of THAT stored file, or the
+   server refuses it with MEDIA-2113 and the post drops to the legacy path. */
+describe("write path — the same photograph posted again", () => {
+  const first = `post-images/${OWNER}/posts/p1-w100h100-l3.webp`;
+  const again = photo(2, { stored: photo(1).stored });
+
+  it("uses the stored file's -thumb sibling when the register answer names another stored file", async () => {
+    fnHandler = () => ({ data: { state: "ready", already: true, object_path: first }, error: null });
+    const out = await publishViaMedia(input([again]));
+    expect(out.viaMedia).toBe(true);
+    const publish = rpcCalls.find((c) => c.fn === "post_publish_with_media")!;
+    expect(publish.args._thumbnail_urls).toEqual([`https://cdn.50mmretina.com/post-images/${OWNER}/posts/p1-w100h100-l3-thumb.webp`]);
+  });
+
+  it("keeps the composer's own thumbnail for a normal upload or when the answer names the same file", async () => {
+    fnHandler = () => ({ data: { state: "ready", object_path: `post-images/${OWNER}/posts/p2-w100h100-l3.webp` }, error: null });
+    await publishViaMedia(input([again]));
+    const publish = rpcCalls.find((c) => c.fn === "post_publish_with_media")!;
+    expect(publish.args._thumbnail_urls).toEqual([again.thumbnailUrl]);
+  });
+
+  it("falls back to the legacy path when the earlier copy is gone (state stale)", async () => {
+    fnHandler = () => ({ data: null, error: { message: "The earlier copy of this photograph is no longer in storage" } });
+    const out = await publishViaMedia(input([again]));
+    expect(out).toEqual({ postId: null, viaMedia: false, failure: "media-path-failed" });
+    expect(rpcCalls.some((c) => c.fn === "post_publish_with_media")).toBe(false);
+  });
+
+  it("publishThumbnail refuses odd stored paths and keeps the composer's thumbnail", () => {
+    expect(publishThumbnail(again, "../x.webp", "a")).toBe(again.thumbnailUrl);
+    expect(publishThumbnail(again, "/abs.webp", "a")).toBe(again.thumbnailUrl);
+    expect(publishThumbnail(again, null, "a")).toBe(again.thumbnailUrl);
+    expect(publishThumbnail(again, 42, "a")).toBe(again.thumbnailUrl);
+  });
+
+  it("the register function reports the stored original and checks it is still in storage", () => {
+    const src = readFileSync(join(process.cwd(), "supabase/functions/media-register-upload/index.ts"), "utf8");
+    expect(src).toMatch(/already: true, object_path: stored/);
+    expect(src).toMatch(/state: "stale"/);
+    expect(src).toMatch(/readS3ObjectHead\(s3r, pre \+ storedThumb, 1\)/);
   });
 });

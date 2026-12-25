@@ -181,6 +181,34 @@ export async function registerUploadedPhoto(
   photo: UploadedPhoto,
   correlationId?: string,
 ): Promise<string | null> {
+  return (await registerForPublish(photo, correlationId))?.id ?? null;
+}
+
+/**
+ * The thumbnail address a publish must carry for this photograph.
+ *
+ * Normally the composer's own `-thumb` sibling. But when the member posts the
+ * SAME photograph again, `media_begin_upload` (unique on owner + sha256) hands
+ * back the FIRST upload's media row, and `post_publish_with_media` builds the
+ * post from that row's stored original — so the thumbnail must be the sibling
+ * of THAT file, or the publish is refused with MEDIA-2113 and the post drops
+ * to the legacy path (found 25 Dec 2026). `media-register-upload` reports the
+ * stored original as `object_path` (after checking it and its thumbnail are
+ * still in storage); the host is the one the photograph was uploaded to.
+ */
+export function publishThumbnail(photo: UploadedPhoto, storedPath: unknown, uploadedPath: string): string {
+  if (typeof storedPath !== "string" || !storedPath || storedPath === uploadedPath) return photo.thumbnailUrl;
+  if (storedPath.startsWith("/") || storedPath.includes("..")) return photo.thumbnailUrl;
+  const host = /^(https?:\/\/[^/]+)\//i.exec(photo.url.trim());
+  if (!host) return photo.thumbnailUrl;
+  return `${host[1]}/${storedPath.replace(/\.([A-Za-z0-9]+)$/, "-thumb.$1")}`;
+}
+
+/** registerUploadedPhoto, plus the thumbnail address the publish must carry (see publishThumbnail). */
+export async function registerForPublish(
+  photo: UploadedPhoto,
+  correlationId?: string,
+): Promise<{ id: string; thumbnailUrl: string } | null> {
   // ⚠ NOTHING IN THE MEDIA PATH MAY THROW AT ITS CALLER.
   //
   // Every caller of this function treats `null` as "not migrated" and carries
@@ -216,7 +244,7 @@ export async function registerUploadedPhoto(
 async function registerUploadedPhotoInner(
   photo: UploadedPhoto,
   correlationId?: string,
-): Promise<string | null> {
+): Promise<{ id: string; thumbnailUrl: string } | null> {
   // ⚠ THE ONE REFUSAL THAT MAKES NO NETWORK CALL.
   //
   // Every other path below fails against a server, so it leaves a row in
@@ -303,7 +331,7 @@ async function registerUploadedPhotoInner(
     return null;
   }
 
-  return mediaId;
+  return { id: mediaId, thumbnailUrl: publishThumbnail(photo, (reg as { object_path?: unknown } | null)?.object_path, objectPath) };
 }
 
 /**
@@ -390,10 +418,12 @@ export async function publishViaMedia(input: PublishInput): Promise<PublishOutco
   }
 
   const ids: string[] = [];
+  const thumbs: string[] = [];
   for (const photo of input.photos) {
-    const id = await registerUploadedPhoto(photo, input.idempotencyKey);
-    if (!id) return { postId: null, viaMedia: false, failure: "media-path-failed" };
-    ids.push(id);
+    const r = await registerForPublish(photo, input.idempotencyKey);
+    if (!r) return { postId: null, viaMedia: false, failure: "media-path-failed" };
+    ids.push(r.id);
+    thumbs.push(r.thumbnailUrl);
   }
   if (ids.length === 0 || ids.length !== input.photos.length) {
     return { postId: null, viaMedia: false, failure: "media-path-failed" };
@@ -413,7 +443,7 @@ export async function publishViaMedia(input: PublishInput): Promise<PublishOutco
       _categories: input.categories,
       _indexing_disabled: input.indexingDisabled,
       _idempotency_key: input.idempotencyKey,
-      _thumbnail_urls: input.photos.map((p) => p.thumbnailUrl),
+      _thumbnail_urls: thumbs,
     },
   );
 

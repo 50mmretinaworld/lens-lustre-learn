@@ -21,12 +21,13 @@ import {
 import {
   LogOut, Shield, Scale, Wallet, LayoutDashboard, User, ImageIcon,
   Users, MessageSquare, Compass, Rss, UserPlus, HelpCircle, Settings,
-  Trophy, Edit2, Award, Camera, Bell, Trash2, Aperture,
+  Trophy, Edit2, Award, Camera, Bell, Trash2, Aperture, Store, ShoppingBag,
 } from "lucide-react";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useDismissOnRouteChange } from "@/hooks/core/useDismissOnRouteChange";
+import { useFeatureAllowed } from "@/hooks/core/useFeatureAllowed";
 
 interface UserMenuProps {
   onNavigate?: () => void;
@@ -50,6 +51,10 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
   const wallPath = ownPath ? `${ownPath}?section=wall` : CLAIM_URL_PATH;
   const avatarUrl = profileCore?.avatar_url ?? null;
   const hasAdminPanelAccess = resolveAdminSubRoles(roles).length > 0;
+  // Photo Marketplace (Owner 25 Dec): "Sell your photos" + "My purchases" in the member's own
+  // menu, only while the `marketplace` switch lets this member in. Selling stays out of the
+  // iPhone app (its route redirects there); a buyer's purchases show everywhere.
+  const marketplaceAllowed = useFeatureAllowed("marketplace");
 
   // Every navigation closes this menu, not just the ones that go through
   // handleNav. A deep link, the back button, or a tap whose handler the Android
@@ -147,6 +152,15 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
         { icon: Award, label: "My Certificates", to: "/certificates", show: true, tooltip: "Your achievements" },
       ],
     },
+    // Owner 25 Dec: its own "Marketplace" heading, like "My Content". The whole section
+    // is left out while the switch keeps this member out, so no empty heading shows.
+    ...(marketplaceAllowed ? [{
+      title: "Marketplace",
+      items: [
+        { icon: Store, label: "Sell your photos", to: "/marketplace/sell", show: marketplaceAllowed && !isNativeIOSApp(), tooltip: "Photo Marketplace: sell licences" },
+        { icon: ShoppingBag, label: "My purchases", to: "/marketplace/purchases", show: marketplaceAllowed, tooltip: "Photos you have bought" },
+      ],
+    }] : []),
     {
       title: "Social",
       items: [
