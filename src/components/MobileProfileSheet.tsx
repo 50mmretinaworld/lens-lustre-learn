@@ -16,7 +16,7 @@ import {
 import {
   LogOut, Shield, Scale, Wallet, LayoutDashboard, User, ImageIcon,
   Users, Rss, UserPlus, HelpCircle, Settings, Trophy, Edit2, Compass,
-  Sun, Moon, Globe, BookOpen, Award, FileText, Download, Image as ImageLucide, Crown, Bell, Aperture, MessageCircle, Bookmark,
+  Sun, Moon, Globe, BookOpen, Award, FileText, Download, Image as ImageLucide, Crown, Bell, Aperture, MessageCircle, Bookmark, Store, ShoppingBag,
 } from "lucide-react";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { storeUrlForThisDevice } from "@/lib/native/appLinks";
@@ -25,6 +25,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/I18nContext";
 import { useMessagingAllowed } from "@/hooks/messages/useMessagingAllowed";
 import { useMagazineMenuAllowed } from "@/hooks/magazine/useMagazineAllowed";
+import { useFeatureAllowed } from "@/hooks/core/useFeatureAllowed";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 
@@ -67,6 +68,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
   const { balance: walletBalance } = useWalletSummary(!isAdmin ? user?.id : undefined);
   const canMessage = useMessagingAllowed();   // the admin has switched this member's message box on
   const magazineAllowed = useMagazineMenuAllowed();   // the `magazine` switch (admins always)
+  const marketplaceAllowed = useFeatureAllowed("marketplace");   // Photo Marketplace switch (Owner 25 Dec: account menu)
   const { data: profileCore } = useProfileCore(user?.id);
   const ownPath = memberPath(profileCore?.custom_url);
   const wallPath = ownPath ? `${ownPath}?section=wall` : CLAIM_URL_PATH;
@@ -149,6 +151,8 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
         { icon: Bookmark, label: "Magazine", to: "/magazine", show: magazineAllowed },
         { icon: Users, label: "Friends", to: "/friends", show: true },
         { icon: Award, label: "Certificates", to: "/certificates", show: true },
+        { icon: Store, label: "Sell photos", to: "/marketplace/sell", show: marketplaceAllowed && !isNativeIOSApp() },
+        { icon: ShoppingBag, label: "My purchases", to: "/marketplace/purchases", show: marketplaceAllowed },
         { icon: UserPlus, label: "Referrals", to: "/referrals", show: !isNativeIOSApp() },
         {
           icon: Wallet, label: "Wallet", to: "/wallet", show: !isNativeIOSApp(),
