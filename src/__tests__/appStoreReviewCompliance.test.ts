@@ -118,6 +118,9 @@ describe("App Store review compliance — final iOS round", () => {
     }
     expect(read("src/components/UserMenu.tsx")).toMatch(/label: "Referrals"[^\n]*show: !isNativeIOSApp\(\)/);
     expect(read("src/components/MobileProfileSheet.tsx")).toMatch(/label: "Referrals"[^\n]*show: !isNativeIOSApp\(\)/);
+    // Photo Marketplace: the seller's menu entry never shows in the iPhone app (its route redirects there).
+    expect(read("src/components/UserMenu.tsx")).toMatch(/to: "\/marketplace\/sell"[^\n]*show: marketplaceAllowed && !isNativeIOSApp\(\)/);
+    expect(read("src/components/MobileProfileSheet.tsx")).toMatch(/to: "\/marketplace\/sell"[^\n]*show: marketplaceAllowed && !isNativeIOSApp\(\)/);
     expect(read("src/App.tsx")).toMatch(/path="\/referrals" element=\{isNativeIOSApp\(\) \? <Navigate to="\/dashboard" replace \/>/);
     expect(read("src/components/Layout.tsx")).toMatch(/!showOnboarding && !isNativeIOSApp\(\) && <GiftCelebrationModal \/>/);
     const bell = read("src/components/NotificationBell.tsx");
