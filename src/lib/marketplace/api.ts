@@ -30,6 +30,8 @@ export interface MarketSettings {
   /** $ price list, cents. */
   price_steps_usd: number[];
   agreement_version: string;
+  /** ON (default): the buyer's download has its GPS location removed; camera details stay (20261225_8090). */
+  remove_gps: boolean;
   updated_at: string;
 }
 export type SettingsPatch = Partial<Omit<MarketSettings, "updated_at">>;
@@ -89,6 +91,7 @@ function toSettings(r: Record<string, unknown>): MarketSettings {
     price_steps: Array.isArray(r.price_steps) ? r.price_steps.map(num) : [],
     price_steps_usd: Array.isArray(r.price_steps_usd) ? r.price_steps_usd.map(num) : [],
     agreement_version: String(r.agreement_version ?? ""),
+    remove_gps: r.remove_gps !== false,   // a database before 8090 has no column: the Function removes GPS then too
     updated_at: String(r.updated_at ?? ""),
   };
 }

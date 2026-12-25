@@ -14,7 +14,7 @@ export const sampleMarketSettings = {
   id: true, commission_pct: 10, commission_pct_usd: 30, store_fee_pct: 15, coupon_max_pct: 50, hold_days: 7, max_original_mb: 40,
   max_photos_per_seller: 50, price_steps: [99, 149, 199, 249, 299, 399, 499, 699, 999, 1499, 1999, 2999, 4999],
   price_steps_usd: [100, 200, 300, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 20000, 30000, 50000, 60000, 100000],
-  agreement_version: "2026-12-v1", updated_at: at(0, 9), updated_by: null,
+  agreement_version: "2026-12-v1", remove_gps: true, updated_at: at(0, 9), updated_by: null,
 };
 
 const seller = <T extends { status: string } & Record<string, unknown>>(n: number, o: T) => ({

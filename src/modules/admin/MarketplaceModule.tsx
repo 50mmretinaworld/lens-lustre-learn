@@ -5,7 +5,7 @@
  *   Sellers   applications → Approve (needs "ID and bank checked") / Turn down (reason) / Suspend / Reinstate
  *   Photos    uploaded photos with their watermarked preview → Approve / Turn down / Remove (step 2, 20261224_8010)
  *   Settings  commission %, app-store fee %, largest coupon %, hold days, upload limits, price list, agreement version,
- *             with a live "who gets what" example drawn by the same rule as the database (lib/marketplace/money)
+ *             "Remove GPS location from the buyer's file" (20261225_8090, default ON), with a live "who gets what" example drawn by the same rule as the database (lib/marketplace/money)
  *   Activity  every seller and settings action (append-only log)
  *
  * Every action is checked again by the database (admin role, allowed status change, every range).
@@ -20,6 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Chip, PageHeader, Panel, StatTile } from "@/components/ui/page-kit";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -174,16 +175,17 @@ function SellersTab() {
 }
 
 // ── Settings ───────────────────────────────────────────────────────────────────────────────────────────────────
-type Form = Record<"commission_pct" | "commission_pct_usd" | "store_fee_pct" | "coupon_max_pct" | "hold_days" | "max_original_mb" | "max_photos_per_seller" | "price_steps" | "price_steps_usd" | "agreement_version", string>;
+type TextKey = "commission_pct" | "commission_pct_usd" | "store_fee_pct" | "coupon_max_pct" | "hold_days" | "max_original_mb" | "max_photos_per_seller" | "price_steps" | "price_steps_usd" | "agreement_version";
+type Form = Record<TextKey, string> & { remove_gps: boolean };
 /** $ list shown in dollars ("0.99, 5, 600"), stored in cents. */
 const dollarsText = (cents: number[]) => cents.map((c) => (c % 100 ? (c / 100).toFixed(2) : String(c / 100))).join(", ");
 const toForm = (s: MarketSettings): Form => ({
   commission_pct: String(s.commission_pct), commission_pct_usd: String(s.commission_pct_usd), store_fee_pct: String(s.store_fee_pct),
   coupon_max_pct: String(s.coupon_max_pct), hold_days: String(s.hold_days), max_original_mb: String(s.max_original_mb),
   max_photos_per_seller: String(s.max_photos_per_seller), price_steps: s.price_steps.join(", "),
-  price_steps_usd: dollarsText(s.price_steps_usd), agreement_version: s.agreement_version,
+  price_steps_usd: dollarsText(s.price_steps_usd), agreement_version: s.agreement_version, remove_gps: s.remove_gps,
 });
-const FIELDS: Array<{ key: Exclude<keyof Form, "price_steps" | "price_steps_usd" | "agreement_version">; label: string; hint: string; step?: string }> = [
+const FIELDS: Array<{ key: Exclude<TextKey, "price_steps" | "price_steps_usd" | "agreement_version">; label: string; hint: string; step?: string }> = [
   { key: "commission_pct", label: "50mm commission % on ₹ sales", hint: "Of the ₹ price shown to the buyer. 0 to 50.", step: "0.01" },
   { key: "commission_pct_usd", label: "50mm commission % on $ sales", hint: "Of the $ price shown to the buyer. 0 to 50.", step: "0.01" },
   { key: "store_fee_pct", label: "App store fee %", hint: "What Apple / Google keep on an app sale. 0 to 30.", step: "0.01" },
@@ -239,6 +241,7 @@ function SettingsTab() {
       p.price_steps_usd = dollars.map((d) => Math.round(d * 100));
     }
     if (form.agreement_version.trim() !== old.agreement_version) p.agreement_version = form.agreement_version.trim();
+    if (form.remove_gps !== old.remove_gps) p.remove_gps = form.remove_gps;
     return p;
   };
 
@@ -259,7 +262,7 @@ function SettingsTab() {
     }
   };
 
-  const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: TextKey) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
   return (
     <div className="space-y-5">
       <Panel className="grid gap-4 p-4 sm:grid-cols-2" as="section">
@@ -285,6 +288,13 @@ function SettingsTab() {
           <p className="text-xs text-muted-foreground">
             The website's text is version <span className="font-mono">{AGREEMENT_VERSION}</span>. Change this only together with a new agreement text, or nobody can apply.
           </p>
+        </div>
+        <div className="flex items-start gap-3 sm:col-span-2">
+          <Switch id="mp-remove-gps" checked={form.remove_gps} onCheckedChange={(on) => setForm({ ...form, remove_gps: on })} aria-describedby="mp-remove-gps-hint" />
+          <div className="space-y-1">
+            <Label htmlFor="mp-remove-gps">Remove GPS location from the buyer's file</Label>
+            <p id="mp-remove-gps-hint" className="text-xs text-muted-foreground">Camera details stay; only the place where the photo was taken is removed.</p>
+          </div>
         </div>
       </Panel>
 
