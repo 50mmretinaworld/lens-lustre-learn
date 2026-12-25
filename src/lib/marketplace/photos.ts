@@ -130,8 +130,10 @@ export async function adminPhotos(status: PhotoStatus | null): Promise<AdminPhot
   return ((data ?? []) as Record<string, unknown>[]).map((r) => ({ ...toPhoto<AdminPhotoRow>(r), original_bytes: Number(r.original_bytes) }));
 }
 
-export async function adminDecidePhoto(id: string, decision: PhotoDecision, note: string): Promise<PhotoStatus> {
-  const { data, error } = await db.rpc("admin_mp_photo_decide", { _id: id, _decision: decision, _note: note.trim() || null });
+export async function adminDecidePhoto(id: string, decision: PhotoDecision, note: string, override = false): Promise<PhotoStatus> {
+  const { data, error } = await db.rpc("admin_mp_photo_decide", {
+    _id: id, _decision: decision, _note: note.trim() || null, ...(override ? { _override: true } : {}),
+  });
   fail(error);
   return data as PhotoStatus;
 }

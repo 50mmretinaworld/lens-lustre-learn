@@ -31,16 +31,26 @@ function DecideDialog({ row, decision, onClose, onDone }: { row: AdminPhotoRow; 
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // Hardening 25 Dec: approving a photo that is an exact copy of another listing or has an open theft flag is
+  // refused by the server (MP-ADMIN-013) until the admin confirms here that they checked it.
+  const [askOverride, setAskOverride] = useState(false);
   const needsReason = decision !== "approve";
   const go = async () => {
     if (needsReason && !note.trim()) { setErr("Write the reason. The photographer sees it."); return; }
     setBusy(true);
     try {
-      await adminDecidePhoto(row.id, decision, note);
+      await adminDecidePhoto(row.id, decision, note, askOverride);
       toast({ title: decision === "approve" ? "Photo is on sale" : decision === "reject" ? "Photo turned down" : "Photo removed" });
       onDone();
     } catch (e) {
-      setErr(marketErrorText(e));
+      const text = marketErrorText(e);
+      const raw = e instanceof Error ? e.message : String(e);
+      if (decision === "approve" && /MP-ADMIN-013/.test(raw + text)) {
+        setAskOverride(true);
+        setErr(`${text} Check the Theft & reports tab first. If you are sure it is the photographer's own work, press "Approve anyway".`);
+      } else {
+        setErr(text);
+      }
     } finally {
       setBusy(false);
     }
@@ -53,7 +63,7 @@ function DecideDialog({ row, decision, onClose, onDone }: { row: AdminPhotoRow; 
           <DialogDescription>
             {decision === "approve" ? "The photo goes on sale with these prices." : decision === "reject"
               ? "The photographer sees the reason and can fix the details and send it again."
-              : "The photo stops being for sale. Buyers who already bought it keep their licence."}
+              : "The photo stops being for sale and its preview is deleted. Buyers who bought it can no longer download it (a takedown is for photos that break someone's rights). Their payouts stay on hold."}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
@@ -64,7 +74,7 @@ function DecideDialog({ row, decision, onClose, onDone }: { row: AdminPhotoRow; 
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button variant={decision === "approve" ? "default" : "destructive"} onClick={() => void go()} disabled={busy}>
-            {busy && <Loader2 className="animate-spin" />} {DECISION_WORD[decision]}
+            {busy && <Loader2 className="animate-spin" />} {askOverride ? "Approve anyway" : DECISION_WORD[decision]}
           </Button>
         </DialogFooter>
       </DialogContent>

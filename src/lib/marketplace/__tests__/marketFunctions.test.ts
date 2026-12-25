@@ -40,7 +40,7 @@ function setup(rpc: Record<string, unknown> = {}, obj: { size: number; etag?: st
   }) as unknown as typeof fetch;
   const bucket = {
     head: async () => (obj ? { size: obj.size, etag: obj.etag } : null),
-    get: async () => (obj ? { size: obj.size, arrayBuffer: async () => (obj.head ?? JPEG).buffer as ArrayBuffer } : null),
+    get: async () => (obj ? { size: obj.size, etag: obj.etag, arrayBuffer: async () => (obj.head ?? JPEG).buffer as ArrayBuffer } : null),
     put: async (k: string) => { puts.push(k); return {}; },
     delete: async (k: string | string[]) => { deletes.push(String(k)); },
     list: async () => ({ objects: [], truncated: false }),
@@ -151,6 +151,12 @@ describe("preview job routes", () => {
     expect(res.status).toBe(409);
     expect(s.calls).toContain("mp_preview_fail");
   });
+  it("claim: no recorded ETag fails the photo (never previews an unchecked file)", async () => {
+    const s = setup({ mp_preview_claim: [{ photo_id: P, original_key: KEY, original_mime: "image/jpeg", original_bytes: 5_000_000, original_etag: null, claim_token: T }], mp_preview_fail: "failed" });
+    const res = await handlePreviewClaim(s.post("/api/market/preview/claim", {}), s.env, new Date(), s.fetchImpl);
+    expect(res.status).toBe(409);
+    expect(s.calls).toContain("mp_preview_fail");
+  });
 
   const done = (w: number, h: number, body: Uint8Array) => new Request(
     `https://site.example/api/market/preview/done?photo_id=${P}&token=${T}&width=${w}&height=${h}&sha256=${"a".repeat(64)}&phash=${"b".repeat(16)}`,
@@ -199,7 +205,7 @@ describe("preview job routes", () => {
 
 describe("download (step 4, 20261224_8040)", () => {
   const O = "44444444-4444-4444-8444-444444444444";
-  const CLAIM = [{ seller_id: S, photo_id: P, mime: "image/jpeg", licence_no: "50MM-2026-000001", title: "Dusk over Kolkata!", licence: "standard", downloads: 1, download_limit: 5 }];
+  const CLAIM = [{ seller_id: S, photo_id: P, mime: "image/jpeg", licence_no: "50MM-2026-000001", title: "Dusk over Kolkata!", licence: "standard", downloads: 1, download_limit: 5, original_etag: "e1" }];
 
   function withGets(s: ReturnType<typeof setup>) {
     const gets: string[] = [];
@@ -224,6 +230,19 @@ describe("download (step 4, 20261224_8040)", () => {
     const gets = withGets(s);
     const res = await handleDownload(s.post("/api/market/download", { order_id: O }), s.env, s.fetchImpl);
     expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(gets).toEqual([]);
+  });
+  it("refuses a file swapped after approval (stored ETag differs from the recorded one)", async () => {
+    const s = setup({ mp_download_claim: CLAIM }, { size: 5_000_000, etag: "e2-swapped", head: JPEG });
+    const res = await handleDownload(s.post("/api/market/download", { order_id: O }), s.env, s.fetchImpl);
+    expect(res.status).toBe(409);
+    expect(await res.text()).toMatch(/MP-DL-009/);
+  });
+  it("refuses when the database has no recorded ETag (and reads no file)", async () => {
+    const s = setup({ mp_download_claim: [{ ...CLAIM[0], original_etag: null }] });
+    const gets = withGets(s);
+    const res = await handleDownload(s.post("/api/market/download", { order_id: O }), s.env, s.fetchImpl);
+    expect(res.status).toBe(409);
     expect(gets).toEqual([]);
   });
   it("refuses a bad order id before asking the database", async () => {

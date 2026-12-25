@@ -78,6 +78,9 @@ project_id = "jtdtehuqtinjxropkkcn"
     verify_jwt = true
   [functions.mp-store-verify]
     verify_jwt = true
+  # Hardening 25 Dec: Razorpay calls this (no member JWT); every message is checked with the webhook secret (HMAC).
+  [functions.mp-razorpay-webhook]
+    verify_jwt = false
   [functions.dashboard-init]
     verify_jwt = false
   [functions.s3-delete]

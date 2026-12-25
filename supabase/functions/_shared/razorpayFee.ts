@@ -16,6 +16,7 @@ export interface RzpBody {
   tax?: number | null;
   base_amount?: number;
   base_currency?: string;
+  amount_refunded?: number;
   items?: RzpBody[];
   error?: { description?: string };
 }

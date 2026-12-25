@@ -50,9 +50,37 @@ Deno.serve(async (req) => {
     if (!list.ok) return reply(502, { error: "MP-PAY-014: Razorpay could not be reached — try again in a minute" });
     const items: RzpBody[] = Array.isArray(list.json?.items) ? list.json.items : [];
     let pay: RzpBody | null = items.find((p) => p?.status === "captured") ?? null;
-    if (!pay) {
-      const authorized = items.find((p) => p?.status === "authorized");
-      if (!authorized) return reply(200, { status: "waiting" });
+    const authorized = pay ? null : items.find((p) => p?.status === "authorized") ?? null;
+    if (!pay && !authorized) return reply(200, { status: "waiting" });
+
+    // Fresh checks at the moment of payment (hardening 25 Dec): the photo must still be on sale, the seller still
+    // approved, the coupon still valid and the buyer must not already own this licence. A late payment for a photo
+    // taken down meanwhile is never turned into a licence: a captured payment is refunded in full, an authorised one
+    // is simply never captured (Razorpay releases it), and the order is closed so it can never be paid again.
+    const { data: pre, error: preErr } = await admin.rpc("mp_order_precheck", { _order: orderId });
+    if (preErr) return reply(500, { error: preErr.message });
+    if (pre !== "ok") {
+      const target = (pay ?? authorized) as RzpBody;
+      const targetId = String(target.id);
+      if (pay) {
+        const now = await razorpay(cfg, `/v1/payments/${encodeURIComponent(targetId)}`);
+        const p = now.ok ? now.json : pay;
+        if (Number(p?.amount_refunded ?? 0) < Number(p?.amount ?? 0)) {
+          const rf = await razorpay(cfg, `/v1/payments/${encodeURIComponent(targetId)}/refund`, {
+            method: "POST", body: JSON.stringify({ notes: { reason: `marketplace: ${String(pre)}`.slice(0, 250) } }),
+          });
+          if (!rf.ok) {
+            console.error("mp-confirm refund failed", orderId, rf.status);
+            return reply(502, { error: "MP-PAY-017: this sale can no longer go ahead and the refund did not go through yet — try again in a minute or contact support" });
+          }
+        }
+      }
+      const { error: voidErr } = await admin.rpc("mp_order_void", { _order: orderId, _payment_ref: targetId, _reason: String(pre) });
+      if (voidErr) console.error("mp-confirm mp_order_void", orderId, voidErr.message);
+      return reply(409, { status: "refused", error: `MP-PAY-018: this photo can no longer be sold to you (${String(pre)}) — your money is returned` });
+    }
+
+    if (!pay && authorized) {
       const cap = await razorpay(cfg, `/v1/payments/${encodeURIComponent(String(authorized.id))}/capture`, {
         method: "POST", body: JSON.stringify({ amount: authorized.amount, currency: authorized.currency }),
       });
@@ -60,6 +88,7 @@ Deno.serve(async (req) => {
       pay = cap.json;
       if (!pay?.id) return reply(502, { error: "MP-PAY-015: the payment could not be captured — try again in a minute" });
     }
+    if (!pay) return reply(200, { status: "waiting" });
     // the fee is reported with the captured payment; read it fresh
     const payId = String(pay.id);
     const fresh = await razorpay(cfg, `/v1/payments/${encodeURIComponent(payId)}`);
@@ -84,6 +113,20 @@ Deno.serve(async (req) => {
         tax_raw: pay.tax ?? null, base_amount: pay.base_amount ?? null, base_currency: pay.base_currency ?? null,
       },
     });
+    if (paidErr && /MP-PAY-040/.test(paidErr.message)) {
+      // the sale became impossible between the check above and now (e.g. a takedown that very second): the money
+      // was captured, so it goes back in full and the order is closed — never a charge without a licence.
+      const rf = await razorpay(cfg, `/v1/payments/${encodeURIComponent(payId)}/refund`, {
+        method: "POST", body: JSON.stringify({ notes: { reason: "marketplace: changed during payment" } }),
+      });
+      if (!rf.ok) {
+        console.error("mp-confirm late refund failed", orderId, rf.status);
+        return reply(502, { error: "MP-PAY-017: this sale can no longer go ahead and the refund did not go through yet — try again in a minute or contact support" });
+      }
+      const { error: voidErr } = await admin.rpc("mp_order_void", { _order: orderId, _payment_ref: payId, _reason: "changed_during_payment" });
+      if (voidErr) console.error("mp-confirm mp_order_void", orderId, voidErr.message);
+      return reply(409, { status: "refused", error: "MP-PAY-018: this photo can no longer be sold to you — your money is returned" });
+    }
     if (paidErr) {
       console.error("mp-confirm mp_order_paid", paidErr.message);
       return reply(409, { error: paidErr.message });

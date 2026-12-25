@@ -10,7 +10,10 @@
 import { HttpError, UUID_RE, asMember, handleError, member, readJson, withCors } from "../video/_lib";
 import { MIME_EXT, isOriginalKey, originals, type MarketEnv } from "./_lib";
 
-interface Claim { seller_id: string; photo_id: string; mime: string; licence_no: string; title: string; licence: string; downloads: number }
+interface Claim { seller_id: string; photo_id: string; mime: string; licence_no: string; title: string; licence: string; downloads: number; original_etag?: string | null }
+
+/** The stored ETag without quotes, lower case ("" when missing). */
+const cleanEtag = (e: unknown) => String(e ?? "").replace(/"/g, "").trim().toLowerCase();
 
 /** "Howrah bridge, monsoon!" → "Howrah-bridge-monsoon" (letters, digits, dashes; never empty). */
 export function fileStem(title: string): string {
@@ -46,8 +49,18 @@ async function download(request: Request, env: MarketEnv, fetchImpl: typeof fetc
     const key = `market/orig/${claim.seller_id}/${claim.photo_id}.${ext}`;
     if (!isOriginalKey(key, claim.seller_id, claim.photo_id, claim.mime)) throw new HttpError(500, "MP-KEY-001", "refused");
 
+    // The buyer gets exactly the file the preview, the theft scan and the admin's approval were made from: the
+    // object's ETag must equal the one recorded when the upload finished (hardening 25 Dec — a seller re-using an
+    // upload link to swap the file after review is refused here).
+    const want = cleanEtag(claim.original_etag);
+    if (!want) throw new HttpError(409, "MP-DL-008", "this file cannot be checked — contact support");
     const obj = await bucket.get(key);
     if (!obj) throw new HttpError(410, "MP-DL-004", "the file is no longer available — contact support");
+    if (cleanEtag(obj.etag) !== want) {
+      try { await obj.body?.cancel(); } catch { /* nothing to release */ }
+      console.error("market download: stored file differs from the approved one", claim.photo_id);
+      throw new HttpError(409, "MP-DL-009", "this file changed after it was approved — it cannot be downloaded; contact support");
+    }
     const name = `${fileStem(claim.title)}-${claim.licence_no}.${ext === "tif" ? "tif" : ext}`;
     return new Response(obj.body ?? (await obj.arrayBuffer()), {
       status: 200,

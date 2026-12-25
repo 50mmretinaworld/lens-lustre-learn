@@ -29,9 +29,19 @@ export function fetchable(url) {
 export async function hashOne(item, fetchImpl = fetch) {
   if (item.phash && /^[0-9a-f]{16}$/.test(item.phash)) return { phash: item.phash };
   if (!fetchable(item.url)) return { fail: "bad_address" };
+  // Redirects are followed by hand (at most 3) so EVERY hop passes the same address check — an automatic follow
+  // could be bounced to an internal address after the first check (hardening 25 Dec).
   let res;
+  let url = item.url;
   try {
-    res = await fetchImpl(item.url, { redirect: "follow", signal: AbortSignal.timeout(15_000) });
+    for (let hop = 0; ; hop++) {
+      res = await fetchImpl(url, { redirect: "manual", signal: AbortSignal.timeout(15_000) });
+      if (res.status < 300 || res.status >= 400) break;
+      const next = res.headers.get("location");
+      if (!next || hop >= 3) return { fail: "gone" };
+      try { url = new URL(next, url).toString(); } catch { return { fail: "bad_address" }; }
+      if (!fetchable(url)) return { fail: "bad_address" };
+    }
   } catch {
     return null;
   }

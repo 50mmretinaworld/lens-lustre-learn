@@ -7,6 +7,7 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type { RzpBody } from "./razorpayFee.ts";
+import { razorpayKeyFitsLane } from "./marketLane.ts";
 
 export { feeInOrderCurrency, type RzpBody } from "./razorpayFee.ts";
 
@@ -19,6 +20,11 @@ export async function razorpayConfig(admin: SupabaseClient): Promise<RazorpayCon
   const { data } = await admin.from("site_settings").select("value").eq("key", "payment_gateways").maybeSingle();
   const cfg = (data?.value as { razorpay?: { enabled?: boolean; key_id?: unknown; key_secret?: unknown } } | null)?.razorpay;
   if (!cfg?.enabled || typeof cfg.key_id !== "string" || typeof cfg.key_secret !== "string" || !cfg.key_id || !cfg.key_secret) {
+    return null;
+  }
+  // Lane rule: staging never takes real money, production never records a test payment as a sale.
+  if (!razorpayKeyFitsLane(cfg.key_id)) {
+    console.error("razorpay: the key does not fit this lane (staging needs rzp_test_, production rzp_live_) — payments refused");
     return null;
   }
   return { key_id: cfg.key_id, key_secret: cfg.key_secret };

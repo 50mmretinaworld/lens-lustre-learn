@@ -27,7 +27,8 @@ const PREVIEW_RE = new RegExp(`^market/preview/(${UUID})\\.webp$`);
 export const MIME_EXT: Record<string, "jpg" | "png" | "tif"> = { "image/jpeg": "jpg", "image/png": "png", "image/tiff": "tif" };
 export const PREVIEW_MAX_BYTES = 1_500_000;
 export const PREVIEW_LONG_SIDE = 1200;
-export const UPLOAD_URL_TTL_S = 3600;
+/** 15 min (was 1 h): the link only has to START the upload; a short life leaves little room to re-use it. */
+export const UPLOAD_URL_TTL_S = 900;
 export const ORIGINAL_GET_TTL_S = 600;
 
 /** The original's key, only if it is exactly the shape SQL makes (seller, photo, extension of this type). */
