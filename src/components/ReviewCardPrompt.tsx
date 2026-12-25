@@ -4,6 +4,7 @@
  * In the Android / iPhone app, a member the Admin switch lets in (Admin → Feed → App Review, `review_card`,
  * 20261208_7900) sees this card once, 2 days after first opening the app (rules: src/lib/review/reviewCard.ts).
  * "Write a review" opens Google Play's / Apple's own review box inside the app (src/lib/native/appReview.ts).
+ * If Google hides its box (its quota, or the member already rated the app) the Play Store page opens instead (Owner 24 Dec).
  * Every member let in is asked the same way — never "happy members only" (Google's policy).
  *
  * The website never shows it, EXCEPT the preview `?review-card=preview` (still only for a member the switch lets in):
