@@ -39,6 +39,7 @@ const NAMED: [string, string, string][] = [
   ["src/lib/native/push.ts", "FirebaseMessagingPlugin", "FirebaseMessaging"],
   ["src/lib/native/appUpdate.ts", "AppUpdatePlugin", "AppUpdate"],
   ["src/lib/native/appReview.ts", "AppReviewPlugin", "AppReview"],
+  ["src/lib/native/appReview.ts", "ReviewAppPlugin", "App"],
   ["src/lib/saveFile.ts", "FilesystemPlugin", "Filesystem"],
   ["src/lib/saveFile.ts", "SharePlugin", "Share"],
   ["src/lib/appVersion.ts", "AppPlugin", "App"],

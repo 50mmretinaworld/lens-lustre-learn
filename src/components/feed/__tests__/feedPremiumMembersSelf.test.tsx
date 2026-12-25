@@ -39,7 +39,8 @@ describe("FeedPremiumMembers — own card", () => {
   it("signed out: everyone", () => {
     h.selfId = null;
     draw();
-    expect(shown()).toEqual(["me", "other"]);
+    // Order turns daily (rotateDaily, #1500): check who is shown, not the order — it failed on odd days.
+    expect([...shown()].sort()).toEqual(["me", "other"]);
   });
 
   it("no row at all when the viewer is the only one", () => {
