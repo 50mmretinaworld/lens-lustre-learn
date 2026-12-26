@@ -1014,6 +1014,10 @@ jobs:
       # card with Google Play's in-app review box (@capawesome/capacitor-app-review 8.1.0, #1491; five yellow stars
       # #1495; admin switch review_card, Off), push colour in the Android shade, style batches 3-7, name always
       # "50mm Retina World" (#1495). Auto-run 48218250278 (vc1190) was still 1.2.67 = throwaway. iOS stays on 1.8.
+      # 2026-12-26: bumped 1.2.69 -> 1.2.70 (Owner: "with this marketplace where is the new app release"). 1.2.69 was
+      # built before this day's marketplace work and was not on Google Play. New in this one: filters, similar photos,
+      # collections (#1569), the closed gaps (#1567), the licence page in the marketplace look (#1575). Still NO buying
+      # inside the app. Android only.
       # 2026-12-26: bumped 1.2.68 -> 1.2.69 (Owner: "tell me when live done including app for Playstore"). Photo
       # Marketplace screens (#1555: Marketplace / Sell photos / My purchases first in the Profile sheet, darkroom
       # design); NO buying inside the app (Owner: "App: no Buy, website Buy" — the photo page shows prices and the
@@ -1032,8 +1036,8 @@ jobs:
             exit 1
           fi
           # Version history + the versionCode rules: the comment block ABOVE this step. Kept out of this script on purpose: GitHub refuses a run step over 21,000 characters (1.2.59 run 45679260559, 25 Nov).
-          sed -i 's/versionName "1.0"/versionName "1.2.69"/' android/app/build.gradle
-          echo "versionCode=${VC} versionName=1.2.69 (1.2.68 handed to the Owner 9 Dec)"
+          sed -i 's/versionName "1.0"/versionName "1.2.70"/' android/app/build.gradle
+          echo "versionCode=${VC} versionName=1.2.70 (1.2.69 handed to the Owner 25 Dec)"
           grep -E "versionCode|versionName" android/app/build.gradle
           cat android/variables.gradle
           # S11: prove both edits landed — exactly one versionCode, the derived
