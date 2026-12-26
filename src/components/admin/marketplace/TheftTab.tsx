@@ -103,7 +103,7 @@ function Matches({ onDecide }: { onDecide: (d: Decision, reload: () => void) => 
     <section className="space-y-3" aria-labelledby="mp-theft-matches">
       <h3 id="mp-theft-matches" className="font-semibold">Look-alike photos found on 50mm</h3>
       <p className="text-sm text-muted-foreground">
-        Once an hour every new member photo is compared with the photos on sale. The seller's own uploads are never listed.
+        Once an hour the site compares member photos, new and old, with the photos on sale. The seller's own uploads are never listed.
         Open the photo, remove it with the normal tools if it is a copy, then record what you decided.
       </p>
       <div className="flex flex-wrap items-center gap-2">

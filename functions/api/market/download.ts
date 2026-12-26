@@ -7,6 +7,11 @@
  * (market/orig/<seller>/<photo>.<ext>, the only shape isOriginalKey accepts) and streams the ORIGINAL file from
  * the private bucket. No link to the file ever exists, so nothing can be shared or replayed.
  *
+ * FILE PLAN (Owner 26 Dec 2026, SQL 20261226_8110): the preview job wrote down where the location sits anywhere in the
+ * file and where the buyer's licence number goes (shared/marketFilePlan.mjs). The file is streamed through that plan;
+ * content-length is the new size. Header x-licence-in-file: 1. Only a photo without a plan (made ready before 8110)
+ * takes the older path described next.
+ *
  * GPS (Owner 25 Dec 2026, Admin switch mp_settings.remove_gps, SQL 20261225_8090, default ON): when ON, the GPS
  * location is removed from the first GPS_HEAD_BYTES of the file IN PLACE (gps.ts: same length, camera details kept)
  * and the rest streams untouched, so content-length stays the object's size. A failed switch read counts as ON.
@@ -15,11 +20,12 @@
 import { HttpError, UUID_RE, asMember, handleError, member, readJson, withCors, type R2ObjectLike } from "../video/_lib";
 import { MIME_EXT, isOriginalKey, originals, type MarketEnv } from "./_lib";
 import { scrubGps } from "./gps";
+import { createPatcher, type FilePlan } from "../../../shared/marketFilePlan.mjs";
 
 /** How much of the start of the file is checked for a GPS location (EXIF / XMP sit before the image data). */
 export const GPS_HEAD_BYTES = 256 * 1024;
 
-interface Claim { seller_id: string; photo_id: string; mime: string; licence_no: string; title: string; licence: string; downloads: number; original_etag?: string | null }
+interface Claim { seller_id: string; photo_id: string; mime: string; licence_no: string; title: string; licence: string; downloads: number; original_etag?: string | null; file_plan?: FilePlan | null }
 
 /** The stored ETag without quotes, lower case ("" when missing). */
 const cleanEtag = (e: unknown) => String(e ?? "").replace(/"/g, "").trim().toLowerCase();
@@ -101,6 +107,24 @@ async function scrubbedBody(obj: R2ObjectLike, mime: string, photoId: string): P
   return { body: fixed.readable, removed: r.removed };
 }
 
+/** The object's bytes changed as its plan says. Throws before anything is sent when the plan does not fit. */
+function plannedBody(obj: R2ObjectLike, plan: FilePlan, gps: boolean, licence: string): { body: ReadableStream<Uint8Array>; size: number } {
+  const p = createPatcher(plan, { gps, licence, fileSize: obj.size });
+  const send = (c: ReadableStreamDefaultController<Uint8Array> | TransformStreamDefaultController<Uint8Array>, parts: Uint8Array[]) => { for (const x of parts) if (x.length) c.enqueue(x); };
+  const source: ReadableStream<Uint8Array> = obj.body
+    ? (obj.body as ReadableStream<Uint8Array>)
+    : new ReadableStream<Uint8Array>({ async start(c) { c.enqueue(new Uint8Array(await obj.arrayBuffer())); c.close(); } });
+  const out = source.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, c) { send(c, p.push(chunk)); },
+    flush(c) { send(c, p.end()); },
+  }));
+  const Fixed = (globalThis as { FixedLengthStream?: new (n: number) => TransformStream<Uint8Array, Uint8Array> }).FixedLengthStream;
+  if (!Fixed) return { body: out, size: p.size };
+  const fixed = new Fixed(p.size);
+  void out.pipeTo(fixed.writable).catch(() => { /* the client went away or R2 failed: the response errors */ });
+  return { body: fixed.readable, size: p.size };
+}
+
 export function handleDownload(request: Request, env: MarketEnv, fetchImpl: typeof fetch = fetch): Promise<Response> {
   return withCors(request, env, () => download(request, env, fetchImpl));
 }
@@ -138,19 +162,35 @@ async function download(request: Request, env: MarketEnv, fetchImpl: typeof fetc
     }
     const name = `${fileStem(claim.title)}-${claim.licence_no}.${ext === "tif" ? "tif" : ext}`;
     // Admin switch "Remove GPS location from the buyer's file" (default ON). OFF → the file exactly as uploaded.
-    const { body, removed } = (await removeGpsOn(env, who.jwt, fetchImpl))
-      ? await scrubbedBody(obj, claim.mime, claim.photo_id)
-      : { body: obj.body ?? (await obj.arrayBuffer()), removed: false };
+    const gpsOn = await removeGpsOn(env, who.jwt, fetchImpl);
+    let body: ReadableStream<Uint8Array> | Uint8Array | ArrayBuffer;
+    let removed = false;
+    let size = obj.size;
+    if (claim.file_plan) {
+      try {
+        ({ body, size } = plannedBody(obj, claim.file_plan, gpsOn, claim.licence_no));
+      } catch (e) {
+        try { await obj.body?.cancel(); } catch { /* nothing to release */ }
+        console.error("market download: the plan does not fit the file", claim.photo_id, e instanceof Error ? e.message : String(e));
+        throw new HttpError(409, "MP-DL-011", "this file cannot be prepared — contact support");
+      }
+      removed = gpsOn && claim.file_plan.gps;
+    } else if (gpsOn) {
+      ({ body, removed } = await scrubbedBody(obj, claim.mime, claim.photo_id));
+    } else {
+      body = (obj.body as ReadableStream<Uint8Array> | undefined) ?? (await obj.arrayBuffer());
+    }
     return new Response(body, {
       status: 200,
       headers: {
         "content-type": claim.mime,
-        "content-length": String(obj.size),
+        "content-length": String(size),
         "content-disposition": `attachment; filename="${name}"`,
         "cache-control": "private, no-store",
         "x-content-type-options": "nosniff",
         "x-licence-no": claim.licence_no,
         "x-gps-removed": removed ? "1" : "0",
+        "x-licence-in-file": claim.file_plan ? "1" : "0",
       },
     });
   } catch (e) {

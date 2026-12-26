@@ -1,7 +1,8 @@
 /**
  * Admin → Video Feature → Video Conversion (CONVERTER-DESIGN.md v2 §8):
- *   • shows what is SAVED (site_settings read by its key, fresh) and what each
- *     choice means in plain words;
+ *   • shows what is SAVED (site_settings read by its key, fresh) in plain words;
+ *   • the server is gone (Owner, 26 Dec 2026): it is offered nowhere, and a lane
+ *     still set to "server" is told so and can switch to the device;
  *   • Save writes through the admin settings path — an upsert of
  *     site_settings 'video_conversion' = "device" | "server" with who did it
  *     (RLS: admins only; the table's audit trigger records it) — and drops
@@ -59,55 +60,47 @@ const radio = (name: RegExp) => screen.getByRole("radio", { name }) as HTMLInput
 const saveBtn = () => screen.getByRole("button", { name: /Save/ }) as HTMLButtonElement;
 
 describe("Admin → Video Conversion", () => {
-  it("shows what is saved — read by its key — and what each choice means", async () => {
+  it("shows what is saved — read by its key — and does not offer the server that is gone", async () => {
     render(<AdminVideoConversion />);
     expect(await screen.findByTestId("conversion-status")).toHaveTextContent("On the member's device");
     expect(reads.find((r) => r.table === "site_settings")).toMatchObject({ select: "value, updated_at, updated_by", filters: [["eq", "key", "video_conversion"]] });
     expect(radio(/On the member's device/).checked).toBe(true);
-    expect(radio(/On our server \(Oracle\)/).checked).toBe(false);
+    expect(screen.getAllByRole("radio")).toHaveLength(1);
     expect(screen.getByText(/the page must stay open and in front/)).toBeTruthy();
-    expect(screen.getByText(/They can close the page once the upload reaches 100%/)).toBeTruthy();
-    expect(saveBtn().disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: /Save/ })).toBeNull();
     expect(screen.getByText(/Last changed .* by Neil/)).toBeTruthy();
   });
 
-  it("choosing the server warns when to use it; Save upserts video_conversion = \"server\" with who did it", async () => {
-    render(<AdminVideoConversion />);
-    await screen.findByTestId("conversion-status");
-    expect(screen.queryByRole("note")).toBeNull();
-    fireEvent.click(radio(/On our server \(Oracle\)/));
-    expect(screen.getByRole("note")).toHaveTextContent("only while the converter is running");
-    expect(saveBtn().disabled).toBe(false);
-    fireEvent.click(saveBtn());
-    await waitFor(() => expect(upserts).toHaveLength(1));
-    const { row, opts } = upserts[0];
-    expect(row).toMatchObject({ key: "video_conversion", value: "server", updated_by: "admin1" });
-    expect(Date.parse(String(row.updated_at))).not.toBeNaN();
-    expect(opts).toEqual({ onConflict: "key" });
-    expect(invalidated).toEqual(["video_conversion"]);
-    await waitFor(() => expect(toast).toHaveBeenCalledWith({ title: "Video conversion: On our server (Oracle)" }));
-    await waitFor(() => expect(screen.getByTestId("conversion-status")).toHaveTextContent("On our server"));
-    expect(saveBtn().disabled).toBe(true);
-  });
-
-  it("back to the device is the same write with \"device\"", async () => {
+  it("still set to the server: says it is gone; Save upserts video_conversion = \"device\" with who did it", async () => {
     stored = { value: "server", updated_at: null, updated_by: null };
     render(<AdminVideoConversion />);
     expect(await screen.findByTestId("conversion-status")).toHaveTextContent("On our server");
+    expect(screen.getByRole("note")).toHaveTextContent("This server no longer exists");
+    expect(saveBtn().disabled).toBe(true);
     fireEvent.click(radio(/On the member's device/));
+    expect(screen.queryByRole("note")).toBeNull();
     fireEvent.click(saveBtn());
-    await waitFor(() => expect(upserts[0]?.row).toMatchObject({ key: "video_conversion", value: "device" }));
+    await waitFor(() => expect(upserts).toHaveLength(1));
+    const { row, opts } = upserts[0];
+    expect(row).toMatchObject({ key: "video_conversion", value: "device", updated_by: "admin1" });
+    expect(Date.parse(String(row.updated_at))).not.toBeNaN();
+    expect(opts).toEqual({ onConflict: "key" });
+    expect(invalidated).toEqual(["video_conversion"]);
+    await waitFor(() => expect(toast).toHaveBeenCalledWith({ title: "Video conversion: On the member's device" }));
+    await waitFor(() => expect(screen.getByTestId("conversion-status")).toHaveTextContent("On the member's device"));
+    expect(screen.queryByRole("button", { name: /Save/ })).toBeNull();
   });
 
   it("a refused write (not an admin: RLS) is said, and nothing changes", async () => {
+    stored = { value: "server", updated_at: null, updated_by: null };
     upsertError = { message: "new row violates row-level security policy for table \"site_settings\"" };
     render(<AdminVideoConversion />);
     await screen.findByTestId("conversion-status");
-    fireEvent.click(radio(/On our server/));
+    fireEvent.click(radio(/On the member's device/));
     fireEvent.click(saveBtn());
     expect(await screen.findByRole("alert")).toHaveTextContent("row-level security");
     expect(toast).not.toHaveBeenCalled();
-    expect(screen.getByTestId("conversion-status")).toHaveTextContent("On the member's device");
+    expect(screen.getByTestId("conversion-status")).toHaveTextContent("On our server");
   });
 
   it("the history comes from the audit trail, newest first, without saves that changed nothing", async () => {
@@ -130,6 +123,7 @@ describe("Admin → Video Conversion", () => {
   });
 
   it("review #423: Save is a 44px target, like every other control", async () => {
+    stored = { value: "server", updated_at: null, updated_by: null };
     render(<AdminVideoConversion />);
     await screen.findByTestId("conversion-status");
     expect(saveBtn().className).toMatch(/min-h-11/);
