@@ -6,14 +6,20 @@ name: Marketplace previews — watermark + hash new uploads (lane-guarded)
 # sha256 + pHash + watermarked WebP ≤ 1200 px → /api/market/preview/done),
 # then sweeps abandoned / failed originals.
 #
-# TRIGGERS: every 10 minutes and on dispatch (both need this file on main), and a push to the staging-only
-# test branch market-preview-run (works before main).A run first asks (as anon, yes/no)
-# mp_preview_pending; nothing to do → it stops there (no install, no sign-in).
+# TRIGGERS
+#   deployment   THE MAIN ONE (Owner 26 Dec: "Our database starts it"). The database looks every 5 minutes; when a
+#                photo waits, or the hourly theft scan is due, it creates a GitHub deployment with task
+#                'market-preview' for its own branch (SQL 20261226_8100, mp_preview_wake_run). The key it uses can
+#                create deployments and nothing else — it cannot start a migration or a release.
+#   schedule     the slow fallback, from main → PRODUCTION. GitHub starts it hours late, so every scheduled run also
+#                does the theft scan.
+#   dispatch     by hand (production from main, staging from staging). push to staging → the staging lane.
+# A run first asks (as anon, yes/no) mp_preview_pending; nothing to do → it stops there (no install, no sign-in).
 #
-# LANES: STAGING ONLY for now — the Owner: "full done in staging 1st not in live".
-# Production is refused until his word (then add it to the case below).
-# Scheduled runs come from main, so the CODE is checked out from the lane's own
-# branch (staging → refs/heads/staging): what runs against a lane is that lane's code.
+# LANES (Owner 25 Dec: "Approved — move to LIVE"): production and staging. The `staging` environment
+# accepts only the staging branch and `production` only main, so a scheduled run (always from main) serves
+# production; staging runs on its own pushes. The CODE is checked out from the lane's own branch
+# (production → main, staging → staging): what runs against a lane is that lane's code.
 #
 # WHO IT RUNS AS: the converter account (MEDIA_WORKER_EMAIL / _PASSWORD, environment
 # secrets, as photo-blur.yml). Token masked, 0600, removed. No ${{ inside any run: block.
@@ -23,10 +29,10 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "staging only for now (production waits for the Owner)"
+        description: "production = jtdtehuqtinjxropkkcn (from main), staging = fpszggreishhuvdpkmdr (from staging)"
         required: true
         type: choice
-        options: [staging]
+        options: [production, staging]
       max:
         description: "at most this many photos in this run (1-100)"
         required: true
@@ -40,10 +46,13 @@ on:
   push:
     branches: [staging, market-preview-run]
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "9,39 * * * *"
+  deployment:
 
+# The lane: the dispatch input; else a scheduled run (always from main) or a deployment of main → production; else → staging.
+# A deployment that is not ours gets a group of its own, so it can never push a waiting preview run out of the queue.
 concurrency:
-  group: market-preview-${{ inputs.target || 'staging' }}
+  group: ${{ github.event_name == 'deployment' && github.event.deployment.task != 'market-preview' && format('market-preview-other-{0}', github.run_id) || format('market-preview-{0}', inputs.target || ((github.event_name == 'schedule' || github.event.deployment.ref == 'main') && 'production' || 'staging')) }}
   cancel-in-progress: false
 
 permissions:
@@ -51,26 +60,32 @@ permissions:
 
 jobs:
   preview:
-    name: marketplace previews on ${{ inputs.target || 'staging' }}
+    # any other deployment on this repository is not for this job
+    if: github.event_name != 'deployment' || github.event.deployment.task == 'market-preview'
+    name: marketplace previews on ${{ inputs.target || ((github.event_name == 'schedule' || github.event.deployment.ref == 'main') && 'production' || 'staging') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: ${{ inputs.target || 'staging' }}
+    environment: ${{ inputs.target || ((github.event_name == 'schedule' || github.event.deployment.ref == 'main') && 'production' || 'staging') }}
     env:
-      TARGET_LANE: ${{ inputs.target || 'staging' }}
+      TARGET_LANE: ${{ inputs.target || ((github.event_name == 'schedule' || github.event.deployment.ref == 'main') && 'production' || 'staging') }}
       BRANCH_REF: ${{ github.ref }}
       EVENT: ${{ github.event_name }}
       MAX: ${{ inputs.max || '20' }}
+      ASKED_SCAN: ${{ github.event.deployment.payload.scan }}
     steps:
       - name: The lane is fixed by the target; its code comes from its own branch
         run: |
           set -euo pipefail
           case "$TARGET_LANE" in
+            production) CODE_REF=main; SITE=https://www.50mmretina.com; SB=https://jtdtehuqtinjxropkkcn.supabase.co
+                        ANON=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp0ZHRlaHVxdGluanhyb3Bra2NuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM1NzI3MjEsImV4cCI6MjA5OTE0ODcyMX0.qY8BI5LXb6uLzTwbpf8AleZ6UZyfeaOA0q4_TC5CEpo ;;
             staging) CODE_REF=staging; SITE=https://staging.50mmretina.com; SB=https://fpszggreishhuvdpkmdr.supabase.co
                      ANON=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwc3pnZ3JlaXNoaHV2ZHBrbWRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxMDcyNDUsImV4cCI6MjEwNDY4MzI0NX0.h3t2eZ8hwXDev6JydjsDnA8CpXFlKve4CaUlXp_mwiQ ;;
-            *) echo "::error::Only staging for now (production waits for the Owner). Got '$TARGET_LANE'."; exit 1 ;;
+            *) echo "::error::Unknown lane '$TARGET_LANE'."; exit 1 ;;
           esac
-          if [ "$EVENT" = "workflow_dispatch" ] && [ "$BRANCH_REF" != "refs/heads/$CODE_REF" ]; then
-            echo "::error::target='$TARGET_LANE' must be dispatched from 'refs/heads/$CODE_REF', not '$BRANCH_REF'. Refusing."
+          # Dispatch, schedule and deployment must run from the lane's own branch (production ← main, staging ← staging).
+          if [ "$EVENT" != "push" ] && [ "$BRANCH_REF" != "refs/heads/$CODE_REF" ]; then
+            echo "::error::target='$TARGET_LANE' must run from 'refs/heads/$CODE_REF', not '$BRANCH_REF'. Refusing."
             exit 1
           fi
           case "$MAX" in ''|*[!0-9]*) echo "::error::max must be a whole number"; exit 1 ;; esac
@@ -81,17 +96,20 @@ jobs:
       - name: Anything to do?
         run: |
           set -euo pipefail
-          # Theft scan (Photo Marketplace step 8): once an hour (the */10 run that lands in minutes 00-09) the job
-          # runs even with no upload waiting, to hash new member photos. The repository is public: no paid minutes.
-          if [ "$(date -u +%M)" -lt 10 ]; then echo "Theft scan hour: yes."; echo "SCAN=1" >> "$GITHUB_ENV"; exit 0; fi
           CODE=$(curl -sS -o "$RUNNER_TEMP/pending.txt" -w '%{http_code}' -X POST "$SB_URL/rest/v1/rpc/mp_preview_pending" \
                    -H "apikey: $SB_ANON" -H "authorization: Bearer $SB_ANON" -H 'content-type: application/json' -d '{}')
           ANSWER=$(tr -d '[:space:]' < "$RUNNER_TEMP/pending.txt")
-          if [ "$CODE" = "200" ] && [ "$ANSWER" = "true" ]; then echo "Marketplace uploads waiting: yes."; exit 0; fi
-          if [ "$CODE" = "200" ] && [ "$ANSWER" = "false" ]; then echo "Nothing waiting."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+          # Checked first, so a lane without the marketplace SQL (production before its apply) never starts a scan.
           if [ "$CODE" = "404" ] && grep -q PGRST202 "$RUNNER_TEMP/pending.txt"; then
             echo "20261224_8010 is not applied on this lane yet — nothing to do."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
           fi
+          # Theft scan (Photo Marketplace step 8): when the database asks for it (hourly while something is on sale) and
+          # on every scheduled run, the job runs even with no upload waiting. The repository is public: no paid minutes.
+          if [ "$CODE" = "200" ] && { [ "$ASKED_SCAN" = "true" ] || [ "$EVENT" = "schedule" ]; }; then
+            echo "Theft scan: yes."; echo "SCAN=1" >> "$GITHUB_ENV"; exit 0
+          fi
+          if [ "$CODE" = "200" ] && [ "$ANSWER" = "true" ]; then echo "Marketplace uploads waiting: yes."; exit 0; fi
+          if [ "$CODE" = "200" ] && [ "$ANSWER" = "false" ]; then echo "Nothing waiting."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
           echo "::error::mp_preview_pending answered HTTP $CODE"; exit 1
 
       - name: Refuse to start without the worker account

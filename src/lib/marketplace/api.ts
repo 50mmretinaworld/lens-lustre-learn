@@ -3,6 +3,7 @@
  *
  *   reads    mp_settings (members) · mp_sellers (a member's own row only — RLS)
  *   actions  mp_seller_apply · admin_mp_sellers · admin_mp_seller_decide · admin_mp_settings_update · admin_mp_audit
+ *            admin_mp_preview_wake_status · admin_mp_preview_key_set · admin_mp_preview_start (20261226_8100)
  *
  * The database decides everything (admin role, the switch, every range); these wrappers only type the answers.
  * The tables are newer than the generated database types, so this file talks to an untyped view of the client.
@@ -145,6 +146,38 @@ export async function adminAudit(limit = 100): Promise<AuditRow[]> {
   return (data ?? []) as AuditRow[];
 }
 
+/** Who starts the preview job, and how the last start went (20261226_8100). The key itself is never sent back. */
+export interface PreviewStarter {
+  key_set: boolean;
+  key_set_at: string | null;
+  last_wake_at: string | null;
+  last_ok_at: string | null;
+  last_scan_at: string | null;
+  last_error: string | null;
+  /** photos waiting for their preview now */
+  waiting: number;
+}
+
+export async function adminPreviewStarter(): Promise<PreviewStarter> {
+  const { data, error } = await db.rpc("admin_mp_preview_wake_status");
+  fail(error);
+  return data as PreviewStarter;
+}
+
+/** Saves the GitHub key ("" removes it). */
+export async function adminSavePreviewKey(key: string): Promise<PreviewStarter> {
+  const { data, error } = await db.rpc("admin_mp_preview_key_set", { _key: key });
+  fail(error);
+  return data as PreviewStarter;
+}
+
+/** "started" · "started a moment ago" · "no key" */
+export async function adminStartPreviews(): Promise<string> {
+  const { data, error } = await db.rpc("admin_mp_preview_start");
+  fail(error);
+  return String(data);
+}
+
 /** Plain words for the activity list. */
 export const AUDIT_WORDS: Record<string, string> = {
   seller_apply: "applied to sell",
@@ -171,6 +204,8 @@ export const AUDIT_WORDS: Record<string, string> = {
   report_in_review: "is looking at a report from",
   report_actioned: "acted on a report from",
   report_rejected: "closed a report from",
+  preview_key_saved: "saved the preview starter key",
+  preview_key_removed: "removed the preview starter key",
   coupon_create: "made a coupon",
   coupon_end: "ended a coupon",
   coupon_accept: "accepted a coupon",
