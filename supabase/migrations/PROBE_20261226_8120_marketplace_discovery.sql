@@ -39,10 +39,10 @@ CREATE FUNCTION pg_temp.mp_live(_seller uuid, _w integer, _h integer, _tags text
 DECLARE _id uuid := gen_random_uuid();
 BEGIN
   INSERT INTO public.mp_photos (id, seller_id, status, title, tags, price_std, price_ext, rights_confirmed_at, original_key,
-                                original_mime, original_bytes, original_etag, uploaded_at, width, height, preview_key,
+                                original_mime, original_bytes, original_etag, original_sha256, phash, uploaded_at, width, height, preview_key,
                                 preview_w, preview_h, ready_at, reviewed_at)
   VALUES (_id, _seller, 'live', 'Probe 8120 photo', _tags, 199, 999, now(), 'market/orig/' || _seller || '/' || _id || '.jpg',
-          'image/jpeg', 5000000, md5(_id::text), now(), _w, _h, 'market/preview/' || _id || '.webp', 1200, 800, now(),
+          'image/jpeg', 5000000, md5(_id::text), encode(sha256(convert_to(_id::text, 'UTF8')), 'hex'), left(md5(_id::text), 16), now(), _w, _h, 'market/preview/' || _id || '.webp', 1200, 800, now(),
           now() - make_interval(mins => _mins));
   RETURN _id;
 END
