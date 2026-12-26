@@ -2,8 +2,8 @@
  * POST /api/market/scan/claim { limit? }   (Photo Marketplace step 8 · theft scan, converter account only)
  *
  * mp_scan_claim (SQL 20261224_8070, converter only) names the next member photos not yet hashed: kind, item, index,
- * the photo's own public address (its smallest copy) and — for competition entries — the hash the browser already
- * made. Answer: { items: [{ kind, item_id, idx, url, phash }] }. Server to server only: no CORS.
+ * the photo's own public address (its smallest copy). phash is always null since 20261226_8110: the job makes every
+ * hash itself. Answer: { items: [{ kind, item_id, idx, url, phash }] }. Server to server only: no CORS.
  */
 import { HttpError, asMember, handleError, json, member, readJson } from "../../video/_lib";
 import type { MarketEnv } from "../_lib";

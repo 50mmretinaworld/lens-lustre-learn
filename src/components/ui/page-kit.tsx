@@ -81,14 +81,19 @@ export function Panel({
   divided,
   className,
   as: Tag = "div",
+  "aria-labelledby": labelledBy,
+  "aria-label": label,
 }: {
   children: ReactNode;
   /** Hairlines between the direct children (a list of rows). */
   divided?: boolean;
   className?: string;
   as?: "div" | "section";
+  /** The panel's name for screen readers (use with as="section"). */
+  "aria-labelledby"?: string;
+  "aria-label"?: string;
 }) {
-  return <Tag className={cn(panelCls, divided && "divide-y divide-border", className)}>{children}</Tag>;
+  return <Tag className={cn(panelCls, divided && "divide-y divide-border", className)} aria-labelledby={labelledBy} aria-label={label}>{children}</Tag>;
 }
 
 export function StatTile({

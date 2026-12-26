@@ -81,10 +81,10 @@ describe("two currencies (Owner 24 Dec: separate ₹ and $ prices, not a convers
 });
 
 describe("exampleRows", () => {
-  it("draws the four Admin examples and marks a refused one", () => {
-    const rows = exampleRows(100, 10, 15, 20);
-    expect(rows.map((r) => r.split?.photographerPaise)).toEqual([8764, 6811, 7500, 5800]);
-    const refused = exampleRows(100, 10, 15, 90);
+  it("draws the two Admin examples (website only: the apps do not sell) and marks a refused one", () => {
+    const rows = exampleRows(100, 10, 20);
+    expect(rows.map((r) => r.split?.photographerPaise)).toEqual([8764, 6811]);
+    const refused = exampleRows(100, 10, 90);
     expect(refused[1].split).toBeNull();
   });
 });

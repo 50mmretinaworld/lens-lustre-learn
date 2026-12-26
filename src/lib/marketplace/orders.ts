@@ -165,15 +165,6 @@ export async function downloadLicence(orderId: string): Promise<void> {
   await saveBlob(await res.blob(), name);
 }
 
-export interface StoreProduct { product_id: string; currency: Currency; price_minor: number; price_text: string }
-
-/** Admin: every in-app product id the stores must have (one per price step, SQL 8060). */
-export async function adminStoreProducts(): Promise<StoreProduct[]> {
-  const { data, error } = await db.rpc("admin_mp_store_products");
-  fail(error);
-  return ((data ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as StoreProduct), price_minor: Number(r.price_minor) }));
-}
-
 /** Sum of shares by currency for a set of sales (smallest unit). */
 export function totalsByCurrency(sales: Sale[], status: OrderStatus): Partial<Record<Currency, number>> {
   const t: Partial<Record<Currency, number>> = {};

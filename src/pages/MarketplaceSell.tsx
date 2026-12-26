@@ -248,10 +248,9 @@ export default function MarketplaceSell() {
                   It stays pending for {load.settings.hold_days} days (the refund window), then you can withdraw it.
                 </p>
                 <div className="rounded-xl bg-muted p-3 text-sm">
-                  <p className="font-semibold">Example on a ₹100 sale on the website</p>
+                  <p className="font-semibold">Example on a ₹100 sale</p>
                   <p className="mt-1 text-muted-foreground">
                     Razorpay fee about ₹2.36, 50mm ₹{load.settings.commission_pct}, you get about <strong className="text-foreground">₹{(100 - 2.36 - load.settings.commission_pct).toFixed(2)}</strong>.
-                    App sales pay you less, because Apple and Google keep about {load.settings.store_fee_pct}%.
                   </p>
                 </div>
               </Step>

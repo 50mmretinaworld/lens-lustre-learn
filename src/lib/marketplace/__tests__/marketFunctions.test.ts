@@ -7,6 +7,9 @@ import { handleUploadStart } from "../../../../functions/api/market/upload-start
 import { handleUploadDone } from "../../../../functions/api/market/upload-done";
 import { handlePreviewClaim } from "../../../../functions/api/market/preview/claim";
 import { handlePreviewDone } from "../../../../functions/api/market/preview/done";
+import { handlePreviewPlan, PLAN_MAX_BYTES } from "../../../../functions/api/market/preview/plan";
+import { inflateSync } from "node:zlib";
+import { planFile } from "../../../../shared/marketFilePlan.mjs";
 import { handleSweep } from "../../../../functions/api/market/sweep";
 import { isOriginalKey, sniffImage } from "../../../../functions/api/market/_lib";
 import { GPS_HEAD_BYTES, fileStem, handleDownload } from "../../../../functions/api/market/download";
@@ -328,6 +331,61 @@ describe("download (step 4, 20261224_8040)", () => {
       expect(got.length).toBe(SRC.length);
       expect(await exifr.gps(Buffer.from(got)).catch(() => undefined)).toBeUndefined();
     });
+  });
+});
+
+describe("preview/plan and a download with a plan (20261226_8110)", () => {
+  const O = "44444444-4444-4444-8444-444444444444";
+  const LICENCE = "50MM-2026-000001-ABCD";
+  let SRC: Uint8Array;
+  let PLAN: ReturnType<typeof planFile>;
+  beforeAll(async () => {
+    SRC = new Uint8Array(await sharp({ create: { width: 900, height: 900, channels: 3, background: "#808080", noise: { type: "gaussian", mean: 128, sigma: 60 } } })
+      .withExif({ IFD0: { Make: "Canon" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "22/1 34/1 1234/100", GPSLongitudeRef: "E", GPSLongitude: "88/1 21/1 5678/100" } })
+      .jpeg({ quality: 95 }).toBuffer());
+    PLAN = planFile(SRC, "image/jpeg", (b: Uint8Array) => inflateSync(b));
+  });
+  const claim = (plan: unknown) => [{ seller_id: S, photo_id: P, mime: "image/jpeg", licence_no: LICENCE, title: "Dusk", licence: "standard", downloads: 1, download_limit: 5, original_etag: "e1", file_plan: plan }];
+  const get = async (plan: unknown, removeGps = true, src = SRC) => {
+    const s = setup({ mp_download_claim: claim(plan) }, { size: src.length, etag: "e1", head: src, chunk: 65_536 }, { mp_settings: [{ remove_gps: removeGps }] });
+    return handleDownload(s.post("/api/market/download", { order_id: O }), s.env, s.fetchImpl);
+  };
+
+  it("switch ON: location gone, licence number in the file, camera and picture kept, exact length", async () => {
+    const res = await get(PLAN);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-gps-removed")).toBe("1");
+    expect(res.headers.get("x-licence-in-file")).toBe("1");
+    const got = Buffer.from(await res.arrayBuffer());
+    expect(res.headers.get("content-length")).toBe(String(got.length));
+    expect(got.includes(LICENCE)).toBe(true);
+    expect(await exifr.gps(got).catch(() => undefined)).toBeUndefined();
+    expect((await exifr.parse(got))?.Make).toBe("Canon");
+    expect((await sharp(got).raw().toBuffer()).equals(await sharp(Buffer.from(SRC)).raw().toBuffer())).toBe(true);
+  });
+  it("switch OFF: the location stays, the licence number is still written", async () => {
+    const res = await get(PLAN, false);
+    expect(res.headers.get("x-gps-removed")).toBe("0");
+    const got = Buffer.from(await res.arrayBuffer());
+    expect(got.includes(LICENCE)).toBe(true);
+    expect((await exifr.gps(got))?.latitude).toBeCloseTo(22.5701, 3);
+  });
+  it("a plan that does not fit the stored file is refused, nothing is sent", async () => {
+    const res = await get({ ...PLAN, size: SRC.length + 1 });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ error: "MP-DL-011" });
+  });
+  it("preview/plan hands the plan to the database with the job's claim", async () => {
+    const s = setup({ mp_preview_plan: null });
+    const res = await handlePreviewPlan(s.post("/api/market/preview/plan", { photo_id: P, token: T, plan: PLAN }), s.env, s.fetchImpl);
+    expect(res.status).toBe(200);
+    expect(s.bodies.mp_preview_plan).toEqual({ _id: P, _token: T, _plan: PLAN });
+  });
+  it("preview/plan refuses a missing or oversized plan before the database", async () => {
+    const s = setup({ mp_preview_plan: null });
+    expect((await handlePreviewPlan(s.post("/x", { photo_id: P, token: T }), s.env, s.fetchImpl)).status).toBe(400);
+    expect((await handlePreviewPlan(s.post("/x", { photo_id: P, token: T, plan: { x: "a".repeat(PLAN_MAX_BYTES) } }), s.env, s.fetchImpl)).status).toBe(413);
+    expect(s.calls).toEqual([]);
   });
 });
 

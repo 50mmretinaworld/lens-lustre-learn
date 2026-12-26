@@ -2,16 +2,15 @@
  * Admin → Video Feature → Video Conversion (CONVERTER-DESIGN.md v2 §8).
  *
  * Where a new video post or video ad is prepared for streaming: on the
- * member's device (today) or on our Oracle server. One switch, saved through
+ * member's device. The Oracle server is gone (Owner, 26 Dec 2026: "go ahead
+ * without Oracle"), so it is not offered; only a lane still set to "server"
+ * sees both, to switch back. Saved through
  * the admin settings write (src/lib/admin/videoConversion.ts — RLS admins
  * only, every change audited by the table's trigger), with what each choice
  * means in plain words and the history underneath, folded, like the other
  * Video Feature pages.
  *
- * The converter is best-effort and free (it can be away): the note under
- * "On our server" says what happens then, so the switch is only turned on
- * while it runs. The database enforces the choice; the app follows it within
- * a few minutes.
+ * The database enforces the choice; the app follows it within a few minutes.
  */
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, ChevronDown, Loader2, Server, Smartphone } from "lucide-react";
@@ -72,6 +71,7 @@ export default function AdminVideoConversion() {
 
   const who = (id: string | null) => (id ? names.get(id) ?? shortId(id) : "system");
   const dirty = mode !== saved.mode;
+  const choice = saved.mode === "server"; // nothing to choose while the device is set: there is no server
   const save = async () => {
     if (!user) return;
     setSaving(true); setError(null);
@@ -105,7 +105,7 @@ export default function AdminVideoConversion() {
         <h3 id="conv-where" className={label}>Where videos are prepared</h3>
         <fieldset className="space-y-2">
           <legend className="sr-only">Video conversion</legend>
-          {CONVERSION_OPTIONS.map((o) => {
+          {CONVERSION_OPTIONS.filter((o) => choice || o.mode === "device").map((o) => {
             const Icon = ICON[o.mode];
             const on = mode === o.mode;
             return (
@@ -127,14 +127,14 @@ export default function AdminVideoConversion() {
         {mode === "server" && (
           <p role="note" className="flex items-start gap-1.5 rounded-md bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">
             <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            Choose this only while the converter is running. If it is away, new videos wait in its queue and are refused after 48 hours.
+            This server no longer exists: new videos wait and are refused after 48 hours. Choose the member&apos;s device and press Save.
           </p>
         )}
         {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-        <button type="button" onClick={() => void save()} disabled={!dirty || saving || !user}
+        {choice && <button type="button" onClick={() => void save()} disabled={!dirty || saving || !user}
           className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground disabled:opacity-40">
           {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save
-        </button>
+        </button>}
         <p className="text-[11px] text-muted-foreground">
           Members&apos; apps follow a change within a few minutes. Videos already on their way finish the way they started.
           {saved.updatedAt && <> Last changed {new Date(saved.updatedAt).toLocaleString()}{saved.updatedBy ? ` by ${who(saved.updatedBy)}` : ""}.</>}
