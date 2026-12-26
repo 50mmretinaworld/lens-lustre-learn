@@ -55,12 +55,12 @@ export default function PreviewStarter() {
       {s && (
         <p className="text-sm" data-testid="preview-starter-status">
           {s.key_set
-            ? `Working key saved ${when(s.key_set_at)}. Last start ${when(s.last_wake_at)}. Photos waiting: ${s.waiting}.`
+            ? `Key saved ${when(s.key_set_at)}. Last start ${when(s.last_wake_at)}. Photos waiting: ${s.waiting}.`
             : "No key saved yet, so previews can be hours late."}
         </p>
       )}
       {s?.last_error && (
-        <Alert variant="destructive"><AlertDescription>The last start failed: {s.last_error}. Make a new GitHub key and save it here.</AlertDescription></Alert>
+        <Alert variant="destructive"><AlertDescription>The last start failed: {s.last_error}. {/answered 40[134]/.test(s.last_error) ? "Make a new GitHub key and save it here." : "The site tries again by itself."}</AlertDescription></Alert>
       )}
       <form className="space-y-1.5" onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <Label htmlFor="mp-starter-key">GitHub key</Label>
