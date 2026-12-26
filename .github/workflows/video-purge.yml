@@ -1,0 +1,96 @@
+name: Deleted videos — remove their files from storage (lane-guarded)
+
+# When a video is deleted or taken down, the database puts its folder in video_r2_purge_queue
+# (20261030_0700). This job empties that queue through POST /api/video/purge.
+#
+# WHY HERE: the Oracle converter did this every hour. That server was ended on 11 Dec 2026 and the Owner
+# decided on 26 Dec to go on without it (videos are prepared on the member's device).
+#
+# WHAT IT MAY DELETE is decided by the database and checked again by the route: only folders of videos
+# that nothing references any more. This job holds no storage key.
+#
+# TRIGGERS
+#   schedule   four times a day, from main → PRODUCTION. GitHub may start it hours late; nothing waits for it.
+#   push       to staging → the STAGING lane.
+#   dispatch   by hand (production from main, staging from staging).
+# At most 100 folders in one run; the queue keeps the rest for the next run.
+#
+# WHO IT RUNS AS: the converter account (MEDIA_WORKER_EMAIL / _PASSWORD, environment secrets, as
+# market-preview.yml). Token masked, 0600, removed. No ${{ inside any run: block.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "production = jtdtehuqtinjxropkkcn (from main), staging = fpszggreishhuvdpkmdr (from staging)"
+        required: true
+        type: choice
+        options: [production, staging]
+  push:
+    branches: [staging]
+  schedule:
+    - cron: "41 1,7,13,19 * * *"
+
+concurrency:
+  group: video-purge-${{ inputs.target || (github.event_name == 'schedule' && 'production' || 'staging') }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    name: deleted video files on ${{ inputs.target || (github.event_name == 'schedule' && 'production' || 'staging') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.target || (github.event_name == 'schedule' && 'production' || 'staging') }}
+    env:
+      TARGET_LANE: ${{ inputs.target || (github.event_name == 'schedule' && 'production' || 'staging') }}
+      BRANCH_REF: ${{ github.ref }}
+    steps:
+      - name: The lane is fixed by the target and runs from its own branch
+        run: |
+          set -euo pipefail
+          case "$TARGET_LANE" in
+            production) CODE_REF=main; SITE=https://www.50mmretina.com; SB=https://jtdtehuqtinjxropkkcn.supabase.co
+                        ANON=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp0ZHRlaHVxdGluanhyb3Bra2NuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM1NzI3MjEsImV4cCI6MjA5OTE0ODcyMX0.qY8BI5LXb6uLzTwbpf8AleZ6UZyfeaOA0q4_TC5CEpo ;;
+            staging) CODE_REF=staging; SITE=https://staging.50mmretina.com; SB=https://fpszggreishhuvdpkmdr.supabase.co
+                     ANON=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwc3pnZ3JlaXNoaHV2ZHBrbWRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxMDcyNDUsImV4cCI6MjEwNDY4MzI0NX0.h3t2eZ8hwXDev6JydjsDnA8CpXFlKve4CaUlXp_mwiQ ;;
+            *) echo "::error::Unknown lane '$TARGET_LANE'."; exit 1 ;;
+          esac
+          if [ "$BRANCH_REF" != "refs/heads/$CODE_REF" ]; then
+            echo "::error::target='$TARGET_LANE' must run from 'refs/heads/$CODE_REF', not '$BRANCH_REF'. Refusing."
+            exit 1
+          fi
+          { echo "SITE=$SITE"; echo "SB_URL=$SB"; echo "SB_ANON=$ANON"; } >> "$GITHUB_ENV"
+          echo "Lane OK: $TARGET_LANE"
+
+      # The scripts below use Node's own modules only: nothing is installed.
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sign in as the worker account (token masked, 0600 file)
+        env:
+          WORKER_EMAIL: ${{ secrets.MEDIA_WORKER_EMAIL }}
+          WORKER_PASSWORD: ${{ secrets.MEDIA_WORKER_PASSWORD }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "$WORKER_EMAIL" ] || [ -z "$WORKER_PASSWORD" ]; then
+            echo "::error::MEDIA_WORKER_EMAIL / MEDIA_WORKER_PASSWORD are not set on the '$TARGET_LANE' environment."
+            exit 1
+          fi
+          node tools/media-derivatives/worker-session.mjs --out "$RUNNER_TEMP/worker.jwt"
+          [ -s "$RUNNER_TEMP/worker.jwt" ] || { echo "::error::the sign-in tool wrote no token"; exit 1; }
+          echo "VIDEO_PURGE_JWT_FILE=$RUNNER_TEMP/worker.jwt" >> "$GITHUB_ENV"
+
+      - name: Empty the queue
+        run: node tools/video-purge/run.mjs --site "$SITE" --batch 5 --max 20
+
+      - name: Forget the token
+        if: always()
+        run: rm -f "$RUNNER_TEMP/worker.jwt"

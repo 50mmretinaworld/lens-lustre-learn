@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Photo Marketplace · the preview job (market-preview.yml, every 10 minutes and on dispatch).
+ * Photo Marketplace · the preview job (market-preview.yml, started by the database — SQL 8100 — or by hand).
  *
  * As the converter account (MEDIA_WORKER_JWT_FILE — see tools/media-derivatives/worker-session.mjs):
  *   repeat up to --max times:

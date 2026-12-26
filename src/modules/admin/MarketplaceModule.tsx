@@ -39,6 +39,7 @@ import OrdersTab from "@/components/admin/marketplace/OrdersTab";
 import CouponsTab from "@/components/admin/marketplace/CouponsTab";
 import TheftTab from "@/components/admin/marketplace/TheftTab";
 import StoreProducts from "@/components/admin/marketplace/StoreProducts";
+import PreviewStarter from "@/components/admin/marketplace/PreviewStarter";
 import { adminPhotos } from "@/lib/marketplace/photos";
 
 const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
@@ -335,6 +336,7 @@ function SettingsTab() {
         <Button variant="ghost" onClick={() => { setForm(toForm(saved)); setErr(null); }} disabled={busy}>Undo changes</Button>
         <span className="text-sm text-muted-foreground">Last saved {stamp(saved.updated_at)}</span>
       </div>
+      <PreviewStarter />
       <StoreProducts key={saved.updated_at} />
     </div>
   );

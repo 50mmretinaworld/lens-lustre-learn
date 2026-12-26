@@ -6,9 +6,15 @@ name: Marketplace previews — watermark + hash new uploads (lane-guarded)
 # sha256 + pHash + watermarked WebP ≤ 1200 px → /api/market/preview/done),
 # then sweeps abandoned / failed originals.
 #
-# TRIGGERS: every 10 minutes (from main → the PRODUCTION lane), on dispatch (production from main, staging
-# from staging), and a push to staging (→ the staging lane). A run first asks (as anon, yes/no)
-# mp_preview_pending; nothing to do → it stops there (no install, no sign-in).
+# TRIGGERS
+#   deployment   THE MAIN ONE (Owner 26 Dec: "Our database starts it"). The database looks every 5 minutes; when a
+#                photo waits, or the hourly theft scan is due, it creates a GitHub deployment with task
+#                'market-preview' for its own branch (SQL 20261226_8100, mp_preview_wake_run). The key it uses can
+#                create deployments and nothing else — it cannot start a migration or a release.
+#   schedule     the slow fallback, from main → PRODUCTION. GitHub starts it hours late, so every scheduled run also
+#                does the theft scan.
+#   dispatch     by hand (production from main, staging from staging). push to staging → the staging lane.
+# A run first asks (as anon, yes/no) mp_preview_pending; nothing to do → it stops there (no install, no sign-in).
 #
 # LANES (Owner 25 Dec: "Approved — move to LIVE"): production and staging. The `staging` environment
 # accepts only the staging branch and `production` only main, so a scheduled run (always from main) serves
@@ -40,11 +46,13 @@ on:
   push:
     branches: [staging, market-preview-run]
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "9,39 * * * *"
+  deployment:
 
-# The lane: the dispatch input; else a scheduled run (always from main) → production; else (a push) → staging.
+# The lane: the dispatch input; else a scheduled run (always from main) or a deployment of main → production; else → staging.
+# A deployment that is not ours gets a group of its own, so it can never push a waiting preview run out of the queue.
 concurrency:
-  group: market-preview-${{ inputs.target || (github.event_name == 'schedule' && 'production' || 'staging') }}
+  group: ${{ github.event_name == 'deployment' && github.event.deployment.task != 'market-preview' && format('market-preview-other-{0}', github.run_id) || format('market-preview-{0}', inputs.target || ((github.event_name == 'schedule' || github.event.deployment.ref == 'main') && 'production' || 'staging')) }}
   cancel-in-progress: false
 
 permissions:
@@ -52,15 +60,18 @@ permissions:
 
 jobs:
   preview:
-    name: marketplace previews on ${{ inputs.target || (github.event_name == 'schedule' && 'production' || 'staging') }}
+    # any other deployment on this repository is not for this job
+    if: github.event_name != 'deployment' || github.event.deployment.task == 'market-preview'
+    name: marketplace previews on ${{ inputs.target || ((github.event_name == 'schedule' || github.event.deployment.ref == 'main') && 'production' || 'staging') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: ${{ inputs.target || (github.event_name == 'schedule' && 'production' || 'staging') }}
+    environment: ${{ inputs.target || ((github.event_name == 'schedule' || github.event.deployment.ref == 'main') && 'production' || 'staging') }}
     env:
-      TARGET_LANE: ${{ inputs.target || (github.event_name == 'schedule' && 'production' || 'staging') }}
+      TARGET_LANE: ${{ inputs.target || ((github.event_name == 'schedule' || github.event.deployment.ref == 'main') && 'production' || 'staging') }}
       BRANCH_REF: ${{ github.ref }}
       EVENT: ${{ github.event_name }}
       MAX: ${{ inputs.max || '20' }}
+      ASKED_SCAN: ${{ github.event.deployment.payload.scan }}
     steps:
       - name: The lane is fixed by the target; its code comes from its own branch
         run: |
@@ -72,7 +83,7 @@ jobs:
                      ANON=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwc3pnZ3JlaXNoaHV2ZHBrbWRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxMDcyNDUsImV4cCI6MjEwNDY4MzI0NX0.h3t2eZ8hwXDev6JydjsDnA8CpXFlKve4CaUlXp_mwiQ ;;
             *) echo "::error::Unknown lane '$TARGET_LANE'."; exit 1 ;;
           esac
-          # Dispatch and schedule must run from the lane's own branch (production ← main, staging ← staging).
+          # Dispatch, schedule and deployment must run from the lane's own branch (production ← main, staging ← staging).
           if [ "$EVENT" != "push" ] && [ "$BRANCH_REF" != "refs/heads/$CODE_REF" ]; then
             echo "::error::target='$TARGET_LANE' must run from 'refs/heads/$CODE_REF', not '$BRANCH_REF'. Refusing."
             exit 1
@@ -92,9 +103,11 @@ jobs:
           if [ "$CODE" = "404" ] && grep -q PGRST202 "$RUNNER_TEMP/pending.txt"; then
             echo "20261224_8010 is not applied on this lane yet — nothing to do."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
           fi
-          # Theft scan (Photo Marketplace step 8): once an hour (the */10 run that lands in minutes 00-09) the job
-          # runs even with no upload waiting, to hash new member photos. The repository is public: no paid minutes.
-          if [ "$CODE" = "200" ] && [ "$(date -u +%M)" -lt 10 ]; then echo "Theft scan hour: yes."; echo "SCAN=1" >> "$GITHUB_ENV"; exit 0; fi
+          # Theft scan (Photo Marketplace step 8): when the database asks for it (hourly while something is on sale) and
+          # on every scheduled run, the job runs even with no upload waiting. The repository is public: no paid minutes.
+          if [ "$CODE" = "200" ] && { [ "$ASKED_SCAN" = "true" ] || [ "$EVENT" = "schedule" ]; }; then
+            echo "Theft scan: yes."; echo "SCAN=1" >> "$GITHUB_ENV"; exit 0
+          fi
           if [ "$CODE" = "200" ] && [ "$ANSWER" = "true" ]; then echo "Marketplace uploads waiting: yes."; exit 0; fi
           if [ "$CODE" = "200" ] && [ "$ANSWER" = "false" ]; then echo "Nothing waiting."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
           echo "::error::mp_preview_pending answered HTTP $CODE"; exit 1
