@@ -7,13 +7,14 @@ Owner has seen the full test on the staging site.
 ## Pages
 | Path | Who | What |
 |---|---|---|
-| `/marketplace` | everyone (switch) | shop: search, sort, tags |
+| `/marketplace` | everyone (switch) | shop: collections, search, filters (shape, main colour), sort, tags |
 | `/marketplace/photo/:id` | everyone | watermarked preview, ₹ / $ price, Standard / Extended, coupon, buy |
 | `/marketplace/by/:handle` | everyone | one photographer's photos |
+| `/marketplace/collections`, `/marketplace/collections/:slug` | everyone | all collections; one collection (its address never changes when it is renamed) |
 | `/marketplace/sell` | members (switch) | apply → (approved) upload, my photos, offers, my sales |
 | `/marketplace/purchases` | buyers | licences + download (5 per licence, 10-minute link) |
 | `/marketplace/report` | everyone / members | licence check; copyright and takedown report (5 a day) |
-| `/admin/marketplace` | admins | switch, Sellers, Photos, Orders, Coupons, Theft & reports, Settings, Activity |
+| `/admin/marketplace` | admins | switch, Sellers, Photos, Orders, Coupons, Collections, Theft & reports, Settings, Activity |
 
 The switch is Admin → Marketplace → "Photo Marketplace: who can see it" (`marketplace`: Off / Selected / All).
 
@@ -25,6 +26,7 @@ The switch is Admin → Marketplace → "Photo Marketplace: who can see it" (`ma
   Deployments permission **only**. Alarms: `market:preview-wake`, `market:preview-late`. By hand: the "Start now" button.
   The hourly run also does the **theft scan**: all member photos, new and old (posts, stories, entries, gallery), are compared with every photo on
   sale; a near match (≤ 10 bits) becomes a flag in Admin → Marketplace → Theft & reports.
+- After the previews it finds the **main colours** of every photo that has none yet, old ones too, from the watermarked preview (SQL 8120).
 - The workflow file is on `main` (production) and `staging`; every push to `staging` also runs it there. With nothing queued
   it stops within seconds.
 
@@ -45,4 +47,4 @@ The switch is Admin → Marketplace → "Photo Marketplace: who can see it" (`ma
 
 ## SQL units (what is applied where: ask the database or the apply-migration runs, not this list)
 8000 sellers · 8010 photos · 8020/8021 shop reads · 8030 two currencies · 8040 orders · 8050 coupons ·
-8060 in-app store orders · 8061 Google token rule fix · 8070 theft scan + reports · 8080 hardening · 8090 GPS switch · 8100 the database starts the preview job · 8110 file plan (location out anywhere in the file, licence number in the sold file) + theft scan of ALL member photos.
+8060 in-app store orders · 8061 Google token rule fix · 8070 theft scan + reports · 8080 hardening · 8090 GPS switch · 8100 the database starts the preview job · 8110 file plan (location out anywhere in the file, licence number in the sold file) + theft scan of ALL member photos · 8120 filters (shape, main colour), similar photos, collections.

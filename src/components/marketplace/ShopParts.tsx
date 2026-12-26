@@ -130,7 +130,7 @@ export function ShopGallery({ rows, showSeller = true, max = 4 }: { rows: ShopPh
 /** Phones: a sideways row of photos at one height (each keeps its own shape). */
 export function ShopStrip({ rows }: { rows: ShopPhoto[] }) {
   return (
-    <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div data-shop-strip="" className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {rows.map((p) => {
         const src = previewUrl(p.preview_key);
         const price = fromPrices(p);

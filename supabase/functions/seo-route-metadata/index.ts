@@ -853,6 +853,35 @@ async function resolveMarketplace(segments: string[], meta: Metadata, global: an
     return;
   }
 
+  // collections (SQL 20261226_8120): all of them, or one by its address
+  if (segments[1] === "collections" && segments.length <= 3) {
+    const slug = segments[2] ?? null;
+    if (slug && !/^[a-z0-9-]{1,80}$/.test(slug)) return missing(meta, "marketplace-collection");
+    const list = await read("mp_shop_collections", { _slug: slug });
+    if (!list) return closed();
+    if (!slug) {
+      const items: ReadableItem[] = list.map((c) => ({ url: `${site}/marketplace/collections/${c.slug}`, title: `${c.name} — ${c.photos} photos`, image: mpPreview(c.covers?.[0]) || undefined }));
+      const intro = `Photos on one theme, chosen by the ${SITE_NAME_FALLBACK} team.`;
+      meta.title = applyTitleTemplate("Photo collections", global);
+      meta.description = clampDesc(`${intro} Licences on the ${SITE_NAME_FALLBACK} Photo Marketplace.`);
+      meta.body = listBody("marketplace-collections", "Photo collections", intro, items, site);
+      meta.jsonLd = collectionJsonLd(meta, "Photo collections", items);
+      meta.source = "marketplace-collections";
+      return;
+    }
+    const c = list[0];
+    if (!c) return missing(meta, "marketplace-collection");
+    const items = shopItems((await read("mp_shop_photos", { _collection: slug, _limit: 40 })) ?? []);
+    const cover = mpPreview(c.covers?.[0]);
+    meta.title = applyTitleTemplate(`${c.name} — photo collection`, global);
+    meta.description = clampDesc(`${plainText(c.blurb, 200) || `${c.name}: a photo collection.`} Licences on the ${SITE_NAME_FALLBACK} Photo Marketplace.`);
+    if (cover) meta.ogImage = cover;
+    meta.body = listBody("marketplace-collection", c.name, plainText(c.blurb, 600), items, site);
+    meta.jsonLd = collectionJsonLd(meta, c.name, items);
+    meta.source = "marketplace-collection";
+    return;
+  }
+
   if (segments[1] === "by" && segments[2] && segments.length === 3) {
     const sellers = await read("mp_shop_seller", { _handle: segments[2] });
     if (!sellers) return closed();

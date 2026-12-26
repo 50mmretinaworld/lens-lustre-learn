@@ -1,8 +1,8 @@
 /**
  * /marketplace — the Photo Marketplace shop (step 3, SQL 20261224_8020; design v2, Owner 25 Dec 2026).
  *
- * Search, topics, sort and more photos as you scroll. The address keeps the search (?q=, ?tag=, ?sort=) so a link can
- * be shared. The database decides who may see the shop (mp_shop_open: switch Everyone → anyone, Selected → listed
+ * Search, topics, filters (shape, main colour), sort and more photos as you scroll. The address keeps the search
+ * (?q=, ?tag=, ?sort=, ?shape=, ?colour=) so a link can be shared. Collections show at the top until someone searches. The database decides who may see the shop (mp_shop_open: switch Everyone → anyone, Selected → listed
  * members, admins always); a closed shop shows "not open yet".
  *
  * Phones: a slim frosted search bar sticks to the top while the photos scroll; topics scroll sideways; a 2-column
@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowDownUp, Camera, ImageOff, Loader2, Search, ShoppingBag, X } from "lucide-react";
+import { ArrowDownUp, Camera, ImageOff, Loader2, Search, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
 import { isNativeCapacitorApp, isNativeIOSApp } from "@/lib/native/authDeepLink";
 import PageSEO from "@/components/PageSEO";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -20,11 +20,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Chip } from "@/components/ui/page-kit";
+import { CollectionRow } from "@/components/marketplace/CollectionCard";
+import { ChosenFilters, FilterPanel, FilterSheet } from "@/components/marketplace/ShopFilters";
 import { GallerySkeleton, MP_THEME, ShopClosed, ShopEmpty, ShopGallery } from "@/components/marketplace/ShopParts";
 import { useAuth } from "@/hooks/core/useAuth";
 import { useIsMobile } from "@/hooks/core/use-mobile";
 import { marketErrorText } from "@/lib/marketplace/api";
-import { ShopClosedError, shopPhotos, shopTags, SORT_WORDS, type ShopPhoto, type ShopSort, useShopNoindex } from "@/lib/marketplace/shop";
+import { asColour, asShape, ShopClosedError, shopCollections, shopPhotos, shopTags, SORT_WORDS, type ShopCollection, type ShopPhoto, type ShopSort, useShopNoindex } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
 const SORTS = Object.keys(SORT_WORDS) as ShopSort[];
@@ -46,9 +48,14 @@ export default function MarketplaceShop() {
   const sortParam = params.get("sort") as ShopSort | null;
   const sort: ShopSort = sortParam && SORTS.includes(sortParam) ? sortParam : "new";
 
+  const shape = asShape(params.get("shape"));
+  const colour = asColour(params.get("colour"));
+
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [more, setMore] = useState(false);
   const [tags, setTags] = useState<{ tag: string; photos: number }[]>([]);
+  const [colls, setColls] = useState<ShopCollection[]>([]);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [typed, setTyped] = useState(q);
   const ask = useRef(0);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -59,29 +66,35 @@ export default function MarketplaceShop() {
     const mine = ++ask.current;
     setLoad((l) => (l.state === "ready" ? l : { state: "loading" }));
     try {
-      const r = await shopPhotos({ q, tag, sort, offset: 0 });
+      const r = await shopPhotos({ q, tag, sort, shape, colour, offset: 0 });
       if (mine === ask.current) setLoad({ state: "ready", rows: r.rows, total: r.total });
     } catch (e) {
       if (mine !== ask.current) return;
       setLoad(e instanceof ShopClosedError ? { state: "closed" } : { state: "error", message: marketErrorText(e) });
     }
-  }, [q, tag, sort]);
+  }, [q, tag, sort, shape, colour]);
 
   useEffect(() => { void fetchPage(); }, [fetchPage]);
   useEffect(() => { shopTags(16).then(setTags).catch(() => setTags([])); }, []);
+  useEffect(() => { shopCollections({ limit: 4 }).then(setColls).catch(() => setColls([])); }, []);
 
-  const set = (k: string, v: string | null) => {
-    const next = new URLSearchParams(params);
-    if (v) next.set(k, v); else next.delete(k);
+  // two quick taps (a shape, then a colour) come before the page is drawn again: each change starts from the last one
+  const latest = useRef(params);
+  useEffect(() => { latest.current = params; }, [params]);
+  const change = (edit: (p: URLSearchParams) => void) => {
+    const next = new URLSearchParams(latest.current);
+    edit(next);
+    latest.current = next;
     setParams(next, { replace: true });
   };
+  const set = (k: string, v: string | null) => change((p) => { if (v) p.set(k, v); else p.delete(k); });
 
   const canMore = load.state === "ready" && load.rows.length < load.total && load.rows.length < 5000;
   const showMore = useCallback(async () => {
     if (load.state !== "ready" || more) return;
     setMore(true);
     try {
-      const r = await shopPhotos({ q, tag, sort, offset: load.rows.length });
+      const r = await shopPhotos({ q, tag, sort, shape, colour, offset: load.rows.length });
       const seen = new Set(load.rows.map((p) => p.id));
       setLoad({ state: "ready", rows: [...load.rows, ...r.rows.filter((p) => !seen.has(p.id))], total: r.total || load.total });
     } catch (e) {
@@ -89,7 +102,7 @@ export default function MarketplaceShop() {
     } finally {
       setMore(false);
     }
-  }, [load, more, q, tag, sort]);
+  }, [load, more, q, tag, sort, shape, colour]);
 
   // more photos arrive on their own as the end of the gallery comes near (the button stays for keyboards)
   useEffect(() => {
@@ -102,8 +115,11 @@ export default function MarketplaceShop() {
 
   if (load.state === "closed") return <ShopClosed />;
 
-  const filtered = Boolean(q || tag);
-  const clearAll = () => { setTyped(""); setParams(new URLSearchParams(), { replace: true }); };
+  const filtered = Boolean(q || tag || shape || colour);
+  const chosen = (shape ? 1 : 0) + (colour ? 1 : 0);
+  const clearFilters = () => change((p) => { p.delete("shape"); p.delete("colour"); });
+  const pick = { shape, colour, onShape: (s: string | null) => set("shape", s), onColour: (c: string | null) => set("colour", c) };
+  const clearAll = () => { setTyped(""); change((p) => { for (const k of [...p.keys()]) p.delete(k); }); };
   // the web's top bar sticks, so the search bar sits under it; in the apps the top bar scrolls away
   const stickTop = isNativeCapacitorApp() ? "top-[var(--safe-top)]" : "top-[calc(var(--safe-top)+var(--frame-top))]";
 
@@ -161,6 +177,11 @@ export default function MarketplaceShop() {
                 </Button>
               )}
             </form>
+            <Button variant="outline" className="relative h-12 w-12 shrink-0 rounded-full border-border bg-card px-0 md:w-auto md:px-5"
+              aria-label={chosen ? `Filters, ${chosen} chosen` : "Filters"} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>
+              <SlidersHorizontal /><span className="hidden md:inline">Filters</span>
+              {chosen > 0 && <span aria-hidden className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground md:static">{chosen}</span>}
+            </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="h-12 w-12 shrink-0 rounded-full border-border bg-card px-0 md:w-auto md:px-5" aria-label={`Sort: ${SORT_WORDS[sort]}`}>
@@ -177,6 +198,9 @@ export default function MarketplaceShop() {
           </div>
         </div>
 
+        {filtersOpen && !isMobile && <FilterPanel id="mp-filters" {...pick} />}
+        {isMobile && <FilterSheet open={filtersOpen} onOpenChange={setFiltersOpen} count={load.state === "ready" ? load.total : null} onClear={clearFilters} {...pick} />}
+
         {tags.length > 0 && (
           // phones: one row that scrolls sideways; wider screens: wrapped
           <div className="-mx-4 mt-1 flex gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Topics">
@@ -186,6 +210,8 @@ export default function MarketplaceShop() {
             ))}
           </div>
         )}
+
+        {!filtered && load.state === "ready" && <CollectionRow rows={colls} />}
 
         <div className="mt-4 md:mt-6">
           {load.state === "error" && <Alert variant="destructive" className="mb-4"><AlertDescription>{load.message}</AlertDescription></Alert>}
@@ -203,10 +229,11 @@ export default function MarketplaceShop() {
                 <span className="font-semibold text-foreground">{load.total === 1 ? "1 photo" : `${load.total.toLocaleString("en-IN")} photos`}</span>
                 {q ? <> for “{q}”</> : null}{tag ? <> in #{tag}</> : null}
               </p>
+              <ChosenFilters {...pick} onClear={clearFilters} />
               {load.rows.length === 0 ? (
                 filtered ? (
                   <ShopEmpty icon={<Search />} title="No photos match" action={<Button variant="secondary" className="rounded-full px-6" onClick={clearAll}>Show all photos</Button>}>
-                    Try another word, or pick a different topic.
+                    Try another word, a different topic, or fewer filters.
                   </ShopEmpty>
                 ) : (
                   <ShopEmpty icon={<ImageOff />} title="No photos on sale yet"

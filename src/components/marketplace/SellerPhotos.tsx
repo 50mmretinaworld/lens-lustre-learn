@@ -219,11 +219,11 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary" aria-hidden><ImagePlus className="h-7 w-7" /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-base font-semibold">Drop your photo here, or <span className="text-primary underline underline-offset-4">choose a file</span></span>
-                <span className="mt-1 block text-sm text-muted-foreground">JPEG, PNG or TIFF, up to {settings.max_original_mb} MB, long side at least 2000 pixels. Upload the full-quality file: buyers get exactly this file.</span>
+                <span className="mt-1 block text-sm text-muted-foreground">JPEG, PNG or TIFF, up to {settings.max_original_mb} MB, long side at least 2000 pixels. Upload the full-quality file: buyers get it in full quality, with their licence number inside{settings.remove_gps ? " and without the place where you took it" : ""}.</span>
               </span>
             </>
           )}
-          <Input id="mp-file" ref={fileRef} type="file" accept={ACCEPTED_TYPES.join(",")} disabled={busy} className="sr-only"
+          <Input id="mp-file" ref={fileRef} type="file" accept={ACCEPTED_TYPES.join(",")} disabled={busy} className="sr-only h-px w-px p-0"
             aria-label="Photo file" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
         </label>
         {file && !busy && <Button type="button" variant="ghost" size="sm" className="-mt-2 text-muted-foreground" onClick={reset}><X /> Remove this file</Button>}

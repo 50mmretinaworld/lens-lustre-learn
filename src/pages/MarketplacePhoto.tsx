@@ -38,7 +38,7 @@ import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { CURRENCY_WORDS, currenciesOf, formatMinor, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
 import {
-  defaultCurrency, fileSize, LICENCE_POINTS, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos,
+  defaultCurrency, fileSize, LICENCE_POINTS, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos, shopSimilar,
   type ShopPhoto, type ShopPhotoDetail, useShopNoindex } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
@@ -138,6 +138,7 @@ export default function MarketplacePhoto() {
   const [couponOpen, setCouponOpen] = useState(false);
   const { user } = useAuth();
   const [more, setMore] = useState<ShopPhoto[]>([]);
+  const [similar, setSimilar] = useState<ShopPhoto[]>([]);
   const [storeText, setStoreText] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   const [dockSeen, setDockSeen] = useState(false);
@@ -165,6 +166,14 @@ export default function MarketplacePhoto() {
     shopPhotos({ seller: sellerId, limit: 9 })
       .then((r) => setMore(r.rows.filter((x) => x.id !== id).slice(0, 8)))
       .catch(() => setMore([]));
+  }, [sellerId, id]);
+
+  // photos by others with the same tags, colours or shape (extra: a failure only hides the row)
+  useEffect(() => {
+    let live = true;
+    setSimilar([]);
+    if (sellerId) shopSimilar(id).then((r) => { if (live) setSimilar(r); }).catch(() => undefined);
+    return () => { live = false; };
   }, [sellerId, id]);
 
   // in the apps the Buy button shows the STORE's own price (the member's App Store / Google Play currency)
@@ -413,6 +422,14 @@ export default function MarketplacePhoto() {
             </section>
           </div>
         </div>
+
+        {similar.length > 0 && (
+          <section className="mt-12 px-4 md:px-0" aria-labelledby="mp-sim-h">
+            <h2 id="mp-sim-h" className="mb-3 text-base font-semibold md:text-lg">Similar photos</h2>
+            <div className="md:hidden"><ShopStrip rows={similar} /></div>
+            <div className="hidden md:block"><ShopGallery rows={similar} /></div>
+          </section>
+        )}
 
         {more.length > 0 && (
           <section className="mt-12 px-4 md:px-0" aria-labelledby="mp-more-h">
