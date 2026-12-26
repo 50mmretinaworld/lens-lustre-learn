@@ -77,7 +77,7 @@ BEGIN
 
   -- ── people (stand-ins, rolled back) ──
   SELECT v.user_id INTO _k FROM public.video_converter_accounts v LIMIT 1;
-  SELECT r.user_id INTO _a FROM public.user_roles r WHERE r.role = 'admin'::public.app_role AND r.user_id IS DISTINCT FROM _k LIMIT 1;
+  SELECT r.user_id INTO _a FROM public.user_roles r WHERE r.role::text = 'admin' AND r.user_id IS DISTINCT FROM _k LIMIT 1;
   SELECT p.id INTO _m FROM public.profiles p WHERE p.id NOT IN (_k, _a) AND NOT p.is_suspended AND NOT p.is_banned
      AND NOT EXISTS (SELECT 1 FROM public.mp_sellers s WHERE s.user_id = p.id)
      AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p.id AND r.role::text <> 'user') LIMIT 1;
