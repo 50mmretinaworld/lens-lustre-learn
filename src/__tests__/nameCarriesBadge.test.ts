@@ -35,6 +35,9 @@ const REVIEWED: Record<string, Record<string, string>> = {
     "row.legal_name": "the seller's legal name for the ID check (as on the PAN card), not the display name; MemberName is in the same title",
     "r.legal_name": "the seller's legal name for the ID check (as on the PAN card); the display name above it carries the badge",
   },
+  "src/components/admin/marketplace/CollectionsTab.tsx": { "c.name": "the name of a photo collection, not a person" },
+  "src/components/marketplace/CollectionCard.tsx": { "c.name": "the name of a photo collection, not a person" },
+  "src/pages/MarketplaceCollections.tsx": { "one ? one.c.name : \"Collections\"": "the name of a photo collection, not a person" },
   "src/components/marketplace/SellerSales.tsx": {
     "formatMinor(s.photographer_minor, s.currency)": "the photographer's share of a sale as money, not a name",
   },

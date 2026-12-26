@@ -35,7 +35,7 @@ import {
 import { adminPushSampleOn, sampleAudience, sampleAutomations, sampleBroadcasts, samplePlaces, samplePushCompetitions, sampleSendResult } from "./adminPushSample";
 import { adminJobsSampleOn, sampleJobsOverview, sampleJobsList } from "./adminJobsSample";
 import {
-  marketplaceSampleOn, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
+  marketplaceSampleOn, sampleAdminCollections, sampleCollectionPick, sampleShopCollections, sampleShopSimilar, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
   sampleMyPhotos, sampleMySellerRows,
 } from "./marketplaceSample";
 import { sampleMessageBroadcasts, sampleBroadcastReport, sampleBroadcastRecipients, sampleBroadcastAudience } from "./adminBroadcastsSample";
@@ -390,6 +390,13 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   mp_shop_photo: (b) => (marketplaceSampleOn() ? sampleShopPhoto(b) : []),
   mp_shop_seller: (b) => (marketplaceSampleOn() ? sampleShopSeller(b) : []),
   mp_shop_tags: () => (marketplaceSampleOn() ? sampleShopTags() : []),
+  // filters, similar photos, collections (20261226_8120)
+  mp_shop_similar: (b) => (marketplaceSampleOn() ? sampleShopSimilar(b) : []),
+  mp_shop_collections: (b) => (marketplaceSampleOn() ? sampleShopCollections(b) : []),
+  admin_mp_collections: () => (marketplaceSampleOn() ? sampleAdminCollections() : []),
+  admin_mp_collection_pick: (b) => (marketplaceSampleOn() ? sampleCollectionPick(b) : []),
+  admin_mp_collection_save: (b) => b._id ?? "00000000-0000-4000-8000-0000000000c9",
+  admin_mp_collection_delete: () => null,
   // M8b Messages admin page (screen-admin-messages*). Reads answer from the sample; writes answer as the SQL would.
   message_admin_state: () => (adminMessagesSampleOn() ? sampleMessageAdminState() : { mode: "allowed_selected", groups_enabled: false, updated_at: null, members: [], rules: [], log: [] }),
   admin_message_word_rules: () => (adminMessagesSampleOn() ? sampleWordRules() : []),

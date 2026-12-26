@@ -20,6 +20,7 @@ import { readFileSync } from "node:fs";
 import { makePreview, PreviewError } from "./preview.mjs";
 import { planAndCheck } from "./plan.mjs";
 import { scan } from "./scan.mjs";
+import { colourAll } from "./colours.mjs";
 
 const arg = (name, dflt) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -44,6 +45,13 @@ async function call(path, init = {}) {
   let body = null;
   try { body = await res.json(); } catch { body = null; }
   return { status: res.status, body };
+}
+
+/** The same signed call for a file: its bytes, or an error. */
+async function getBytes(path) {
+  const res = await fetch(`${site}${path}`, { headers: { authorization: `Bearer ${jwt}` } });
+  if (!res.ok) throw new Error(`answered ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
 }
 
 const say = (s) => console.log(s);
@@ -108,6 +116,9 @@ for (let n = 0; n < max; n++) {
 const sw = await call("/api/market/sweep", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 say(`sweep: ${sw.status === 200 ? `listed ${sw.body.listed}, deleted ${sw.body.deleted}, marked ${sw.body.marked}` : `answered ${sw.status}`}`);
 say(`DONE: previews ${made}, failed ${failed}, back to queue ${retried}`);
+
+const col = await colourAll({ call, get: getBytes });
+say(col.available ? `COLOURS: stored ${col.stored}, try later ${col.later}` : "COLOURS: not on this lane yet (20261226_8120 not applied)");
 
 if (process.argv.includes("--scan")) {
   const s = await scan({ call, say });
