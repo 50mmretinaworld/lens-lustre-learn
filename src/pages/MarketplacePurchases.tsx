@@ -5,7 +5,7 @@
  */
 import "@/styles/marketplace.css";
 import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowLeft, Copy, Download, ImageOff, Loader2, ShoppingBag } from "lucide-react";
 import MemberName from "@/components/MemberName";
 import OptimizedImage from "@/components/OptimizedImage";
@@ -14,6 +14,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MP_THEME, ShopEmpty, StateDot } from "@/components/marketplace/ShopParts";
+import { SignInRedirect } from "@/components/marketplace/SignIn";
 import { toast } from "@/hooks/core/use-toast";
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
@@ -122,7 +123,7 @@ export default function MarketplacePurchases() {
     void recoverInApp().then((n) => { if (n > 0) void refresh(); });
   }, [user, refresh]);
 
-  if (!authLoading && !user) return <Navigate to="/login" replace />;
+  if (!authLoading && !user) return <SignInRedirect />;
   const count = load.state === "ready" ? load.rows.length : null;
   return (
     <main className={cn(MP_THEME, "min-h-screen bg-background")}>
