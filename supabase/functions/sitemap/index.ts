@@ -303,6 +303,9 @@ Deno.serve(async () => {
       for (const [h, last] of sellers) {
         xml += urlEntry(`${SITE_URL()}/marketplace/by/${encodeURIComponent(h)}`, last, "weekly", "0.5");
       }
+      const colls = await shopRead<any>("mp_shop_collections").catch(() => []);   // SQL 20261226_8120
+      if (colls.length) xml += urlEntry(`${SITE_URL()}/marketplace/collections`, today, "weekly", "0.6");
+      for (const c of colls) xml += urlEntry(`${SITE_URL()}/marketplace/collections/${c.slug}`, today, "weekly", "0.6", shopPreviewUrl(c.covers?.[0]) || undefined);
     } catch (e) {
       if (!(e instanceof ShopReadError && e.closed)) console.error("[sitemap] marketplace read failed:", (e as Error).message);
     }

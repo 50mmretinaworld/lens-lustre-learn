@@ -8,7 +8,7 @@
  */
 import { cdnHost } from "./laneConfig.ts";
 
-const READS = new Set(["mp_shop_photos", "mp_shop_photo", "mp_shop_seller", "mp_shop_public"]);
+const READS = new Set(["mp_shop_photos", "mp_shop_photo", "mp_shop_seller", "mp_shop_public", "mp_shop_collections"]);
 
 export class ShopReadError extends Error {
   constructor(message: string, readonly closed: boolean) {
