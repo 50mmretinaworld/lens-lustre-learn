@@ -97,7 +97,8 @@ BEGIN
   IF _st <> 'review' OR (SELECT file_plan FROM public.mp_photos WHERE id = _ph) IS DISTINCT FROM _plan THEN
     RAISE EXCEPTION 'PROBE FAIL: with a plan the photo is "%", or the plan is not kept', _st;
   END IF;
-  IF public.mp_preview_fail(_p2, _t, 'metadata_unreadable') <> 'failed'
+  _st := public.mp_preview_fail(_p2, _t, 'metadata_unreadable');   -- alone: a statement does not see its own changes
+  IF _st <> 'failed'
      OR (SELECT fail_code FROM public.mp_photos WHERE id = _p2) IS DISTINCT FROM 'metadata_unreadable' THEN
     RAISE EXCEPTION 'PROBE FAIL: metadata_unreadable is not kept as the reason';
   END IF;
