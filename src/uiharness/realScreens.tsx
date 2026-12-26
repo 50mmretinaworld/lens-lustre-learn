@@ -40,6 +40,7 @@ const MarketplaceSell = lazy(() => import("@/pages/MarketplaceSell"));
 const MarketplaceShop = lazy(() => import("@/pages/MarketplaceShop"));
 const MarketplacePhoto = lazy(() => import("@/pages/MarketplacePhoto"));
 const MarketplaceSeller = lazy(() => import("@/pages/MarketplaceSeller"));
+const MarketplaceCollections = lazy(() => import("@/pages/MarketplaceCollections"));
 /** The home page (/home for a signed-in member) — where "Ask anything" lives. */
 const Index = lazy(() => import("@/pages/Index"));
 const Feed = lazy(() => import("@/pages/Feed"));
@@ -543,6 +544,16 @@ export const A11Y_ONLY_SCREENS: Record<string, () => JSX.Element> = {
   "screen-marketplace-photo": () => {
     (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
     return screen(<MarketplacePhoto />, "/marketplace/photo/00000000-0000-4000-8000-0000000000d1", "/marketplace/photo/:id");
+  },
+  /** Every collection. */
+  "screen-marketplace-collections": () => {
+    (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
+    return screen(<MarketplaceCollections />, "/marketplace/collections", "/marketplace/collections");
+  },
+  /** One collection (Monsoon Days, 3 photos). */
+  "screen-marketplace-collection": () => {
+    (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
+    return screen(<MarketplaceCollections />, "/marketplace/collections/monsoon-days", "/marketplace/collections/:slug");
   },
   /** A photographer's shop (Ananya, 3 photos). */
   "screen-marketplace-seller": () => {
