@@ -3,6 +3,7 @@
  * (Photo Marketplace step 1, 20261224_8000). Admin approves in Admin → Marketplace.
  *
  * Shown only while the `marketplace` switch lets the member in; otherwise the page does not exist (NotFound).
+ * A visitor who is not signed in goes to the sign-in page, like on My purchases: the shop's link brings them here.
  * The database checks the same switch, the agreement version and every field again (mp_seller_apply), so this
  * screen is never the enforcement. Only the last 4 PAN characters are asked for and kept.
  * Approved sellers upload and manage their photos here (step 2, SellerPhotos, 20261224_8010).
@@ -13,7 +14,7 @@
  */
 import "@/styles/marketplace.css";
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Clock, Loader2, ShieldAlert, XCircle } from "lucide-react";
 import PageSEO from "@/components/PageSEO";
 import NotFound from "@/pages/NotFound";
@@ -140,9 +141,8 @@ export default function MarketplaceSell() {
   }, [user]);
 
   useEffect(() => {
-    if (!authLoading && !user) setLoad({ state: "closed" });
-    else if (user) void refresh();
-  }, [authLoading, user, refresh]);
+    if (user) void refresh();
+  }, [user, refresh]);
 
   // the sales list (mp_my_sales) feeds both the money strip and the Sales tab — one request
   const status = load.state === "ready" ? load.mine?.status ?? null : null;
@@ -154,6 +154,7 @@ export default function MarketplaceSell() {
     return () => { live = false; };
   }, [hasSales]);
 
+  if (!authLoading && !user) return <Navigate to="/login" replace />;
   if (load.state === "loading" || authLoading) {
     return (
       <main className={cn(MP_THEME, "flex min-h-screen items-center justify-center bg-background")} aria-busy="true">
