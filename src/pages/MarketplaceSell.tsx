@@ -3,7 +3,7 @@
  * (Photo Marketplace step 1, 20261224_8000). Admin approves in Admin → Marketplace.
  *
  * Shown only while the `marketplace` switch lets the member in; otherwise the page does not exist (NotFound).
- * A visitor who is not signed in goes to the sign-in page, like on My purchases: the shop's link brings them here.
+ * A visitor who is not signed in goes to the sign-in page, like on My purchases: a shared link can bring them here.
  * The database checks the same switch, the agreement version and every field again (mp_seller_apply), so this
  * screen is never the enforcement. Only the last 4 PAN characters are asked for and kept.
  * Approved sellers upload and manage their photos here (step 2, SellerPhotos, 20261224_8010).
