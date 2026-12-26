@@ -69,6 +69,7 @@ export const STATUS_WORDS: Record<PhotoStatus, string> = {
 export const FAIL_WORDS: Record<string, string> = {
   too_small: "The photo is too small. The long side must be at least 2000 pixels.",
   not_an_image: "The file could not be opened as a photo.",
+  metadata_unreadable: "The information stored inside this file is damaged. Open the photo in your editor, export it again and upload the new file.",
   unsupported: "This kind of file is not accepted. Use JPEG, PNG or TIFF.",
   too_many_pixels: "The photo is too large to process (over 150 megapixels).",
   download_failed: "The upload did not arrive in full. Please upload it again.",

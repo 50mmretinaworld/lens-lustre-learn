@@ -126,14 +126,12 @@ export interface ExampleRow {
 }
 
 /** The Admin → Settings example table for one shown price, with the settings being edited. */
-export function exampleRows(shownRupees: number, commissionPct: number, storeFeePct: number, couponPct: number): ExampleRow[] {
+export function exampleRows(shownRupees: number, commissionPct: number, couponPct: number): ExampleRow[] {
   const shown = Math.round(shownRupees * 100);
   const coupon = Math.round(shown * (100 - couponPct) / 100);
   const rows: Array<[string, number, number]> = [
     ["Website", shown, Math.round(shown * RAZORPAY_EXAMPLE_PCT / 100)],
     [`Website + ${couponPct}% coupon`, coupon, Math.round(coupon * RAZORPAY_EXAMPLE_PCT / 100)],
-    ["Android / iPhone app", shown, Math.round(shown * storeFeePct / 100)],
-    [`App + ${couponPct}% coupon`, coupon, Math.round(coupon * storeFeePct / 100)],
   ];
   return rows.map(([label, paid, fee]) => {
     let split: MoneySplit | null = null;

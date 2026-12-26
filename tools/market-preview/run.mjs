@@ -7,6 +7,7 @@
  *     POST /api/market/preview/claim       → one queued photo + a 10-minute If-Match GET of its private original
  *     download, check the size             → else  /preview/fail retry (back to the queue, failed after 3 tries)
  *     preview.mjs: sha256, pHash, watermarked WebP ≤ 1200 px
+ *     plan.mjs + POST /api/market/preview/plan: what a download changes (location out, licence number in; SQL 8110)
  *     PUT  /api/market/preview/done?…      → the Function checks the claim, writes market/preview/<id>.webp, and
  *                                             SQL moves the photo to 'review' (or 'failed' too_small)
  *   then POST /api/market/sweep once (abandoned / failed originals deleted).
@@ -17,6 +18,7 @@
  */
 import { readFileSync } from "node:fs";
 import { makePreview, PreviewError } from "./preview.mjs";
+import { planAndCheck } from "./plan.mjs";
 import { scan } from "./scan.mjs";
 
 const arg = (name, dflt) => {
@@ -72,14 +74,21 @@ for (let n = 0; n < max; n++) {
     continue;
   }
 
-  let out;
+  let out, plan;
   try {
     out = await makePreview(original, id, { expectedMime: mime });
+    plan = await planAndCheck(original, mime);
   } catch (e) {
     await fail(e instanceof PreviewError ? e.code : "retry");
     continue;
   }
   original = null;
+
+  // Without a stored plan SQL refuses the photo below, so a problem here ends in a retry, never in a photo on sale.
+  const pl = await call("/api/market/preview/plan", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo_id: id, token, plan }),
+  });
+  if (pl.status !== 200) say(`${id}: plan answered ${pl.status} ${pl.body?.error ?? ""}`);
 
   const q = new URLSearchParams({
     photo_id: id, token, width: String(out.width), height: String(out.height), sha256: out.sha256, phash: out.phash,
