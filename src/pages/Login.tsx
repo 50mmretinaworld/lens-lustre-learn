@@ -3,11 +3,12 @@ import { useSiteLogo } from "@/hooks/core/useSiteLogo";
 import { useT } from "@/i18n/I18nContext";
 import { Loader2, Mail, ShieldCheck, ShieldX, Timer } from "lucide-react";
 import PasswordEyeToggle from "@/components/auth/PasswordEyeToggle";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/hooks/core/useAuth";
 import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
 import { supabase } from "@/integrations/supabase/client";
 import { signInWithOAuth } from "@/lib/oauthHelper";
+import { takeReturnPath } from "@/lib/marketplace/returnTo";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { LoginViaAppButton } from "@/components/auth/LoginViaAppButton";
@@ -79,6 +80,13 @@ const Login = () => {
   const [lockoutSeconds, setLockoutSeconds] = useState(() => getLockedOutSeconds());
   const { user } = useAuth();
   const navigate = useNavigate();
+  // A buyer who came from a marketplace page goes back to it; everyone else lands on the feed. Read once and kept,
+  // because both the effect and the trust prompt below may navigate.
+  const landing = useRef<string | null>(null);
+  const land = useCallback(() => {
+    landing.current ??= takeReturnPath() ?? "/feed";
+    navigate(landing.current);
+  }, [navigate]);
   const { isDeviceTrusted, trustDevice } = useTrustedDevice();
   const { settings: authSettings } = useAuthPageSettings();
   const cfg = authSettings.login;
@@ -111,19 +119,19 @@ const Login = () => {
   useEffect(() => {
     if (user && !showTrustPrompt) {
       if (isDeviceTrusted(user.id)) {
-        navigate("/feed");
+        land();
       } else {
         setShowTrustPrompt(true);
       }
     }
-  }, [user, navigate, isDeviceTrusted, showTrustPrompt]);
+  }, [user, land, isDeviceTrusted, showTrustPrompt]);
 
   const handleTrustDecision = (trust: boolean) => {
     if (trust && user) {
       trustDevice(user.id);
     }
     setShowTrustPrompt(false);
-    navigate("/feed");
+    land();
   };
 
   const handleOAuth = async (provider: "google") => {
