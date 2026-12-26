@@ -4,10 +4,11 @@ import { useSiteLogo } from "@/hooks/core/useSiteLogo";
 import { useT } from "@/i18n/I18nContext";
 import { Loader2, Mail } from "lucide-react";
 import PasswordEyeToggle from "@/components/auth/PasswordEyeToggle";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/hooks/core/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { signInWithOAuth } from "@/lib/oauthHelper";
+import { takeReturnPath } from "@/lib/marketplace/returnTo";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { LoginViaAppButton } from "@/components/auth/LoginViaAppButton";
@@ -54,13 +55,19 @@ const Signup = () => {
   const [resendMsg, setResendMsg] = useState<string | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
+  // back to the marketplace page a new buyer came from, else the dashboard (read once: two places navigate)
+  const landing = useRef<string | null>(null);
+  const land = useCallback(() => {
+    landing.current ??= takeReturnPath() ?? "/dashboard";
+    navigate(landing.current);
+  }, [navigate]);
   useCaptureReferral();
   const { settings: authSettings } = useAuthPageSettings();
   const cfg = authSettings.signup;
 
   useEffect(() => {
-    if (user) navigate("/dashboard");
-  }, [user, navigate]);
+    if (user) land();
+  }, [user, land]);
 
   // Prefill email when arriving from forgot-password's "No account found →
   // Create Account" path (/signup?email=...).
@@ -181,8 +188,8 @@ const Signup = () => {
       if (error) {
         setError(friendlyError(error.message));
       } else {
-        // Session is now set; the useEffect on `user` will redirect to /dashboard.
-        navigate("/dashboard");
+        // Session is now set; the useEffect on `user` goes to the same page.
+        land();
       }
     } catch (err: any) {
       setError(friendlyError(err?.message || "Something went wrong."));
