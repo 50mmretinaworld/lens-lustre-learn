@@ -4,7 +4,7 @@
  *   Switch    who can see the marketplace (Off / Selected members / All members) — the shared switch card
  *   Sellers   applications → Approve (needs "ID and bank checked") / Turn down (reason) / Suspend / Reinstate
  *   Photos    uploaded photos with their watermarked preview → Approve / Turn down / Remove (step 2, 20261224_8010)
- *   Settings  commission %, app-store fee %, largest coupon %, hold days, upload limits, price list, agreement version,
+ *   Settings  commission %, largest coupon %, hold days, upload limits, price list, agreement version,
  *             "Remove GPS location from the buyer's file" (20261225_8090, default ON), with a live "who gets what" example drawn by the same rule as the database (lib/marketplace/money)
  *   Activity  every seller and settings action (append-only log)
  *
@@ -38,7 +38,6 @@ import PhotoReviewTab from "@/components/admin/marketplace/PhotoReviewTab";
 import OrdersTab from "@/components/admin/marketplace/OrdersTab";
 import CouponsTab from "@/components/admin/marketplace/CouponsTab";
 import TheftTab from "@/components/admin/marketplace/TheftTab";
-import StoreProducts from "@/components/admin/marketplace/StoreProducts";
 import PreviewStarter from "@/components/admin/marketplace/PreviewStarter";
 import { adminPhotos } from "@/lib/marketplace/photos";
 
@@ -176,12 +175,12 @@ function SellersTab() {
 }
 
 // ── Settings ───────────────────────────────────────────────────────────────────────────────────────────────────
-type TextKey = "commission_pct" | "commission_pct_usd" | "store_fee_pct" | "coupon_max_pct" | "hold_days" | "max_original_mb" | "max_photos_per_seller" | "price_steps" | "price_steps_usd" | "agreement_version";
+type TextKey = "commission_pct" | "commission_pct_usd" | "coupon_max_pct" | "hold_days" | "max_original_mb" | "max_photos_per_seller" | "price_steps" | "price_steps_usd" | "agreement_version";
 type Form = Record<TextKey, string> & { remove_gps: boolean };
 /** $ list shown in dollars ("0.99, 5, 600"), stored in cents. */
 const dollarsText = (cents: number[]) => cents.map((c) => (c % 100 ? (c / 100).toFixed(2) : String(c / 100))).join(", ");
 const toForm = (s: MarketSettings): Form => ({
-  commission_pct: String(s.commission_pct), commission_pct_usd: String(s.commission_pct_usd), store_fee_pct: String(s.store_fee_pct),
+  commission_pct: String(s.commission_pct), commission_pct_usd: String(s.commission_pct_usd),
   coupon_max_pct: String(s.coupon_max_pct), hold_days: String(s.hold_days), max_original_mb: String(s.max_original_mb),
   max_photos_per_seller: String(s.max_photos_per_seller), price_steps: s.price_steps.join(", "),
   price_steps_usd: dollarsText(s.price_steps_usd), agreement_version: s.agreement_version, remove_gps: s.remove_gps,
@@ -189,7 +188,6 @@ const toForm = (s: MarketSettings): Form => ({
 const FIELDS: Array<{ key: Exclude<TextKey, "price_steps" | "price_steps_usd" | "agreement_version">; label: string; hint: string; step?: string }> = [
   { key: "commission_pct", label: "50mm commission % on ₹ sales", hint: "Of the ₹ price shown to the buyer. 0 to 50.", step: "0.01" },
   { key: "commission_pct_usd", label: "50mm commission % on $ sales", hint: "Of the $ price shown to the buyer. 0 to 50.", step: "0.01" },
-  { key: "store_fee_pct", label: "App store fee %", hint: "What Apple / Google keep on an app sale. 0 to 30.", step: "0.01" },
   { key: "coupon_max_pct", label: "Largest coupon %", hint: "Coupons above this are refused. 0 to 90." },
   { key: "hold_days", label: "Hold days", hint: "The photographer's share stays pending this long (refund window). 0 to 60." },
   { key: "max_original_mb", label: "Largest photo file (MB)", hint: "Per uploaded original. 1 to 100." },
@@ -211,7 +209,7 @@ function SettingsTab() {
   const rows = useMemo(() => {
     if (!form) return [];
     const n = (v: string) => Number(v);
-    return exampleRows(example, n(exCur === "inr" ? form.commission_pct : form.commission_pct_usd), n(form.store_fee_pct), n(form.coupon_max_pct));
+    return exampleRows(example, n(exCur === "inr" ? form.commission_pct : form.commission_pct_usd), n(form.coupon_max_pct));
   }, [form, example, exCur]);
   const examples: Record<Currency, number[]> = { inr: [99, 100, 199, 499], usd: [1, 5, 10, 600] };
 
@@ -281,7 +279,7 @@ function SettingsTab() {
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="mp-steps-usd">Price list ($, US dollars)</Label>
           <Input id="mp-steps-usd" value={form.price_steps_usd} onChange={set("price_steps_usd")} />
-          <p className="text-xs text-muted-foreground">Photographers pick their Standard and Extended prices from these lists: a ₹ price, a $ price, or both (separate prices, not a conversion). Apple and Google need fixed prices, so the website uses the same lists. Lowest first.</p>
+          <p className="text-xs text-muted-foreground">Photographers pick their Standard and Extended prices from these lists: a ₹ price, a $ price, or both (separate prices, not a conversion). Lowest first.</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="mp-ver">Seller agreement version</Label>
@@ -337,7 +335,6 @@ function SettingsTab() {
         <span className="text-sm text-muted-foreground">Last saved {stamp(saved.updated_at)}</span>
       </div>
       <PreviewStarter />
-      <StoreProducts key={saved.updated_at} />
     </div>
   );
 }
@@ -380,7 +377,7 @@ export default function MarketplaceModule() {
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
         title="Marketplace"
-        subtitle="Approved photographers sell licences for their photos. Switch, seller applications, photo review, orders and refunds, coupons, and settings. Buyers pay on the website (Razorpay) and in the Android app (Google Play); the iPhone app does not sell yet."
+        subtitle="Approved photographers sell licences for their photos. Switch, seller applications, photo review, orders and refunds, coupons, and settings. Buyers pay on the website (Razorpay). The apps show the photos but do not sell."
       />
       <Suspense fallback={null}><AdminVideoFeature feature="marketplace" /></Suspense>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -389,7 +386,7 @@ export default function MarketplaceModule() {
         <StatTile label="Photos waiting for review" value={counts ? counts.photos : "—"} />
       </div>
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsTrigger value="sellers">Sellers</TabsTrigger>
           <TabsTrigger value="photos">Photos</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>

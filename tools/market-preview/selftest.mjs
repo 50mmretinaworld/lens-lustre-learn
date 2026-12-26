@@ -7,6 +7,8 @@ import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { makePreview, phashOf, PreviewError, previewSize } from "./preview.mjs";
 import { fetchable, hashOne } from "./scan.mjs";
+import { planAndCheck } from "./plan.mjs";
+import { applyPlan } from "../../shared/marketFilePlan.mjs";
 
 const outDir = (() => { const i = process.argv.indexOf("--out"); return i > 0 ? process.argv[i + 1] : null; })();
 const fail = (m) => { console.error(`SELFTEST FAIL: ${m}`); process.exit(1); };
@@ -74,5 +76,20 @@ if (fetchable("http://x.example.com/a.jpg") || fetchable("https://10.0.0.1/a.jpg
   if (!out || out.fail !== "bad_address" || seen.length !== 1) fail("scan redirect rule");
 }
 
+// FILE PLAN (SQL 8110): planAndCheck itself proves pixels / licence / no location; here: a real location really goes.
+{
+  const gps = { IFD0: { Make: "Canon" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "22/1 34/1 1234/100", GPSLongitudeRef: "E", GPSLongitude: "88/1 21/1 5678/100" } };
+  for (const [format, mime] of [["jpeg", "image/jpeg"], ["png", "image/png"]]) {
+    const src = await sharp(big).withExif(gps)[format]().toBuffer();
+    const plan = await planAndCheck(src, mime);
+    if (!plan.gps) fail(`${format}: the location was not found`);
+    const sold = applyPlan(src, plan, { gps: true, licence: "50MM-2026-000001-ABCD" });
+    if ((await sharp(sold).metadata()).exif?.includes(Buffer.from([0, 0, 4, 0xd2, 0, 0, 0, 100]))) fail(`${format}: the location is still there`);
+  }
+  if ((await planAndCheck(await photo(2400, 1600, "tiff"), "image/tiff")).gps) fail("tiff: a location that is not there");
+}
+// a hash that comes with the item (a member's browser) is never taken
+if ((await hashOne({ url: "http://x/a.jpg", phash: "0123456789abcdef" }))?.phash) fail("scan took a ready-made hash");
+
 if (outDir) writeFileSync(`${outDir}/market-preview-sample.webp`, r.preview);
-console.log(`SELFTEST PASS: 4000x3000 → 1200x900 (${r.preview.length} bytes), re-encode pHash Δ${bits} bits, orientation, PNG, TIFF, refusals; scan: preview Δ${stolen}, feed copy Δ${feedCopy}, other photo Δ${other}`);
+console.log(`SELFTEST PASS: 4000x3000 → 1200x900 (${r.preview.length} bytes), re-encode pHash Δ${bits} bits, orientation, PNG, TIFF, refusals; file plan JPEG / PNG / TIFF; scan: preview Δ${stolen}, feed copy Δ${feedCopy}, other photo Δ${other}`);

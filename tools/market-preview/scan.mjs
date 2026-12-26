@@ -2,7 +2,7 @@
  * Photo Marketplace · the THEFT SCAN (step 8, SQL 20261224_8070). Runs inside the preview job (run.mjs --scan).
  *
  *   POST /api/market/scan/claim   → the next member photos not yet hashed (their smallest public copy)
- *   each photo: the hash the browser already made (competition entries), else download + pHash (preview.mjs recipe)
+ *   each photo: download + pHash (preview.mjs recipe). A hash made in a member's browser is never used: it can be faked.
  *   POST /api/market/scan/done    → SQL stores each hash once and flags photos on sale that look the same
  *
  * A photo that is gone (HTTP 4xx) or is not an image is reported as failed and never asked for again; a timeout or a
@@ -27,7 +27,6 @@ export function fetchable(url) {
 
 /** One photo → { phash } | { fail } | null (try again next run). */
 export async function hashOne(item, fetchImpl = fetch) {
-  if (item.phash && /^[0-9a-f]{16}$/.test(item.phash)) return { phash: item.phash };
   if (!fetchable(item.url)) return { fail: "bad_address" };
   // Redirects are followed by hand (at most 3) so EVERY hop passes the same address check — an automatic follow
   // could be bounced to an internal address after the first check (hardening 25 Dec).
@@ -69,7 +68,7 @@ export async function hashOne(item, fetchImpl = fetch) {
  * Up to `batches` rounds of `limit` photos. `call(path, init)` = run.mjs's signed call to the site.
  * Returns { scanned, flagged, failed, later, available } — available false when the lane has no scan yet.
  */
-export async function scan({ call, batches = 5, limit = 100, fetchImpl = fetch, say = () => {} }) {
+export async function scan({ call, batches = 15, limit = 100, fetchImpl = fetch, say = () => {} }) {
   const out = { scanned: 0, flagged: 0, failed: 0, later: 0, available: true };
   for (let b = 0; b < batches; b++) {
     const c = await call("/api/market/scan/claim", {

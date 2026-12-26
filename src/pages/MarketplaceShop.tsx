@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Chip } from "@/components/ui/page-kit";
 import { GallerySkeleton, MP_THEME, ShopClosed, ShopEmpty, ShopGallery } from "@/components/marketplace/ShopParts";
 import { useAuth } from "@/hooks/core/useAuth";
+import { useIsMobile } from "@/hooks/core/use-mobile";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { ShopClosedError, shopPhotos, shopTags, SORT_WORDS, type ShopPhoto, type ShopSort, useShopNoindex } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ const pillOn = "tap-44 h-9 shrink-0 rounded-full border-transparent bg-foregroun
 export default function MarketplaceShop() {
   const noindex = useShopNoindex();
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const tag = params.get("tag");
@@ -145,7 +147,7 @@ export default function MarketplaceShop() {
               <Input
                 value={typed}
                 onChange={(e) => setTyped(e.target.value.slice(0, 80))}
-                placeholder="Search photos, places, photographers"
+                placeholder={isMobile ? "Search photos" : "Search photos, places, photographers"}
                 aria-label="Search photos"
                 type="search"
                 className="h-12 rounded-full border-border bg-card pl-11 pr-12 text-[15px] shadow-none [&::-webkit-search-cancel-button]:hidden"

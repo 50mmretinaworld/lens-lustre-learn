@@ -19,21 +19,20 @@ The switch is Admin → Marketplace → "Photo Marketplace: who can see it" (`ma
 
 ## Jobs
 - **`market-preview.yml`** makes the watermarked preview and the photo fingerprint (pHash) of each new upload, on
-  the Oracle-free GitHub runner, as the converter account. **The database starts it** (SQL 8100, every 5 minutes, only
+  a GitHub runner, as the converter account. **The database starts it** (SQL 8100, every 5 minutes, only
   when a photo waits or the hourly scan is due) by creating a GitHub deployment; GitHub's own timer is only a fallback
   because it runs hours late. The key (Admin → eCommerce → Marketplace → Settings → "Preview starter") may have the
   Deployments permission **only**. Alarms: `market:preview-wake`, `market:preview-late`. By hand: the "Start now" button.
-  The hourly run also does the **theft scan**: new member photos (posts, stories, entries, gallery) are compared with every photo on
+  The hourly run also does the **theft scan**: all member photos, new and old (posts, stories, entries, gallery), are compared with every photo on
   sale; a near match (≤ 10 bits) becomes a flag in Admin → Marketplace → Theft & reports.
-- Schedules and manual runs only work for a workflow file that is on `main`. While the marketplace is staging-only,
-  the job therefore runs on **every push to `staging`**. With nothing queued it stops within seconds.
+- The workflow file is on `main` (production) and `staging`; every push to `staging` also runs it there. With nothing queued
+  it stops within seconds.
 
 ## Money
 - Web: Razorpay. `mp-checkout` makes the order (price always read from the database), `mp-confirm` checks the payment
   with Razorpay itself. The fee is Razorpay's real fee + GST for that payment.
-- Android: Google Play Billing; iPhone: Apple In-App Purchase. `mp-store-verify` asks Google / Apple itself; each
-  purchase token is used once. Store products = one per Admin price step (`mp_inr_199`, `mp_usd_500`, …; list in
-  Admin → Marketplace → Settings).
+- Apps: **no buying** (Owner, 26 Dec 2026). They show the photos; buying is on the website only. The store-billing parts
+  (`mp-store-verify`, SQL 8060 / 8061, product ids `mp_inr_…`) stay in the database unused.
 - Photographer = (paid − fee) − commission % × shown price. The share is held for the Admin hold days, then goes to the
   Wallet (₹ sales converted at the Admin Wallet rate on that day). Refunds only through Admin → Orders → Refund.
 
@@ -41,12 +40,9 @@ The switch is Admin → Marketplace → "Photo Marketplace: who can see it" (`ma
 1. **Staging uses a Razorpay LIVE key** (`site_settings.payment_gateways.razorpay`, found 24 Dec 2026). A test purchase on
    staging would take real money. Put a Razorpay **test** key on staging before the buying test; turn on
    international payments for $ prices.
-2. Play Console: create the price-step products; set the `GOOGLE_PLAY_SERVICE_ACCOUNT` function secret.
-3. App Store Connect: create the In-App Purchase products; set `APPLE_IAP_KEY_ID`, `APPLE_IAP_ISSUER_ID`,
-   `APPLE_IAP_PRIVATE_KEY` (and `IOS_BUNDLE_ID`).
-4. Lawyer: Terms of Sale, Seller Agreement, the two licences, the report page text. CA: tax lines (194-O, GST TCS).
-5. Android / iPhone test builds only on the Owner's word.
+2. Lawyer: Terms of Sale, Seller Agreement, the two licences, the report page text. CA: tax lines (194-O, GST TCS).
+3. Android / iPhone test builds only on the Owner's word.
 
-## SQL units (all staging: applied + PROBE PASS)
+## SQL units (what is applied where: ask the database or the apply-migration runs, not this list)
 8000 sellers · 8010 photos · 8020/8021 shop reads · 8030 two currencies · 8040 orders · 8050 coupons ·
-8060 in-app store orders · 8061 Google token rule fix · 8070 theft scan + reports · 8080 hardening · 8090 GPS switch · 8100 the database starts the preview job.
+8060 in-app store orders · 8061 Google token rule fix · 8070 theft scan + reports · 8080 hardening · 8090 GPS switch · 8100 the database starts the preview job · 8110 file plan (location out anywhere in the file, licence number in the sold file) + theft scan of ALL member photos.
