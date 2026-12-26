@@ -310,7 +310,7 @@ describe("download (step 4, 20261224_8040)", () => {
       expect(gets).toEqual([KEY]);
       const got = await bytesOf(res);
       expect(got.length).toBe(SRC.length);
-      expect(got.subarray(GPS_HEAD_BYTES)).toEqual(SRC.subarray(GPS_HEAD_BYTES));
+      expect(Buffer.from(got.subarray(GPS_HEAD_BYTES)).equals(Buffer.from(SRC.subarray(GPS_HEAD_BYTES)))).toBe(true);
       expect(await exifr.gps(Buffer.from(got)).catch(() => undefined)).toBeUndefined();
       expect((await exifr.parse(Buffer.from(got)))?.Make).toBe("Canon");
       expect((await sharp(Buffer.from(got)).metadata()).width).toBe(900);
@@ -320,7 +320,7 @@ describe("download (step 4, 20261224_8040)", () => {
       const res = await handleDownload(s.post("/api/market/download", { order_id: O }), s.env, s.fetchImpl);
       expect(res.status).toBe(200);
       expect(res.headers.get("x-gps-removed")).toBe("0");
-      expect(await bytesOf(res)).toEqual(SRC);
+      expect(Buffer.from(await bytesOf(res)).equals(Buffer.from(SRC))).toBe(true);
     });
     it("switch not readable: treated as ON (GPS removed)", async () => {
       const s = setup({ mp_download_claim: CLAIM }, { size: SRC.length, etag: "e1", head: SRC }, { mp_settings: new Error("boom") });

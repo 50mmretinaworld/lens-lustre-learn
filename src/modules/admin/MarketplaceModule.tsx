@@ -386,7 +386,7 @@ export default function MarketplaceModule() {
         <StatTile label="Photos waiting for review" value={counts ? counts.photos : "—"} />
       </div>
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsTrigger value="sellers">Sellers</TabsTrigger>
           <TabsTrigger value="photos">Photos</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
