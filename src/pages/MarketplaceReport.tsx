@@ -10,19 +10,22 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CheckCircle2, Loader2, ShieldAlert, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, ShieldAlert, XCircle } from "lucide-react";
+import { MP_THEME } from "@/components/marketplace/ShopParts";
+import { SignInLink } from "@/components/marketplace/SignIn";
 import PageSEO from "@/components/PageSEO";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PageHeader, Panel } from "@/components/ui/page-kit";
+import { Panel } from "@/components/ui/page-kit";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { publicUrl } from "@/lib/publicUrl";
+import { cn } from "@/lib/utils";
 import {
   checkLicence, LICENCE_RE, myReports, photoIdFrom, REPORT_KIND_WORDS, REPORT_STATUS_WORDS, submitReport,
   type LicenceCheck, type MyReport, type ReportKind,
@@ -59,7 +62,7 @@ function LicenceChecker({ photo }: { photo: string }) {
             <Input id="mp-check-photo" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Paste the photo's marketplace link" autoComplete="off" maxLength={300} />
           </div>
         </div>
-        <Button type="submit" variant="outline" disabled={res.s === "busy"}>{res.s === "busy" && <Loader2 className="animate-spin" />} Check</Button>
+        <Button type="submit" variant="secondary" className="h-11 rounded-full px-6" disabled={res.s === "busy"}>{res.s === "busy" && <Loader2 className="animate-spin" />} Check</Button>
       </form>
       {res.s === "found" && (
         <Alert>
@@ -145,7 +148,7 @@ function ReportForm({ photo, onSent }: { photo: string; onSent: () => void }) {
         <Input id="mp-rep-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={200} />
       </div>
       {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
-      <Button type="submit" disabled={busy}>{busy && <Loader2 className="animate-spin" />} Send report</Button>
+      <Button type="submit" className="h-11 rounded-full px-6" disabled={busy}>{busy && <Loader2 className="animate-spin" />} Send report</Button>
     </form>
   );
 }
@@ -160,45 +163,55 @@ export default function MarketplaceReport() {
   useEffect(() => { loadMine(); }, [loadMine]);
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className={cn(MP_THEME, "min-h-screen bg-background")}>
       <PageSEO title="Check a licence or report a problem — Photo Marketplace"
         description="Check whether a 50mm Retina World photo licence is real, or report a photo used without a licence." />
-      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-12 pt-5 md:py-10">
-        <PageHeader back={{ label: "Photo Marketplace", to: "/marketplace" }} title="Licences and copyright"
-          subtitle="Every photo in the marketplace is sold with a numbered licence. Copying one without a licence is against the law." />
-
-        <LicenceChecker photo={photo} />
-
-        <Panel className="space-y-3 p-4" as="section">
-          <h2 className="flex items-center gap-2 font-semibold"><ShieldAlert className="h-4 w-4 text-primary" aria-hidden />Report a problem</h2>
-          <p className="text-sm text-muted-foreground">
-            Photographers keep the copyright of their photos (Copyright Act, 1957, sections 51 and 63). Removing a watermark or
-            the licence details from a file is also an offence (sections 65A and 65B). We look at every report, remove what
-            breaks these rules and keep a record for legal action.
+      <div className="mx-auto w-full max-w-3xl px-4 pb-16 md:px-6">
+        <div className="py-2 md:py-4">
+          <Button asChild variant="ghost" size="sm" className="-ml-2 h-9 px-2 text-muted-foreground">
+            <Link to="/marketplace"><ArrowLeft /> Photo Marketplace</Link>
+          </Button>
+        </div>
+        <header className="pb-5 pt-1 md:pb-7">
+          <h1 className="mp-display text-[2rem] md:text-5xl">Licences and copyright</h1>
+          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+            Every photo in the marketplace is sold with a numbered licence. Copying one without a licence is against the law.
           </p>
-          {user ? <ReportForm photo={photo} onSent={loadMine} /> : (
-            <Button asChild><Link to="/login">Sign in to send a report</Link></Button>
-          )}
-        </Panel>
+        </header>
+        <div className="space-y-5">
+          <LicenceChecker photo={photo} />
 
-        {user && mine && mine.length > 0 && (
-          <Panel className="space-y-2 p-4" as="section">
-            <h2 className="font-semibold">Your reports</h2>
-            <ul className="divide-y divide-border text-sm">
-              {mine.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                  <span>{REPORT_KIND_WORDS[r.kind]} · {new Date(r.created_at).toLocaleDateString("en-IN")}</span>
-                  <Badge variant="secondary">{REPORT_STATUS_WORDS[r.status]}</Badge>
-                </li>
-              ))}
-            </ul>
+          <Panel className="space-y-3 p-4" as="section">
+            <h2 className="flex items-center gap-2 font-semibold"><ShieldAlert className="h-4 w-4 text-primary" aria-hidden />Report a problem</h2>
+            <p className="text-sm text-muted-foreground">
+              Photographers keep the copyright of their photos (Copyright Act, 1957, sections 51 and 63). Removing a watermark or
+              the licence details from a file is also an offence (sections 65A and 65B). We look at every report, remove what
+              breaks these rules and keep a record for legal action.
+            </p>
+            {user ? <ReportForm photo={photo} onSent={loadMine} /> : (
+              <Button asChild className="h-11 rounded-full px-6"><SignInLink>Sign in to send a report</SignInLink></Button>
+            )}
           </Panel>
-        )}
 
-        <p className="text-xs text-muted-foreground">
-          Grievance Officer (Information Technology Rules, 2021): reports sent here reach the 50mm Retina World grievance
-          officer. We acknowledge a report within 24 hours and resolve it within 15 days.
-        </p>
+          {user && mine && mine.length > 0 && (
+            <Panel className="space-y-2 p-4" as="section">
+              <h2 className="font-semibold">Your reports</h2>
+              <ul className="divide-y divide-border text-sm">
+                {mine.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <span>{REPORT_KIND_WORDS[r.kind]} · {new Date(r.created_at).toLocaleDateString("en-IN")}</span>
+                    <Badge variant="secondary">{REPORT_STATUS_WORDS[r.status]}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
+          <p className="text-xs text-muted-foreground">
+            Grievance Officer (Information Technology Rules, 2021): reports sent here reach the 50mm Retina World grievance
+            officer. We acknowledge a report within 24 hours and resolve it within 15 days.
+          </p>
+        </div>
       </div>
     </main>
   );
