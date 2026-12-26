@@ -162,6 +162,7 @@ const MarketplaceSell = lazyRetry(() => import("./pages/MarketplaceSell"), "Mark
 // Photo Marketplace step 3 (20261224_8020): the shop, a photo, a photographer's shop. The database decides who sees it.
 const MarketplaceShop = lazyRetry(() => import("./pages/MarketplaceShop"), "MarketplaceShop");
 const MarketplacePhoto = lazyRetry(() => import("./pages/MarketplacePhoto"), "MarketplacePhoto");
+const MarketplaceCollections = lazyRetry(() => import("./pages/MarketplaceCollections"), "MarketplaceCollections");
 const MarketplaceSeller = lazyRetry(() => import("./pages/MarketplaceSeller"), "MarketplaceSeller");
 // Photo Marketplace step 4 (20261224_8040): a buyer's licences and downloads (guards its own sign-in, like /wallet).
 const MarketplacePurchases = lazyRetry(() => import("./pages/MarketplacePurchases"), "MarketplacePurchases");
@@ -477,6 +478,8 @@ const App = () => {
                 <Route path="/marketplace" element={<MarketplaceShop />} />
                 <Route path="/marketplace/photo/:id" element={<MarketplacePhoto />} />
                 <Route path="/marketplace/by/:handle" element={<MarketplaceSeller />} />
+                <Route path="/marketplace/collections" element={<MarketplaceCollections />} />
+                <Route path="/marketplace/collections/:slug" element={<MarketplaceCollections />} />
                 <Route path="/marketplace/purchases" element={<MarketplacePurchases />} />
                 <Route path="/marketplace/report" element={<MarketplaceReport />} />
                 <Route path="/wallet" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Wallet />} />

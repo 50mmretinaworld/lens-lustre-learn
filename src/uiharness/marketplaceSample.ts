@@ -113,11 +113,55 @@ const SHOP = [
   shopRow(7, "Backwaters at dusk, Alleppey", 2, ["kerala", "landscape"], 699, 2999),
 ];
 
+/** Main colours of the shop samples (SQL 8120), by number; the shape comes from the size. */
+const COLOURS_OF: Record<string, string[]> = { "1": ["orange", "blue"], "2": ["blue"], "3": ["orange", "green"], "4": ["brown", "orange"], "5": ["blue", "green"], "6": ["orange", "brown"], "7": ["orange", "blue"] };
+const coloursOf = (r: { id: string }) => COLOURS_OF[r.id.slice(-1)] ?? [];
+const shapeOf = (r: { preview_w: number; preview_h: number }) =>
+  r.preview_w >= 2 * r.preview_h ? "panorama" : r.preview_w > 1.1 * r.preview_h ? "landscape" : r.preview_h > 1.1 * r.preview_w ? "portrait" : "square";
+
+const COLLECTIONS = [
+  { n: 1, slug: "monsoon-days", name: "Monsoon Days", blurb: "Rain, rivers and the light after it", shown: true, photos: [2, 7, 5] },
+  { n: 2, slug: "old-kolkata", name: "Old Kolkata", blurb: "Bridges, idol makers and tea stalls", shown: true, photos: [6, 2, 4] },
+  { n: 3, slug: "wild-india", name: "Wild India", blurb: "Big cats and birds", shown: true, photos: [3, 5] },
+  { n: 4, slug: "temple-light", name: "Temple Light", blurb: null, shown: true, photos: [1, 7, 6] },
+  { n: 5, slug: "festival-colours", name: "Festival Colours", blurb: "Holi, Durga Puja, Diwali", shown: false, photos: [6] },
+];
+const inShop = (n: number) => SHOP.find((r) => r.id.endsWith(`d${n}`))!;
+
+/** mp_shop_collections */
+export function sampleShopCollections(b: Record<string, unknown>) {
+  return COLLECTIONS.filter((c) => c.shown && (!b._slug || c.slug === b._slug)).slice(0, Number(b._limit ?? 60))
+    .map((c) => ({ slug: c.slug, name: c.name, blurb: c.blurb, photos: c.photos.length, covers: c.photos.slice(0, 3).map((n) => inShop(n).preview_key) }));
+}
+
+/** mp_shop_similar */
+export function sampleShopSimilar(b: Record<string, unknown>) {
+  const me = SHOP.find((r) => r.id === b._id);
+  if (!me) return [];
+  const score = (r: (typeof SHOP)[number]) => 3 * r.tags.filter((t) => me.tags.includes(t)).length + 2 * coloursOf(r).filter((c) => coloursOf(me).includes(c)).length;
+  const rows = SHOP.filter((r) => r.seller_id !== me.seller_id && score(r) > 0).sort((a, c) => score(c) - score(a));
+  return rows.map((r) => ({ ...r, total: rows.length }));
+}
+
+/** admin_mp_collections · admin_mp_collection_pick */
+const pick = (r: (typeof SHOP)[number]) => ({ id: r.id, title: r.title, preview_key: r.preview_key });
+export function sampleAdminCollections() {
+  return COLLECTIONS.map((c) => ({ id: `00000000-0000-4000-8000-0000000000c${c.n}`, slug: c.slug, name: c.name, blurb: c.blurb, shown: c.shown,
+    updated_at: at(c.n), photos: c.photos.map((n) => ({ ...pick(inShop(n)), on_sale: true })) }));
+}
+export function sampleCollectionPick(b: Record<string, unknown>) {
+  const rows = sampleShopPhotos({ _q: b._q, _limit: b._limit, _offset: b._offset });
+  return rows.map((r) => ({ ...pick(r), seller_name: r.seller_name, total: r.total }));
+}
+
 /** mp_shop_photos */
 export function sampleShopPhotos(b: Record<string, unknown>) {
   const q = typeof b._q === "string" ? b._q.toLowerCase() : "";
   const tag = typeof b._tag === "string" ? b._tag : null;
-  let rows = SHOP.filter((r) => (!b._seller || r.seller_id === b._seller) && (!tag || r.tags.includes(tag))
+  const coll = b._collection ? COLLECTIONS.find((c) => c.shown && c.slug === b._collection) : null;
+  if (b._collection && !coll) return [];
+  let rows = (coll ? coll.photos.map(inShop) : SHOP).filter((r) => (!b._shape || shapeOf(r) === b._shape) && (!b._colour || coloursOf(r).includes(String(b._colour)))
+    && (!b._seller || r.seller_id === b._seller) && (!tag || r.tags.includes(tag))
     && (!q || `${r.title} ${r.tags.join(" ")} ${r.seller_name}`.toLowerCase().includes(q)));
   const worth = (r: (typeof SHOP)[number]) => r.price_std ?? ((r.price_std_usd ?? 0) * 85) / 100;
   if (b._sort === "price_low") rows = [...rows].sort((a, c) => worth(a) - worth(c));

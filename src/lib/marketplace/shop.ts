@@ -28,6 +28,23 @@ export type ShopSort = "new" | "price_low" | "price_high";
 export const SORT_WORDS: Record<ShopSort, string> = { new: "Newest", price_low: "Price: low to high", price_high: "Price: high to low" };
 export const PAGE_SIZE = 24;
 
+export type ShopShape = "landscape" | "portrait" | "square" | "panorama";
+export const SHAPE_WORDS: Record<ShopShape, string> = { landscape: "Landscape", portrait: "Portrait", square: "Square", panorama: "Panorama" };
+
+/** The 12 main colours (SQL 20261226_8120; found by tools/market-preview/colours.mjs). `swatch` = the sample dot. */
+export const SHOP_COLOURS = [
+  { key: "red", word: "Red", swatch: "#d92d2d" }, { key: "orange", word: "Orange", swatch: "#f08419" },
+  { key: "yellow", word: "Yellow", swatch: "#f2c71b" }, { key: "green", word: "Green", swatch: "#2f9e44" },
+  { key: "teal", word: "Teal", swatch: "#15a3a3" }, { key: "blue", word: "Blue", swatch: "#2b6ff0" },
+  { key: "purple", word: "Purple", swatch: "#7c4be0" }, { key: "pink", word: "Pink", swatch: "#ee6fa8" },
+  { key: "brown", word: "Brown", swatch: "#8a5a34" }, { key: "black", word: "Black", swatch: "#111111" },
+  { key: "white", word: "White", swatch: "#ffffff" },
+  { key: "bw", word: "Black and white", swatch: "linear-gradient(90deg,#111111 50%,#ffffff 50%)" },
+] as const;
+export type ShopColour = (typeof SHOP_COLOURS)[number]["key"];
+export const asShape = (v: string | null): ShopShape | null => (v && Object.keys(SHAPE_WORDS).includes(v) ? (v as ShopShape) : null);
+export const asColour = (v: string | null): ShopColour | null => SHOP_COLOURS.find((c) => c.key === v)?.key ?? null;
+
 /** Prices: ₹ pair (whole rupees) and/or $ pair (cents), never a conversion (SQL 8030). */
 export interface ShopPhoto extends PricePairs {
   id: string;
@@ -68,6 +85,10 @@ export interface ShopQuery {
   tag?: string | null;
   seller?: string | null;
   sort?: ShopSort;
+  shape?: ShopShape | null;
+  colour?: ShopColour | null;
+  /** A collection's address name. */
+  collection?: string | null;
   offset?: number;
   limit?: number;
 }
@@ -98,7 +119,9 @@ export function useShopNoindex(): boolean {
 }
 
 export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]; total: number }> {
+  // the filters are sent only when used, so the shop also works on a lane that does not know them yet (SQL 8120)
   const { data, error } = await rpc("mp_shop_photos", {
+    ...(q.shape ? { _shape: q.shape } : {}), ...(q.colour ? { _colour: q.colour } : {}), ...(q.collection ? { _collection: q.collection } : {}),
     _q: q.q?.trim() || null,
     _tag: q.tag || null,
     _seller: q.seller || null,
@@ -108,11 +131,32 @@ export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]
   });
   fail(error);
   const raw = (data as Record<string, unknown>[] | null) ?? [];
-  return {
-    rows: raw.map((r) => ({ ...(r as unknown as ShopPhoto), ...prices(r), tags: (r.tags as string[]) ?? [] })),
-    total: raw.length ? n(raw[0].total) : 0,
-  };
+  return { rows: raw.map(toShopPhoto), total: raw.length ? n(raw[0].total) : 0 };
 }
+
+const toShopPhoto = (r: Record<string, unknown>): ShopPhoto =>
+  ({ ...(r as unknown as ShopPhoto), ...prices(r), tags: (r.tags as string[]) ?? [] });
+
+/** Photos by other photographers with the same tags, colours or shape (SQL 20261226_8120). */
+export async function shopSimilar(id: string, limit = 8): Promise<ShopPhoto[]> {
+  const { data, error } = await rpc("mp_shop_similar", { _id: id, _limit: limit });
+  fail(error);
+  return ((data as Record<string, unknown>[] | null) ?? []).map(toShopPhoto);
+}
+
+/** A named group of photos on sale, made by an admin. `covers` = up to 3 preview keys, the first is the cover. */
+export interface ShopCollection { slug: string; name: string; blurb: string | null; photos: number; covers: string[] }
+
+export async function shopCollections(o: { slug?: string; limit?: number } = {}): Promise<ShopCollection[]> {
+  const { data, error } = await rpc("mp_shop_collections", { _slug: o.slug ?? null, _limit: o.limit ?? 60 });
+  fail(error);
+  return ((data as Record<string, unknown>[] | null) ?? []).map((r) => ({
+    ...(r as unknown as ShopCollection), photos: n(r.photos), covers: (r.covers as string[]) ?? [],
+  }));
+}
+
+export const COLLECTIONS_PATH = "/marketplace/collections";
+export const collectionPath = (slug: string) => `${COLLECTIONS_PATH}/${encodeURIComponent(slug)}`;
 
 export async function shopPhoto(id: string): Promise<ShopPhotoDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;

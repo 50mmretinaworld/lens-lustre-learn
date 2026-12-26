@@ -8,6 +8,7 @@ import sharp from "sharp";
 import { makePreview, phashOf, PreviewError, previewSize } from "./preview.mjs";
 import { fetchable, hashOne } from "./scan.mjs";
 import { planAndCheck } from "./plan.mjs";
+import { coloursOf } from "./colours.mjs";
 import { applyPlan } from "../../shared/marketFilePlan.mjs";
 
 const outDir = (() => { const i = process.argv.indexOf("--out"); return i > 0 ? process.argv[i + 1] : null; })();
@@ -90,6 +91,14 @@ if (fetchable("http://x.example.com/a.jpg") || fetchable("https://10.0.0.1/a.jpg
 }
 // a hash that comes with the item (a member's browser) is never taken
 if ((await hashOne({ url: "http://x/a.jpg", phash: "0123456789abcdef" }))?.phash) fail("scan took a ready-made hash");
+
+// MAIN COLOURS (SQL 8120): found on the real watermarked preview; the watermark itself adds no colour
+{
+  const sea = await makePreview(await sharp({ create: { width: 2400, height: 1600, channels: 3, background: { r: 25, g: 95, b: 225 } } }).jpeg().toBuffer(), ID);
+  if ((await coloursOf(sea.preview)).join() !== "blue") fail("colours: a blue photo");
+  const grey = await makePreview(await sharp({ create: { width: 2400, height: 1600, channels: 3, background: { r: 120, g: 120, b: 120 } } }).jpeg().toBuffer(), ID);
+  if ((await coloursOf(grey.preview)).join() !== "bw") fail("colours: a grey photo");
+}
 
 if (outDir) writeFileSync(`${outDir}/market-preview-sample.webp`, r.preview);
 console.log(`SELFTEST PASS: 4000x3000 → 1200x900 (${r.preview.length} bytes), re-encode pHash Δ${bits} bits, orientation, PNG, TIFF, refusals; file plan JPEG / PNG / TIFF; scan: preview Δ${stolen}, feed copy Δ${feedCopy}, other photo Δ${other}`);

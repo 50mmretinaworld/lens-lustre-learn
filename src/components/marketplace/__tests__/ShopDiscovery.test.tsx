@@ -1,0 +1,116 @@
+/** Filters, collections, similar photos and the admin's Collections tab, as people use them (SQL 20261226_8120). */
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from: vi.fn() } }));
+vi.mock("@/components/PageSEO", () => ({ default: () => null }));
+vi.mock("@/components/MemberName", () => ({ default: ({ name }: { name: string | null }) => <>{name}</> }));
+vi.mock("@/hooks/core/use-mobile", () => ({ useIsMobile: () => false }));
+
+import CollectionsTab from "@/components/admin/marketplace/CollectionsTab";
+import MarketplaceCollections from "@/pages/MarketplaceCollections";
+import MarketplaceShop from "@/pages/MarketplaceShop";
+
+const id = (n: number) => `00000000-0000-4000-8000-0000000000d${n}`;
+const photo = (n: number, title: string) => ({ id: id(n), seller_id: id(9), seller_name: "Ananya", seller_handle: "ananya", seller_avatar: null, title, tags: ["sea"],
+  price_std: 199, price_ext: 999, price_std_usd: null, price_ext_usd: null, preview_key: `market/preview/${id(n)}.webp`, preview_w: 1200, preview_h: 800, listed_at: "2026-12-20T10:00:00Z", total: 2 });
+const coll = { slug: "blue-hours", name: "Blue Hours", blurb: "Sea and sky", photos: 2, covers: [1, 2].map((n) => `market/preview/${id(n)}.webp`) };
+const admin = { id: id(7), slug: "blue-hours", name: "Blue Hours", blurb: null, shown: false, updated_at: "2026-12-20T10:00:00Z",
+  photos: [{ id: id(1), title: "Shore", preview_key: null, on_sale: true }, { id: id(3), title: "Old pier", preview_key: null, on_sale: false }] };
+
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+
+Element.prototype.scrollIntoView = () => undefined;
+let answers: Record<string, (b: Record<string, unknown>) => unknown>;
+const last = (fn: string) => rpc.mock.calls.filter((c) => c[0] === fn).at(-1)?.[1];
+beforeEach(() => {
+  answers = {
+    mp_shop_open: () => true, mp_shop_public: () => false, mp_shop_tags: () => [{ tag: "sea", photos: 2 }],
+    mp_shop_photos: () => [photo(1, "Shore"), photo(2, "Boat")], mp_shop_collections: () => [coll],
+    admin_mp_collections: () => [admin], admin_mp_collection_save: () => id(8), admin_mp_collection_delete: () => null,
+    admin_mp_collection_pick: () => [1, 2].map((n) => ({ id: id(n), title: n === 1 ? "Shore" : "Boat", preview_key: null, seller_name: "Ananya", total: 2 })),
+  };
+  rpc.mockReset().mockImplementation(async (fn: string, b: Record<string, unknown>) => ({ data: answers[fn]?.(b ?? {}) ?? null, error: null }));
+});
+
+const Where = () => <output data-testid="where">{useLocation().search}</output>;
+const at = (path: string) => render(
+  <MemoryRouter initialEntries={[path]}>
+    <Where />
+    <Routes>
+      <Route path="/marketplace" element={<MarketplaceShop />} />
+      <Route path="/marketplace/collections" element={<MarketplaceCollections />} />
+      <Route path="/marketplace/collections/:slug" element={<MarketplaceCollections />} />
+    </Routes>
+  </MemoryRouter>,
+);
+
+describe("shop filters and collections", () => {
+  it("filters by shape and colour, keeps them in the address, and clears them", async () => {
+    at("/marketplace");
+    expect(await screen.findByRole("heading", { name: "Collections" })).toBeInTheDocument();
+    expect(last("mp_shop_photos")).not.toHaveProperty("_shape");          // the old call, for a lane without 8120
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    act(() => {                                                          // two quick taps before the page is drawn again: both count
+      screen.getByRole("button", { name: "Landscape" }).click();
+      screen.getByRole("button", { name: "Blue" }).click();
+    });
+    await waitFor(() => expect(last("mp_shop_photos")).toMatchObject({ _shape: "landscape", _colour: "blue" }));
+    expect(screen.getByTestId("where").textContent).toBe("?shape=landscape&colour=blue");
+    expect(screen.getByRole("button", { name: "Filters, 2 chosen" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Collections" })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Remove filter: Landscape" }));
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("?colour=blue"));
+    fireEvent.click(await screen.findByRole("button", { name: "Clear all" }));
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(""));
+  });
+  it("the shop still works when collections cannot be read", async () => {
+    answers.mp_shop_collections = () => { throw new Error("no such function"); };
+    at("/marketplace");
+    expect((await screen.findAllByRole("link", { name: /^Shore/ })).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("heading", { name: "Collections" })).toBeNull();
+  });
+  it("opens all collections, one collection, and says so when it is gone", async () => {
+    const a = at("/marketplace/collections");
+    expect(await screen.findByRole("link", { name: /Blue Hours/ })).toHaveAttribute("href", "/marketplace/collections/blue-hours");
+    a.unmount();
+    const b = at("/marketplace/collections/blue-hours");
+    expect(await screen.findByRole("heading", { name: "Blue Hours" })).toBeInTheDocument();
+    expect(last("mp_shop_photos")).toMatchObject({ _collection: "blue-hours" });
+    b.unmount();
+    answers.mp_shop_collections = () => [];
+    at("/marketplace/collections/gone");
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Blue Hours" })).toBeNull());
+    expect(await screen.findByText("nf.pageGone")).toBeInTheDocument();
+  });
+});
+
+describe("Admin → Marketplace → Collections", () => {
+  it("makes one: the first photo ticked is the cover", async () => {
+    render(<CollectionsTab />);
+    const grid = await screen.findByRole("group", { name: "Photos to choose" });
+    fireEvent.click(screen.getByRole("button", { name: "Save collection" }));
+    expect(await screen.findByText("Give it a name of at least 2 letters.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Sea Days" } });
+    fireEvent.click(await within(grid).findByRole("button", { name: /Boat/ }));
+    fireEvent.click(within(grid).getByRole("button", { name: /Shore/ }));
+    expect(screen.getByText("Photos (2 chosen; the first one is the cover)")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save collection" }));
+    await waitFor(() => expect(last("admin_mp_collection_save")).toEqual({ _id: null, _name: "Sea Days", _blurb: null, _photos: [id(2), id(1)], _shown: true }));
+  });
+  it("edits one, keeps a photo that is off sale for now, and asks before deleting", async () => {
+    render(<CollectionsTab />);
+    expect(await screen.findByText("1 photo · 1 not on sale now")).toBeInTheDocument();
+    expect(screen.getByText("Hidden")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit Blue Hours" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Show it to buyers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save collection" }));
+    await waitFor(() => expect(last("admin_mp_collection_save")).toMatchObject({ _id: id(7), _photos: [id(1), id(3)], _shown: true }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete Blue Hours" }));
+    expect(last("admin_mp_collection_delete")).toBeUndefined();
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(last("admin_mp_collection_delete")).toEqual({ _id: id(7) }));
+  });
+});
