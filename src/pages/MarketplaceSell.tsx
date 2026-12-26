@@ -14,7 +14,7 @@
  */
 import "@/styles/marketplace.css";
 import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Clock, Loader2, ShieldAlert, XCircle } from "lucide-react";
 import PageSEO from "@/components/PageSEO";
 import NotFound from "@/pages/NotFound";
@@ -31,6 +31,7 @@ import { useAuth } from "@/hooks/core/useAuth";
 import { toast } from "@/hooks/core/use-toast";
 import { AGREEMENT_IS_DRAFT, AGREEMENT_POINTS, AGREEMENT_VERSION } from "@/lib/marketplace/agreement";
 import { MP_THEME } from "@/components/marketplace/ShopParts";
+import { SignInRedirect } from "@/components/marketplace/SignIn";
 import SellerPhotos from "@/components/marketplace/SellerPhotos";
 import SellerSales from "@/components/marketplace/SellerSales";
 import SellerCoupons from "@/components/marketplace/SellerCoupons";
@@ -154,7 +155,7 @@ export default function MarketplaceSell() {
     return () => { live = false; };
   }, [hasSales]);
 
-  if (!authLoading && !user) return <Navigate to="/login" replace />;
+  if (!authLoading && !user) return <SignInRedirect />;
   if (load.state === "loading" || authLoading) {
     return (
       <main className={cn(MP_THEME, "flex min-h-screen items-center justify-center bg-background")} aria-busy="true">
