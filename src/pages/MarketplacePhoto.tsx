@@ -29,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cleanCode, COUPON_RE, quoteCoupon, type Quote } from "@/lib/marketplace/coupons";
 import { Chip, chipCls } from "@/components/ui/page-kit";
 import { MP_THEME, ShopClosed, ShopGallery, ShopStrip } from "@/components/marketplace/ShopParts";
+import { SignInLink } from "@/components/marketplace/SignIn";
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { downloadLicence, PURCHASES_PATH } from "@/lib/marketplace/orders";
@@ -270,7 +271,7 @@ export default function MarketplacePhoto() {
   const buyArea = inApp ? (
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground" data-mp-no-app-buy="">Buying photo licences is not available in the app.</p>
   ) : !user ? (
-    <Button asChild size="lg" className="w-full"><Link to="/login">Sign in to buy</Link></Button>
+    <Button asChild size="lg" className="w-full"><SignInLink>Sign in to buy</SignInLink></Button>
   ) : own ? (
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">This is your photo.</p>
   ) : buy.s === "done" ? (
@@ -324,7 +325,7 @@ export default function MarketplacePhoto() {
 
   // the phone bar's main button: the same actions as the licence box
   const barAction = !user ? (
-    <Button asChild className="h-11 shrink-0 rounded-full px-5"><Link to="/login">Sign in to buy</Link></Button>
+    <Button asChild className="h-11 shrink-0 rounded-full px-5"><SignInLink>Sign in to buy</SignInLink></Button>
   ) : own ? (
     <Button disabled variant="secondary" className="h-11 shrink-0 rounded-full px-5">Your photo</Button>
   ) : buy.s === "done" ? (
