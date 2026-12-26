@@ -19,8 +19,11 @@ The switch is Admin → Marketplace → "Photo Marketplace: who can see it" (`ma
 
 ## Jobs
 - **`market-preview.yml`** makes the watermarked preview and the photo fingerprint (pHash) of each new upload, on
-  the Oracle-free GitHub runner, as the converter account. Once an hour (the run that starts in minutes 00–09 UTC) it
-  also runs the **theft scan**: new member photos (posts, stories, entries, gallery) are compared with every photo on
+  the Oracle-free GitHub runner, as the converter account. **The database starts it** (SQL 8100, every 5 minutes, only
+  when a photo waits or the hourly scan is due) by creating a GitHub deployment; GitHub's own timer is only a fallback
+  because it runs hours late. The key (Admin → eCommerce → Marketplace → Settings → "Preview starter") may have the
+  Deployments permission **only**. Alarms: `market:preview-wake`, `market:preview-late`. By hand: the "Start now" button.
+  The hourly run also does the **theft scan**: new member photos (posts, stories, entries, gallery) are compared with every photo on
   sale; a near match (≤ 10 bits) becomes a flag in Admin → Marketplace → Theft & reports.
 - Schedules and manual runs only work for a workflow file that is on `main`. While the marketplace is staging-only,
   the job therefore runs on **every push to `staging`**. With nothing queued it stops within seconds.
@@ -46,4 +49,4 @@ The switch is Admin → Marketplace → "Photo Marketplace: who can see it" (`ma
 
 ## SQL units (all staging: applied + PROBE PASS)
 8000 sellers · 8010 photos · 8020/8021 shop reads · 8030 two currencies · 8040 orders · 8050 coupons ·
-8060 in-app store orders · 8061 Google token rule fix · 8070 theft scan + reports.
+8060 in-app store orders · 8061 Google token rule fix · 8070 theft scan + reports · 8080 hardening · 8090 GPS switch · 8100 the database starts the preview job.
