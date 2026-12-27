@@ -960,10 +960,10 @@ export const PublicProfileInner = ({ userId }: { userId: string }) => {
              * gives the consistent height and native proportion §8 asks for.
              */}
             {(!isOwner || isGuest) && (
-              <div className="mt-2 flex items-center gap-2 py-1">
+              <div className="mt-2 flex flex-wrap items-center gap-2 py-1">
                 {!isOwner && !isGuest && <FriendFollowButtons targetUserId={userId!} />}
                 {!isOwner && !isGuest && <FavouriteMuteButtons viewerId={currentUser?.id} authorId={userId!} authorName={displayName} />}
-                {!isOwner && !isGuest && <><ReportMemberButton targetUserId={userId!} targetName={displayName} /><BlockUserButton targetUserId={userId!} targetName={displayName} /></>}
+                {!isOwner && !isGuest && <div className="flex items-center gap-2"><ReportMemberButton targetUserId={userId!} targetName={displayName} /><BlockUserButton targetUserId={userId!} targetName={displayName} /></div>}
                 {isGuest && (
                   <Link to="/signup" className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90" style={headingFont}>
                     Follow
