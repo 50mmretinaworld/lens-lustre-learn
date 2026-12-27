@@ -121,7 +121,9 @@ export function caseTitle(c: Pick<ReportCase, "kind" | "snap" | "member">): stri
   if (c.kind === "chat") return c.member ? `Chat with ${c.member.name}` : "Group chat";
   return `${what} by ${c.member?.name ?? "a deleted account"}`;
 }
+const AUTO_REASON = "Flagged by the automatic check"; // written by report_case_add (SQL 8130)
 export const caseReasons = (c: Pick<ReportCase, "people" | "reasons">): string =>
+  c.reasons.length > 0 && c.reasons.every((r) => r.reason === AUTO_REASON) ? AUTO_REASON :
   `${c.people === 1 ? "1 person" : `${c.people} people`}: ${c.reasons.map((r) => reasonText(r.reason).toLowerCase()).join(", ")}`;
 
 /** Which buttons a case gets. Chat and shop reports are decided on their own pages. */

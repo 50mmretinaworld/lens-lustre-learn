@@ -27,6 +27,8 @@ DROP TRIGGER report_to_desk ON public.post_reports;
 DROP TRIGGER report_to_desk ON public.comment_reports;
 DROP TRIGGER report_to_desk ON public.message_reports;
 DROP TRIGGER report_to_desk ON public.mp_reports;
+DROP TRIGGER report_to_desk_new ON public.image_comments;
+DROP TRIGGER report_to_desk_held ON public.image_comments;
 DROP TRIGGER admin_notifications_push ON public.admin_notifications;
 
 DROP FUNCTION public.admin_work_counts();

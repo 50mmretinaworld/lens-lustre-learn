@@ -105,7 +105,7 @@ GRANT ALL ON public.admin_report_cases TO service_role;
 CREATE TABLE public.admin_report_items (
   id           bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   case_id      uuid        NOT NULL REFERENCES public.admin_report_cases (id) ON DELETE CASCADE,
-  source       text        NOT NULL CHECK (source IN ('post_reports', 'comment_reports', 'message_reports', 'mp_reports', 'member_reports')),
+  source       text        NOT NULL CHECK (source IN ('post_reports', 'comment_reports', 'message_reports', 'mp_reports', 'member_reports', 'image_comments')), -- image_comments: held back by the word filter
   source_id    text        NOT NULL,
   reporter_id  uuid        REFERENCES auth.users (id) ON DELETE SET NULL,     -- NULL = the automatic word check, or a deleted member
   reason       text        NOT NULL,
@@ -361,6 +361,10 @@ DECLARE
   _alert   uuid;
   _set     record;
 BEGIN
+  -- the word check reports under an id that is no member, and a member may be gone: NULL then, never a refused report
+  _reporter := (SELECT u.id FROM auth.users u WHERE u.id = _reporter);
+  _member   := (SELECT u.id FROM auth.users u WHERE u.id = _member);
+  IF _reason IN ('ai_flag', 'auto_flagged_keyword') THEN _reason := 'Flagged by the automatic check'; END IF;
   IF EXISTS (SELECT 1 FROM public.admin_report_items i WHERE i.source = _source AND i.source_id = _source_id) THEN RETURN NULL; END IF;
   INSERT INTO public.admin_report_cases AS c (kind, target, target_id, member_id, snap, first_at, last_at)
   VALUES (_kind, _target, _target_id, _member, coalesce(_snap, '{}'::jsonb), _at, _at)
@@ -368,7 +372,7 @@ BEGIN
   RETURNING c.id INTO _case;
   INSERT INTO public.admin_report_items (case_id, source, source_id, reporter_id, reason, details, created_at)
   VALUES (_case, _source, _source_id, _reporter, left(coalesce(nullif(btrim(_reason), ''), 'No reason'), 200), left(nullif(btrim(_details), ''), 1000), _at);
-  SELECT count(DISTINCT coalesce(i.reporter_id::text, i.source || i.source_id)),
+  SELECT count(DISTINCT coalesce(i.reporter_id::text, CASE WHEN i.reason = 'Flagged by the automatic check' THEN 'automatic' ELSE i.source || i.source_id END)),
          string_agg(DISTINCT replace(i.reason, '_', ' '), ', ')
     INTO _people, _why FROM public.admin_report_items i WHERE i.case_id = _case;
   UPDATE public.admin_report_cases SET people = _people WHERE id = _case;
@@ -439,6 +443,13 @@ BEGIN
       SELECT c.user_id, c.content, c.image_type INTO _m, _text, _k FROM public.image_comments c WHERE c.id = _id;
       _s := jsonb_strip_nulls(jsonb_build_object('text', left(_text, 2000), 'on', replace(_k, '_', ' '))); _k := 'comment';
     ELSE RETURN NULL; END IF;
+  ELSIF _source = 'image_comments' THEN
+    -- the word filter holds a photo comment back (is_flagged) without writing a report; one item per round
+    _id := (_row ->> 'id')::uuid; _t := 'image_comment:' || _id;
+    RETURN public.report_case_add('comment', _t, _id, (_row ->> 'user_id')::uuid,
+      jsonb_strip_nulls(jsonb_build_object('text', left(_row ->> 'content', 2000), 'on', replace(_row ->> 'image_type', '_', ' '))), _source,
+      _id || ':' || (SELECT count(*) FROM public.admin_report_cases c WHERE c.target = _t AND c.status = 'done'),
+      NULL, 'ai_flag', _row ->> 'flag_reason', now(), _quiet);
   ELSIF _source = 'message_reports' THEN
     _k := 'chat'; _id := (_row ->> 'conversation_id')::uuid; _t := 'chat:' || _id; _m := (_row ->> 'reported_user_id')::uuid;
   ELSIF _source = 'mp_reports' THEN
@@ -483,6 +494,10 @@ CREATE TRIGGER report_to_desk AFTER INSERT ON public.comment_reports FOR EACH RO
 CREATE TRIGGER report_to_desk AFTER INSERT ON public.message_reports FOR EACH ROW EXECUTE FUNCTION public.report_to_desk();
 CREATE TRIGGER report_to_desk AFTER INSERT ON public.mp_reports      FOR EACH ROW EXECUTE FUNCTION public.report_to_desk();
 CREATE TRIGGER report_to_desk AFTER INSERT ON public.member_reports  FOR EACH ROW EXECUTE FUNCTION public.report_to_desk();
+CREATE TRIGGER report_to_desk_new AFTER INSERT ON public.image_comments
+  FOR EACH ROW WHEN (NEW.is_flagged) EXECUTE FUNCTION public.report_to_desk();
+CREATE TRIGGER report_to_desk_held AFTER UPDATE OF is_flagged ON public.image_comments
+  FOR EACH ROW WHEN (NEW.is_flagged AND NOT OLD.is_flagged) EXECUTE FUNCTION public.report_to_desk();
 
 -- chat and shop reports are decided on their own pages; the case closes with the last of them
 CREATE FUNCTION public.report_closed_elsewhere()
@@ -699,6 +714,9 @@ BEGIN
   ELSIF _c.kind = 'post' THEN
     -- kept, warned or suspended without removing: a post the automatic rule had hidden comes back
     PERFORM public.post_hide_set(_c.target_id, false, false, _me);
+  ELSIF _t = 'image_comment' THEN
+    -- a photo comment the word filter held back is shown again
+    UPDATE public.image_comments SET is_flagged = false, flag_reason = NULL WHERE id = _c.target_id AND is_flagged;
   END IF;
 
   IF _decision = 'warn' THEN
@@ -843,6 +861,7 @@ BEGIN
       UNION ALL SELECT 'comment_reports', to_jsonb(r), r.created_at FROM public.comment_reports r WHERE r.status = 'pending'
       UNION ALL SELECT 'message_reports', to_jsonb(r), r.created_at FROM public.message_reports r WHERE r.status = 'open'
       UNION ALL SELECT 'mp_reports', to_jsonb(r), r.created_at FROM public.mp_reports r WHERE r.status IN ('new', 'in_review')
+      UNION ALL SELECT 'image_comments', to_jsonb(r), r.created_at FROM public.image_comments r WHERE r.is_flagged
       ORDER BY 3 LOOP
     PERFORM public.report_case_from(_r.s, _r.j, true);
     _n := _n + 1;

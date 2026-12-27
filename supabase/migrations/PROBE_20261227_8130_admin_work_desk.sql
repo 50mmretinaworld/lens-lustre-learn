@@ -3,7 +3,7 @@
 --   · grants: no API role reads the new tables; a member and a visitor are refused by every admin call;
 --   · two members report one post → ONE open case with 2 people, ONE unread alert; the reports survive the post's removal;
 --   · a decision without a reason is refused; a second decision is refused; hide puts the privacy away and back;
---   · a comment, a chat and a member report arrive; a chat report closed in Messages closes its case;
+--   · a comment, an automatic, a chat and a member report arrive; a chat report closed in Messages closes its case;
 --   · automatic hiding is OFF, and when switched on hides at the number, counting only accounts older than 7 days;
 --   · a member may report a member once a week and five a day, never themself; warn and suspend work, an admin is refused;
 --   · numbers count the open cases; alert choices are saved; a push job is made for an admin, and one only for a quiet night.
@@ -123,9 +123,21 @@ BEGIN
   PERFORM pg_temp.as_user(_b); INSERT INTO public.comment_reports (post_comment_id, reporter_id, reason) VALUES (_com, _b, 'Abusive');
   SELECT id INTO _case FROM public.admin_report_cases WHERE target = 'post_comment:' || _com AND snap ->> 'text' = 'Lovely light in this frame' AND snap ->> 'post_id' = _post::text;
   PERFORM pg_temp.ok(_case IS NOT NULL, 'the comment report did not arrive');
+  -- the automatic check writes under an id that is no member (moderate-comment)
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.jwt.claim.sub', '', true);
+  INSERT INTO public.comment_reports (post_comment_id, reporter_id, reason, source) VALUES (_com, '00000000-0000-0000-0000-000000000001', 'ai_flag', 'ai');
+  PERFORM pg_temp.ok((SELECT count(*) FROM public.admin_report_items WHERE case_id = _case) = 2 AND EXISTS (SELECT 1 FROM public.admin_report_items
+    WHERE case_id = _case AND reporter_id IS NULL AND reason = 'Flagged by the automatic check'), 'the automatic report did not arrive');
   PERFORM pg_temp.as_user(_admin); PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''hide'', ''because'')', _case), 'DESK-005');
   PERFORM public.admin_report_decide(_case, 'remove', 'Probe: rude');
   PERFORM pg_temp.ok(NOT EXISTS (SELECT 1 FROM public.post_comments WHERE id = _com), 'the comment is still there');
+  -- a photo comment the word filter holds back arrives, and "keep" shows it again
+  PERFORM pg_temp.as_user(_a); INSERT INTO public.image_comments (image_type, image_id, user_id, content) VALUES ('portfolio', gen_random_uuid(), _a, 'Probe held comment') RETURNING id INTO _com;
+  UPDATE public.image_comments SET is_flagged = true, flag_reason = 'probe' WHERE id = _com AND NOT is_flagged;
+  SELECT id INTO _case FROM public.admin_report_cases WHERE target = 'image_comment:' || _com AND status = 'open' AND people = 1;
+  PERFORM pg_temp.ok(_case IS NOT NULL, 'the comment held back by the word filter did not arrive');
+  PERFORM pg_temp.as_user(_admin); PERFORM public.admin_report_decide(_case, 'keep', 'Probe: harmless');
+  PERFORM pg_temp.ok((SELECT NOT is_flagged FROM public.image_comments WHERE id = _com), 'a kept comment stayed hidden');
 
   -- chat: closed on its own page
   INSERT INTO public.conversations (kind, title, created_by) VALUES ('group', 'Probe 8130', _a) RETURNING id INTO _conv;
