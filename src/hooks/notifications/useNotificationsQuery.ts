@@ -337,7 +337,7 @@ function useNotifCacheUpdaters(userId: string | undefined) {
         if (prev.adminNotifications.some((n) => n.id === notif.id)) return prev;
         return {
           ...prev,
-          adminNotifications: sortDesc([...prev.adminNotifications, notif]),
+          adminNotifications: sortDesc([...prev.adminNotifications, notif]).slice(0, 10),
         };
       });
     },
@@ -376,7 +376,8 @@ function useNotifCacheUpdaters(userId: string | undefined) {
   );
 
   const clearAll = useCallback(() => {
-    patch(() => EMPTY);
+    // Admin alerts stay: "Mark all read" never closes a report nobody has opened (Owner 27 Dec 2026).
+    patch((prev) => ({ ...EMPTY, adminNotifications: prev.adminNotifications }));
     // N7b · the bell's panel (centre on) shows the history list too — its
     // unread tints must clear with the badge.
     queryClient.invalidateQueries({ queryKey: ["notification-history", userId ?? ""] });
@@ -416,6 +417,12 @@ export function useNotificationsQuery(
 
   const cache = useNotifCacheUpdaters(userId);
   const queryClient = useQueryClient();
+
+  // Whether this member is an admin is known a moment after the first read. Without a new read the alerts were
+  // missing for up to a minute after every page load.
+  useEffect(() => {
+    if (isAdmin && userId) void queryClient.invalidateQueries({ queryKey: queryKeys.notifications(userId) });
+  }, [isAdmin, userId, queryClient]);
 
   /**
    * Refetch the grouped list, at most once per second.

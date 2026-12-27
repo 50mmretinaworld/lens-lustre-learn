@@ -10,6 +10,7 @@
  *
  * Every action is checked again by the database (admin role, allowed status change, every range).
  */
+import { useSearchParams } from "react-router-dom";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -366,8 +367,14 @@ function ActivityTab() {
   );
 }
 
+const MODULE_TABS = ["sellers", "photos", "orders", "coupons", "collections", "theft", "settings", "activity"];
+
 export default function MarketplaceModule() {
-  const [tab, setTab] = useState("sellers");
+  // /admin/marketplace?tab=photos opens that tab (admin front page, bell)
+  const [params] = useSearchParams();
+  const asked = params.get("tab");
+  const [tab, setTab] = useState(asked && MODULE_TABS.includes(asked) ? asked : "sellers");
+  useEffect(() => { if (asked && MODULE_TABS.includes(asked)) setTab(asked); }, [asked]);
   const [counts, setCounts] = useState<{ pending: number; approved: number; photos: number } | null>(null);
   useEffect(() => {
     Promise.all([adminListSellers("pending"), adminListSellers("approved"), adminPhotos("review")])

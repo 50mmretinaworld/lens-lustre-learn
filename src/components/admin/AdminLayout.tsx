@@ -12,6 +12,9 @@ import { useAuth } from "@/hooks/core/useAuth";
 import { filterTabGroups, canAccessTab, type AdminTab, type AdminSubRole } from "@/lib/adminRoleAccess";
 import { supabase } from "@/integrations/supabase/client";
 import { userService } from "@/services/admin/userService";
+import CountBadge from "@/components/admin/CountBadge";
+import { useAdminWork } from "@/hooks/admin/useAdminWork";
+import { groupCount, tabCounts } from "@/lib/admin/workDesk";
 import type { LucideIcon } from "lucide-react";
 import { useT } from "@/i18n/I18nContext";
 import { ADMIN_GROUP_KEYS } from "@/i18n/translations";
@@ -30,11 +33,10 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
   const { user } = useAuth();
   const navigate = useNavigate();
   const mainContentRef = useRef<HTMLElement | null>(null);
-  const tabTopRef = useRef<HTMLDivElement | null>(null);
   const [sidebarSearch, setSidebarSearch] = useState("");
-  const [mobileMenuVisible, setMobileMenuVisible] = useState(true);
-  const [unresolvedTicketCount, setUnresolvedTicketCount] = useState(0);
-  const [unreadAdminNotificationCount, setUnreadAdminNotificationCount] = useState(0);
+  // Phone: the bare /admin shows the menu; the address of a section (a bell or phone alert) shows that section at once.
+  const [mobileMenuVisible, setMobileMenuVisible] = useState(currentRoute === "");
+  useEffect(() => { setMobileMenuVisible(currentRoute === ""); }, [currentRoute]);
   const [totalUserCount, setTotalUserCount] = useState(0);
 
   // Memoize RBAC filtering (V6-005 fix)
@@ -43,33 +45,9 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
     [tabGroups, adminSubRoles]
   );
 
-  // Live indicator badges
-  useEffect(() => {
-    if (!user) return;
-
-    const fetchIndicators = async () => {
-      const counts = await userService.getIndicatorCounts();
-      setUnresolvedTicketCount(counts.tickets);
-      setUnreadAdminNotificationCount(counts.notifications);
-    };
-
-    const ticketChannel = supabase
-      .channel("admin-support-ticket-count")
-      .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, fetchIndicators)
-      .subscribe();
-
-    const notifChannel = supabase
-      .channel("admin-notification-count")
-      .on("postgres_changes", { event: "*", schema: "public", table: "admin_notifications" }, fetchIndicators)
-      .subscribe();
-
-    void fetchIndicators();
-
-    return () => {
-      supabase.removeChannel(ticketChannel);
-      supabase.removeChannel(notifChannel);
-    };
-  }, [user?.id]);
+  // What waits, per menu line — one answer for the sidebar, the phone menu and the front page.
+  const { items: work } = useAdminWork(!!user);
+  const counts = useMemo(() => tabCounts(work), [work]);
 
   // Total user count + entry/competition counts for mobile stats
   const [totalEntryCount, setTotalEntryCount] = useState(0);
@@ -94,7 +72,6 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
       mainContentRef.current?.scrollTo({ top: 0, behavior: "auto" });
-      tabTopRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
     });
   }, [currentRoute]);
 
@@ -119,7 +96,7 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
     users: totalUserCount,
     entries: totalEntryCount,
     competitions: totalCompetitionCount,
-    tickets: unresolvedTicketCount,
+    tickets: counts.support_tickets?.n ?? 0,
   };
 
   return (
@@ -129,7 +106,7 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
         tab={currentRoute}
         setTab={handleMobileSetTab}
         tabGroups={filteredTabGroups}
-        unresolvedTicketCount={unresolvedTicketCount}
+        work={work}
         stats={mobileStats}
         menuVisible={mobileMenuVisible}
         setMenuVisible={setMobileMenuVisible}
@@ -181,6 +158,7 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
               <Collapsible key={group.label} defaultOpen={isGroupActive || forceOpen} open={forceOpen ? true : undefined}>
                 <CollapsibleTrigger className="w-full flex items-center justify-between px-3 py-2 text-[11px] text-muted-foreground/60 font-semibold hover:text-muted-foreground transition-colors group/collapsible">
                   <span className="truncate">{gl(group.label)}</span>
+                  <CountBadge {...groupCount(group.items.map((i) => i[0]), counts)} className="ml-auto mr-2" />
                   <ChevronDown className="h-3 w-3 shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
                 </CollapsibleTrigger>
                 <CollapsibleContent className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up">
@@ -192,16 +170,7 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
                         }`}>
                         <Icon className="h-4 w-4 shrink-0" />
                         <span className="truncate">{t("adm.nav." + key, label)}</span>
-                        {key === "support_tickets" && unresolvedTicketCount > 0 && (
-                          <span className="ml-auto bg-destructive text-destructive-foreground text-[11px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shrink-0">
-                            {unresolvedTicketCount}
-                          </span>
-                        )}
-                        {key === "admin_notifications" && unreadAdminNotificationCount > 0 && (
-                          <span className="ml-auto bg-primary text-primary-foreground text-[11px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shrink-0">
-                            {unreadAdminNotificationCount}
-                          </span>
-                        )}
+                        {counts[key] && <CountBadge {...counts[key]} className="ml-auto" />}
                       </button>
                     ))}
                   </div>
@@ -219,8 +188,7 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
 
       {/* Main content */}
       <main ref={mainContentRef} className={`flex-1 w-full min-h-screen overflow-y-auto md:pb-0 ${mobileMenuVisible ? "hidden md:block" : ""}`}>
-        <div className="w-full max-w-none md:max-w-6xl mx-auto py-4 md:py-12 relative">
-          <div ref={tabTopRef} />
+        <div className="w-full max-w-none md:max-w-6xl mx-auto py-4 md:px-6 md:py-8 relative">
           <div className="px-4 md:px-0 mb-4">
             <button
               onClick={handleBackNavigation}
@@ -230,8 +198,8 @@ const AdminLayout = ({ currentRoute, tabGroups, children, adminSubRoles }: Admin
             </button>
           </div>
 
-          {/* Route access guard */}
-          {!canAccessTab(adminSubRoles, currentRoute as AdminTab) ? (
+          {/* Route access guard ("" = the admin home: no section, nothing to guard) */}
+          {currentRoute !== "" && !canAccessTab(adminSubRoles, currentRoute as AdminTab) ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Shield className="h-10 w-10 text-muted-foreground/30 mb-4" />
               <p className="text-sm text-muted-foreground">

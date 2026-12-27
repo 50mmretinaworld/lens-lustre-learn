@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/core/use-toast";
+import { useNavigate } from "react-router-dom";
+import AlertSettingsCard from "@/components/admin/AlertSettingsCard";
+import { adminAlertLink } from "@/lib/admin/workDesk";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -36,6 +39,14 @@ const TYPE_LABEL: Record<string, string> = {
   role_application: "Role Application",
   post_report: "Post Report",
   comment_report: "Comment Report",
+  chat_report: "Chat Report",
+  shop_report: "Shop Report",
+  member_report: "Member Report",
+  shop_seller: "New Seller",
+  shop_photo: "Shop Photos",
+  withdrawal_request: "Withdrawal",
+  deletion_request: "Account Deletion",
+  backup_reminder: "Backup Reminder",
   support_ticket: "Support Ticket",
   deposit_request: "Deposit Request",
   new_signup: "New Signup",
@@ -52,6 +63,9 @@ const TYPE_COLOR: Record<string, string> = {
 
 const AdminNotifications = () => {
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  // a press opens the work the alert is about, and marks it read
+  const openAlert = (n: AdminNotification) => { if (!n.is_read) void markRead([n.id], true); navigate(adminAlertLink(n.type, n.reference_id)); };
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -93,7 +107,7 @@ const AdminNotifications = () => {
   const toggleSelect = (id: string) => {
     setSelected(prev => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
   };
@@ -106,7 +120,7 @@ const AdminNotifications = () => {
     }
   };
 
-  const markRead = async (ids: string[]) => {
+  const markRead = async (ids: string[], quiet = false) => {
     const { error } = await supabase
       .from("admin_notifications")
       .update({ is_read: true })
@@ -120,7 +134,7 @@ const AdminNotifications = () => {
     setSelected(new Set());
     fetchNotifications();
     qc.invalidateQueries({ queryKey: ["admin-notifications-unread"] });
-    toast({ title: `Marked ${ids.length} as read` });
+    if (!quiet) toast({ title: `Marked ${ids.length} as read` });
   };
 
   const deleteNotifs = async (ids: string[]) => {
@@ -180,6 +194,12 @@ const AdminNotifications = () => {
               <SelectItem value="role_application">Role Applications</SelectItem>
               <SelectItem value="post_report">Post Reports</SelectItem>
               <SelectItem value="comment_report">Comment Reports</SelectItem>
+              <SelectItem value="chat_report">Chat Reports</SelectItem>
+              <SelectItem value="shop_report">Shop Reports</SelectItem>
+              <SelectItem value="member_report">Member Reports</SelectItem>
+              <SelectItem value="shop_seller">New Sellers</SelectItem>
+              <SelectItem value="shop_photo">Shop Photos</SelectItem>
+              <SelectItem value="withdrawal_request">Withdrawals</SelectItem>
               <SelectItem value="support_ticket">Support Tickets</SelectItem>
               <SelectItem value="deposit_request">Deposit Requests</SelectItem>
             </SelectContent>
@@ -223,9 +243,9 @@ const AdminNotifications = () => {
         ) : filtered.map((notif, idx) => {
           const Icon = TYPE_ICON[notif.type] || Bell;
           return (
-            <div key={notif.id} className={`bg-card rounded-xl border border-border shadow-sm p-3 cursor-pointer ${!notif.is_read ? "border-l-2 border-l-primary" : ""}`} onClick={() => { if (!notif.is_read) markRead([notif.id]); }}>
+            <div key={notif.id} className={`bg-card rounded-xl border border-border shadow-sm p-3 cursor-pointer ${!notif.is_read ? "border-l-2 border-l-primary" : ""}`} onClick={() => openAlert(notif)}>
               <div className="flex items-start gap-3">
-                <Checkbox checked={selected.has(notif.id)} onCheckedChange={() => toggleSelect(notif.id)} className="mt-1" />
+                <Checkbox checked={selected.has(notif.id)} onCheckedChange={() => toggleSelect(notif.id)} onClick={(e) => e.stopPropagation()} className="mt-1" />
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${TYPE_COLOR[notif.type] || "bg-muted text-muted-foreground"}`}>
                   <Icon className="h-3.5 w-3.5" />
                 </div>
@@ -240,7 +260,7 @@ const AdminNotifications = () => {
                   <span className="text-[11px] text-muted-foreground" style={headingFont}>{timeAgo(notif.created_at)}</span>
                 </div>
               </div>
-              <div className="flex items-center gap-1 mt-2 ml-11">
+              <div className="flex items-center gap-1 mt-2 ml-11" onClick={(e) => e.stopPropagation()}>
                 {!notif.is_read && (
                   <Button size="sm" variant="ghost" className="h-6 text-[10px] px-2" onClick={() => markRead([notif.id])}>
                     <Eye className="h-3 w-3 mr-1" /> Mark Read
@@ -279,8 +299,8 @@ const AdminNotifications = () => {
             ) : filtered.map((notif, idx) => {
               const Icon = TYPE_ICON[notif.type] || Bell;
               return (
-                <TableRow key={notif.id} className={`cursor-pointer ${!notif.is_read ? "bg-primary/[0.02]" : ""}`} onClick={() => { if (!notif.is_read) markRead([notif.id]); }}>
-                  <TableCell><Checkbox checked={selected.has(notif.id)} onCheckedChange={() => toggleSelect(notif.id)} /></TableCell>
+                <TableRow key={notif.id} className={`cursor-pointer ${!notif.is_read ? "bg-primary/[0.02]" : ""}`} onClick={() => openAlert(notif)}>
+                  <TableCell onClick={(e) => e.stopPropagation()}><Checkbox checked={selected.has(notif.id)} onCheckedChange={() => toggleSelect(notif.id)} /></TableCell>
                   <TableCell className="text-xs text-muted-foreground">{idx + 1}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -310,7 +330,7 @@ const AdminNotifications = () => {
                     )}
                   </TableCell>
                   <TableCell className="text-[10px] text-muted-foreground whitespace-nowrap" style={headingFont}>{timeAgo(notif.created_at)}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-1">
                       {!notif.is_read && (
                         <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => markRead([notif.id])} title="Mark read">
@@ -328,6 +348,8 @@ const AdminNotifications = () => {
           </TableBody>
         </Table>
       </div>
+
+      <AlertSettingsCard />
     </div>
   );
 };

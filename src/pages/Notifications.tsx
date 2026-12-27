@@ -47,6 +47,9 @@ import { fetchPostVideoMap, type FeedVideo } from "@/lib/video/postVideoRead";
 import { useNetworkQuality } from "@/hooks/core/useNetworkQuality";
 import { screenState } from "@/lib/offline/screenState";
 import PushPermissionCard from "@/components/notifications/PushPermissionCard";
+import AdminAlertList from "@/components/notifications/AdminAlertList";
+import { useIsAdmin } from "@/hooks/core/useIsAdmin";
+import { useNotificationsQuery } from "@/hooks/notifications/useNotificationsQuery";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -242,12 +245,19 @@ function ClassicNotificationList({ groups }: { groups: NotificationGroup[] }) {
   );
 }
 
+/** The admin's alerts, from the same cache as the bell. Mounted for admins only. */
+function AdminAlerts({ userId }: { userId: string | undefined }) {
+  const { adminNotifications, cache } = useNotificationsQuery(userId, true);
+  return <AdminAlertList alerts={adminNotifications} onRead={cache.removeAdminNotification} />;
+}
+
 const Notifications = () => {
   const t = useT();
   const navigate = useNavigate();
   const { user } = useAuth();
   // N7 · notification centre rows, behind site_settings notif_centre_ui.
   const centreRows = useCentreUi(user?.id);
+  const { isAdmin } = useIsAdmin();
 
   const { data, isLoading, isError, error: historyError, fetchStatus, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useNotificationHistory();
@@ -308,6 +318,9 @@ const Notifications = () => {
 
       {/* PN4 item 9: only in the app, only when the phone has this app's notifications off */}
       <PushPermissionCard className="mb-4" />
+
+      {/* an admin's alerts: on a phone the bell opens this page, so they belong here too */}
+      {isAdmin && <AdminAlerts userId={user?.id} />}
 
       {screen === "loading" && (
         <p className="py-10 text-center text-xs text-muted-foreground animate-pulse" style={bodyFont}>

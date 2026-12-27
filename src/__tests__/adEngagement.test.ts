@@ -266,7 +266,8 @@ describe("the three defects found and fixed on 2026-08-11", () => {
   const detail = stripJsComments(read("src/pages/AdDetail.tsx"));
   const lib = stripJsComments(read("src/lib/ads/adEngagement.ts"));
   const bar = stripJsComments(read("src/components/ads/AdEngagementBar.tsx"));
-  const reports = stripJsComments(read("src/components/admin/AdminCommentReports.tsx"));
+  // 27 Dec 2026: every report is filed by the database (SQL 8130, report_case_from) and shown on one desk.
+  const reports = read("supabase/migrations/20261227_8130_admin_work_desk.sql");
 
   it("a hidden ad is not a public page", () => {
     // It shipped selecting is_active and never reading it, so switching a
@@ -297,12 +298,10 @@ describe("the three defects found and fixed on 2026-08-11", () => {
 
   it("shows a flagged ad comment in the admin queue instead of a blank row", () => {
     expect(reports).toContain("ad_comment_id");
-    expect(reports).toContain('supabase.from("ad_creative_comments" as any)');
-    expect(reports).toContain('sourceType = "ad_comment"');
+    expect(reports).toContain("FROM public.ad_creative_comments c WHERE c.id = _id");
     // Deleting one has to hit the right table, or the admin presses delete and
     // nothing happens.
-    expect(reports).toContain('? "ad_creative_comments"');
-    expect(reports).toContain("SOURCE_LABEL[r.source_type]");
+    expect(reports).toContain("DELETE FROM public.ad_creative_comments WHERE id = _c.target_id");
   });
 });
 

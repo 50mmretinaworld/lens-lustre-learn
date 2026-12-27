@@ -3,10 +3,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/core/use-toast";
 import { Download, Loader2, Database, Clock, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { backupAgeDays, BACKUP_WARN_DAYS } from "@/lib/admin/workDesk";
+import { useQueryClient } from "@tanstack/react-query";
+import { ADMIN_WORK_KEY } from "@/hooks/admin/useAdminWork";
 
 export default function DatabaseBackup() {
   const [exporting, setExporting] = useState(false);
   const [lastBackup, setLastBackup] = useState<string | null>(null);
+  const [known, setKnown] = useState(false);
+  const qc = useQueryClient();
 
   useEffect(() => {
     supabase
@@ -14,10 +19,11 @@ export default function DatabaseBackup() {
       .select("value")
       .eq("key", "last_db_backup")
       .maybeSingle()
-      .then(({ data }) => {
-        if (data?.value && typeof data.value === "object" && "timestamp" in (data.value as any)) {
-          setLastBackup((data.value as any).timestamp);
-        }
+      .then(({ data, error }) => {
+        if (error) return;
+        setKnown(true);
+        const at = (data?.value as { timestamp?: unknown } | null | undefined)?.timestamp;
+        if (typeof at === "string") setLastBackup(at);
       });
   }, []);
 
@@ -43,6 +49,7 @@ export default function DatabaseBackup() {
       URL.revokeObjectURL(url);
 
       setLastBackup(new Date().toISOString());
+      void qc.invalidateQueries({ queryKey: ADMIN_WORK_KEY });      // the red number goes away at once
       toast({ title: "Backup downloaded", description: "Server-side export completed with audit trail." });
     } catch (err: any) {
       toast({ title: "Export failed", description: err.message, variant: "destructive" });
@@ -50,6 +57,9 @@ export default function DatabaseBackup() {
 
     setExporting(false);
   };
+
+  const days = backupAgeDays(lastBackup);
+  const old = known && (days === null || days > BACKUP_WARN_DAYS);
 
   return (
     <div className="border border-border rounded-md overflow-hidden">
@@ -60,6 +70,12 @@ export default function DatabaseBackup() {
         </h3>
       </div>
       <div className="p-6 space-y-4">
+        {old && (
+          <div role="alert" data-testid="backup-warning" className="rounded-xl border border-destructive bg-destructive/10 p-4 text-sm">
+            <p className="font-semibold">{days === null ? "There is no backup yet." : `Your last backup is ${days} days old.`}</p>
+            <p>Make a new one now. It takes a few minutes.</p>
+          </div>
+        )}
         <p className="text-xs text-muted-foreground leading-relaxed">
           Export all database tables as a SQL file via secure server-side process. All exports are audit-logged with admin identity and timestamp.
         </p>
@@ -81,7 +97,7 @@ export default function DatabaseBackup() {
         {lastBackup && (
           <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
             <Clock className="h-3 w-3" />
-            <span>Last backup: {new Date(lastBackup).toLocaleString()}</span>
+            <span>Last backup: {new Date(lastBackup).toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
           </div>
         )}
 
