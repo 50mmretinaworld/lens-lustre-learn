@@ -122,9 +122,16 @@ export function caseTitle(c: Pick<ReportCase, "kind" | "snap" | "member">): stri
   return `${what} by ${c.member?.name ?? "a deleted account"}`;
 }
 const AUTO_REASON = "Flagged by the automatic check"; // written by report_case_add (SQL 8130)
+/** Who reported it, in words. The automatic check is one of the "people" the database counts, but it is no person. */
+export function reportedBy(c: Pick<ReportCase, "people" | "reasons">): string {
+  const auto = c.reasons.some((r) => r.reason === AUTO_REASON);
+  const n = c.people - (auto ? 1 : 0);
+  const members = n === 1 ? "1 person" : `${n} people`;
+  return !auto ? members : n < 1 ? "The automatic check" : `${members} and the automatic check`;
+}
 export const caseReasons = (c: Pick<ReportCase, "people" | "reasons">): string =>
   c.reasons.length > 0 && c.reasons.every((r) => r.reason === AUTO_REASON) ? AUTO_REASON :
-  `${c.people === 1 ? "1 person" : `${c.people} people`}: ${c.reasons.map((r) => reasonText(r.reason).toLowerCase()).join(", ")}`;
+  `${reportedBy(c)}: ${c.reasons.filter((r) => r.reason !== AUTO_REASON).map((r) => reasonText(r.reason).toLowerCase()).join(", ")}`;
 
 /** Which buttons a case gets. Chat and shop reports are decided on their own pages. */
 export function caseDecisions(c: Pick<ReportCase, "kind" | "member" | "exists" | "snap">): Decision[] {
