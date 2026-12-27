@@ -54,6 +54,9 @@ describe("report cases", () => {
     expect(caseTitle({ kind: "post", snap: { photo: "x" }, member })).toBe("Photo by Sofia Dutta");
     expect(caseTitle({ kind: "comment", snap: {}, member: null })).toBe("Comment by a deleted account");
     expect(caseReasons({ people: 3, reasons: [{ reason: "Spam", n: 2 }, { reason: "stolen_photos", n: 1 }] })).toBe("3 people: spam, stolen photos");
+    const auto = { reason: "Flagged by the automatic check", n: 1 };
+    expect(caseReasons({ people: 1, reasons: [auto] })).toBe("Flagged by the automatic check");
+    expect(caseReasons({ people: 4, reasons: [{ reason: "Abusive", n: 3 }, auto] })).toBe("3 people and the automatic check: abusive");
     expect(decidedText({ decision: "remove", decision_reason: "copied", decided_by: "50mm" })).toBe("Removed: copied. By 50mm");
   });
   it("offers only decisions that are possible", () => {

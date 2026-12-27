@@ -55,7 +55,7 @@ export default function ReportMemberDialog({ target, onClose }: { target: { id: 
           ))}
         </div>
         <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} placeholder={t("messages.report.note", "Add a note (optional)")} aria-label={t("messages.report.note", "Add a note (optional)")} />
-        <DialogFooter>
+        <DialogFooter className="gap-2 sm:space-x-0">
           <Button variant="outline" onClick={close} disabled={busy}>{t("common.cancel", "Cancel")}</Button>
           <Button onClick={() => void send()} disabled={!reason || busy}>{busy && <Loader2 className="animate-spin" aria-hidden="true" />}{t("messages.report.send", "Send report")}</Button>
         </DialogFooter>
