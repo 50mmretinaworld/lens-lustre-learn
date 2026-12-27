@@ -95,6 +95,8 @@ CREATE UNIQUE INDEX admin_report_cases_open_idx ON public.admin_report_cases (ki
 CREATE INDEX admin_report_cases_status_idx ON public.admin_report_cases (status, last_at DESC);
 -- P28: admin_report_cases · a handful per day · a member's earlier cases and warnings; FK member_id
 CREATE INDEX admin_report_cases_member_idx ON public.admin_report_cases (member_id) WHERE member_id IS NOT NULL;
+-- P28: admin_report_cases · a handful per day · FK decided_by (a deleted admin)
+CREATE INDEX admin_report_cases_decider_idx ON public.admin_report_cases (decided_by) WHERE decided_by IS NOT NULL;
 ALTER TABLE public.admin_report_cases ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.admin_report_cases FROM PUBLIC, anon, authenticated;
 GRANT ALL ON public.admin_report_cases TO service_role;
@@ -126,6 +128,8 @@ CREATE TABLE public.post_hides (
   hidden_at       timestamptz NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE public.post_hides IS '20261227_8130: posts hidden after a report; privacy_before is put back when the post is shown again.';
+-- P28: post_hides · a few rows · FK hidden_by (a deleted admin)
+CREATE INDEX post_hides_hidden_by_idx ON public.post_hides (hidden_by) WHERE hidden_by IS NOT NULL;
 ALTER TABLE public.post_hides ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.post_hides FROM PUBLIC, anon, authenticated;
 GRANT ALL ON public.post_hides TO service_role;
