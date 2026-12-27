@@ -162,6 +162,9 @@ const SNAPSHOT_COLUMNS: { table: string; columns: string[] }[] = [
   // target, found through post_photo_credit_for — named by no post column).
   // Listed here so a lane where 0109 is not applied yet is tolerated.
   { table: "photo_old_credit", columns: ["credited_url"] },
+  // Admin work desk 20261227_8130: the photo of a reported post is the evidence of
+  // the decision and outlives the post. Tolerated where 8130 is not applied yet.
+  { table: "admin_report_cases", columns: ["photo_url", "thumb_url"] },
 ];
 
 Deno.serve(async (req) => {

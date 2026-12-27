@@ -10,9 +10,7 @@
       "iphone-390": {}
     },
     "screen-admin-health": {
-      "desktop-1280": {
-        "A:color-contrast": 3
-      },
+      "desktop-1280": {},
       "iphone-390": {}
     },
     "screen-discover": {

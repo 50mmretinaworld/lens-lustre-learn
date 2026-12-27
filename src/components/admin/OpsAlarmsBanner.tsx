@@ -44,10 +44,10 @@ const OpsAlarmsBanner = () => {
   return (
     <div
       role={isAlarm ? "alert" : "status"}
-      className={`border p-4 text-sm ${isAlarm ? "border-destructive bg-destructive/10 text-destructive" : "border-border bg-muted/40 text-muted-foreground"}`}
+      className={`border p-4 text-sm ${isAlarm ? "border-destructive bg-destructive/10 text-foreground" : "border-border bg-muted/40 text-muted-foreground"}`}
     >
       <div className="flex items-center gap-2 font-medium">
-        <AlertTriangle className="h-4 w-4" aria-hidden="true" /> {isAlarm ? "ALARM" : "Alarms"}
+        <AlertTriangle className={`h-4 w-4 ${isAlarm ? "text-destructive" : ""}`} aria-hidden="true" /> {isAlarm ? "ALARM" : "Alarms"}
       </div>
       <ul className="mt-2 list-disc pl-5 space-y-1">
         {banner.lines.map((l, i) => (

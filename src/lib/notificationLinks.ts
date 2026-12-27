@@ -134,6 +134,17 @@ export function getNotifLink(notif: NotifLinkInput): string {
     // the notifications page, where the whole message can be read.
     case "admin_push":
       return safeAppLink(notif.link) ?? "/notifications";
+    // 8130 (Owner 27 Dec 2026): an alert on an admin's phone. With an id it opens that report, else the admin front page.
+    case "admin_alert":
+      return notif.reference_id ? `/admin/reports?case=${notif.reference_id}` : "/admin";
+    // 8130 · to a member: a hidden or shown post opens the post; a warning, a removal and a thank-you are read in the list.
+    case "post_hidden":
+    case "post_shown":
+      return notif.reference_id ? postPath(notif.reference_id) : "/notifications";
+    case "admin_warning":
+    case "content_removed":
+    case "report_checked":
+      return "/notifications";
     default:
       return "/dashboard";
   }

@@ -11,6 +11,7 @@ import { useUserRoles } from "@/hooks/profile/useUserRoles";
 import { canAccessTab, resolveAdminSubRoles, type AdminTab } from "@/lib/adminRoleAccess";
 import BrandLoader from "@/components/BrandLoader";
 import AdminLayout from "@/components/admin/AdminLayout";
+import AdminHome from "@/components/admin/AdminHome";
 import { Loader2 } from "lucide-react";
 
 import {
@@ -38,8 +39,7 @@ const DatabaseModule = lazy(() => import("@/modules/admin/DatabaseModule"));
 const AdminGiftCredit = lazy(() => import("@/components/AdminGiftCredit"));
 const AdminBanners = lazy(() => import("@/components/admin/AdminBanners"));
 const AdminVoteRewards = lazy(() => import("@/components/admin/AdminVoteRewards"));
-const AdminCommentReports = lazy(() => import("@/components/admin/AdminCommentReports"));
-const AdminPostReports = lazy(() => import("@/components/admin/AdminPostReports"));
+const ReportsDesk = lazy(() => import("@/components/admin/reports/ReportsDesk"));
 const AdminCourses = lazy(() => import("@/components/admin/AdminCourses"));
 const AdminJournal = lazy(() => import("@/components/admin/AdminJournal"));
 /* Magazine (plan v3.3 §5): issues, page upload, page text, publish checks, Trash. Admin only. */
@@ -172,10 +172,10 @@ const tabGroups = [
     ["employee", "Employee", Briefcase],
   ] as const },
   { label: "Moderation", items: [
+    /* Owner 27 Dec 2026: posts, comments, chat, shop and members on ONE desk. */
+    ["reports", "Reports", AlertTriangle],
     ["comments", "Comments", MessageSquare],
     ["keyword_blocklist", "Keyword Blocklist", Shield],
-    ["reports", "Comment Reports", AlertTriangle],
-    ["post_reports", "Post Reports", AlertTriangle],
   ] as const },
   { label: "Finance", items: [
     ["wallet", "Wallet", Wallet],
@@ -265,26 +265,34 @@ const AdminPanel = () => {
 
   // Extract current route from URL — /admin/users → "users"
   const rawRoute = location.pathname.split("/")[2] || "";
+  /**
+   * BARE /admin IS THE ADMIN HOME (Owner 24 Nov 2026: "when click admin, /admin must open with all menus closed —
+   * why does Health open?"). It used to forward to the first menu item (Site Health), which opened that group and
+   * loaded the heaviest page on every visit. Now /admin stays /admin: no section, every menu group closed.
+   */
+  const atHome = rawRoute === "";
   const currentRoute: AdminTab =
     VALID_ROUTES.has(rawRoute) && canAccessTab(adminSubRoles, rawRoute as AdminTab)
       ? (rawRoute as AdminTab)
       : defaultRoute;
 
-  // Redirect to first accessible route if invalid, unauthorized, or bare /admin
+  // Redirect to the first accessible route only when the address names a section that is invalid or not allowed.
   useEffect(() => {
     if (
       !authLoading &&
       !rolesLoading &&
       hasAdminPanelAccess &&
-      (!rawRoute || !VALID_ROUTES.has(rawRoute) || !canAccessTab(adminSubRoles, rawRoute as AdminTab))
+      !atHome &&
+      (!VALID_ROUTES.has(rawRoute) || !canAccessTab(adminSubRoles, rawRoute as AdminTab))
     ) {
       navigate(`/admin/${defaultRoute}`, { replace: true });
     }
-  }, [rawRoute, authLoading, rolesLoading, hasAdminPanelAccess, adminSubRoles, defaultRoute, navigate]);
+  }, [rawRoute, atHome, authLoading, rolesLoading, hasAdminPanelAccess, adminSubRoles, defaultRoute, navigate]);
 
   // The old Marketing → Features link now lives under Video Feature.
   useEffect(() => {
     if (rawRoute === "features") navigate("/admin/video_posts", { replace: true });
+    if (rawRoute === "post_reports") navigate("/admin/reports?kind=post", { replace: true });   // one desk since 27 Dec 2026
   }, [rawRoute, navigate]);
 
   useEffect(() => {
@@ -294,8 +302,11 @@ const AdminPanel = () => {
   if (authLoading || rolesLoading) return <BrandLoader fullScreen />;
   if (!hasAdminPanelAccess) return null;
 
+  // ONE layout for the home and every section: with two, the first press on a phone rebuilt the menu and left it on screen.
+  // The home ("") selects no section, so every menu group is closed; it asks only for the numbers.
   return (
-    <AdminLayout currentRoute={currentRoute} tabGroups={tabGroups} adminSubRoles={adminSubRoles}>
+    <AdminLayout currentRoute={atHome ? "" : currentRoute} tabGroups={tabGroups} adminSubRoles={adminSubRoles}>
+      {atHome ? <AdminHome canOpen={(tab) => canAccessTab(adminSubRoles, tab as AdminTab)} /> : <>
       {/* ─── Route-based content ─── */}
       {/* Content */}
       {currentRoute === "banners" && <LazyTab><AdminBanners user={user} /></LazyTab>}
@@ -335,8 +346,7 @@ const AdminPanel = () => {
       {/* Moderation — modularized */}
       {currentRoute === "comments" && <LazyTab><CommentsModule user={user} /></LazyTab>}
       {currentRoute === "keyword_blocklist" && <LazyTab><AdminKeywordBlocklist user={user} /></LazyTab>}
-      {currentRoute === "reports" && <LazyTab><AdminCommentReports user={user} /></LazyTab>}
-      {currentRoute === "post_reports" && <LazyTab><AdminPostReports user={user} /></LazyTab>}
+      {(currentRoute === "reports" || currentRoute === "post_reports") && <LazyTab><ReportsDesk /></LazyTab>}
 
       {/* Finance */}
       {currentRoute === "wallet" && <LazyTab><AdminWalletTab user={user} /></LazyTab>}
@@ -409,6 +419,7 @@ const AdminPanel = () => {
       {/* Help & Support */}
       {currentRoute === "support_tickets" && <LazyTab><AdminSupportTickets user={user} /></LazyTab>}
       {currentRoute === "user_guide" && <LazyTab><AdminUserGuide /></LazyTab>}
+      </>}
     </AdminLayout>
   );
 };
