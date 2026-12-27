@@ -470,7 +470,7 @@ const HelpSupport = () => {
               </p>
               <ol className="list-decimal pl-5 space-y-1.5">
                 <li>Sign in and open <span className="text-foreground">Dashboard → Settings</span>.</li>
-                <li>Scroll to the <span className="text-foreground">Danger Zone</span> section.</li>
+                <li>Scroll to the <span className="text-foreground">Delete Account</span> section.</li>
                 <li>Tap <span className="text-foreground">Delete My Account</span> and type DELETE to confirm.</li>
               </ol>
               <p>
