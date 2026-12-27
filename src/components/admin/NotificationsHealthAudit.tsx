@@ -182,12 +182,14 @@ const NotificationsHealthAudit = ({ compact = false }: { compact?: boolean }) =>
           >
             <PlayCircle className="h-3 w-3" /> {running === "entries-dryrun" ? "Scanning…" : "Dry-run"}
           </Button>
-          <button
+          <Button
+              variant="outline"
+              size="sm"
             onClick={() => runBackfill(false)} disabled={running !== null || totalMissing === 0}
-            className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 border border-destructive bg-destructive/10 text-foreground hover:opacity-90 disabled:opacity-50"
+            className="h-8 gap-1.5 border-destructive text-xs"
           >
             {running === "entries-execute" ? "Emitting…" : `Execute (${totalMissing})`}
-          </button>
+          </Button>
         </div>
       </div>
 
