@@ -184,7 +184,7 @@ const NotificationsHealthAudit = ({ compact = false }: { compact?: boolean }) =>
           </Button>
           <button
             onClick={() => runBackfill(false)} disabled={running !== null || totalMissing === 0}
-            className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-destructive text-destructive-foreground hover:opacity-90 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 border border-destructive bg-destructive/10 text-foreground hover:opacity-90 disabled:opacity-50"
           >
             {running === "entries-execute" ? "Emitting…" : `Execute (${totalMissing})`}
           </button>

@@ -489,7 +489,7 @@ const AdminHealth = ({ user }: { user: User | null }) => {
             <button
               onClick={() => runBackfill("all", true)}
               disabled={backfillRunning}
-              className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 bg-destructive text-destructive-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 border border-destructive bg-destructive/10 text-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
               title="Re-encode legacy thumbnails that aren't true WebP"
             >
               <RefreshCw className={`h-3 w-3 ${backfillRunning ? "animate-spin" : ""}`} />
