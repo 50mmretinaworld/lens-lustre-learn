@@ -73,6 +73,7 @@ BEGIN
   RETURN _case;
 END
 $fn$;
+REVOKE ALL ON FUNCTION public.report_case_add(text, text, uuid, uuid, jsonb, text, text, uuid, text, text, timestamptz, boolean) FROM PUBLIC, anon, authenticated;
 
 DO $old$
 DECLARE _n integer;
