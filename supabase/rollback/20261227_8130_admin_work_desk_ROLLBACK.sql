@@ -10,7 +10,7 @@ BEGIN
   IF coalesce(current_setting('p32.lane', true), '') NOT IN ('staging', 'production') THEN
     RAISE EXCEPTION 'ROLLBACK REFUSED — p32.lane reads %.', coalesce(current_setting('p32.lane', true), '(unset)');
   END IF;
-  IF to_regclass('public.admin_report_cases') IS NULL THEN RAISE EXCEPTION 'AWD-8130-RB-001: 8130 is not applied'; END IF;
+  IF to_regclass('public.admin_report_cases') IS NULL THEN RAISE EXCEPTION 'DESK-8130-RB-001: 8130 is not applied'; END IF;
 END
 $lane_guard$;
 SET LOCAL lock_timeout = '5s';

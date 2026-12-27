@@ -34,18 +34,18 @@ DO $pre$
 DECLARE _t text;
 BEGIN
   IF to_regclass('public.admin_report_cases') IS NOT NULL THEN
-    RAISE EXCEPTION 'AWD-8130-PRE-001: admin_report_cases exists already — not re-applying';
+    RAISE EXCEPTION 'DESK-8130-PRE-001: admin_report_cases exists already — not re-applying';
   END IF;
   FOREACH _t IN ARRAY ARRAY['post_reports', 'comment_reports', 'message_reports', 'mp_reports', 'mp_sellers', 'mp_photos',
       'mp_theft_flags', 'withdrawal_requests', 'wallet_transactions', 'account_states', 'support_tickets', 'role_applications',
       'referrals', 'competition_entries', 'messages', 'jobs', 'job_kinds', 'system_flags', 'site_settings', 'post_videos',
       'ad_creative_comments', 'image_comments', 'post_comments', 'admin_notifications', 'user_notifications', 'user_roles',
       'notification_types', 'notification_writer_allowlist'] LOOP
-    IF to_regclass('public.' || _t) IS NULL THEN RAISE EXCEPTION 'AWD-8130-PRE-002: public.% is missing', _t; END IF;
+    IF to_regclass('public.' || _t) IS NULL THEN RAISE EXCEPTION 'DESK-8130-PRE-002: public.% is missing', _t; END IF;
   END LOOP;
   IF to_regprocedure('public.video_takedown(uuid, text, uuid)') IS NULL OR to_regprocedure('public.account_can_act(uuid)') IS NULL
      OR to_regprocedure('public.job_enqueue(text, jsonb, text, timestamptz)') IS NULL THEN
-    RAISE EXCEPTION 'AWD-8130-PRE-003: video_takedown, account_can_act or job_enqueue is missing';
+    RAISE EXCEPTION 'DESK-8130-PRE-003: video_takedown, account_can_act or job_enqueue is missing';
   END IF;
 END
 $pre$;
@@ -168,7 +168,7 @@ AS $fn$
 DECLARE _uid uuid := auth.uid();
 BEGIN
   IF _uid IS NULL OR NOT public.has_role(_uid, 'admin'::public.app_role) THEN
-    RAISE EXCEPTION 'AWD-001: admin only' USING ERRCODE = 'insufficient_privilege';
+    RAISE EXCEPTION 'DESK-001: admin only' USING ERRCODE = 'insufficient_privilege';
   END IF;
   RETURN _uid;
 END
@@ -447,7 +447,7 @@ BEGIN
   ELSIF _source = 'member_reports' THEN
     _k := 'member'; _id := (_row ->> 'reported_user_id')::uuid; _t := 'member:' || _id; _m := _id;
     SELECT jsonb_strip_nulls(jsonb_build_object('photo', nullif(p.avatar_url, ''))) INTO _s FROM public.profiles p WHERE p.id = _id;
-  ELSE RAISE EXCEPTION 'AWD-009: unknown source %', _source; END IF;
+  ELSE RAISE EXCEPTION 'DESK-009: unknown source %', _source; END IF;
   RETURN public.report_case_add(_k, _t, _id, _m, coalesce(_s, '{}'::jsonb), _source, _row ->> 'id',
     coalesce(_row ->> 'reporter_id', _row ->> 'reporter')::uuid, coalesce(_row ->> 'reason', _row ->> 'kind'),
     coalesce(_row ->> 'details', _row ->> 'note'), _at, _quiet);
@@ -632,7 +632,7 @@ DECLARE _c public.admin_report_cases%ROWTYPE;
 BEGIN
   PERFORM public.awd_require_admin();
   SELECT * INTO _c FROM public.admin_report_cases WHERE id = _id;
-  IF NOT FOUND THEN RAISE EXCEPTION 'AWD-002: no such report' USING ERRCODE = 'no_data_found'; END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'DESK-002: no such report' USING ERRCODE = 'no_data_found'; END IF;
   RETURN public.awd_case_json(_c) || jsonb_build_object(
     'reports', (SELECT coalesce(jsonb_agg(jsonb_build_object('by', CASE WHEN i.reporter_id IS NOT NULL THEN public.awd_name(i.reporter_id) END, 'by_id', i.reporter_id,
                          'reason', i.reason, 'details', i.details, 'at', i.created_at) ORDER BY i.created_at), '[]'::jsonb)
@@ -661,19 +661,19 @@ DECLARE
   _gone boolean := false;
 BEGIN
   SELECT * INTO _c FROM public.admin_report_cases WHERE id = _id FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'AWD-002: no such report' USING ERRCODE = 'no_data_found'; END IF;
-  IF _c.status <> 'open' THEN RAISE EXCEPTION 'AWD-003: already decided' USING ERRCODE = 'invalid_parameter_value'; END IF;
-  IF _c.kind IN ('chat', 'shop') THEN RAISE EXCEPTION 'AWD-004: decided on its own page' USING ERRCODE = 'invalid_parameter_value'; END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'DESK-002: no such report' USING ERRCODE = 'no_data_found'; END IF;
+  IF _c.status <> 'open' THEN RAISE EXCEPTION 'DESK-003: already decided' USING ERRCODE = 'invalid_parameter_value'; END IF;
+  IF _c.kind IN ('chat', 'shop') THEN RAISE EXCEPTION 'DESK-004: decided on its own page' USING ERRCODE = 'invalid_parameter_value'; END IF;
   IF _decision IS NULL OR _decision NOT IN ('keep', 'hide', 'warn', 'remove', 'suspend')
      OR (_decision = 'hide' AND _c.kind <> 'post') OR (_decision = 'remove' AND _c.kind = 'member') THEN
-    RAISE EXCEPTION 'AWD-005: this decision does not fit' USING ERRCODE = 'invalid_parameter_value';
+    RAISE EXCEPTION 'DESK-005: this decision does not fit' USING ERRCODE = 'invalid_parameter_value';
   END IF;
-  IF char_length(_why) < 3 THEN RAISE EXCEPTION 'AWD-006: give a reason' USING ERRCODE = 'invalid_parameter_value'; END IF;
-  IF _decision IN ('warn', 'suspend') AND _c.member_id IS NULL THEN RAISE EXCEPTION 'AWD-007: this member is gone' USING ERRCODE = 'invalid_parameter_value'; END IF;
+  IF char_length(_why) < 3 THEN RAISE EXCEPTION 'DESK-006: give a reason' USING ERRCODE = 'invalid_parameter_value'; END IF;
+  IF _decision IN ('warn', 'suspend') AND _c.member_id IS NULL THEN RAISE EXCEPTION 'DESK-007: this member is gone' USING ERRCODE = 'invalid_parameter_value'; END IF;
   IF _decision = 'suspend' AND (_c.member_id = _me OR public.has_role(_c.member_id, 'admin'::public.app_role)) THEN
-    RAISE EXCEPTION 'AWD-008: an admin cannot be suspended here' USING ERRCODE = 'invalid_parameter_value';
+    RAISE EXCEPTION 'DESK-008: an admin cannot be suspended here' USING ERRCODE = 'invalid_parameter_value';
   END IF;
-  IF _days IS NOT NULL AND _days NOT BETWEEN 1 AND 365 THEN RAISE EXCEPTION 'AWD-005: 1 to 365 days' USING ERRCODE = 'invalid_parameter_value'; END IF;
+  IF _days IS NOT NULL AND _days NOT BETWEEN 1 AND 365 THEN RAISE EXCEPTION 'DESK-005: 1 to 365 days' USING ERRCODE = 'invalid_parameter_value'; END IF;
   _t := split_part(_c.target, ':', 1);
 
   IF _decision = 'remove' OR (_decision = 'suspend' AND _also_remove AND _c.kind IN ('post', 'comment')) THEN
@@ -693,7 +693,7 @@ BEGIN
       PERFORM public.awd_tell(_c.member_id, 'content_removed', 'Your ' || _c.kind || ' was removed', 'It did not follow our Community Guidelines.');
     END IF;
   ELSIF _decision = 'hide' THEN
-    IF NOT EXISTS (SELECT 1 FROM public.posts p WHERE p.id = _c.target_id) THEN RAISE EXCEPTION 'AWD-010: the post is gone' USING ERRCODE = 'no_data_found'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM public.posts p WHERE p.id = _c.target_id) THEN RAISE EXCEPTION 'DESK-010: the post is gone' USING ERRCODE = 'no_data_found'; END IF;
     PERFORM public.post_hide_set(_c.target_id, true, false, _me);
     UPDATE public.post_hides SET automatic = false, hidden_by = _me WHERE post_id = _c.target_id;
   ELSIF _c.kind = 'post' THEN
@@ -708,7 +708,7 @@ BEGIN
            suspended_until = CASE WHEN _days IS NULL THEN NULL ELSE now() + make_interval(days => _days) END
      WHERE id = _c.member_id;
     GET DIAGNOSTICS _n = ROW_COUNT;
-    IF _n <> 1 THEN RAISE EXCEPTION 'AWD-007: this member is gone' USING ERRCODE = 'no_data_found'; END IF;
+    IF _n <> 1 THEN RAISE EXCEPTION 'DESK-007: this member is gone' USING ERRCODE = 'no_data_found'; END IF;
   END IF;
 
   UPDATE public.post_reports r SET status = 'reviewed', admin_action = _decision, reviewed_by = _me, updated_at = now()
@@ -734,13 +734,13 @@ AS $fn$
 DECLARE _me uuid := public.awd_require_admin(); _c public.admin_report_cases%ROWTYPE;
 BEGIN
   SELECT * INTO _c FROM public.admin_report_cases WHERE id = _id FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'AWD-002: no such report' USING ERRCODE = 'no_data_found'; END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'DESK-002: no such report' USING ERRCODE = 'no_data_found'; END IF;
   IF _c.decision = 'hide' THEN
-    IF NOT public.post_hide_set(_c.target_id, false, false, _me) THEN RAISE EXCEPTION 'AWD-010: the post is gone or visible already' USING ERRCODE = 'no_data_found'; END IF;
+    IF NOT public.post_hide_set(_c.target_id, false, false, _me) THEN RAISE EXCEPTION 'DESK-010: the post is gone or visible already' USING ERRCODE = 'no_data_found'; END IF;
   ELSIF _c.decision = 'suspend' THEN
     UPDATE public.profiles SET is_suspended = false, suspension_reason = NULL, suspended_until = NULL WHERE id = _c.member_id AND is_suspended;
-    IF NOT FOUND THEN RAISE EXCEPTION 'AWD-007: this member is not suspended' USING ERRCODE = 'no_data_found'; END IF;
-  ELSE RAISE EXCEPTION 'AWD-011: this decision cannot be taken back' USING ERRCODE = 'invalid_parameter_value'; END IF;
+    IF NOT FOUND THEN RAISE EXCEPTION 'DESK-007: this member is not suspended' USING ERRCODE = 'no_data_found'; END IF;
+  ELSE RAISE EXCEPTION 'DESK-011: this decision cannot be taken back' USING ERRCODE = 'invalid_parameter_value'; END IF;
   UPDATE public.admin_report_cases SET decision = 'keep', decided_by = _me, decided_at = now(),
          decision_reason = left('Taken back (' || _c.decision || '): ' || coalesce(_c.decision_reason, ''), 500) WHERE id = _id;
   RETURN 'undone';

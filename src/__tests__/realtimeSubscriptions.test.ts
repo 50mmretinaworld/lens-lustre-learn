@@ -56,8 +56,6 @@ const DEAD_SUBSCRIPTIONS: Record<string, string> = {
     "OWNER DECISION D1: same 2026-05-26 drop. Backs useMultiJudgeProgress, the multi-judge coordination view, so that view is not live either",
   site_settings:
     "OWNER DECISION D1: dropped 2026-05-26 in a one-line migration with no reason. liveAdminSync's whole purpose is pushing an admin's setting change to connected clients; that leg is dead while its user_roles leg in the same channel works. Either publish it or delete the leg — today it is neither",
-  admin_notifications:
-    "OWNER DECISION D1: recommend DELETING these three subscriptions rather than publishing. One of them (useRealtimeFeed.ts:281) is an admin table subscribed from a member-facing hook",
   admin_vote_adjustments:
     "OWNER DECISION D1: never in the publication at all. Two subscriptions wait on a table that has never broadcast",
   judge_comments:

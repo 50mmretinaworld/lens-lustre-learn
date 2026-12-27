@@ -70,9 +70,9 @@ BEGIN
 
   -- members and visitors are refused
   PERFORM pg_temp.as_user(_b);
-  PERFORM pg_temp.expect('SELECT public.admin_work_counts()', 'AWD-001');
-  PERFORM pg_temp.expect('SELECT public.admin_report_cases_list()', 'AWD-001');
-  PERFORM pg_temp.expect('SELECT public.admin_auto_hide_save(true, 3)', 'AWD-001');
+  PERFORM pg_temp.expect('SELECT public.admin_work_counts()', 'DESK-001');
+  PERFORM pg_temp.expect('SELECT public.admin_report_cases_list()', 'DESK-001');
+  PERFORM pg_temp.expect('SELECT public.admin_auto_hide_save(true, 3)', 'DESK-001');
 
   -- two reports, one case, one alert
   INSERT INTO public.admin_alert_prefs (user_id, groups, quiet_on) VALUES (_admin, ARRAY['reports'], false);
@@ -100,11 +100,11 @@ BEGIN
   PERFORM pg_temp.ok(EXISTS (SELECT 1 FROM jsonb_array_elements(_j -> 'rows') r WHERE r ->> 'id' = _case::text AND (r ->> 'exists')::boolean), 'the case is not in the list');
   PERFORM pg_temp.ok(jsonb_array_length(public.admin_report_case(_case) -> 'reports') = 2, 'the case does not show both reports');
   PERFORM pg_temp.ok((SELECT (x ->> 'n')::int >= 1 FROM jsonb_array_elements(public.admin_work_counts()) x WHERE x ->> 'key' = 'reports'), 'no number for reports');
-  PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''remove'', '' '')', _case), 'AWD-006');
-  PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''burn'', ''because'')', _case), 'AWD-005');
+  PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''remove'', '' '')', _case), 'DESK-006');
+  PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''burn'', ''because'')', _case), 'DESK-005');
   PERFORM public.admin_report_decide(_case, 'hide', 'Probe: hide it');
   SELECT privacy INTO _priv FROM public.posts WHERE id = _post; PERFORM pg_temp.ok(_priv = 'private', 'hidden post has privacy ' || _priv);
-  PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''keep'', ''again'')', _case), 'AWD-003');
+  PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''keep'', ''again'')', _case), 'DESK-003');
   PERFORM public.admin_report_undo(_case);
   SELECT privacy INTO _priv FROM public.posts WHERE id = _post; PERFORM pg_temp.ok(_priv = 'friends', 'shown post has privacy ' || _priv);
   PERFORM pg_temp.ok(NOT EXISTS (SELECT 1 FROM public.admin_notifications WHERE reference_id = _case AND NOT is_read), 'the alert stayed unread after the decision');
@@ -123,7 +123,7 @@ BEGIN
   PERFORM pg_temp.as_user(_b); INSERT INTO public.comment_reports (post_comment_id, reporter_id, reason) VALUES (_com, _b, 'Abusive');
   SELECT id INTO _case FROM public.admin_report_cases WHERE target = 'post_comment:' || _com AND snap ->> 'text' = 'Lovely light in this frame' AND snap ->> 'post_id' = _post::text;
   PERFORM pg_temp.ok(_case IS NOT NULL, 'the comment report did not arrive');
-  PERFORM pg_temp.as_user(_admin); PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''hide'', ''because'')', _case), 'AWD-005');
+  PERFORM pg_temp.as_user(_admin); PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''hide'', ''because'')', _case), 'DESK-005');
   PERFORM public.admin_report_decide(_case, 'remove', 'Probe: rude');
   PERFORM pg_temp.ok(NOT EXISTS (SELECT 1 FROM public.post_comments WHERE id = _com), 'the comment is still there');
 
@@ -131,7 +131,7 @@ BEGIN
   INSERT INTO public.conversations (kind, title, created_by) VALUES ('group', 'Probe 8130', _a) RETURNING id INTO _conv;
   PERFORM pg_temp.as_user(NULL); INSERT INTO public.message_reports (reporter_id, conversation_id, reported_user_id, reason) VALUES (_b, _conv, _a, 'abuse');
   SELECT id INTO _case FROM public.admin_report_cases WHERE target = 'chat:' || _conv AND status = 'open'; PERFORM pg_temp.ok(_case IS NOT NULL, 'the chat report did not arrive');
-  PERFORM pg_temp.as_user(_admin); PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''keep'', ''because'')', _case), 'AWD-004');
+  PERFORM pg_temp.as_user(_admin); PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''keep'', ''because'')', _case), 'DESK-004');
   UPDATE public.message_reports SET status = 'done' WHERE conversation_id = _conv;
   PERFORM pg_temp.ok((SELECT decision = 'elsewhere' FROM public.admin_report_cases WHERE id = _case), 'the chat case stayed open');
 
@@ -145,7 +145,7 @@ BEGIN
   PERFORM pg_temp.expect(format('SELECT public.member_report(%L, ''spam'')', _v[5]), 'MRP-004');
   PERFORM pg_temp.as_user(_admin);
   SELECT id INTO _case FROM public.admin_report_cases WHERE target = 'member:' || _a AND status = 'open'; PERFORM pg_temp.ok(_case IS NOT NULL, 'the member report did not arrive');
-  PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''remove'', ''because'')', _case), 'AWD-005');
+  PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''remove'', ''because'')', _case), 'DESK-005');
   PERFORM public.admin_report_decide(_case, 'suspend', 'Probe: copies photos', 7);
   PERFORM pg_temp.ok((SELECT is_suspended AND suspended_until > now() + interval '6 days' FROM public.profiles WHERE id = _a), 'the member is not suspended');
   PERFORM public.admin_report_undo(_case);
@@ -155,7 +155,7 @@ BEGIN
   PERFORM pg_temp.ok(EXISTS (SELECT 1 FROM public.user_notifications WHERE user_id = _v[1] AND type = 'admin_warning' AND message = 'Please do not send links to everyone.'), 'the warning did not reach the member');
   INSERT INTO public.user_roles (user_id, role) VALUES (_v[2], 'admin');
   SELECT id INTO _case FROM public.admin_report_cases WHERE target = 'member:' || _v[2] AND status = 'open';
-  PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''suspend'', ''because'')', _case), 'AWD-008');
+  PERFORM pg_temp.expect(format('SELECT public.admin_report_decide(%L, ''suspend'', ''because'')', _case), 'DESK-008');
 
   -- automatic hiding: off, then on at 3
   PERFORM pg_temp.ok((SELECT NOT auto_hide FROM public.moderation_settings) OR current_setting('p32.lane', true) IS NOT NULL, 'settings row is missing');
