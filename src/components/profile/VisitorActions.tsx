@@ -2,14 +2,14 @@
  * Another member's profile — what a VISITOR can do (Owner 22 Nov 2026, with phone screenshots):
  *  · ONE row of three equal buttons that always fits the phone: Add Friend · Chat · Follow.
  *    After following, the SAME third button becomes ☆ Favourite (★ when on) — one button, two jobs.
- *  · Everything else — Unfollow, Unfriend, Unmute, Block — lives under ⋮ (a dangerous action is never a main button).
+ *  · Everything else — Unfollow, Unfriend, Unmute, Report, Block — lives under ⋮ (a dangerous action is never a main button).
  *  · The official 50mm Retina World account can never be blocked or unfollowed, and has no friend button.
  * Buttons are flex-1 basis-0 min-w-0 with truncating labels: the row can never be wider than the screen (it was, and the
  * whole page slid sideways).
  */
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { Ban, Check, Clock, MessageCircle, MoreVertical, Star, UserCheck, UserMinus, UserPlus, UserX, Volume2 } from "lucide-react";
+import { Ban, Check, Clock, Flag, MessageCircle, MoreVertical, Star, UserCheck, UserMinus, UserPlus, UserX, Volume2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/core/useAuth";
 import { useBlockedUsers } from "@/hooks/core/useBlockedUsers";
@@ -18,6 +18,7 @@ import { useMessagingAllowed } from "@/hooks/messages/useMessagingAllowed";
 import { useCanReachMember } from "@/hooks/messages/useCanReachMember";
 import { useAuthorPrefs } from "@/components/profile/FavouriteMuteButtons";
 import BlockUserDialog from "@/components/moderation/BlockUserDialog";
+import ReportMemberDialog from "@/components/moderation/ReportMemberDialog";
 import PendingMark from "@/components/offline/PendingMark";
 import { useT } from "@/i18n/I18nContext";
 import FriendRequestButtons from "@/components/social/FriendRequestButtons";
@@ -103,6 +104,7 @@ export function VisitorMenu({ targetUserId, displayName, children, triggerClassN
   const { isBlocked, unblock } = useBlockedUsers();
   const fav = useAuthorPrefs(user?.id, targetUserId, displayName);
   const [confirmBlock, setConfirmBlock] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const blocked = isBlocked(targetUserId);
   const item = "flex cursor-pointer items-center gap-2.5 text-sm";
   return (
@@ -133,6 +135,9 @@ export function VisitorMenu({ targetUserId, displayName, children, triggerClassN
           {!isTargetAdmin && user && user.id !== targetUserId && (
             <>
               <DropdownMenuSeparator />
+              <DropdownMenuItem className={`${item} text-destructive focus:text-destructive`} onSelect={() => setReporting(true)} data-testid="menu-report">
+                <Flag className="h-4 w-4" />{t("report.member.menu", "Report")}
+              </DropdownMenuItem>
               <DropdownMenuItem
                 className={`${item} ${blocked ? "" : "text-destructive focus:text-destructive"}`}
                 onSelect={() => (blocked ? unblock(targetUserId) : setConfirmBlock(true))}
@@ -145,6 +150,7 @@ export function VisitorMenu({ targetUserId, displayName, children, triggerClassN
         </DropdownMenuContent>
       </DropdownMenu>
       <BlockUserDialog target={confirmBlock ? { id: targetUserId, name: displayName } : null} onClose={() => setConfirmBlock(false)} />
+      <ReportMemberDialog target={reporting ? { id: targetUserId, name: displayName } : null} onClose={() => setReporting(false)} />
     </>
   );
 }

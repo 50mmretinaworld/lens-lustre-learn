@@ -17,8 +17,8 @@ describe("bare /admin is the admin home, every menu closed", () => {
     expect(panel).not.toMatch(/\(!rawRoute \|\| !VALID_ROUTES\.has\(rawRoute\)/);
   });
   it("the home renders with no section selected", () => {
-    expect(panel).toMatch(/if \(atHome\) \{[\s\S]{0,200}<AdminLayout currentRoute=""/);
-    expect(panel).toContain('data-testid="admin-home"');
+    expect(panel).toMatch(/<AdminLayout currentRoute=\{atHome \? "" : currentRoute\}/);
+    expect(panel).toContain("{atHome ? <AdminHome ");
   });
   it("a menu group opens only for its own active section", () => {
     expect(layout).toMatch(/const isGroupActive = filteredItems\.some\(\(item\) => item\[0\] === currentRoute\);/);

@@ -3,7 +3,7 @@
   "generated_at_utc": "2026-05-12",
   "rule": "audit-v6/no-as-any-in-protected-dirs",
   "policy": "Existing occurrences allowed; NEW occurrences in protected dirs blocked.",
-  "source": "eslint-ast (TSAsExpression+TSAnyKeyword) \u2014 empty-baseline self-discovery",
+  "source": "eslint-ast (TSAsExpression+TSAnyKeyword) — empty-baseline self-discovery",
   "count": 275,
   "entries": [
     {
@@ -553,48 +553,6 @@
       "severity_sprint_0a": "MEDIUM"
     },
     {
-      "file": "src/components/admin/AdminPostReports.tsx",
-      "line": 46,
-      "excerpt": "const { data: reportsData } = await supabase",
-      "subsystem": "admin-ui",
-      "severity_sprint_0a": "MEDIUM"
-    },
-    {
-      "file": "src/components/admin/AdminPostReports.tsx",
-      "line": 47,
-      "excerpt": ".from(\"post_reports\" as any)",
-      "subsystem": "admin-ui",
-      "severity_sprint_0a": "MEDIUM"
-    },
-    {
-      "file": "src/components/admin/AdminPostReports.tsx",
-      "line": 73,
-      "excerpt": "const post = postMap.get(r.post_id) as any;",
-      "subsystem": "admin-ui",
-      "severity_sprint_0a": "MEDIUM"
-    },
-    {
-      "file": "src/components/admin/AdminPostReports.tsx",
-      "line": 97,
-      "excerpt": "await supabase.from(\"profiles\").update({",
-      "subsystem": "admin-ui",
-      "severity_sprint_0a": "MEDIUM"
-    },
-    {
-      "file": "src/components/admin/AdminPostReports.tsx",
-      "line": 107,
-      "excerpt": "await (supabase.from(\"post_reports\" as any).update({",
-      "subsystem": "admin-ui",
-      "severity_sprint_0a": "MEDIUM"
-    },
-    {
-      "file": "src/components/admin/AdminPostReports.tsx",
-      "line": 123,
-      "excerpt": "const { error } = await (supabase.from(\"post_reports\" as any).delete().in(\"id\", ids) as any);",
-      "subsystem": "admin-ui",
-      "severity_sprint_0a": "MEDIUM"
-    },
-    {
       "file": "src/components/admin/AdminReferrals.tsx",
       "line": 66,
       "excerpt": "(supabase.from(\"referrals\" as any).select(\"*\").order(\"created_at\", { ascending: false }).limit(50) as any),",
@@ -826,20 +784,6 @@
       "severity_sprint_0a": "MEDIUM"
     },
     {
-      "file": "src/components/admin/DatabaseBackup.tsx",
-      "line": 17,
-      "excerpt": "if (data?.value && typeof data.value === \"object\" && \"timestamp\" in (data.value as any)) {",
-      "subsystem": "admin-ui",
-      "severity_sprint_0a": "MEDIUM"
-    },
-    {
-      "file": "src/components/admin/DatabaseBackup.tsx",
-      "line": 18,
-      "excerpt": "setLastBackup((data.value as any).timestamp);",
-      "subsystem": "admin-ui",
-      "severity_sprint_0a": "MEDIUM"
-    },
-    {
       "file": "src/components/admin/EmailRichTextToolbar.tsx",
       "line": 527,
       "excerpt": "<select value={imageAlign} onChange={e => setImageAlign(e.target.value as any)}",
@@ -1059,7 +1003,7 @@
     {
       "file": "src/hooks/judging/useJudgeActions.ts",
       "line": 160,
-      "excerpt": "console.warn(`[SAVE-LOG] edge:FAILED ${logKey} err=${(edgeResult as any).error ?? \"unknown\"} \u2192 falling back to direct upsert`);",
+      "excerpt": "console.warn(`[SAVE-LOG] edge:FAILED ${logKey} err=${(edgeResult as any).error ?? \"unknown\"} → falling back to direct upsert`);",
       "subsystem": "judging",
       "severity_sprint_0a": "HIGH"
     },
