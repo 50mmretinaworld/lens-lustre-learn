@@ -70,7 +70,7 @@ const DeleteAccountSection = () => {
       <span
         className="text-[15px] font-semibold text-destructive block mb-3 flex items-center gap-1.5"
       >
-        <AlertTriangle className="h-3 w-3" /> Danger Zone
+        <AlertTriangle className="h-3 w-3" /> Delete Account
       </span>
 
       <p className="text-xs text-muted-foreground leading-relaxed mb-1" style={{ fontFamily: "var(--font-body)" }}>
