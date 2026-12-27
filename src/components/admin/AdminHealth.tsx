@@ -486,15 +486,17 @@ const AdminHealth = ({ user }: { user: User | null }) => {
                 {t.replace(/_/g, " ")}
               </Button>
             ))}
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => runBackfill("all", true)}
               disabled={backfillRunning}
-              className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 border border-destructive bg-destructive/10 text-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+              className="h-8 gap-1.5 border-destructive text-xs"
               title="Re-encode legacy thumbnails that aren't true WebP"
             >
               <RefreshCw className={`h-3 w-3 ${backfillRunning ? "animate-spin" : ""}`} />
               Force WebP
-            </button>
+            </Button>
           </div>
         </div>
         {backfillError && (
