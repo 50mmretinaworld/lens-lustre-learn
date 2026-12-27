@@ -117,6 +117,7 @@ BEGIN
   PERFORM pg_temp.ok(NOT EXISTS (SELECT 1 FROM public.posts WHERE id = _post2), 'the post is still there');
   PERFORM pg_temp.ok((SELECT status = 'done' AND decision = 'remove' AND decided_by = _admin AND decision_reason = 'Probe: remove it' FROM public.admin_report_cases WHERE id = _case2)
     AND (SELECT count(*) FROM public.admin_report_items WHERE case_id = _case2) = 1, 'the case or its report went away with the post');
+  PERFORM pg_temp.ok(NOT EXISTS (SELECT 1 FROM public.admin_report_cases WHERE photo_url IS DISTINCT FROM snap ->> 'large' OR thumb_url IS DISTINCT FROM snap ->> 'photo'), 'the kept photo is not named in a column');
 
   -- comment
   PERFORM pg_temp.as_user(_a); INSERT INTO public.post_comments (post_id, user_id, content) VALUES (_post, _a, 'Lovely light in this frame') RETURNING id INTO _com;

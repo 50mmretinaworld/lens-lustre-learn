@@ -77,6 +77,8 @@ CREATE TABLE public.admin_report_cases (
   target_id        uuid        NOT NULL,
   member_id        uuid        REFERENCES auth.users (id) ON DELETE SET NULL, -- whose post / comment / account it is
   snap             jsonb       NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(snap) = 'object'), -- text, photo, post_id as reported
+  photo_url        text        GENERATED ALWAYS AS (snap ->> 'large') STORED, -- named so that detect-orphan-files never calls a
+  thumb_url        text        GENERATED ALWAYS AS (snap ->> 'photo') STORED, -- reported photo unused after its post is gone
   people           integer     NOT NULL DEFAULT 1,
   first_at         timestamptz NOT NULL DEFAULT now(),
   last_at          timestamptz NOT NULL DEFAULT now(),
