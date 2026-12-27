@@ -50,8 +50,8 @@ export default function AlertSettingsCard() {
       </div>
       {s.quiet_on && (
         <div className="mt-3 flex flex-wrap items-end gap-3">
-          <label className="text-sm"><span className="mb-1 block text-muted-foreground">From</span><Input type="time" value={s.quiet_from} onChange={(e) => e.target.value && setS({ ...s, quiet_from: e.target.value })} className="w-32" /></label>
-          <label className="text-sm"><span className="mb-1 block text-muted-foreground">To</span><Input type="time" value={s.quiet_to} onChange={(e) => e.target.value && setS({ ...s, quiet_to: e.target.value })} className="w-32" /></label>
+          <label className="text-sm dark:[color-scheme:dark]"><span className="mb-1 block text-muted-foreground">From</span><Input type="time" value={s.quiet_from} onChange={(e) => e.target.value && setS({ ...s, quiet_from: e.target.value })} className="w-32" /></label>
+          <label className="text-sm dark:[color-scheme:dark]"><span className="mb-1 block text-muted-foreground">To</span><Input type="time" value={s.quiet_to} onChange={(e) => e.target.value && setS({ ...s, quiet_to: e.target.value })} className="w-32" /></label>
         </div>
       )}
       <p className="mt-3 text-xs text-muted-foreground">In quiet hours nothing rings. If something came in, you get one message when they end.</p>

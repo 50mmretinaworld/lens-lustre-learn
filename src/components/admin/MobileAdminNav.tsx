@@ -115,7 +115,7 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, work, stats, me
                 </button>
                 <ChevronRight className="h-3 w-3 text-muted-foreground/40 shrink-0" />
                 <span className="text-xs text-primary font-medium truncate">
-                  {currentItem ? t("adm.nav." + currentItem.key, currentItem.label) : null}
+                  {currentItem ? t("adm.nav." + currentItem.key, currentItem.label) : "Needs you"}
                 </span>
               </div>
             )}
