@@ -32,7 +32,9 @@
   "sql:pj_handle_comment_notification": "existed 2026-10-31; moves in N3 group 1 (likes & comments)",
   "sql:pj_handle_reaction_notification": "existed 2026-10-31; moves in N3 group 1 (likes & comments)",
   "sql:video_takedown": "existed 2026-10-31; moves in N3 group 3 (competition, judging, awards, announcements)",
-  "sql:notification_centre_emit": "THE NOTIFICATION CENTRE's write path (N2, 20261104_0110) \u2014 the one writer meant to remain",
-  "sql:notification_centre_send_test": "THE NOTIFICATION CENTRE's admin 'send a test to me' (N6, 20261104_0120) \u2014 one bell row to the calling admin, one per minute",
-  "sql:pj_handle_tag_notification": "existed live 2026-10-31 (captured into git by N1, 20261104_0150); moves in N3 group 1 (likes & comments)"
+  "sql:notification_centre_emit": "THE NOTIFICATION CENTRE's write path (N2, 20261104_0110) — the one writer meant to remain",
+  "sql:notification_centre_send_test": "THE NOTIFICATION CENTRE's admin 'send a test to me' (N6, 20261104_0120) — one bell row to the calling admin, one per minute",
+  "sql:pj_handle_tag_notification": "existed live 2026-10-31 (captured into git by N1, 20261104_0150); moves in N3 group 1 (likes & comments)",
+  "sql:admin_alert": "8130 (Owner 27 Dec 2026): the one writer of the admin work desk's alerts. It renews an unread alert instead of adding a row, which emit cannot do; its kinds are registered and the centre's gate decides on each INSERT",
+  "sql:awd_tell": "8130 (Owner 27 Dec 2026): the one writer of the work desk's messages to members (hidden, shown, removed, warning, thank you); its kinds are registered and the centre's gate decides on each INSERT"
 }
