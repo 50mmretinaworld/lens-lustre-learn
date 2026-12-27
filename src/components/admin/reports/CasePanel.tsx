@@ -17,7 +17,7 @@ import OptimizedImage from "@/components/OptimizedImage";
 import { toast } from "@/hooks/core/use-toast";
 import { cn } from "@/lib/utils";
 import { postPath } from "@/lib/posts/postPath";
-import { ageText, caseDecisions, CASE_PAGE, caseTitle, decidedText, deskCall, reasonText, type Decision, type ReportCaseDetail } from "@/lib/admin/workDesk";
+import { ageText, caseDecisions, CASE_PAGE, caseTitle, decidedText, deskCall, reasonText, reportedBy, type Decision, type ReportCaseDetail } from "@/lib/admin/workDesk";
 
 const NOUN: Record<string, string> = { post: "post", comment: "comment", member: "member" };
 type Ask = { button: string; title: string; body: string; done: string; danger?: boolean };
@@ -88,7 +88,7 @@ export default function CasePanel({ id, onClose, onDecided }: { id: string | nul
 
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
             <dt className="text-muted-foreground">Reported by</dt>
-            <dd>{c.people === 1 ? "1 person" : `${c.people} people`}, first one {ageText(c.first_at)}{c.first_at && ageText(c.first_at) !== "just now" ? " ago" : ""}</dd>
+            <dd>{reportedBy(c)}, first one {ageText(c.first_at)}{c.first_at && ageText(c.first_at) !== "just now" ? " ago" : ""}</dd>
             <dt className="text-muted-foreground">Reasons</dt>
             <dd>{c.reasons.map((r) => `${reasonText(r.reason)} (${r.n})`).join(", ")}</dd>
             {c.member && (
