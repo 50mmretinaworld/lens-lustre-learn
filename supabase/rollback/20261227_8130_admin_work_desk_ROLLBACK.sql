@@ -47,6 +47,9 @@ DROP FUNCTION public.report_case_from(text, jsonb, boolean);
 DROP FUNCTION public.report_post_snap(uuid);
 DROP FUNCTION public.report_case_add(text, text, uuid, uuid, jsonb, text, text, uuid, text, text, timestamptz, boolean);
 DROP FUNCTION public.post_hide_set(uuid, boolean, boolean, uuid);
+DROP FUNCTION public.awd_tell(uuid, text, text, text, uuid);
+DELETE FROM public.notification_writer_allowlist WHERE fn_name IN ('admin_alert', 'awd_tell');
+-- the kinds stay registered: rows already in the bells use them
 DROP FUNCTION public.admin_alert(text, uuid, text, text);
 DROP FUNCTION public.admin_notifications_push();
 DROP FUNCTION public.admin_alert_push(uuid, text);

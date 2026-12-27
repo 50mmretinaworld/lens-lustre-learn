@@ -39,7 +39,8 @@ BEGIN
   FOREACH _t IN ARRAY ARRAY['post_reports', 'comment_reports', 'message_reports', 'mp_reports', 'mp_sellers', 'mp_photos',
       'mp_theft_flags', 'withdrawal_requests', 'wallet_transactions', 'account_states', 'support_tickets', 'role_applications',
       'referrals', 'competition_entries', 'messages', 'jobs', 'job_kinds', 'system_flags', 'site_settings', 'post_videos',
-      'ad_creative_comments', 'image_comments', 'post_comments', 'admin_notifications', 'user_notifications', 'user_roles'] LOOP
+      'ad_creative_comments', 'image_comments', 'post_comments', 'admin_notifications', 'user_notifications', 'user_roles',
+      'notification_types', 'notification_writer_allowlist'] LOOP
     IF to_regclass('public.' || _t) IS NULL THEN RAISE EXCEPTION 'AWD-8130-PRE-002: public.% is missing', _t; END IF;
   END LOOP;
   IF to_regprocedure('public.video_takedown(uuid, text, uuid)') IS NULL OR to_regprocedure('public.account_can_act(uuid)') IS NULL
@@ -285,6 +286,39 @@ END
 $fn$;
 REVOKE ALL ON FUNCTION public.admin_alert(text, uuid, text, text) FROM PUBLIC, anon, authenticated;
 
+-- The notification centre knows every kind (its gate, 20261104_0140, decides on each INSERT once a group is switched on).
+INSERT INTO public.notification_types
+  (type, audience, group_key, wording_key, icon, channels, member_can_disable, pref_in_app, pref_push, pref_email, group_by, dedup_window, rate_per_hour)
+SELECT v.type, v.audience, v.grp, 'notif.type.' || v.type, v.icon, v.channels::text[], false, NULL, NULL, NULL, 'none', interval '0', NULL
+  FROM (VALUES
+    ('chat_report',        'admin',  'admin_alerts', 'flag',     '{in_app}'),
+    ('shop_report',        'admin',  'admin_alerts', 'flag',     '{in_app}'),
+    ('member_report',      'admin',  'admin_alerts', 'flag',     '{in_app}'),
+    ('report_fault',       'admin',  'admin_alerts', 'alert',    '{in_app}'),
+    ('shop_seller',        'admin',  'admin_alerts', 'store',    '{in_app}'),
+    ('shop_photo',         'admin',  'admin_alerts', 'image',    '{in_app}'),
+    ('withdrawal_request', 'admin',  'admin_alerts', 'wallet',   '{in_app}'),
+    ('deletion_request',   'admin',  'admin_alerts', 'user',     '{in_app}'),
+    ('post_hidden',        'member', 'account',      'alert',    '{in_app,push}'),
+    ('post_shown',         'member', 'account',      'image',    '{in_app,push}'),
+    ('content_removed',    'member', 'account',      'alert',    '{in_app,push}'),
+    ('admin_warning',      'member', 'account',      'alert',    '{in_app,push}'),
+    ('report_checked',     'member', 'account',      'shield',   '{in_app}')
+  ) AS v(type, audience, grp, icon, channels)
+ON CONFLICT (type) DO NOTHING;
+INSERT INTO public.notification_writer_allowlist (fn_name, reason) VALUES
+  ('admin_alert', '8130: the one writer of the work desk''s admin alerts; it renews an unread alert, which emit cannot do'),
+  ('awd_tell',    '8130: the one writer of the work desk''s messages to members; the centre''s gate decides on each row');
+
+-- the desk's one way to tell a member something (never by e-mail)
+CREATE FUNCTION public.awd_tell(_user uuid, _type text, _title text, _message text, _ref uuid DEFAULT NULL)
+RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = ''
+AS $fn$
+  INSERT INTO public.user_notifications (user_id, type, title, message, reference_id, email_sent) VALUES (_user, _type, _title, _message, _ref, true);
+$fn$;
+REVOKE ALL ON FUNCTION public.awd_tell(uuid, text, text, text, uuid) FROM PUBLIC, anon, authenticated;
+
 -- ── 4 · hide / show a post ────────────────────────────────────────────────────────────────────────────────────
 CREATE FUNCTION public.post_hide_set(_post uuid, _hide boolean, _auto boolean, _by uuid)
 RETURNS boolean
@@ -299,16 +333,14 @@ BEGIN
     IF _h.post_id IS NOT NULL THEN RETURN false; END IF;
     INSERT INTO public.post_hides (post_id, privacy_before, automatic, hidden_by) VALUES (_post, _p.privacy, _auto, _by);
     UPDATE public.posts SET privacy = 'private' WHERE id = _post;
-    INSERT INTO public.user_notifications (user_id, type, title, message, reference_id, email_sent)
-    VALUES (_p.user_id, 'post_hidden', 'Your post is hidden',
+    PERFORM public.awd_tell(_p.user_id, 'post_hidden', CASE WHEN _auto THEN 'Your post is under review' ELSE 'Your post is hidden' END,
             CASE WHEN _auto THEN 'Several members reported it. Only you can see it while we check.'
-                 ELSE 'Only you can see it. It may not follow our Community Guidelines.' END, _post, true);
+                 ELSE 'Only you can see it. It may not follow our Community Guidelines.' END, _post);
   ELSE
     IF _h.post_id IS NULL THEN RETURN false; END IF;
     UPDATE public.posts SET privacy = _h.privacy_before WHERE id = _post;
     DELETE FROM public.post_hides WHERE post_id = _post;
-    INSERT INTO public.user_notifications (user_id, type, title, message, reference_id, email_sent)
-    VALUES (_p.user_id, 'post_shown', 'Your post is visible again', 'We checked it and it is fine.', _post, true);
+    PERFORM public.awd_tell(_p.user_id, 'post_shown', 'Your post is visible again', 'We checked it and it is fine.', _post);
   END IF;
   RETURN true;
 END
@@ -433,8 +465,10 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN
     -- a fault here never refuses the member's report, and the admin still hears of it
     RAISE WARNING 'report_to_desk: % % (%)', TG_TABLE_NAME, SQLERRM, SQLSTATE;
-    INSERT INTO public.admin_notifications (type, title, message)
-    VALUES ('report_fault', 'A report needs a look', 'A report was saved in ' || TG_TABLE_NAME || ' but did not reach the Reports desk (' || SQLSTATE || ').');
+    BEGIN
+      PERFORM public.admin_alert('report_fault', NULL, 'A report needs a look', 'A report was saved in ' || TG_TABLE_NAME || ' but did not reach the Reports desk (' || SQLSTATE || ').');
+    EXCEPTION WHEN OTHERS THEN RAISE WARNING 'report_to_desk: the fault alert failed too (%)', SQLSTATE;
+    END;
   END;
   RETURN NULL;
 END
@@ -656,8 +690,7 @@ BEGIN
     IF _vid IS NOT NULL THEN _n := 1; END IF;
     _gone := _n = 0;                                             -- it had been removed already: said, not hidden
     IF _n > 0 AND _vid IS NULL AND _c.member_id IS NOT NULL THEN
-      INSERT INTO public.user_notifications (user_id, type, title, message, email_sent)
-      VALUES (_c.member_id, 'content_removed', 'Your ' || _c.kind || ' was removed', 'It did not follow our Community Guidelines.', true);
+      PERFORM public.awd_tell(_c.member_id, 'content_removed', 'Your ' || _c.kind || ' was removed', 'It did not follow our Community Guidelines.');
     END IF;
   ELSIF _decision = 'hide' THEN
     IF NOT EXISTS (SELECT 1 FROM public.posts p WHERE p.id = _c.target_id) THEN RAISE EXCEPTION 'AWD-010: the post is gone' USING ERRCODE = 'no_data_found'; END IF;
@@ -669,8 +702,7 @@ BEGIN
   END IF;
 
   IF _decision = 'warn' THEN
-    INSERT INTO public.user_notifications (user_id, type, title, message, reference_id, email_sent)
-    VALUES (_c.member_id, 'admin_warning', 'A note from 50mm Retina World', _why, CASE WHEN _c.kind = 'post' THEN _c.target_id END, true);
+    PERFORM public.awd_tell(_c.member_id, 'admin_warning', 'A note from 50mm Retina World', _why);
   ELSIF _decision = 'suspend' THEN
     UPDATE public.profiles SET is_suspended = true, suspension_reason = _why,
            suspended_until = CASE WHEN _days IS NULL THEN NULL ELSE now() + make_interval(days => _days) END
@@ -686,9 +718,8 @@ BEGIN
   UPDATE public.admin_notifications SET is_read = true WHERE reference_id = _id AND NOT is_read;
   UPDATE public.admin_report_cases SET status = 'done', decision = _decision, decision_reason = _why, decided_by = _me, decided_at = now() WHERE id = _id;
 
-  INSERT INTO public.user_notifications (user_id, type, title, message, email_sent)
-  SELECT DISTINCT i.reporter_id, 'report_checked', 'Thank you for your report', 'We have checked it.', true
-    FROM public.admin_report_items i WHERE i.case_id = _id AND i.reporter_id IS NOT NULL AND i.reporter_id <> _me;
+  PERFORM public.awd_tell(x.reporter_id, 'report_checked', 'Thank you for your report', 'We have checked it.')
+    FROM (SELECT DISTINCT i.reporter_id FROM public.admin_report_items i WHERE i.case_id = _id AND i.reporter_id IS NOT NULL AND i.reporter_id <> _me) x;
   RETURN jsonb_build_object('decision', _decision, 'already_gone', _gone);
 END
 $fn$;
