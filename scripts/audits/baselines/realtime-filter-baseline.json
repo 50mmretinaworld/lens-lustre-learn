@@ -92,7 +92,7 @@
     },
     {
       "file": "src/components/admin/AdminNotifications.tsx",
-      "line": 86,
+      "line": 100,
       "channel": "admin-notifications-*",
       "table": "admin_notifications",
       "event": "*",
@@ -103,9 +103,9 @@
       "note": "Intentional: admin dashboard watches all admin_notifications."
     },
     {
-      "file": "src/components/admin/AdminLayout.tsx",
-      "line": 54,
-      "channel": "admin-indicators",
+      "file": "src/hooks/admin/useAdminWork.ts",
+      "line": 29,
+      "channel": "admin-work",
       "table": "support_tickets",
       "event": "*",
       "missing_filter": "n/a (admin sees all)",
@@ -115,9 +115,9 @@
       "note": "Intentional: admin sidebar badge counter."
     },
     {
-      "file": "src/components/admin/AdminLayout.tsx",
-      "line": 59,
-      "channel": "admin-indicators",
+      "file": "src/hooks/admin/useAdminWork.ts",
+      "line": 28,
+      "channel": "admin-work",
       "table": "admin_notifications",
       "event": "*",
       "missing_filter": "n/a (admin sees all)",

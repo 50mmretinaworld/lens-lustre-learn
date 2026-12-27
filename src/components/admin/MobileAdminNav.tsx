@@ -6,6 +6,10 @@ import { useNavigate } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { useT } from "@/i18n/I18nContext";
 import { ADMIN_GROUP_KEYS } from "@/i18n/translations";
+import CountBadge from "@/components/admin/CountBadge";
+import { panelCls } from "@/components/ui/page-kit";
+import { cn } from "@/lib/utils";
+import { tabCounts, workSummary, type WorkItem } from "@/lib/admin/workDesk";
 
 interface TabGroup {
   label: string;
@@ -16,7 +20,8 @@ interface Props {
   tab: string;
   setTab: (t: string) => void;
   tabGroups: TabGroup[];
-  unresolvedTicketCount: number;
+  /** what waits (admin_work_counts) */
+  work: WorkItem[];
   stats: { users: number; entries: number; competitions: number; tickets: number };
   menuVisible: boolean;
   setMenuVisible: (v: boolean) => void;
@@ -30,13 +35,15 @@ interface Props {
 
 const MENU_KEY = "__menu__";
 
-export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicketCount, stats, menuVisible: showMenu, setMenuVisible: setShowMenu }: Props) {
+export default function MobileAdminNav({ tab, setTab, tabGroups, work, stats, menuVisible: showMenu, setMenuVisible: setShowMenu }: Props) {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
 
   const t = useT();
+  const counts = tabCounts(work);
+  const sum = workSummary(work);
   const gl = (label: string) => { const k = ADMIN_GROUP_KEYS[label]; return k ? t(k) : label; };
   const allItems = tabGroups.flatMap(g =>
     g.items.map(i => ({ key: i[0], label: i[1], Icon: i[2], group: g.label }))
@@ -108,7 +115,7 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
                 </button>
                 <ChevronRight className="h-3 w-3 text-muted-foreground/40 shrink-0" />
                 <span className="text-xs text-primary font-medium truncate">
-                  {currentItem ? t("adm.nav." + currentItem.key, currentItem.label) : null}
+                  {currentItem ? t("adm.nav." + currentItem.key, currentItem.label) : "Needs you"}
                 </span>
               </div>
             )}
@@ -123,14 +130,17 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
           >
             {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
           </button>
-          <div className="relative shrink-0">
-            <Bell className="h-5 w-5 text-muted-foreground" />
-            {unresolvedTicketCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-0.5">
-                {unresolvedTicketCount}
-              </span>
-            )}
-          </div>
+          {/* a real button since 27 Dec 2026: it opens the work that waits */}
+          <button
+            type="button"
+            onClick={() => { setSearchOpen(false); navigate("/admin"); setShowMenu(false); }}
+            aria-label={sum.title}
+            data-testid="admin-phone-bell"
+            className="relative grid h-11 w-9 shrink-0 place-items-center text-muted-foreground transition-colors hover:text-primary"
+          >
+            <Bell className="h-5 w-5" />
+            <CountBadge n={sum.total} late={sum.late > 0} className="absolute -right-1 top-0" />
+          </button>
         </div>
 
         {/* Search Bar (expandable) */}
@@ -198,6 +208,17 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
       {showMenu && (
         <ScrollArea className="h-[calc(100vh-120px)]">
           <div className="px-4 py-4 space-y-5">
+            {sum.total > 0 && (
+              <button
+                type="button"
+                onClick={() => { navigate("/admin"); setShowMenu(false); }}
+                data-testid="admin-phone-work"
+                className={cn(panelCls, "block w-full p-4 text-left", sum.late > 0 && "border-destructive")}
+              >
+                <span className={cn("block text-base font-semibold", sum.late > 0 && "text-destructive")}>{sum.title}</span>
+                <span className="block text-sm text-muted-foreground">{sum.sub}. Press to see them.</span>
+              </button>
+            )}
             {tabGroups.map(group => (
               <div key={group.label}>
                 <h4
@@ -224,11 +245,7 @@ export default function MobileAdminNav({ tab, setTab, tabGroups, unresolvedTicke
                         >
                           {t("adm.nav." + key, label)}
                         </span>
-                        {key === "support_tickets" && unresolvedTicketCount > 0 && (
-                          <span className="absolute top-1.5 right-1.5 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-0.5">
-                            {unresolvedTicketCount}
-                          </span>
-                        )}
+                        {counts[key] && <CountBadge {...counts[key]} className="absolute right-1.5 top-1.5" />}
                       </button>
                     );
                   })}

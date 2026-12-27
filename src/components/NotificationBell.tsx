@@ -20,6 +20,7 @@ import { getNotifLink } from "@/lib/notificationLinks";
 import { useCentreUi } from "@/lib/notifications/centreUi";
 import { visibleCentreGroups } from "@/lib/notifications/sections";
 import CentreNotificationList from "@/components/notifications/CentreNotificationList";
+import AdminAlertList from "@/components/notifications/AdminAlertList";
 import { useT } from "@/i18n/I18nContext";
 import { notificationEntryState } from "@/lib/navigationContract";
 import { useDismissOnRouteChange } from "@/hooks/core/useDismissOnRouteChange";
@@ -330,14 +331,6 @@ const NotificationBell = () => {
     setOpen(false);
   };
 
-  const dismissAdminNotification = async (id: string) => {
-    await supabase.functions.invoke("manage-notifications", {
-      body: { action: "dismiss_admin", id },
-    });
-    cache.removeAdminNotification(id);
-    setOpen(false);
-  };
-
   /**
    * Dismiss a whole GROUP.
    *
@@ -385,7 +378,8 @@ const NotificationBell = () => {
   const markAllRead = async () => {
     if (!user) return;
     await supabase.functions.invoke("manage-notifications", {
-      body: { action: "mark_all_read", includeAdmin: isAdmin },
+      // never the admin alerts: a report nobody opened must not disappear with one press (Owner 27 Dec 2026)
+      body: { action: "mark_all_read", includeAdmin: false },
     });
     cache.clearAll();
   };
@@ -532,6 +526,8 @@ const NotificationBell = () => {
                 {/* With the centre on, the list shows read rows too (the top of
                     "See all"), so "no UNREAD notifications" is not "nothing to
                     show" — BellCentreList says its own loading/empty. */}
+                {/* the admin's alerts first — with the centre on they were counted but never listed (27 Dec 2026) */}
+                <AdminAlertList alerts={adminNotifications} onRead={cache.removeAdminNotification} onOpen={() => setOpen(false)} />
                 {!centreRows && loading && totalCount === 0 ? (
                   <div className="py-8 text-center">
                     <span className="text-[10px] text-muted-foreground animate-pulse" style={headingFont}>
@@ -637,27 +633,6 @@ const NotificationBell = () => {
                       </NotifSection>
                     ))}
 
-                    {/* Admin Notifications */}
-                    {adminNotifications.length > 0 && (
-                      <NotifSection title="Admin Alerts">
-                        {adminNotifications.map((notif) => (
-                          <div key={notif.id} className="flex items-center gap-3 px-4 py-3 border-b border-border/50 hover:bg-muted/20 transition-colors">
-                            <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                              <HelpCircle className="h-4 w-4 text-primary" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <Link to="/admin" onClick={() => { setOpen(false); localStorage.setItem("admin-active-tab", "support_tickets"); }} className="text-xs font-medium hover:text-primary transition-colors block line-clamp-2" style={bodyFont}>
-                                {notif.message}
-                              </Link>
-                              <span className="text-[11px] text-muted-foreground" style={headingFont}>{timeAgoFn(notif.created_at)}</span>
-                            </div>
-                            <button onClick={() => dismissAdminNotification(notif.id)} className="h-7 w-7 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center text-muted-foreground shrink-0 transition-colors" title="Dismiss">
-                              <X className="h-3 w-3" />
-                            </button>
-                          </div>
-                        ))}
-                      </NotifSection>
-                    )}
                   </>
                 )}
               </div>
