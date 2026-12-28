@@ -38,8 +38,8 @@ ALTER TABLE public.journal_articles
   ADD COLUMN cover_focus   text CHECK (cover_focus ~ '^\d{1,3}% \d{1,3}%$'),
   ADD COLUMN publish_at    timestamptz,
   ADD COLUMN preview_token uuid;
+-- P28: journal_articles · a few dozen rows, written when an editor saves · one draft per private link (journal_preview)
 CREATE UNIQUE INDEX journal_articles_preview_token_key ON public.journal_articles (preview_token) WHERE preview_token IS NOT NULL;
-CREATE INDEX journal_articles_publish_at_idx ON public.journal_articles (publish_at) WHERE publish_at IS NOT NULL;
 
 -- 2 · earlier versions ───────────────────────────────────────────────────────────────────────────────────────────────
 CREATE TABLE public.journal_versions (
@@ -48,6 +48,7 @@ CREATE TABLE public.journal_versions (
   created_at timestamptz NOT NULL,                              -- when this text had been saved, not when it was replaced
   snapshot   jsonb NOT NULL
 );
+-- P28: journal_versions · at most 50 per article, one insert per sitting · the version list, the keep-50 rule, FK article_id
 CREATE INDEX journal_versions_article_idx ON public.journal_versions (article_id, created_at DESC);
 ALTER TABLE public.journal_versions ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.journal_versions FROM PUBLIC, anon, authenticated;
