@@ -11,9 +11,9 @@ export const SignInLink = forwardRef<HTMLAnchorElement, Omit<ComponentPropsWitho
   },
 );
 
-/** For a page that only a signed-in member can use. */
-export function SignInRedirect() {
+/** For a page that only a signed-in member can use. `to` "/signup" = the Join Now page (it links to sign in as well). */
+export function SignInRedirect({ to = "/login" }: { to?: "/login" | "/signup" }) {
   const { pathname, search } = useLocation();
   useState(() => rememberReturnPath(pathname + search)); // before the redirect, once
-  return <Navigate to="/login" replace />;
+  return <Navigate to={to} replace />;
 }

@@ -86,12 +86,12 @@ export function Chips({ items, onRemove }: { items: string[]; onRemove: (i: numb
   if (!items.length) return null;
   return <div className="chips">{items.map((t, i) => <span key={t}>{t}<button type="button" aria-label={`Remove ${t}`} onClick={() => onRemove(i)}><X size={15} aria-hidden /></button></span>)}</div>;
 }
-/** One box and "Add". `onAdd` answers a text when the word cannot be added. */
-export function Adder({ label, onAdd, inputMode }: { label: string; onAdd: (v: string) => string | void; inputMode?: "decimal" | "text" }) {
+/** One box and "Add". `onAdd` answers a text when the word cannot be added. `onTyped` hears what is typed but not added yet. */
+export function Adder({ label, onAdd, onTyped, inputMode }: { label: string; onAdd: (v: string) => string | void; onTyped?: (v: string) => void; inputMode?: "decimal" | "text" }) {
   const [v, setV] = useState(""), [err, setErr] = useState<string | null>(null);
   return (
-    <form className="add" noValidate onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); const w = v.trim(); if (!w) return; const bad = onAdd(w); setErr(typeof bad === "string" ? bad : null); if (!bad) setV(""); }}>
-      <input value={v} maxLength={60} inputMode={inputMode} aria-label={label} placeholder={label} onChange={(e) => { setV(e.target.value); setErr(null); }} />
+    <form className="add" noValidate onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); const w = v.trim(); if (!w) return; const bad = onAdd(w); setErr(typeof bad === "string" ? bad : null); if (!bad) { setV(""); onTyped?.(""); } }}>
+      <input value={v} maxLength={60} inputMode={inputMode} aria-label={label} placeholder={label} onChange={(e) => { setV(e.target.value); setErr(null); onTyped?.(e.target.value.trim()); }} />
       <button className="b"><Plus size={18} aria-hidden />Add</button>
       {err && <small role="alert" className="basis-full">{err}</small>}
     </form>

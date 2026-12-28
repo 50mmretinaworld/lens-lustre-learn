@@ -1,4 +1,4 @@
-/** Admin → Marketplace: Prices and money, the agreement version (Licences), Orders and Photographers (design of 28 Dec). */
+/** Admin → Marketplace: Prices and money, the seller agreement (Licences), Orders and Photographers (design of 28 Dec). */
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,12 +9,17 @@ const settings = vi.hoisted(() => ({
   max_photos_per_seller: 100, price_steps: [199, 499], price_steps_usd: [99, 500], agreement_version: "2026-12-24", remove_gps: true,
   updated_at: "2026-12-28T10:00:00Z",
 }));
+const agreements = vi.hoisted(() => [
+  { version: "2026-12-24", points: ["First point.", "Second point."], is_draft: true, created_at: "2026-12-24T10:00:00Z" },
+  { version: "2026-12-v1", points: ["Old point."], is_draft: true, created_at: "2026-12-20T10:00:00Z" },
+]);
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { rpc, from: () => ({ select: () => ({ maybeSingle: async () => ({ data: settings, error: null }) }) }) },
+  supabase: { rpc, from: () => ({ select: () => ({ maybeSingle: async () => ({ data: settings, error: null }), order: async () => ({ data: agreements, error: null }) }) }) },
 }));
 vi.mock("@/components/MemberName", () => ({ default: ({ name }: { name: string }) => <span>{name}</span> }));
 
-import { AgreementVersionBox, MoneyPage } from "../MoneyPage";
+import AgreementBox from "../AgreementBox";
+import { MoneyPage } from "../MoneyPage";
 import OrdersTab from "../OrdersTab";
 import { SellersPage } from "../SellersPage";
 
@@ -62,6 +67,24 @@ describe("Prices and money", () => {
     expect(calls("admin_mp_settings_update")[0]).toEqual({ _patch: { price_steps: [499, 999], price_steps_usd: [50, 99, 500], remove_gps: false } });
   });
 
+  it("takes ₹1, and says at once which prices are possible", async () => {
+    render(<MoneyPage />);
+    const box = await screen.findByLabelText("A new ₹ price");
+    const add = (v: string) => { fireEvent.change(box, { target: { value: v } }); fireEvent.click(within(box.closest("form")!).getByRole("button", { name: /Add/ })); };
+    add("100001");
+    expect(await screen.findByRole("alert")).toHaveTextContent("A price from ₹1 to ₹1,00,000.");
+    add("1");
+    expect(await screen.findByRole("button", { name: "Remove ₹1" })).toBeInTheDocument();
+  });
+
+  it("does not lose a price that was typed but not added", async () => {
+    render(<MoneyPage />);
+    fireEvent.change(await screen.findByLabelText("A new ₹ price"), { target: { value: "1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save settings" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("You typed 1 in the ₹ price list. Press Add");
+    expect(calls("admin_mp_settings_update")).toEqual([]);
+  });
+
   it("refuses a ₹ price with paise", async () => {
     render(<MoneyPage />);
     fireEvent.change(await screen.findByLabelText("A new ₹ price"), { target: { value: "99.5" } });
@@ -70,14 +93,27 @@ describe("Prices and money", () => {
   });
 });
 
-describe("Licences: the agreement version", () => {
-  it("has its own Save that sends only the version", async () => {
-    render(<AgreementVersionBox />);
-    const box = await screen.findByLabelText("Version of the photographers' agreement");
-    expect(screen.getByRole("button", { name: "Save the version" })).toBeDisabled();
-    fireEvent.change(box, { target: { value: "2027-01-01" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save the version" }));
-    await waitFor(() => expect(calls("admin_mp_settings_update")).toEqual([{ _patch: { agreement_version: "2027-01-01" } }]));
+describe("Licences: the seller agreement", () => {
+  it("edits, adds and moves points, and asks first because photographers must accept again", async () => {
+    render(<AgreementBox />);
+    fireEvent.change(await screen.findByLabelText("Point 2"), { target: { value: "Second point, changed." } });
+    fireEvent.click(screen.getByRole("button", { name: "Add a point" }));
+    fireEvent.change(screen.getByLabelText("Point 3"), { target: { value: "Third." } });
+    fireEvent.click(screen.getByRole("button", { name: "Move point 3 up" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save the agreement" }));
+    const ask = await screen.findByRole("alertdialog");
+    expect(ask).toHaveTextContent("must accept the new text before adding a new photo");
+    expect(calls("admin_mp_agreement_save")).toEqual([]);
+    fireEvent.click(within(ask).getByRole("button", { name: "Save the agreement" }));
+    await waitFor(() => expect(calls("admin_mp_agreement_save")).toEqual([{ _points: ["First point.", "Third.", "Second point, changed."], _draft: true, _base: "2026-12-24" }]));
+  });
+  it("switches only the draft line without asking, and shows older versions", async () => {
+    render(<AgreementBox />);
+    expect(await screen.findByRole("button", { name: "Save the agreement" })).toBeDisabled();
+    expect(screen.getByText("Old point.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("switch", { name: /Draft: a lawyer checks/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Save the agreement" }));
+    await waitFor(() => expect(calls("admin_mp_agreement_save")).toEqual([{ _points: ["First point.", "Second point."], _draft: false, _base: "2026-12-24" }]));
   });
 });
 

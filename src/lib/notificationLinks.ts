@@ -99,6 +99,10 @@ export function getNotifLink(notif: NotifLinkInput): string {
       return isNativeIOSApp() ? "/dashboard" : "/wallet";
     // A badge is an honour an admin gives (Owner 26 Nov): its notice opens the
     // Premium Members page, not My Certificates (Owner bug list 27 Nov, item 4).
+    case "shop_photo_ready": // news about a photographer's own photo (SQL 20261228_8200)
+    case "shop_photo_live":
+    case "shop_photo_rejected":
+    case "shop_photo_failed":
     case "shop_price_ask": // the photographer answers yes or no there (SQL 20261228_8170); no selling in the iPhone app
       return isNativeIOSApp() ? "/dashboard" : "/marketplace/sell";
     case "badge_awarded":

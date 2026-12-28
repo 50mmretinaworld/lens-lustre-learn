@@ -177,3 +177,8 @@ html[data-mps="Dark"] .mp-theme,
     animation: none;
   }
 }
+
+/* the step a new photo is at now: a bar that moves until the step is done */
+.mp-run { animation: mp-run 1.6s ease-in-out infinite alternate; }
+@keyframes mp-run { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .mp-run { animation: none; } }
