@@ -73,6 +73,7 @@ BEGIN
 END
 $drop$;
 
+DELETE FROM public.notification_types WHERE type = 'shop_price_ask';
 DROP TABLE IF EXISTS public.mp_price_asks, public.mp_searches, public.mp_past_sales, public.mp_photo_loves;
 ALTER TABLE public.mp_orders DROP COLUMN IF EXISTS licence_words;
 ALTER TABLE public.mp_collections DROP COLUMN IF EXISTS position;

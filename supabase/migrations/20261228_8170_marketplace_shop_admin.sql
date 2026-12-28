@@ -39,8 +39,9 @@ BEGIN
   IF to_regclass('public.mp_photo_loves') IS NOT NULL THEN
     RAISE EXCEPTION 'MP-8170-PRE-002: already applied — roll back first';
   END IF;
-  IF to_regprocedure('public.enqueue_email(text, jsonb)') IS NULL OR to_regclass('public.user_notifications') IS NULL THEN
-    RAISE EXCEPTION 'MP-8170-PRE-003: the e-mail queue or the notices table is missing';
+  IF to_regprocedure('public.enqueue_email(text, jsonb)') IS NULL
+     OR to_regprocedure('public.notification_centre_emit(text, uuid, uuid, uuid, text, text, text)') IS NULL THEN
+    RAISE EXCEPTION 'MP-8170-PRE-003: the e-mail queue or the notification centre is missing';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.mp_photos'::regclass AND conname = 'mp_photos_status_check') THEN
     RAISE EXCEPTION 'MP-8170-PRE-004: mp_photos_status_check is not as 8010 made it';
@@ -784,6 +785,12 @@ REVOKE ALL ON FUNCTION public.tg_mp_orders_mail() FROM PUBLIC, anon, authenticat
 CREATE TRIGGER mp_orders_mail AFTER UPDATE OF status ON public.mp_orders
   FOR EACH ROW WHEN (NEW.status = 'paid' AND OLD.status IN ('created', 'expired')) EXECUTE FUNCTION public.tg_mp_orders_mail();
 
+-- the notification centre knows the one new notice: "our team suggests another price"
+INSERT INTO public.notification_types
+  (type, audience, group_key, wording_key, icon, channels, member_can_disable, pref_in_app, pref_push, pref_email, group_by, dedup_window, rate_per_hour)
+VALUES ('shop_price_ask', 'member', 'account', 'notif.type.shop_price_ask', 'store', '{in_app,push}', false, NULL, NULL, NULL, 'none', interval '0', NULL)
+ON CONFLICT (type) DO NOTHING;
+
 -- ── 7 · admin ───────────────────────────────────────────────────────────────────────────────────────────────────
 DROP FUNCTION public.admin_mp_photos(text);
 CREATE FUNCTION public.admin_mp_photos(_status text DEFAULT 'review')
@@ -921,8 +928,8 @@ BEGIN
   UPDATE public.mp_price_asks SET status = 'replaced', answered_at = now() WHERE photo_id = _photo AND status = 'open';
   INSERT INTO public.mp_price_asks (photo_id, price_std, price_ext, price_std_usd, price_ext_usd, note, asked_by)
   VALUES (_photo, _std, _ext, _std_usd, _ext_usd, nullif(left(btrim(coalesce(_note, '')), 300), ''), _uid) RETURNING id INTO _a;
-  INSERT INTO public.user_notifications (user_id, type, title, message, reference_id, email_sent)
-  VALUES (_p.seller_id, 'marketplace', 'A question about your price', 'Our team suggests another price for “' || _p.title || '”. Open Marketplace, Sell your photos, to say yes or no.', _photo, true);
+  PERFORM public.notification_centre_emit('shop_price_ask', _p.seller_id, NULL, _a, 'A question about your price',
+          'Our team suggests another price for “' || _p.title || '”. Open it to say yes or no.', NULL);
   INSERT INTO public.mp_audit (actor, action, target_user, detail)
   VALUES (_uid, 'price_ask', _p.seller_id, jsonb_build_object('photo', _photo, 'title', _p.title, 'asked', jsonb_build_array(_std, _ext, _std_usd, _ext_usd)));
   RETURN _a;
