@@ -21,6 +21,8 @@
  */
 
 import { Suspense, lazy, type JSX } from "react";
+import { Route, Routes } from "react-router-dom";
+import { isMarketplaceTab } from "@/lib/marketplace/adminMenu";
 import AppShell from "./AppShell";
 import { posts, HARNESS_USER_ID, dashboardInit } from "./fixtures";
 import { mapSidebarVotingEntriesToVotingPhotos } from "@/lib/competitionVotingPhotos";
@@ -41,6 +43,8 @@ const MarketplaceShop = lazy(() => import("@/pages/MarketplaceShop"));
 const MarketplacePhoto = lazy(() => import("@/pages/MarketplacePhoto"));
 const MarketplaceSeller = lazy(() => import("@/pages/MarketplaceSeller"));
 const MarketplaceCollections = lazy(() => import("@/pages/MarketplaceCollections"));
+/** The frame App.tsx puts around every /marketplace page: it reads the page an admin edits (mp_shop_page). */
+const MarketplaceFrame = lazy(() => import("@/components/marketplace/ShopFrame"));
 /** The home page (/home for a signed-in member) — where "Ask anything" lives. */
 const Index = lazy(() => import("@/pages/Index"));
 const Feed = lazy(() => import("@/pages/Feed"));
@@ -172,6 +176,11 @@ function screen(node: JSX.Element, route: string, path = "*", withLayout = true)
       <MissingDataBanner />
     </>
   );
+}
+
+/** A marketplace page inside its frame, nested as in App.tsx. */
+function inShop(node: JSX.Element, route: string, path: string) {
+  return screen(<Routes><Route element={<MarketplaceFrame />}><Route path={path} element={node} /></Route></Routes>, route);
 }
 
 export const REAL_SCREENS: Record<string, () => JSX.Element> = {
@@ -542,44 +551,45 @@ export const A11Y_ONLY_SCREENS: Record<string, () => JSX.Element> = {
     return screen(<AdminPanel />, "/admin/jobs", "/admin/*");
   },
   /**
-   * Photo Marketplace step 1 · Admin → Marketplace, the REAL AdminPanel route with the synthetic sample
-   * (marketplaceSample.ts): switch on Selected members, 2 waiting, 1 approved, 1 turned down.
+   * Photo Marketplace · Admin → Marketplace, the REAL AdminPanel route with the synthetic sample (marketplaceSample.ts).
+   * Its pages are /admin/<tab> (lib/marketplace/adminMenu.ts): none = the Dashboard; ?mp=mp_photos (any tab of the menu) opens that page.
    */
   "screen-admin-marketplace": () => {
     (globalThis as { __harnessRoles?: string[] }).__harnessRoles = ["admin"];
     (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
-    return screen(<AdminPanel />, "/admin/marketplace", "/admin/*");
+    const tab = new URLSearchParams(location.search).get("mp");
+    return screen(<AdminPanel />, `/admin/${tab && isMarketplaceTab(tab) ? tab : "marketplace"}`, "/admin/*");
   },
   /** /marketplace/sell for a member the switch lets in. ?seller=pending|approved|rejected shows that state; none = the form. */
   "screen-marketplace-sell": () => {
     (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
     (globalThis as { __harnessFeatures?: string[] }).__harnessFeatures = ["marketplace"];
-    return screen(<MarketplaceSell />, "/marketplace/sell", "/marketplace/sell");
+    return inShop(<MarketplaceSell />, "/marketplace/sell", "/marketplace/sell");
   },
-  /** Photo Marketplace step 3 · the shop with 7 sample photos (marketplaceSample.ts SHOP); a visitor, nothing to buy yet. */
+  /** Photo Marketplace · the front page an admin edits (mp_shop_page) with 7 sample photos (marketplaceSample.ts SHOP); a visitor. */
   "screen-marketplace-shop": () => {
     (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
-    return screen(<MarketplaceShop />, "/marketplace", "/marketplace");
+    return inShop(<MarketplaceShop />, "/marketplace", "/marketplace");
   },
-  /** One photo with both licences (sample d1). */
+  /** One photo with both licences and our team's figures (sample d1). */
   "screen-marketplace-photo": () => {
     (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
-    return screen(<MarketplacePhoto />, "/marketplace/photo/00000000-0000-4000-8000-0000000000d1", "/marketplace/photo/:id");
+    return inShop(<MarketplacePhoto />, "/marketplace/photo/00000000-0000-4000-8000-0000000000d1", "/marketplace/photo/:id");
   },
   /** Every collection. */
   "screen-marketplace-collections": () => {
     (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
-    return screen(<MarketplaceCollections />, "/marketplace/collections", "/marketplace/collections");
+    return inShop(<MarketplaceCollections />, "/marketplace/collections", "/marketplace/collections");
   },
-  /** One collection (Monsoon Days, 3 photos). */
+  /** One collection (Monsoon Days, 3 photos), in the same view as a search. */
   "screen-marketplace-collection": () => {
     (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
-    return screen(<MarketplaceCollections />, "/marketplace/collections/monsoon-days", "/marketplace/collections/:slug");
+    return inShop(<MarketplaceCollections />, "/marketplace/collections/monsoon-days", "/marketplace/collections/:slug");
   },
-  /** A photographer's shop (Ananya, 3 photos). */
+  /** A photographer's shop (Ananya, 3 photos), in the same view as a search. */
   "screen-marketplace-seller": () => {
     (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
-    return screen(<MarketplaceSeller />, "/marketplace/by/ananya.frames", "/marketplace/by/:handle");
+    return inShop(<MarketplaceSeller />, "/marketplace/by/ananya.frames", "/marketplace/by/:handle");
   },
   /** M8b · Admin → Messages, the REAL AdminPanel route with the messages sample (adminMessagesSample.ts). &tab=words|held|chats|history opens that tab. */
   "screen-admin-messages": () => {

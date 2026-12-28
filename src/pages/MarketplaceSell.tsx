@@ -30,6 +30,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/core/useAuth";
 import { toast } from "@/hooks/core/use-toast";
 import { AGREEMENT_IS_DRAFT, AGREEMENT_POINTS, AGREEMENT_VERSION } from "@/lib/marketplace/agreement";
+import { useShop } from "@/components/marketplace/ShopFrame";
 import { MP_THEME } from "@/components/marketplace/ShopParts";
 import { SignInRedirect } from "@/components/marketplace/SignIn";
 import SellerPhotos from "@/components/marketplace/SellerPhotos";
@@ -118,6 +119,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 
 export default function MarketplaceSell() {
   const { user, loading: authLoading } = useAuth();
+  const { may, ready } = useShop();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [legalName, setLegalName] = useState("");
   const [pan, setPan] = useState("");
@@ -167,7 +169,9 @@ export default function MarketplaceSell() {
 
   const versionOk = load.state === "ready" && load.settings.agreement_version === AGREEMENT_VERSION;
   const mine = load.state === "ready" ? load.mine : null;
-  const canApply = load.state === "ready" && versionOk && (!mine || mine.status === "pending" || mine.status === "rejected");
+  // "Who can apply to sell" (Admin → Marketplace → Who can see it); the database checks it again
+  const applyOff = ready && !may.sell && mine?.status !== "approved" && mine?.status !== "suspended";
+  const canApply = load.state === "ready" && versionOk && !applyOff && (!mine || mine.status === "pending" || mine.status === "rejected");
   const approved = mine?.status === "approved" && load.state === "ready";
 
   const submit = async (e: React.FormEvent) => {
@@ -230,7 +234,7 @@ export default function MarketplaceSell() {
                   <TabsTrigger value="sales" className={tabCls}>Sales</TabsTrigger>
                   <TabsTrigger value="offers" className={tabCls}>Offers</TabsTrigger>
                 </TabsList>
-                <TabsContent value="photos" className="mt-5"><SellerPhotos settings={load.settings} /></TabsContent>
+                <TabsContent value="photos" className="mt-5"><SellerPhotos settings={load.settings} limit={mine?.own_limit ?? undefined} /></TabsContent>
                 <TabsContent value="sales" className="mt-5"><SellerSales sales={sales} error={salesError} holdDays={load.settings.hold_days} /></TabsContent>
                 <TabsContent value="offers" className="mt-5"><SellerCoupons settings={load.settings} /></TabsContent>
               </Tabs>
@@ -241,6 +245,8 @@ export default function MarketplaceSell() {
           {load.state === "ready" && !versionOk && (
             <Alert><AlertDescription>The seller agreement is being updated. Please come back a little later.</AlertDescription></Alert>
           )}
+
+          {applyOff && load.state === "ready" && <Alert><AlertDescription>We are not taking new applications at the moment.</AlertDescription></Alert>}
 
           {canApply && load.state === "ready" && (
             <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>

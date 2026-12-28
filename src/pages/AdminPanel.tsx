@@ -9,6 +9,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/core/useAuth";
 import { useUserRoles } from "@/hooks/profile/useUserRoles";
 import { canAccessTab, resolveAdminSubRoles, type AdminTab } from "@/lib/adminRoleAccess";
+import { isMarketplaceTab } from "@/lib/marketplace/adminMenu";
 import BrandLoader from "@/components/BrandLoader";
 import AdminLayout from "@/components/admin/AdminLayout";
 import AdminHome from "@/components/admin/AdminHome";
@@ -22,6 +23,7 @@ import {
   UserPlus, HelpCircle, Mail, ClipboardList, Database, LogIn,
   ExternalLink, Tag, Gavel, Search, Shield, BookMarked, Wallet, Gift, ShieldCheck,
   Bug, Film, Clapperboard, Music2, Server, Sparkles, CloudUpload, Store,
+  Palette, Layers, LayoutGrid, Receipt, TicketPercent, Scale, Type, Flag, Lock, History,
 } from "lucide-react";
 
 // ─── Lazy-loaded modules ────────────────────────────────────
@@ -106,7 +108,8 @@ const VALID_ROUTES = new Set([
   "competitions", "competition_health", "entries", "judging_tags", "tag_semantics", "judge_monitoring", "vote_audit", "judge_activity", "vote_rewards",
   "users", "account_reviews", "messages", "applications", "referrals", "engagement", "employee",
   "comments", "keyword_blocklist", "reports", "post_reports",
-  "wallet", "gifts", "transactions", "orders", "marketplace",
+  "wallet", "gifts", "transactions", "orders",
+  "marketplace", "mp_page", "mp_search", "mp_cats", "mp_photos", "mp_colls", "mp_people", "mp_orders", "mp_coupons", "mp_money", "mp_licence", "mp_words", "mp_copies", "mp_seo", "mp_who", "mp_history",
   "seo", "advertisements", "features", "push_notification", "performance", "announcements", "newsletter_faq", "analytics",
   "video_posts", "video_ads", "video_music_check", "video_conversion", "personal_feed", "feed_order", "app_footer", "app_review", "upload_resume",
   "new_photos", "competition_fullsize", "mention_groups", "mention_all_blocked",
@@ -189,9 +192,24 @@ const tabGroups = [
     ["transactions", "Transactions", FileText],
     ["orders", "Orders", ClipboardList],
   ] as const },
-  /* Owner 25 Dec: the Photo Marketplace has its own main menu, not under Finance. */
-  { label: "eCommerce", items: [
-    ["marketplace", "Marketplace", Store],
+  /* Owner 28 Dec 2026: the Photo Marketplace is its own main menu with 16 pages (lib/marketplace/adminMenu.ts). */
+  { label: "Marketplace", items: [
+    ["marketplace", "Dashboard", Store],
+    ["mp_page", "Shop page", Palette],
+    ["mp_search", "Search", Search],
+    ["mp_cats", "Categories", Layers],
+    ["mp_photos", "Photos", Image],
+    ["mp_colls", "Collections", LayoutGrid],
+    ["mp_people", "Photographers", Users],
+    ["mp_orders", "Orders", Receipt],
+    ["mp_coupons", "Coupons", TicketPercent],
+    ["mp_money", "Prices and money", Wallet],
+    ["mp_licence", "Licences", Scale],
+    ["mp_words", "Words and pages", Type],
+    ["mp_copies", "Copies and reports", Flag],
+    ["mp_seo", "Google and AI", Globe],
+    ["mp_who", "Who can see it", Lock],
+    ["mp_history", "History", History],
   ] as const },
   { label: "Marketing & SEO", items: [
     ["seo", "SEO Settings", Globe],
@@ -326,7 +344,7 @@ const AdminPanel = () => {
       {currentRoute === "magazine" && <LazyTab><MagazineModule key="issues" section="issues" /></LazyTab>}
       {currentRoute === "magazine_trash" && <LazyTab><MagazineModule key="trash" section="trash" /></LazyTab>}
       {currentRoute === "magazine_access" && <LazyTab><div className="px-4 md:px-0"><AdminVideoFeature feature="magazine" /></div></LazyTab>}
-      {currentRoute === "marketplace" && <LazyTab><MarketplaceModule /></LazyTab>}
+      {isMarketplaceTab(currentRoute) && <LazyTab><MarketplaceModule section={currentRoute} /></LazyTab>}
       {currentRoute === "courses" && <LazyTab><AdminCourses /></LazyTab>}
       {currentRoute === "certificates" && <LazyTab><AdminCertificates user={user} /></LazyTab>}
       {currentRoute === "excellence" && <LazyTab><AdminExcellence user={user} /></LazyTab>}

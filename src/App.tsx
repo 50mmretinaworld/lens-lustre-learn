@@ -165,6 +165,7 @@ const MagazineReader = lazyRetry(() => import("./pages/MagazineReader"), "Magazi
 // Photo Marketplace step 1 (20261224_8000): "Sell your photos" application, behind the `marketplace` switch.
 const MarketplaceSell = lazyRetry(() => import("./pages/MarketplaceSell"), "MarketplaceSell");
 // Photo Marketplace step 3 (20261224_8020): the shop, a photo, a photographer's shop. The database decides who sees it.
+const MarketplaceFrame = lazyRetry(() => import("./components/marketplace/ShopFrame"), "MarketplaceFrame");
 const MarketplaceShop = lazyRetry(() => import("./pages/MarketplaceShop"), "MarketplaceShop");
 const MarketplacePhoto = lazyRetry(() => import("./pages/MarketplacePhoto"), "MarketplacePhoto");
 const MarketplaceCollections = lazyRetry(() => import("./pages/MarketplaceCollections"), "MarketplaceCollections");
@@ -483,6 +484,7 @@ const App = () => {
                 <Route path="/magazine" element={<Magazine />} />
                 <Route path="/magazine/:slug" element={<MagazineIssue />} />
                 <Route path="/magazine/:slug/read" element={<MagazineReader />} />
+                <Route element={<MarketplaceFrame />}>
                 <Route path="/marketplace/sell" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplaceSell />} />
                 <Route path="/marketplace" element={<MarketplaceShop />} />
                 <Route path="/marketplace/photo/:id" element={<MarketplacePhoto />} />
@@ -491,6 +493,7 @@ const App = () => {
                 <Route path="/marketplace/collections/:slug" element={<MarketplaceCollections />} />
                 <Route path="/marketplace/purchases" element={<MarketplacePurchases />} />
                 <Route path="/marketplace/report" element={<MarketplaceReport />} />
+                </Route>
                 <Route path="/wallet" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Wallet />} />
                 <Route path="/featured-artist/:slug" element={<FeaturedArtistPage />} />
                 <Route path="/referrals" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Referrals />} />
