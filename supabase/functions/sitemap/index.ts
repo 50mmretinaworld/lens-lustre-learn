@@ -306,6 +306,9 @@ Deno.serve(async () => {
     // (_shared/marketShop.ts, publishable key — not the service key): it answers only when the switch is Everyone,
     // so a shop open to selected members only (MP-SHOP-001) adds nothing. Only the watermarked preview is named.
     try {
+      // Admin → Marketplace → Google and AI: "Google search" off = no shop address in the sitemap either
+      const seo = await shopRead<any>("mp_shop_page").then((r) => r[0]?.page?.seo, () => null);
+      if (seo?.index === false) throw new ShopReadError("switched off for search engines", true);
       let page = await shopRead<any>("mp_shop_photos", { _limit: 60, _offset: 0 });
       xml += urlEntry(`${SITE_URL()}/marketplace`, today, "daily", "0.7");
       const sellers = new Map<string, string>();

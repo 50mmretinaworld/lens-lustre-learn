@@ -71,6 +71,8 @@ export interface RouteMeta {
   body?: string;
   /** SEO plan B: 404 when the post / hashtag the address names does not exist. */
   status?: number;
+  /** Marketplace, "AI answers" switched off in Admin. */
+  noai?: boolean;
 }
 
 /** The Worker's own budget for the metadata call. */
@@ -84,6 +86,13 @@ export const BOT_META_TIMEOUT_MS = 5000;
 const BOT_UA = /bot\b|crawler|spider|slurp|googlebot|bingbot|applebot|duckduck|oai-searchbot|chatgpt-user|claude-(search|user)|perplexity|mistralai|facebookexternalhit|linkedinbot|twitterbot|whatsapp|telegrambot|discordbot|slackbot|embedly|yandex|baidu|petalbot|seznam|naver/i;
 export function isRobot(ua: string | null | undefined): boolean {
   return BOT_UA.test(String(ua || ""));
+}
+
+/** Robots that read pages to answer in an AI chat. (Google and Bing answer from their own search robots, which stay as they are.) */
+const AI_UA = /oai-searchbot|chatgpt-user|gptbot|claude|anthropic|perplexity|duckassist|mistralai|cohere|meta-external/i;
+/** "AI answers" off: such a robot gets the title only, no text, no data, and "noindex". Everyone else: unchanged. */
+export function metaFor(m: RouteMeta, ua: string | null | undefined): RouteMeta {
+  return m.noai && AI_UA.test(String(ua || "")) ? { ...m, noindex: true, body: undefined, jsonLd: [] } : m;
 }
 
 /**
@@ -314,8 +323,9 @@ export const onRequest = async (context: Ctx): Promise<Response> => {
   if ((env?.SEO_INJECT || "").trim().toLowerCase() === "off") return passthrough(res, "off");
 
   const robot = isRobot(request.headers.get("user-agent"));
-  const meta = await routeMeta(env, url.pathname, context.waitUntil?.bind(context), robot ? BOT_META_TIMEOUT_MS : undefined);
-  if (!meta || !meta.title) return passthrough(res, "fallback");
+  const found = await routeMeta(env, url.pathname, context.waitUntil?.bind(context), robot ? BOT_META_TIMEOUT_MS : undefined);
+  if (!found || !found.title) return passthrough(res, "fallback");
+  const meta = metaFor(found, request.headers.get("user-agent"));
 
   try {
     let rw = new HTMLRewriter();

@@ -19,7 +19,7 @@ import {
   Camera, Image, Video, Star, Heart, Bell, Search, Settings, Mail,
   MessageCircle, Calendar, Clock, Globe, Info, Link2, MapPin, Bookmark,
   FileText, Folder, Grid3x3, Shield, Gift, Flag, Tag, Zap, Trophy as Medal,
-  ShoppingBag, User, Eye, Download, Upload, Play, Music, ExternalLink,
+  ShoppingBag, Store, User, Eye, Download, Upload, Play, Music, ExternalLink,
   type LucideIcon,
 } from "lucide-react";
 
@@ -29,7 +29,7 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   Rss, Trophy, UserPlus, Users, Camera, Image, Video, Star, Heart, Bell,
   Search, Settings, Mail, MessageCircle, Calendar, Clock, Globe, Info, Link2,
   MapPin, Bookmark, FileText, Folder, Grid3x3, Shield, Gift, Flag, Tag, Zap,
-  Medal, ShoppingBag, User, Eye, Download, Upload, Play, Music,
+  Medal, ShoppingBag, Store, User, Eye, Download, Upload, Play, Music,
 };
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/hooks/core/useAuth";
@@ -112,6 +112,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
     { to: "/journal", label: "Journal" },
     { to: "/courses", label: "Courses" },
     { to: "/premium-members", label: "Premium Members" },
+    { to: "/marketplace", label: "Marketplace" },
   ];
 
   const handleMegaEnter = (id: string) => {

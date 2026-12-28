@@ -24,13 +24,14 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { useShop } from "@/components/marketplace/ShopFrame";
 import { MP_THEME, StateDot } from "@/components/marketplace/ShopParts";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/core/use-toast";
 import { CURRENCIES, CURRENCY_SIGN, currenciesOf, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { marketErrorText, type MarketSettings } from "@/lib/marketplace/api";
 import {
-  ACCEPTED_TYPES, FAIL_WORDS, STATUS_WORDS, myPhotos, parseTags, previewUrl, removePhoto, updatePhoto, uploadPhoto,
+  ACCEPTED_TYPES, FAIL_WORDS, STATUS_WORDS, answerPrice, myPhotos, parseTags, previewUrl, removePhoto, setCategory, updatePhoto, uploadPhoto,
   type MyPhoto, type PhotoDetails, type PhotoStatus,
 } from "@/lib/marketplace/photos";
 
@@ -122,6 +123,21 @@ function DetailsFields({ d, set, steps, idPrefix }: {
   );
 }
 
+/** The shop's own categories (Admin → Marketplace → Categories). Nothing to pick = nothing shown. */
+function CategoryField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  const cats = useShop().page.cats.filter((c) => c.on || c.id === value);
+  if (!cats.length) return null;
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>Category</Label>
+      <Select value={value || undefined} onValueChange={onChange}>
+        <SelectTrigger id={id} className="w-full sm:w-64"><SelectValue placeholder="Choose a category" /></SelectTrigger>
+        <SelectContent className={MP_THEME}>{cats.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 function checkDetails(d: PhotoDetails): string | null {
   if (d.title.trim().length < 2) return "Give the photo a title (2 to 120 characters).";
   for (const cur of CURRENCIES) {
@@ -138,6 +154,7 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [d, setD] = useState({ ...EMPTY, tagText: "" });
+  const [category, setCat] = useState("");
   const [rights, setRights] = useState(false);
   const [pct, setPct] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -173,9 +190,11 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
     if (!rights) { setError("Tick the box to confirm you took this photo and own its copyright."); return; }
     setPct(0);
     try {
-      await uploadPhoto(file, { ...details, rights_confirmed: true }, setPct);
+      const id = await uploadPhoto(file, { ...details, rights_confirmed: true }, setPct);
+      // the photo is in; a category that did not arrive can still be picked under Edit
+      if (category) await setCategory(id, category).catch(() => undefined);
       toast({ title: "Photo uploaded", description: "The preview is made in a few minutes, then an admin reviews it." });
-      setFile(null); setD({ ...EMPTY, tagText: "" }); setRights(false);
+      setFile(null); setD({ ...EMPTY, tagText: "" }); setCat(""); setRights(false);
       if (fileRef.current) fileRef.current.value = "";
       onUploaded();
     } catch (err) {
@@ -230,6 +249,7 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
 
         {file && (
           <div className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <CategoryField id="mp-new-cat" value={category} onChange={setCat} />
             <DetailsFields d={d} set={set} steps={stepsOf(settings)} idPrefix="mp-new" />
             <div className="flex items-start gap-3">
               <Checkbox id="mp-rights" checked={rights} onCheckedChange={(v) => setRights(v === true)} className="mt-0.5 h-5 w-5" />
@@ -248,6 +268,7 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
 
 function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps: Steps; onClose: () => void; onSaved: () => void }) {
   const [d, setD] = useState({ ...photo, tagText: photo.tags.join(", ") });
+  const [category, setCat] = useState(photo.category ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
@@ -260,6 +281,7 @@ function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps:
     if (bad) { setError(bad); return; }
     setSaving(true);
     try {
+      if (category && category !== photo.category) await setCategory(photo.id, category);
       const status = await updatePhoto(photo.id, details);
       toast({ title: status === "review" && photo.status === "rejected" ? "Sent for review again" : "Saved" });
       onSaved();
@@ -274,6 +296,7 @@ function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps:
       <DialogContent className={cn(MP_THEME, "max-h-[90vh] overflow-y-auto sm:max-w-lg")}>
         <DialogHeader><DialogTitle>Edit photo details</DialogTitle></DialogHeader>
         {photo.status === "rejected" && <p className="text-sm text-muted-foreground">Saving sends the photo for review again.</p>}
+        {photo.status !== "live" && <CategoryField id="mp-edit-cat" value={category} onChange={setCat} />}
         <DetailsFields d={d} set={(p) => setD((x) => ({ ...x, ...p }))} steps={steps} idPrefix="mp-edit" />
         {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
         <DialogFooter>
@@ -285,7 +308,31 @@ function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps:
   );
 }
 
-function PhotoCard({ p, onEdit, onRemove }: { p: MyPhoto; onEdit: () => void; onRemove: () => void }) {
+/** Our team asks for another price. Nothing changes until the photographer says yes. */
+function PriceQuestion({ ask, onDone }: { ask: NonNullable<MyPhoto["price_ask"]>; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const answer = async (yes: boolean) => {
+    setBusy(true);
+    try { await answerPrice(ask.id, yes); toast({ title: yes ? "The new price is set" : "Your price stays" }); onDone(); }
+    catch (e) { toast({ title: "Not saved", description: marketErrorText(e), variant: "destructive" }); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="space-y-2 rounded-xl border border-primary/50 bg-primary/5 p-3 text-sm">
+      <p className="font-semibold">We ask for another price</p>
+      {currenciesOf(ask).map((cur) => (
+        <p key={cur} className="tabular-nums">Standard {formatPrice(licencePrice(ask, cur, "standard")!, cur)}, Extended {formatPrice(licencePrice(ask, cur, "extended")!, cur)}</p>
+      ))}
+      {ask.note && <p className="text-muted-foreground">“{ask.note}”</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" disabled={busy} onClick={() => void answer(true)}>Yes, change it</Button>
+        <Button size="sm" variant="outline" disabled={busy} onClick={() => void answer(false)}>No, keep my price</Button>
+      </div>
+    </div>
+  );
+}
+
+function PhotoCard({ p, onEdit, onRemove, onAnswered }: { p: MyPhoto; onEdit: () => void; onRemove: () => void; onAnswered: () => void }) {
   const src = previewUrl(p.preview_key);
   const note = p.status === "failed" ? FAIL_WORDS[p.fail_code ?? ""] ?? "This photo could not be used." : p.status === "rejected" ? p.review_note : null;
   return (
@@ -308,6 +355,7 @@ function PhotoCard({ p, onEdit, onRemove }: { p: MyPhoto; onEdit: () => void; on
         ))}
         {p.width && p.height && <p className="text-xs text-muted-foreground">{p.width} × {p.height} px</p>}
         {note && <p className="text-sm text-destructive">{p.status === "rejected" ? `Reason: ${note}` : note}</p>}
+        {p.price_ask && <PriceQuestion ask={p.price_ask} onDone={onAnswered} />}
         <div className="mt-auto flex gap-2 pt-1">
           {EDITABLE.includes(p.status) && <Button variant="secondary" className="h-10 rounded-full px-4" onClick={onEdit}><Pencil /> Edit</Button>}
           {p.status !== "processing" && <Button variant="ghost" className="h-10 rounded-full px-4 text-muted-foreground" onClick={onRemove}><Trash2 /> Remove</Button>}
@@ -317,7 +365,7 @@ function PhotoCard({ p, onEdit, onRemove }: { p: MyPhoto; onEdit: () => void; on
   );
 }
 
-export default function SellerPhotos({ settings }: { settings: MarketSettings }) {
+export default function SellerPhotos({ settings, limit = settings.max_photos_per_seller }: { settings: MarketSettings; limit?: number }) {
   const [photos, setPhotos] = useState<MyPhoto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<MyPhoto | null>(null);
@@ -347,9 +395,9 @@ export default function SellerPhotos({ settings }: { settings: MarketSettings })
         <div className="flex items-end justify-between gap-3">
           <h2 id="mp-mine-h" className="text-base font-bold">My photos</h2>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="tabular-nums"><strong className="font-semibold text-foreground">{used}</strong> of {settings.max_photos_per_seller}</span>
+            <span className="tabular-nums"><strong className="font-semibold text-foreground">{used}</strong> of {limit}</span>
             <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (used / Math.max(1, settings.max_photos_per_seller)) * 100)}%` }} />
+              <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (used / Math.max(1, limit)) * 100)}%` }} />
             </span>
           </div>
         </div>
@@ -363,7 +411,7 @@ export default function SellerPhotos({ settings }: { settings: MarketSettings })
         {photos?.length === 0 && <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No photos yet. Upload your first one above.</p>}
         {photos && photos.length > 0 && (
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {photos.map((p) => <PhotoCard key={p.id} p={p} onEdit={() => setEditing(p)} onRemove={() => setRemoving(p)} />)}
+            {photos.map((p) => <PhotoCard key={p.id} p={p} onEdit={() => setEditing(p)} onRemove={() => setRemoving(p)} onAnswered={() => void refresh()} />)}
           </ul>
         )}
       </section>

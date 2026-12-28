@@ -31,12 +31,21 @@ const BADGE = /AutoBadge|UserBadgeInline|VerifiedTick|UserIdentityBlock|MemberNa
  */
 const REVIEWED: Record<string, Record<string, string>> = {
   "src/pages/MagazineIssue.tsx": { "c.photographer": "editorial credit an admin typed into the issue's contents; no member id" },
-  "src/modules/admin/MarketplaceModule.tsx": {
+  "src/components/admin/marketplace/SellersPage.tsx": {
     "row.legal_name": "the seller's legal name for the ID check (as on the PAN card), not the display name; MemberName is in the same title",
     "r.legal_name": "the seller's legal name for the ID check (as on the PAN card); the display name above it carries the badge",
   },
+  "src/components/admin/marketplace/PhotoDrawer.tsx": { "c.name": "the name of a category, not a person" },
+  "src/components/admin/marketplace/PhotosPage.tsx": { "c.name": "the name of a category, not a person" },
+  "src/components/admin/marketplace/ShopDeskPages.tsx": { "c.name": "the name of a photo collection, not a person" },
   "src/components/admin/marketplace/CollectionsTab.tsx": { "c.name": "the name of a photo collection, not a person" },
   "src/components/marketplace/CollectionCard.tsx": { "c.name": "the name of a photo collection, not a person" },
+  "src/components/marketplace/ShopHome.tsx": { "c.name": "the name of a category or a photo collection, not a person", "l.name": "the name of a licence, not a person" },
+  "src/components/marketplace/ShopSearch.tsx": { "chosen?.name": "the name of a category, not a person" },
+  "src/components/marketplace/ShopResults.tsx": { "c.name": "the name of a category, not a person" },
+  "src/components/marketplace/SellerPhotos.tsx": { "c.name": "the name of a category, not a person" },
+  "src/pages/MarketplaceShop.tsx": { "c.name": "the name of a category, not a person" },
+  "src/pages/MarketplacePhoto.tsx": { "w.name": "the name of a licence, not a person", licName: "the name of a licence, not a person" },
   "src/pages/MarketplaceCollections.tsx": { "one ? one.c.name : \"Collections\"": "the name of a photo collection, not a person" },
   "src/components/marketplace/SellerSales.tsx": {
     "formatMinor(s.photographer_minor, s.currency)": "the photographer's share of a sale as money, not a name",

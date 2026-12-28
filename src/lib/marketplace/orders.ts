@@ -45,6 +45,8 @@ export interface Purchase {
   seller_name: string | null;
   seller_handle: string | null;
   can_download: boolean;
+  /** The licence name and rules shown when it was bought (SQL 20261228_8170); null = bought before that. */
+  licence_words: { name: string; line: string; yes: string[] } | null;
 }
 
 export interface Sale {

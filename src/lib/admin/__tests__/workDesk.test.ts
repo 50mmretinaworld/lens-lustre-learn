@@ -15,9 +15,10 @@ const layout = readFileSync(join(process.cwd(), "src/components/admin/AdminLayou
 
 describe("numbers on the admin menus", () => {
   const work = [item("reports", "reports", 7, 26), item("sellers", "marketplace", 1, 2), item("shop_photos", "marketplace", 2, 3), item("alerts", "admin_notifications", 4, 1), item("backup", "database", 1, 24 * 290, true)];
-  it("adds two kinds of work of one menu, and marks late work", () => {
+  it("puts Marketplace work beside its own page, adds it up on the closed menu, and marks late work", () => {
     const c = tabCounts(work, NOW);
-    expect(c.marketplace).toEqual({ n: 3, late: false });
+    expect([c.mp_people, c.mp_photos, c.marketplace]).toEqual([{ n: 1, late: false }, { n: 2, late: false }, undefined]);
+    expect(groupCount(["marketplace", "mp_photos", "mp_people"], c)).toEqual({ n: 3, late: false });
     expect(c.reports).toEqual({ n: 7, late: true });
     expect(c.database).toEqual({ n: 1, late: true });
   });

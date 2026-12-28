@@ -16,7 +16,7 @@ import { numOrNull, type PricePairs } from "./money";
 
 const db = supabase as unknown as SupabaseClient;
 
-export type PhotoStatus = "uploading" | "queued" | "processing" | "review" | "live" | "rejected" | "failed" | "removed";
+export type PhotoStatus = "uploading" | "queued" | "processing" | "review" | "live" | "hidden" | "rejected" | "failed" | "removed";
 export type PhotoDecision = "approve" | "reject" | "remove";
 
 /** Prices: ₹ pair in whole rupees and/or $ pair in cents (SQL 8030) — a missing pair is null. */
@@ -41,7 +41,13 @@ export interface MyPhoto extends PhotoDetails {
   created_at: string;
   ready_at: string | null;
   reviewed_at: string | null;
+  /** SQL 20261228_8170 */
+  category: string | null;
+  price_ask?: PriceAsk | null;
 }
+
+/** Another price our team asks for; the photographer says yes or no. */
+export interface PriceAsk { id: string; price_std: number | null; price_ext: number | null; price_std_usd: number | null; price_ext_usd: number | null; note: string | null }
 
 export interface AdminPhotoRow extends MyPhoto {
   seller_id: string;
@@ -49,6 +55,15 @@ export interface AdminPhotoRow extends MyPhoto {
   seller_handle: string | null;
   original_bytes: number;
   dup_of: string | null;
+  /** SQL 20261228_8170 */
+  choice: boolean;
+  pin: boolean;
+  loves: number;
+  sold: number;
+  orders_paid: number;
+  orders_refunded: number;
+  past_sales: number;
+  price_asked: boolean;
 }
 
 export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/tiff"] as const;
@@ -60,6 +75,7 @@ export const STATUS_WORDS: Record<PhotoStatus, string> = {
   processing: "Making preview",
   review: "Waiting for review",
   live: "On sale",
+  hidden: "Hidden by our team",
   rejected: "Not accepted",
   failed: "Could not use",
   removed: "Removed",
@@ -111,6 +127,17 @@ export async function myPhotos(): Promise<MyPhoto[]> {
   return ((data ?? []) as Record<string, unknown>[]).map((r) => toPhoto<MyPhoto>(r));
 }
 
+/** Until a photo is on sale its photographer picks the category; after that our team does. */
+export async function setCategory(id: string, category: string): Promise<void> {
+  const { error } = await db.rpc("mp_photo_category", { _id: id, _category: category });
+  fail(error);
+}
+
+export async function answerPrice(id: string, yes: boolean): Promise<void> {
+  const { error } = await db.rpc("mp_price_answer", { _id: id, _yes: yes });
+  fail(error);
+}
+
 export async function updatePhoto(id: string, d: PhotoDetails): Promise<PhotoStatus> {
   const { data, error } = await db.rpc("mp_photo_update", {
     _id: id, _title: d.title, _description: d.description, _tags: d.tags, _price_std: d.price_std, _price_ext: d.price_ext,
@@ -128,7 +155,9 @@ export async function removePhoto(id: string): Promise<void> {
 export async function adminPhotos(status: PhotoStatus | null): Promise<AdminPhotoRow[]> {
   const { data, error } = await db.rpc("admin_mp_photos", { _status: status });
   fail(error);
-  return ((data ?? []) as Record<string, unknown>[]).map((r) => ({ ...toPhoto<AdminPhotoRow>(r), original_bytes: Number(r.original_bytes) }));
+  return ((data ?? []) as Record<string, unknown>[]).map((r) => ({ ...toPhoto<AdminPhotoRow>(r), original_bytes: Number(r.original_bytes), category: (r.category as string | null) ?? null,
+    choice: r.choice === true, pin: r.pin === true, price_asked: r.price_asked === true,
+    loves: Number(r.loves ?? 0), sold: Number(r.sold ?? 0), orders_paid: Number(r.orders_paid ?? 0), orders_refunded: Number(r.orders_refunded ?? 0), past_sales: Number(r.past_sales ?? 0) }));
 }
 
 export async function adminDecidePhoto(id: string, decision: PhotoDecision, note: string, override = false): Promise<PhotoStatus> {
@@ -143,7 +172,7 @@ export async function adminDecidePhoto(id: string, decision: PhotoDecision, note
 export function photoDecisionsFor(status: PhotoStatus): PhotoDecision[] {
   switch (status) {
     case "review": return ["approve", "reject", "remove"];
-    case "live": return ["reject", "remove"];
+    case "live": case "hidden": return ["reject", "remove"];
     case "rejected": return ["remove"];
     default: return [];
   }

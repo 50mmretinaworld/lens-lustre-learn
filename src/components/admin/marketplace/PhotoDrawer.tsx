@@ -1,0 +1,194 @@
+/** Admin → Marketplace → Photos → Edit photo: words, category, topics, marks, our figures, past sales, another price. */
+import OptimizedImage from "@/components/OptimizedImage";
+import { useCallback, useEffect, useId, useState } from "react";
+import { Heart, Loader2, Plus, ShoppingBag } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import MemberName from "@/components/MemberName";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { toast } from "@/hooks/core/use-toast";
+import { addPastSale, askPrice, editPhoto, photoFigures, setFigures, type FiguresState, type PhotoPatch } from "@/lib/marketplace/adminPage";
+import { getSettings, marketErrorText, type MarketSettings } from "@/lib/marketplace/api";
+import { fromPrices, type Currency } from "@/lib/marketplace/money";
+import type { ShopCategory } from "@/lib/marketplace/page";
+import { photoDecisionsFor, previewUrl, type AdminPhotoRow, type PhotoDecision } from "@/lib/marketplace/photos";
+import { FIGURES_NOTE } from "@/lib/marketplace/shop";
+import { Adder, Btn, Chips, Hint, Labeled, SwitchInput } from "./fields";
+
+const whole = (t: string): number | null | "bad" => (t.trim() === "" ? null : /^\d{1,7}$/.test(t.trim()) && Number(t) <= 1_000_000 ? Number(t) : "bad");
+const shown = (v: number | null) => (v === null ? "none" : v.toLocaleString("en-IN"));
+const stamp = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** The two numbers our team gives. They are kept apart from the real hearts and orders, and the shop says whose they are. */
+function FiguresForm({ row, children }: { row: AdminPhotoRow; children?: React.ReactNode }) {
+  const [saved, setSaved] = useState<FiguresState | null>(null);
+  const [score, setScore] = useState(""), [sold, setSold] = useState(""), [real, setReal] = useState(false);
+  const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
+  const box = useId();
+  const load = useCallback(async () => {
+    try {
+      const f = await photoFigures(row.id);
+      setSaved(f); setScore(f.score === null ? "" : String(f.score)); setSold(f.reported_sold === null ? "" : String(f.reported_sold)); setReal(false);
+    } catch (e) { setErr(marketErrorText(e)); }
+  }, [row.id]);
+  useEffect(() => { void load(); }, [load]);
+  const a = whole(score), b = whole(sold);
+  const newSold = b !== "bad" && b !== null && b > 0 && b !== saved?.reported_sold;
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (a === "bad" || b === "bad") { setErr("Whole numbers from 0, please. Leave a box empty for no number."); return; }
+    if (newSold && !real) { setErr("Tick the box: the sales in this number were really made."); return; }
+    setBusy(true); setErr(null);
+    try { await setFigures(row.id, { score: a, reported_sold: b }, real); await load(); toast({ title: "Saved", description: "The shop shows it now." }); }
+    catch (x) { setErr(marketErrorText(x)); } finally { setBusy(false); }
+  };
+  return (
+    <section className="nums" aria-labelledby={`${box}-h`}>
+      <h3 id={`${box}-h`}>Love and Sold</h3>
+      <form className="stackf" noValidate onSubmit={(e) => void save(e)}>
+        <div className="pair">
+          <Labeled label="Love: our score" hint={`Shown as “Score ${a === "bad" || a === null ? 82 : a}”.`}>{(id) => <input id={id} inputMode="numeric" value={score} onChange={(e) => setScore(e.target.value)} placeholder="No number" />}</Labeled>
+          <Labeled label="Sold: reported by us" hint={`Shown as “${b === "bad" || b === null ? 9 : b} sold, reported by us”.`}>{(id) => <input id={id} inputMode="numeric" value={sold} onChange={(e) => setSold(e.target.value)} placeholder="No number" />}</Labeled>
+        </div>
+        {newSold && (
+          <label className="flex items-start gap-2.5"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={real} onChange={(e) => setReal(e.target.checked)} />
+            <span>These sales were really made, here or outside the site.</span></label>
+        )}
+        {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
+        <button className="b go" disabled={busy || !saved}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />}Save the numbers</button>
+        <small>The photo page also says: “{FIGURES_NOTE}”</small>
+      </form>
+      <div className="two3">
+        <div><Heart size={22} aria-hidden /><b>{row.loves}</b><small>members really tapped the heart</small></div>
+        <div><ShoppingBag size={22} aria-hidden /><b>{row.sold}</b><small>really sold: {row.orders_paid} paid{row.orders_refunded ? `, ${row.orders_refunded} refunded` : ""}{row.past_sales ? `, ${row.past_sales} past` : ""}</small></div>
+      </div>
+      <small>Only admins see these two real counts.</small>
+      {children}
+      {(saved?.log.length ?? 0) > 0 && (
+        <details><summary>Changes to the numbers ({saved!.log.length})</summary>
+          <ul className="rows">{saved!.log.map((l, i) => <li key={i}><div className="gr"><b>Love {shown(l.old.score)} → {shown(l.new.score)}, Sold {shown(l.old.reported_sold)} → {shown(l.new.reported_sold)}</b><small>{l.by ?? "Admin"}, {stamp(l.at)}</small></div></li>)}</ul>
+        </details>
+      )}
+    </section>
+  );
+}
+
+function PastSaleForm({ row, onDone }: { row: AdminPhotoRow; onDone: () => void }) {
+  const [f, setF] = useState({ buyer: "", soldOn: "", currency: "inr" as Currency, amount: "", bill: "" });
+  const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const minor = Math.round(Number(f.amount) * 100);
+    if (!f.buyer.trim() || !f.soldOn || !f.bill.trim() || !(minor > 0)) { setErr("Fill in all the boxes."); return; }
+    setBusy(true); setErr(null);
+    try {
+      await addPastSale({ photo: row.id, buyer: f.buyer, soldOn: f.soldOn, currency: f.currency, amountMinor: minor, bill: f.bill });
+      toast({ title: "Past sale added", description: "It is in Orders." });
+      setF({ buyer: "", soldOn: "", currency: "inr", amount: "", bill: "" });
+      onDone();
+    } catch (x) { setErr(marketErrorText(x)); } finally { setBusy(false); }
+  };
+  return (
+    <details>
+      <summary><Plus size={18} aria-hidden />Add a past sale</summary>
+      <form className="stackf" noValidate onSubmit={(e) => void add(e)}>
+        <small>For a photo that was really sold outside the site. It is kept in Orders.</small>
+        <Labeled label="Buyer">{(id) => <input id={id} value={f.buyer} maxLength={60} onChange={set("buyer")} />}</Labeled>
+        <div className="pair">
+          <Labeled label="Date">{(id) => <input id={id} type="date" value={f.soldOn} onChange={set("soldOn")} />}</Labeled>
+          <Labeled label="Currency">{(id) => <select id={id} value={f.currency} onChange={set("currency")}><option value="inr">₹ Rupees</option><option value="usd">$ US dollars</option></select>}</Labeled>
+        </div>
+        <Labeled label="Amount">{(id) => <input id={id} type="number" min="1" step="0.01" value={f.amount} onChange={set("amount")} />}</Labeled>
+        <Labeled label="Bill or payment number">{(id) => <input id={id} value={f.bill} maxLength={40} onChange={set("bill")} />}</Labeled>
+        {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
+        <button className="b go" disabled={busy}>Add this sale</button>
+      </form>
+    </details>
+  );
+}
+
+function PriceAsk({ row, onDone }: { row: AdminPhotoRow; onDone: () => void }) {
+  const [s, setS] = useState<MarketSettings | null>(null);
+  const [v, setV] = useState({ std: row.price_std ?? 0, ext: row.price_ext ?? 0, stdUsd: row.price_std_usd ?? 0, extUsd: row.price_ext_usd ?? 0, note: "" });
+  const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
+  useEffect(() => { getSettings().then(setS, (e) => setErr(marketErrorText(e))); }, []);
+  if (row.price_asked) return <Hint>You asked the photographer for another price. They have not answered yet.</Hint>;
+  const pick = (k: "std" | "ext" | "stdUsd" | "extUsd", label: string, steps: number[], show: (n: number) => string) => (
+    <Labeled label={label}>{(id) => <select id={id} value={v[k]} onChange={(e) => setV({ ...v, [k]: Number(e.target.value) })}><option value={0}>No price</option>{[...new Set([...steps, v[k]])].filter(Boolean).sort((a, b) => a - b).map((n) => <option key={n} value={n}>{show(n)}</option>)}</select>}</Labeled>
+  );
+  const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`, usd = (n: number) => `$${(n / 100).toFixed(n % 100 ? 2 : 0)}`;
+  const ask = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr(null);
+    try { await askPrice(row.id, { std: v.std || null, ext: v.ext || null, stdUsd: v.stdUsd || null, extUsd: v.extUsd || null }, v.note); toast({ title: "Asked", description: "The photographer can say yes or no." }); onDone(); }
+    catch (x) { setErr(marketErrorText(x)); } finally { setBusy(false); }
+  };
+  return (
+    <details className="nums">
+      <summary>Ask for another price</summary>
+      <form className="stackf" noValidate onSubmit={(e) => void ask(e)}>
+        <small>The photographer gets a message with your price and can say yes or no.</small>
+        <div className="pair">{pick("std", "Standard ₹", s?.price_steps ?? [], inr)}{pick("ext", "Extended ₹", s?.price_steps ?? [], inr)}</div>
+        <div className="pair">{pick("stdUsd", "Standard $", s?.price_steps_usd ?? [], usd)}{pick("extUsd", "Extended $", s?.price_steps_usd ?? [], usd)}</div>
+        <Labeled label="Your message (optional)">{(id) => <input id={id} value={v.note} maxLength={300} onChange={(e) => setV({ ...v, note: e.target.value })} />}</Labeled>
+        {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
+        <button className="b go" disabled={busy || !s}>Send</button>
+      </form>
+    </details>
+  );
+}
+
+const WORD: Record<PhotoDecision, string> = { approve: "Approve", reject: "Turn down", remove: "Remove for good" };
+
+export function PhotoDrawer({ row, cats, onClose, onChanged, onDecide }: { row: AdminPhotoRow; cats: ShopCategory[]; onClose: () => void; onChanged: () => void; onDecide: (d: PhotoDecision) => void }) {
+  const [f, setF] = useState({ title: row.title, description: row.description ?? "", category: row.category ?? "", tags: row.tags, choice: row.choice, pin: row.pin, hidden: row.status === "hidden" });
+  const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
+  const src = previewUrl(row.preview_key);
+  const id = useId();
+  const save = async () => {
+    const patch: PhotoPatch = {};
+    if (f.title.trim() !== row.title) patch.title = f.title;
+    if (f.description.trim() !== (row.description ?? "")) patch.description = f.description;
+    if (f.category && f.category !== row.category) patch.category = f.category;
+    if (f.tags.join("\n") !== row.tags.join("\n")) patch.tags = f.tags;
+    if (f.choice !== row.choice) patch.choice = f.choice;
+    if (f.pin !== row.pin) patch.pin = f.pin;
+    if (f.hidden !== (row.status === "hidden")) patch.hidden = f.hidden;
+    if (!Object.keys(patch).length) { onClose(); return; }
+    setBusy(true); setErr(null);
+    try { await editPhoto(row.id, patch); toast({ title: "Photo saved" }); onChanged(); onClose(); }
+    catch (e) { setErr(marketErrorText(e)); } finally { setBusy(false); }
+  };
+  const toggle = (k: "choice" | "pin", label: string, hint: string) => (
+    <div className="sw"><div><label htmlFor={`${id}${k}`}>{label}</label><small>{hint}</small></div><SwitchInput id={`${id}${k}`} checked={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} /></div>
+  );
+  return (
+    <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <SheetContent className="w-full overflow-y-auto bg-card sm:max-w-[440px]">
+        <SheetHeader className="text-left"><SheetTitle>Edit photo</SheetTitle><SheetDescription>By <MemberName userId={row.seller_id} name={row.seller_name ?? "—"} /></SheetDescription></SheetHeader>
+        <div className="mpa mt-4 grid gap-4">
+          {src && <OptimizedImage src={src} alt="" className="lead" />}
+          <FiguresForm row={row}>{row.status !== "rejected" && <PastSaleForm row={row} onDone={onChanged} />}</FiguresForm>
+          <Labeled label="Title">{(x) => <input id={x} value={f.title} maxLength={120} onChange={(e) => setF({ ...f, title: e.target.value })} />}</Labeled>
+          <Labeled label="Text about the photo">{(x) => <textarea id={x} rows={3} value={f.description} maxLength={2000} onChange={(e) => setF({ ...f, description: e.target.value })} />}</Labeled>
+          <Labeled label="Category">{(x) => (
+            <select id={x} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{!f.category && <option value="">No category</option>}{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+          )}</Labeled>
+          <div className="f"><span className="lb">Topics</span><Chips items={f.tags} onRemove={(i) => setF({ ...f, tags: f.tags.filter((_, j) => j !== i) })} />
+            <Adder label="A new topic" onAdd={(t) => { const w = t.toLowerCase(); if (f.tags.includes(w)) return "It is there already."; if (f.tags.length >= 20) return "20 topics at most."; setF({ ...f, tags: [...f.tags, w] }); }} /></div>
+          {toggle("choice", "Editor's choice", "A badge, and a place in that section.")}
+          {toggle("pin", "First place", "Comes before newer photos.")}
+          {(row.status === "live" || row.status === "hidden") && (
+            <div className="f"><span className="lb">State</span><div className="seg" role="group" aria-label="State">
+              {[[false, "On sale"], [true, "Hidden"]].map(([v, t]) => <button key={String(t)} type="button" aria-pressed={f.hidden === v} onClick={() => setF({ ...f, hidden: v === true })}>{t}</button>)}</div></div>
+          )}
+          {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
+          <Btn tone="go" disabled={busy} onClick={() => void save()}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />}Save the photo</Btn>
+          <dl><div><dt>Price</dt><dd>{fromPrices(row)}</dd></div></dl>
+          <Hint>The photographer sets the price.</Hint>
+          {row.status !== "rejected" && <PriceAsk row={row} onDone={onChanged} />}
+          {photoDecisionsFor(row.status).map((d) => <Btn key={d} tone={d === "approve" ? "go" : "bad"} onClick={() => onDecide(d)}>{WORD[d]}</Btn>)}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
