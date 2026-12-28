@@ -50,6 +50,11 @@ const SiteFooter = () => {
           </Link>
         )}
 
+        {/* Owner 28 Dec 2026: Winners moved here from the top menu. */}
+        <Link to="/winners" className="hover:text-primary transition-colors">
+          Winners
+        </Link>
+
         {/* App Store 3.1.1: no refund policy in the iOS app (nothing is sold there). */}
         {footerPages.filter((page) => !(isNativeIOSApp() && page.slug === "refund-policy")).map((page) => (
           <Link
