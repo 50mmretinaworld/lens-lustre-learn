@@ -157,10 +157,10 @@ export function shortCount(v: number): string {
 
 /**
  * Figures that OUR TEAM gives a photo (SQL 20261228_8180), never counted hearts or orders. They are always printed with
- * words that say so: "Score 82", "9 sold, reported by us", and FIGURES_NOTE on the photo page.
+ * words that say so: "Score 82", "9 sold, reported by us", and the note on the photo page (figuresNote: the admin's wording, never blank).
  */
 export interface Figures { score: number | null; reported_sold: number | null }
-export const FIGURES_NOTE = "Score and sold figures are given by 50mm Retina World. They are not counted from this site.";
+export { FIGURES_NOTE, figuresNote } from "./page";
 
 export async function shopFigures(ids: string[]): Promise<Record<string, Figures>> {
   if (!ids.length) return {};
