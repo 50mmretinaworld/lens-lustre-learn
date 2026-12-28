@@ -33,7 +33,7 @@ function Side({ nodeKey, side, src }: { nodeKey: string; side: "before" | "after
   return (
     <button type="button" data-own-drop {...drop} onClick={() => file.current?.click()} aria-label={`${label} photo`}
       className={cn("relative flex aspect-[4/3] flex-1 flex-col items-center justify-center gap-2 overflow-hidden rounded-lg font-sans text-sm", src ? "bg-muted" : "border-2 border-dashed text-muted-foreground hover:border-primary hover:text-primary", over && "border-primary text-primary ring-2 ring-primary")}>
-      {src ? <ArticleImg src={photo.src} alt="" className={cn("!m-0 h-full w-full !rounded-none object-cover", photo.waiting && "opacity-50")} /> : <><ImagePlus className="h-5 w-5" /> {label} photo</>}
+      {src ? <ArticleImg src={photo.src} alt="" className={cn("!m-0 h-full w-full !rounded-[inherit] object-cover", photo.waiting && "opacity-50")} /> : <><ImagePlus className="h-5 w-5" /> {label} photo</>}
       {src && <span className="absolute left-2 top-2 rounded-md bg-background/85 px-2 py-1 text-xs font-medium leading-none text-foreground">{label}</span>}
       {photo.waiting && <Loader2 className="absolute h-5 w-5 animate-spin text-foreground" />}
       <input ref={file} type="file" accept="image/*" className="hidden" onClick={(e) => e.stopPropagation()} onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />

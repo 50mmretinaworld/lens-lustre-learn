@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { ensureHtmlBody } from "@/lib/articleHtml";
+import { safeRandomUUID } from "@/lib/safeUuid";
 import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
 
 export interface ArticleFields {
@@ -263,7 +264,7 @@ export function useArticleDraft(routeId: string | undefined, userId: string | un
   /** A link that opens this draft for anyone who has it. `on: false` closes it. */
   const shareDraft = useCallback(async (on: boolean): Promise<string | null> => {
     if (!(await save())) return null;
-    const token = on ? crypto.randomUUID() : null;
+    const token = on ? safeRandomUUID() : null;
     const { data, error: e } = await supabase.from("journal_articles").update({ preview_token: token }).eq("id", idRef.current as string).select("updated_at");
     if (e || !data?.length) { setError(e?.message ?? "The link could not be changed."); return null; }
     seen.current = data[0].updated_at;
