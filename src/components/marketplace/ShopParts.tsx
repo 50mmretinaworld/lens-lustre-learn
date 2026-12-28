@@ -13,11 +13,12 @@ import { Link } from "react-router-dom";
 import { ImageOff, Store } from "lucide-react";
 import OptimizedImage from "@/components/OptimizedImage";
 import MemberName from "@/components/MemberName";
+import { LoveButton } from "@/components/marketplace/LoveButton";
 import PageSEO from "@/components/PageSEO";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fromPrices } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
-import { noSave, photoShopPath, type ShopPhoto } from "@/lib/marketplace/shop";
+import { noSave, photoShopPath, shortCount, type ShopPhoto } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
 /** The root class of every marketplace screen and pop-up (src/styles/marketplace.css). */
@@ -69,10 +70,12 @@ export function GalleryTile({ p, showSeller = true, eager = false }: { p: ShopPh
   const src = previewUrl(p.preview_key);
   const price = fromPrices(p);
   return (
+    <div className="group relative">
+    <div className="absolute right-2 top-2 z-10"><LoveButton id={p.id} loves={p.loves} loved={p.loved} /></div>
     <Link
       to={photoShopPath(p.id)}
       aria-label={`${p.title}, from ${price}`}
-      className="group block rounded-xl outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring"
+      className="block rounded-xl outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring"
       data-shop-tile=""
     >
       <div className="mp-lift mp-edge relative overflow-hidden rounded-xl bg-muted">
@@ -97,7 +100,7 @@ export function GalleryTile({ p, showSeller = true, eager = false }: { p: ShopPh
           <div className="flex items-end justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{p.title}</p>
-              {showSeller && <p className="truncate text-xs text-white/80">by <MemberName userId={p.seller_id} name={p.seller_name} /></p>}
+              {showSeller && <p className="truncate text-xs text-white/80">by <MemberName userId={p.seller_id} name={p.seller_name} />{p.sold > 0 && <> · {shortCount(p.sold)} sold</>}</p>}
             </div>
             <span className="mp-display shrink-0 text-base">{price}</span>
           </div>
@@ -109,6 +112,7 @@ export function GalleryTile({ p, showSeller = true, eager = false }: { p: ShopPh
         {showSeller && <span className="text-muted-foreground"> by <MemberName userId={p.seller_id} name={p.seller_name} /></span>}
       </p>
     </Link>
+    </div>
   );
 }
 

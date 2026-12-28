@@ -38,9 +38,10 @@ import { appStore, buyInApp, inAppReady, storePrice, storeProductId } from "@/li
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { CURRENCY_WORDS, currenciesOf, formatMinor, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
+import { LoveButton } from "@/components/marketplace/LoveButton";
 import {
   defaultCurrency, fileSize, LICENCE_POINTS, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos, shopSimilar,
-  type ShopPhoto, type ShopPhotoDetail, useShopNoindex } from "@/lib/marketplace/shop";
+  type ShopPhoto, type ShopPhotoDetail, useShopNoindex, shortCount } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
 type Licence = "standard" | "extended";
@@ -366,6 +367,10 @@ export default function MarketplacePhoto() {
           {/* title, photographer and the buy dock: under the photo on phones, sticking on the right on wide screens */}
           <aside className="px-4 pt-5 md:px-0 lg:sticky lg:top-[calc(var(--safe-top)+var(--frame-top)+1.5rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:pt-0">
             <h1 className="mp-display text-[1.75rem] md:text-[2.25rem]">{p.title}</h1>
+            <div className="mt-4 flex items-center gap-3">
+              <LoveButton id={p.id} loves={p.loves} loved={p.loved} big />
+              {p.sold > 0 && <span className="text-sm text-muted-foreground"><strong className="font-semibold text-foreground">{shortCount(p.sold)}</strong> sold</span>}
+            </div>
             <div className="mt-5">{sellerRow}</div>
 
             <section ref={dock} id="mp-buy" aria-labelledby="mp-buy-h" className="mt-6 scroll-mt-24 space-y-4 border-t border-border pt-5">

@@ -58,6 +58,10 @@ export interface ShopPhoto extends PricePairs {
   preview_w: number | null;
   preview_h: number | null;
   listed_at: string | null;
+  /** members who love it · this member loves it · licences really sold (SQL 20261228_8140) */
+  loves: number;
+  loved: boolean;
+  sold: number;
 }
 
 export interface ShopPhotoDetail extends ShopPhoto {
@@ -81,6 +85,7 @@ export interface ShopSeller {
 }
 
 export interface ShopQuery {
+  cat?: string | null;
   q?: string;
   tag?: string | null;
   seller?: string | null;
@@ -121,7 +126,7 @@ export function useShopNoindex(): boolean {
 export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]; total: number }> {
   // the filters are sent only when used, so the shop also works on a lane that does not know them yet (SQL 8120)
   const { data, error } = await rpc("mp_shop_photos", {
-    ...(q.shape ? { _shape: q.shape } : {}), ...(q.colour ? { _colour: q.colour } : {}), ...(q.collection ? { _collection: q.collection } : {}),
+    ...(q.cat ? { _category: q.cat } : {}), ...(q.shape ? { _shape: q.shape } : {}), ...(q.colour ? { _colour: q.colour } : {}), ...(q.collection ? { _collection: q.collection } : {}),
     _q: q.q?.trim() || null,
     _tag: q.tag || null,
     _seller: q.seller || null,
@@ -134,8 +139,32 @@ export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]
   return { rows: raw.map(toShopPhoto), total: raw.length ? n(raw[0].total) : 0 };
 }
 
+const marks = (r: Record<string, unknown>) => ({ loves: Number(r.loves ?? 0), loved: Boolean(r.loved), sold: Number(r.sold ?? 0) });
 const toShopPhoto = (r: Record<string, unknown>): ShopPhoto =>
-  ({ ...(r as unknown as ShopPhoto), ...prices(r), tags: (r.tags as string[]) ?? [] });
+  ({ ...(r as unknown as ShopPhoto), ...prices(r), tags: (r.tags as string[]) ?? [], ...marks(r) });
+
+/** 999 → "999", 1,250 → "1.2k", 12,500 → "12.5k", 2,000,000 → "2M". Rounded down, never up. */
+export function shortCount(v: number): string {
+  if (v < 1000) return String(Math.max(0, Math.floor(v)));
+  const [d, u] = v < 1_000_000 ? [1000, "k"] : [1_000_000, "M"];
+  const x = Math.floor((v / (d as number)) * 10) / 10;
+  return `${x >= 100 ? Math.floor(x) : x}${u}`;
+}
+
+export async function setLove(id: string, on: boolean): Promise<{ loves: number; loved: boolean }> {
+  const { data, error } = await rpc("mp_photo_love", { _id: id, _on: on });
+  fail(error);
+  const r = (data ?? {}) as { loves?: number; loved?: boolean };
+  return { loves: Number(r.loves ?? 0), loved: Boolean(r.loved) };
+}
+
+/** Search by picture: the same photo first (`same`), then photos that look like it. Only measurements are sent. */
+export async function shopByPicture(c: { phash: string; colours: string[]; shape: string }, limit = 40): Promise<{ rows: ShopPhoto[]; same: number }> {
+  const { data, error } = await rpc("mp_shop_by_picture", { _phash: c.phash, _colours: c.colours, _shape: c.shape, _limit: limit });
+  fail(error);
+  const raw = (data as Record<string, unknown>[] | null) ?? [];
+  return { rows: raw.map(toShopPhoto), same: raw.filter((r) => r.same === true).length };
+}
 
 /** Photos by other photographers with the same tags, colours or shape (SQL 20261226_8120). */
 export async function shopSimilar(id: string, limit = 8): Promise<ShopPhoto[]> {

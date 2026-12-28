@@ -97,6 +97,53 @@
   backdrop-filter: blur(20px) saturate(1.6);
 }
 
+/* the search banner: a photo on sale, darkened so white words stay readable (dark in both themes) */
+.mp-hero {
+  z-index: 31; /* the suggestion list opens over the sticky category row (z-30) */
+  background: radial-gradient(120% 140% at 50% 0%, hsl(28 45% 22%) 0%, hsl(240 8% 9%) 70%);
+  color: hsl(0 0% 100%);
+}
+.mp-hero-photo {
+  opacity: 0.55;
+}
+.mp-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, hsl(240 10% 4% / 0.62) 0%, hsl(240 10% 4% / 0.48) 50%, hsl(240 10% 4% / 0.8) 100%);
+  pointer-events: none;
+}
+.mp-hero > div {
+  z-index: 1;
+}
+/* always a white box, so it stands out on the photo (Owner, 28 Dec 2026) */
+.mp-search {
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 7%;
+  --foreground: 240 10% 7%;
+  --muted-foreground: 225 8% 36%;
+  --border: 220 12% 87%;
+  --accent: 220 14% 94%;
+  --accent-foreground: 240 10% 10%;
+  --popover: 0 0% 100%;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 18px 50px -18px hsl(0 0% 0% / 0.7), 0 0 0 1px hsl(var(--border));
+}
+.mp-search:focus-within {
+  box-shadow: 0 18px 50px -18px hsl(0 0% 0% / 0.7), 0 0 0 2px hsl(var(--ring));
+}
+/* buttons on the banner photo */
+.mp-quick,
+.mp-quick:hover {
+  background: hsl(240 8% 5% / 0.5);
+  color: hsl(0 0% 100%);
+  border: 1px solid hsl(0 0% 100% / 0.45);
+}
+.mp-quick:hover {
+  background: hsl(240 8% 5% / 0.75);
+}
+
 /* the photo's surround: dark in both themes, a soft vignette so the photo glows */
 .mp-stage {
   background:
