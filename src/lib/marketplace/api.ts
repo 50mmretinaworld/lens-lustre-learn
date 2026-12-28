@@ -210,6 +210,17 @@ export const AUDIT_WORDS: Record<string, string> = {
   coupon_end: "ended a coupon",
   coupon_accept: "accepted a coupon",
   coupon_decline: "declined a coupon",
+  page_publish: "published the shop page",
+  photo_admin_edit: "edited a photo by",
+  photo_figures: "changed the score or reported sales of a photo by",
+  price_ask: "asked for another price from",
+  price_ask_yes: "said yes to another price",
+  price_ask_no: "said no to another price",
+  past_sale_add: "added a past sale of",
+  past_sale_remove: "removed a past sale of",
+  order_mail: "sent the download link again to",
+  seller_set: "changed the terms of",
+  collection_order: "changed the order of collections",
 };
 
 /** Which decisions an admin may take from a status (same table as admin_mp_seller_decide). */

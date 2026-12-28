@@ -11,11 +11,10 @@ import PresenceAvatar from "@/components/PresenceAvatar";
 import NotFound from "@/pages/NotFound";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { MP_THEME, ShopClosed, ShopEmpty, ShopGallery, ShopLoading } from "@/components/marketplace/ShopParts";
+import { MP_PAGE, ShopClosed, ShopEmpty, ShopGallery, ShopLoading } from "@/components/marketplace/ShopParts";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { ShopClosedError, shopPhotos, shopSeller, type ShopPhoto, type ShopSeller, useShopNoindex } from "@/lib/marketplace/shop";
 import { memberPath } from "@/lib/urlHelpers";
-import { cn } from "@/lib/utils";
 
 type Load = { state: "loading" } | { state: "closed" } | { state: "missing" } | { state: "error"; message: string }
   | { state: "ready"; s: ShopSeller; rows: ShopPhoto[]; total: number };
@@ -59,7 +58,7 @@ export default function MarketplaceSeller() {
   if (load.state === "missing") return <NotFound />;
   if (load.state === "error") {
     return (
-      <main className={cn(MP_THEME, "min-h-screen bg-background")}>
+      <main className={MP_PAGE}>
         <div className="mx-auto max-w-2xl px-4 py-10"><Alert variant="destructive"><AlertDescription>{load.message}</AlertDescription></Alert></div>
       </main>
     );
@@ -70,9 +69,9 @@ export default function MarketplaceSeller() {
   const since = s.selling_since ? new Date(s.selling_since).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : null;
   const profile = memberPath(s.seller_handle);
   return (
-    <main className={cn(MP_THEME, "min-h-screen bg-background")}>
+    <main className={MP_PAGE}>
       <PageSEO title={`Photos for licence${name ? ` by ${name}` : ""}`} description={`Buy licences for photos${name ? ` by ${name}` : ""} on the 50mm Retina World Photo Marketplace.`} noindex={noindex} />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-16 md:px-6">
+      <div className="mx-auto w-full max-w-[1360px] px-4 pb-16 md:px-6">
         <div className="py-2 md:py-4">
           <Button asChild variant="ghost" size="sm" className="-ml-2 h-9 px-2 text-muted-foreground">
             <Link to="/marketplace"><ArrowLeft /> Photo Marketplace</Link>
@@ -93,7 +92,7 @@ export default function MarketplaceSeller() {
             {s.bio && <p className="mx-auto mt-3 line-clamp-3 max-w-xl whitespace-pre-line text-sm md:mx-0">{s.bio}</p>}
           </div>
           {profile && (
-            <Button asChild variant="secondary" className="h-11 rounded-full px-6">
+            <Button asChild variant="secondary" className="h-11 px-6">
               <Link to={profile}>View profile</Link>
             </Button>
           )}
@@ -105,7 +104,7 @@ export default function MarketplaceSeller() {
             : <ShopGallery rows={load.rows} showSeller={false} />}
           {load.rows.length < load.total && (
             <div className="mt-10 flex justify-center">
-              <Button variant="secondary" className="h-11 rounded-full px-7" onClick={() => void showMore()} disabled={more}>
+              <Button variant="secondary" className="h-11 px-7" onClick={() => void showMore()} disabled={more}>
                 {more && <Loader2 className="animate-spin" />} Show more photos
               </Button>
             </div>

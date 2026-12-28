@@ -8,12 +8,11 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Images, Loader2 } from "lucide-react";
 import PageSEO from "@/components/PageSEO";
 import { CollectionCard, photoCount } from "@/components/marketplace/CollectionCard";
-import { MP_THEME, ShopClosed, ShopEmpty, ShopGallery, ShopLoading } from "@/components/marketplace/ShopParts";
+import { MP_PAGE, ShopClosed, ShopEmpty, ShopGallery, ShopLoading } from "@/components/marketplace/ShopParts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { ShopClosedError, shopCollections, shopPhotos, type ShopCollection, type ShopPhoto, useShopNoindex } from "@/lib/marketplace/shop";
-import { cn } from "@/lib/utils";
 import NotFound from "./NotFound";
 
 type Load = { state: "loading" } | { state: "closed" } | { state: "missing" } | { state: "error"; message: string }
@@ -63,10 +62,10 @@ export default function MarketplaceCollections() {
   const one = load.state === "one" ? load : null;
   const text = one ? one.c.blurb : "Photos on one theme, chosen by the 50mm Retina World team.";
   return (
-    <main className={cn(MP_THEME, "min-h-screen bg-background")}>
+    <main className={MP_PAGE}>
       <PageSEO title={one ? `${one.c.name} — photo collection` : "Photo collections"}
         description={`${text ?? `${one?.c.name}: a photo collection.`} Licences on the 50mm Retina World Photo Marketplace.`} noindex={noindex} />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-16 md:px-6">
+      <div className="mx-auto w-full max-w-[1360px] px-4 pb-16 md:px-6">
         <div className="py-2 md:py-4">
           <Button asChild variant="ghost" size="sm" className="-ml-2 h-9 px-2 text-muted-foreground">
             <Link to="/marketplace"><ArrowLeft /> Photo Marketplace</Link>
@@ -79,7 +78,7 @@ export default function MarketplaceCollections() {
         </header>
         {load.state === "error" && <Alert variant="destructive"><AlertDescription>{load.message}</AlertDescription></Alert>}
         {load.state === "all" && (load.list.length === 0
-          ? <ShopEmpty icon={<Images />} title="No collections yet" action={<Button asChild variant="secondary" className="rounded-full px-6"><Link to="/marketplace">See all photos</Link></Button>}>Our team is choosing the first ones.</ShopEmpty>
+          ? <ShopEmpty icon={<Images />} title="No collections yet" action={<Button asChild variant="secondary" className="px-6"><Link to="/marketplace">See all photos</Link></Button>}>Our team is choosing the first ones.</ShopEmpty>
           : <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">{load.list.map((c) => <CollectionCard key={c.slug} c={c} />)}</div>)}
         {one && (
           <>
@@ -87,7 +86,7 @@ export default function MarketplaceCollections() {
             <ShopGallery rows={one.rows} />
             {one.rows.length < one.total && (
               <div className="mt-10 flex justify-center">
-                <Button variant="secondary" className="h-11 rounded-full px-7" onClick={() => void showMore()} disabled={busy}>
+                <Button variant="secondary" className="h-11 px-7" onClick={() => void showMore()} disabled={busy}>
                   {busy && <Loader2 className="animate-spin" />} Show more photos
                 </Button>
               </div>

@@ -4,7 +4,8 @@
  * Every read goes through an mp_shop_* function: only live photos of approved sellers in good standing, only the
  * WATERMARKED preview. A closed shop answers MP-SHOP-001 → `ShopClosedError` (the page shows "not open yet").
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { numOrNull, type Currency, type PricePairs } from "./money";
 
@@ -24,8 +25,8 @@ function fail(error: { message: string } | null): void {
   throw new Error(error.message);
 }
 
-export type ShopSort = "new" | "price_low" | "price_high";
-export const SORT_WORDS: Record<ShopSort, string> = { new: "Newest", price_low: "Price: low to high", price_high: "Price: high to low" };
+export type ShopSort = "new" | "loved" | "price_low" | "price_high";
+export const SORT_WORDS: Record<ShopSort, string> = { new: "Newest", loved: "Most loved", price_low: "Price: low to high", price_high: "Price: high to low" };
 export const PAGE_SIZE = 24;
 
 export type ShopShape = "landscape" | "portrait" | "square" | "panorama";
@@ -58,7 +59,10 @@ export interface ShopPhoto extends PricePairs {
   preview_w: number | null;
   preview_h: number | null;
   listed_at: string | null;
-  /** members who love it · this member loves it · licences really sold (SQL 20261228_8140) */
+  category: string | null;
+  /** Editor's choice, set by an admin. */
+  choice: boolean;
+  /** real counts (SQL 20261228_8170); never drawn as numbers in the shop (Owner, 28 Dec 2026) */
   loves: number;
   loved: boolean;
   sold: number;
@@ -86,10 +90,12 @@ export interface ShopSeller {
 
 export interface ShopQuery {
   cat?: string | null;
+  /** Only Editor's choice. */
+  choice?: boolean;
   q?: string;
   tag?: string | null;
   seller?: string | null;
-  sort?: ShopSort;
+  sort?: ShopSort | "loved_month";
   shape?: ShopShape | null;
   colour?: ShopColour | null;
   /** A collection's address name. */
@@ -126,7 +132,7 @@ export function useShopNoindex(): boolean {
 export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]; total: number }> {
   // the filters are sent only when used, so the shop also works on a lane that does not know them yet (SQL 8120)
   const { data, error } = await rpc("mp_shop_photos", {
-    ...(q.cat ? { _category: q.cat } : {}), ...(q.shape ? { _shape: q.shape } : {}), ...(q.colour ? { _colour: q.colour } : {}), ...(q.collection ? { _collection: q.collection } : {}),
+    ...(q.cat ? { _category: q.cat } : {}), ...(q.choice ? { _choice: true } : {}), ...(q.shape ? { _shape: q.shape } : {}), ...(q.colour ? { _colour: q.colour } : {}), ...(q.collection ? { _collection: q.collection } : {}),
     _q: q.q?.trim() || null,
     _tag: q.tag || null,
     _seller: q.seller || null,
@@ -139,7 +145,7 @@ export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]
   return { rows: raw.map(toShopPhoto), total: raw.length ? n(raw[0].total) : 0 };
 }
 
-const marks = (r: Record<string, unknown>) => ({ loves: Number(r.loves ?? 0), loved: Boolean(r.loved), sold: Number(r.sold ?? 0) });
+const marks = (r: Record<string, unknown>) => ({ loves: Number(r.loves ?? 0), loved: Boolean(r.loved), sold: Number(r.sold ?? 0), category: (r.category as string | null) ?? null, choice: r.choice === true });
 const toShopPhoto = (r: Record<string, unknown>): ShopPhoto =>
   ({ ...(r as unknown as ShopPhoto), ...prices(r), tags: (r.tags as string[]) ?? [], ...marks(r) });
 
@@ -151,6 +157,26 @@ export function shortCount(v: number): string {
   return `${x >= 100 ? Math.floor(x) : x}${u}`;
 }
 
+/**
+ * Figures that OUR TEAM gives a photo (SQL 20261228_8180), never counted hearts or orders. They are always printed with
+ * words that say so: "Score 82", "9 sold, reported by us", and FIGURES_NOTE on the photo page.
+ */
+export interface Figures { score: number | null; reported_sold: number | null }
+export const FIGURES_NOTE = "Score and sold figures are given by 50mm Retina World. They are not counted from this site.";
+
+export async function shopFigures(ids: string[]): Promise<Record<string, Figures>> {
+  if (!ids.length) return {};
+  const { data, error } = await rpc("mp_shop_figures", { _ids: ids.slice(0, 200) });
+  fail(error);
+  return Object.fromEntries(((data as (Figures & { photo_id: string })[] | null) ?? []).map((r) => [r.photo_id, { score: r.score, reported_sold: r.reported_sold }]));
+}
+
+/** The team's figures for the photos on the screen; a failure only leaves them out. */
+export function useFigures(rows: { id: string }[]): Record<string, Figures> {
+  const ids = useMemo(() => rows.map((r) => r.id), [rows]);
+  return useQuery({ queryKey: ["marketplace", "figures", ids.join()], queryFn: () => shopFigures(ids), enabled: ids.length > 0, staleTime: 60_000, retry: false, placeholderData: (old) => old }).data ?? {};
+}
+
 export async function setLove(id: string, on: boolean): Promise<{ loves: number; loved: boolean }> {
   const { data, error } = await rpc("mp_photo_love", { _id: id, _on: on });
   fail(error);
@@ -158,12 +184,12 @@ export async function setLove(id: string, on: boolean): Promise<{ loves: number;
   return { loves: Number(r.loves ?? 0), loved: Boolean(r.loved) };
 }
 
-/** Search by picture: the same photo first (`same`), then photos that look like it. Only measurements are sent. */
+/** Search by picture: the same photo first (`same` = how many of them), then photos that look like it. Only measurements are sent. */
 export async function shopByPicture(c: { phash: string; colours: string[]; shape: string }, limit = 40): Promise<{ rows: ShopPhoto[]; same: number }> {
   const { data, error } = await rpc("mp_shop_by_picture", { _phash: c.phash, _colours: c.colours, _shape: c.shape, _limit: limit });
   fail(error);
   const raw = (data as Record<string, unknown>[] | null) ?? [];
-  return { rows: raw.map(toShopPhoto), same: raw.filter((r) => r.same === true).length };
+  return { rows: raw.map(toShopPhoto), same: raw.length ? n(raw[0].total) : 0 };
 }
 
 /** Photos by other photographers with the same tags, colours or shape (SQL 20261226_8120). */
@@ -198,6 +224,7 @@ export async function shopPhoto(id: string): Promise<ShopPhotoDetail | null> {
     ...prices(r),
     file_bytes: n(r.file_bytes),
     tags: (r.tags as string[]) ?? [],
+    ...marks(r),
   };
 }
 
@@ -213,6 +240,31 @@ export async function shopTags(limit = 20): Promise<{ tag: string; photos: numbe
   fail(error);
   return ((data as { tag: string; photos: unknown }[] | null) ?? []).map((t) => ({ tag: t.tag, photos: n(t.photos) }));
 }
+
+/** Photos on sale in each Marketplace category (its id), with the newest photo's preview. */
+export interface CatCount { category: string; photos: number; preview_key: string | null }
+export async function shopCats(): Promise<CatCount[]> {
+  const { data, error } = await rpc("mp_shop_cats");
+  fail(error);
+  return ((data as Record<string, unknown>[] | null) ?? []).map((r) => ({ ...(r as unknown as CatCount), photos: n(r.photos) }));
+}
+
+export interface ShopPerson { seller_id: string; name: string | null; handle: string | null; avatar: string | null; bio: string | null; cover: string | null; photos: number }
+export async function shopPeople(limit = 5): Promise<ShopPerson[]> {
+  const { data, error } = await rpc("mp_shop_people", { _limit: limit });
+  fail(error);
+  return ((data as Record<string, unknown>[] | null) ?? []).map((r) => ({ ...(r as unknown as ShopPerson), photos: n(r.photos) }));
+}
+
+/** The words people search most (Admin: "Choose topics by themselves"). */
+export async function shopTopWords(limit = 7): Promise<string[]> {
+  const { data, error } = await rpc("mp_shop_top_words", { _limit: limit });
+  fail(error);
+  return (data as string[] | null) ?? [];
+}
+
+/** Counts a finished search for Admin → Marketplace → Search. The word only, never who; a failure changes nothing. */
+export const noteSearch = (q: string, found: boolean) => void rpc("mp_search_note", { _q: q, _found: found }).catch(() => undefined);
 
 /** The shop address of a photographer: their name-URL when they have one, else their id. */
 export function sellerShopPath(s: { seller_handle: string | null; seller_id: string }): string {
@@ -246,17 +298,3 @@ export function megapixels(w: number | null, h: number | null): string | null {
   const mp = (w * h) / 1_000_000;
   return `${mp >= 10 ? Math.round(mp) : mp.toFixed(1)} MP`;
 }
-
-/** What each licence lets a buyer do (plain words; the full licence text is reviewed by a lawyer before go-live). */
-export const LICENCE_POINTS = {
-  standard: [
-    "Websites, blogs, social media and apps",
-    "Print up to 5,000 copies (brochures, magazines, books)",
-    "Advertising, but not on products for sale",
-  ],
-  extended: [
-    "Everything in Standard, with no copy limit",
-    "On products for sale (prints, mugs, T-shirts, cards)",
-    "Large adverts, packaging and merchandise",
-  ],
-} as const;

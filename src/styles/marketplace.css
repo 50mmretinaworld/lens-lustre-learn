@@ -24,52 +24,71 @@
   font-display: swap;
 }
 
-.mp-theme {
-  --background: 220 16% 97%;
-  --foreground: 240 10% 7%;
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 7%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 7%;
-  --primary: 25 95% 34%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 220 14% 92%;
-  --secondary-foreground: 240 10% 10%;
-  --muted: 220 14% 93%;
-  --muted-foreground: 225 8% 36%;
-  --accent: 220 14% 90%;
-  --accent-foreground: 240 10% 10%;
-  --border: 220 12% 87%;
-  --input: 220 12% 84%;
-  --ring: 25 95% 34%;
-  --radius: 0.75rem;
-  --mp-font-display: "MP Archivo", "Inter", Helvetica, Arial, sans-serif;
-  --font-display: "MP Archivo", "Inter", Helvetica, Arial, sans-serif;
-  --font-heading: "MP Archivo", "Inter", Helvetica, Arial, sans-serif;
-  --mp-ok: 152 60% 30%;
-  --mp-wait: 32 95% 34%;
-  color: hsl(var(--foreground));
+@font-face {
+  font-family: "MP Poppins";
+  src: url("/fonts/mp-poppins-700.woff2") format("woff2");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "MP Playfair";
+  src: url("/fonts/mp-playfair-var.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
 }
 
-.dark .mp-theme,
-.mp-theme.dark {
-  --background: 240 6% 6%;
-  --foreground: 40 20% 96%;
-  --card: 240 5% 9%;
-  --card-foreground: 40 20% 96%;
-  --popover: 240 5% 10%;
-  --popover-foreground: 40 20% 96%;
-  --primary: 38 100% 58%;
-  --primary-foreground: 28 60% 7%;
-  --secondary: 240 4% 14%;
-  --secondary-foreground: 40 20% 96%;
-  --muted: 240 4% 13%;
-  --muted-foreground: 240 5% 66%;
-  --accent: 240 4% 17%;
-  --accent-foreground: 40 20% 96%;
-  --border: 240 4% 17%;
-  --input: 240 4% 21%;
-  --ring: 38 100% 58%;
+/* An admin chooses Light or Dark, the button colour, the corners and the heading letters (Admin → Marketplace → Shop
+ * page → Colours). MarketplaceFrame writes them on <html>; Admin's live preview writes them on its own box. */
+.mp-theme {
+  --primary: var(--mps-ac-hsl, 12 87% 45%);
+  --primary-foreground: var(--mps-on-hsl, 0 0% 100%);
+  --ring: 214 100% 52%;
+  --radius: var(--mps-rad, 10px);
+  --mp-font-display: var(--mps-head, "MP Archivo", "Inter", sans-serif);
+  --font-display: var(--mp-font-display);
+  --font-heading: var(--mp-font-display);
+  color: hsl(var(--foreground));
+}
+.mp-theme,
+html[data-mps="Light"] .mp-theme,
+.mp-theme.mp-theme[data-mps="Light"] {
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 240 5% 8%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 5% 8%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 5% 8%;
+  --secondary: 240 10% 96%;
+  --secondary-foreground: 240 5% 8%;
+  --muted: 240 10% 96%;
+  --muted-foreground: 240 4% 37%;
+  --accent: 240 6% 93%;
+  --accent-foreground: 240 5% 8%;
+  --border: 240 7% 88%;
+  --input: 240 5% 74%;
+  --mp-ok: 152 60% 28%;
+  --mp-wait: 32 95% 32%;
+}
+html[data-mps="Dark"] .mp-theme,
+.mp-theme.mp-theme[data-mps="Dark"] {
+  color-scheme: dark;
+  --background: 240 5% 7%;
+  --foreground: 240 6% 97%;
+  --card: 240 5% 10%;
+  --card-foreground: 240 6% 97%;
+  --popover: 240 5% 11%;
+  --popover-foreground: 240 6% 97%;
+  --secondary: 240 6% 13%;
+  --secondary-foreground: 240 6% 97%;
+  --muted: 240 6% 13%;
+  --muted-foreground: 240 6% 72%;
+  --accent: 240 5% 18%;
+  --accent-foreground: 240 6% 97%;
+  --border: 240 5% 22%;
+  --input: 240 5% 32%;
   --mp-ok: 152 55% 55%;
   --mp-wait: 38 100% 62%;
 }
@@ -95,53 +114,6 @@
   background: hsl(var(--background) / 0.72);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
   backdrop-filter: blur(20px) saturate(1.6);
-}
-
-/* the search banner: a photo on sale, darkened so white words stay readable (dark in both themes) */
-.mp-hero {
-  z-index: 31; /* the suggestion list opens over the sticky category row (z-30) */
-  background: radial-gradient(120% 140% at 50% 0%, hsl(28 45% 22%) 0%, hsl(240 8% 9%) 70%);
-  color: hsl(0 0% 100%);
-}
-.mp-hero-photo {
-  opacity: 0.55;
-}
-.mp-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, hsl(240 10% 4% / 0.62) 0%, hsl(240 10% 4% / 0.48) 50%, hsl(240 10% 4% / 0.8) 100%);
-  pointer-events: none;
-}
-.mp-hero > div {
-  z-index: 1;
-}
-/* always a white box, so it stands out on the photo (Owner, 28 Dec 2026) */
-.mp-search {
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 7%;
-  --foreground: 240 10% 7%;
-  --muted-foreground: 225 8% 36%;
-  --border: 220 12% 87%;
-  --accent: 220 14% 94%;
-  --accent-foreground: 240 10% 10%;
-  --popover: 0 0% 100%;
-  background: hsl(var(--card));
-  color: hsl(var(--card-foreground));
-  box-shadow: 0 18px 50px -18px hsl(0 0% 0% / 0.7), 0 0 0 1px hsl(var(--border));
-}
-.mp-search:focus-within {
-  box-shadow: 0 18px 50px -18px hsl(0 0% 0% / 0.7), 0 0 0 2px hsl(var(--ring));
-}
-/* buttons on the banner photo */
-.mp-quick,
-.mp-quick:hover {
-  background: hsl(240 8% 5% / 0.5);
-  color: hsl(0 0% 100%);
-  border: 1px solid hsl(0 0% 100% / 0.45);
-}
-.mp-quick:hover {
-  background: hsl(240 8% 5% / 0.75);
 }
 
 /* the photo's surround: dark in both themes, a soft vignette so the photo glows */

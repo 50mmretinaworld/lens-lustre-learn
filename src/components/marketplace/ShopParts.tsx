@@ -1,34 +1,27 @@
 /**
- * Photo Marketplace — shared pieces of the shop pages (design v2, Owner 25 Dec 2026: "fully advanced theme model,
- * more style"). The photographs are the design: a masonry gallery where every photo keeps its own shape, no card
- * boxes, a small glass price pill on the photo, title + photographer under it on phones and on hover from tablets up.
- * The marketplace's own look lives in src/styles/marketplace.css (scoped to `mp-theme`).
+ * Photo Marketplace — shared pieces of the shop pages. The look (src/styles/marketplace.css, scoped to `mp-theme`) and the
+ * page styles (marketplace-page.css, scoped to `mps`) follow the settings an admin makes in Admin → Marketplace.
  *
  * Images are always the WATERMARKED preview (previewUrl refuses any other key). Right-click and drag are blocked as
  * a courtesy only; the real protection is that the original never reaches a browser.
  */
 import "@/styles/marketplace.css";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { ImageOff, Store } from "lucide-react";
-import OptimizedImage from "@/components/OptimizedImage";
-import MemberName from "@/components/MemberName";
-import { LoveButton } from "@/components/marketplace/LoveButton";
+import { PhotoWall, ratioOf } from "@/components/marketplace/PhotoWall";
+import { useShop } from "@/components/marketplace/ShopFrame";
 import PageSEO from "@/components/PageSEO";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fromPrices } from "@/lib/marketplace/money";
-import { previewUrl } from "@/lib/marketplace/photos";
-import { noSave, photoShopPath, shortCount, type ShopPhoto } from "@/lib/marketplace/shop";
+import type { ShopPhoto } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
 /** The root class of every marketplace screen and pop-up (src/styles/marketplace.css). */
 export const MP_THEME = "mp-theme";
+/** A whole marketplace page: the look plus the page styles (marketplace-page.css). Not for pop-ups. */
+export const MP_PAGE = "mp-theme mps min-h-screen pb-16";
 
-/** Width ÷ height of the watermarked preview, kept between tall 1:2 and wide 2.2:1 so one odd file cannot break a column. */
-function ratioOf(p: Pick<ShopPhoto, "preview_w" | "preview_h">): number {
-  const r = p.preview_w && p.preview_h ? p.preview_w / p.preview_h : 4 / 3;
-  return Math.min(2.2, Math.max(0.5, r));
-}
+/** The shop gallery: rows that end on the same edge, no photo cut. */
+export const ShopGallery = PhotoWall;
 
 const WIDE = "(min-width: 768px)";
 const WIDER = "(min-width: 1280px)";
@@ -64,92 +57,6 @@ function columnsOf<T extends Pick<ShopPhoto, "preview_w" | "preview_h">>(rows: T
     h[k] += 1 / ratioOf(p) + caption;
   }
   return out;
-}
-
-export function GalleryTile({ p, showSeller = true, eager = false }: { p: ShopPhoto; showSeller?: boolean; eager?: boolean }) {
-  const src = previewUrl(p.preview_key);
-  const price = fromPrices(p);
-  return (
-    <div className="group relative">
-    <div className="absolute right-2 top-2 z-10"><LoveButton id={p.id} loves={p.loves} loved={p.loved} /></div>
-    <Link
-      to={photoShopPath(p.id)}
-      aria-label={`${p.title}, from ${price}`}
-      className="block rounded-xl outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring"
-      data-shop-tile=""
-    >
-      <div className="mp-lift mp-edge relative overflow-hidden rounded-xl bg-muted">
-        <div className="select-none" style={{ aspectRatio: String(ratioOf(p)) }} {...noSave}>
-          {src ? (
-            <OptimizedImage src={src} alt={p.title} loading={eager ? "eager" : "lazy"} className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center"><ImageOff className="h-6 w-6 text-muted-foreground" aria-hidden /></div>
-          )}
-        </div>
-        <span
-          aria-hidden
-          className="mp-pill pointer-events-none absolute bottom-2 left-2 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums transition-opacity md:group-hover:opacity-0 md:group-focus-visible:opacity-0"
-        >
-          {price}
-        </span>
-        {/* tablets and up: title, photographer and price rise in on hover / keyboard focus */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 hidden translate-y-1 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-3 pt-14 text-white opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none md:block"
-        >
-          <div className="flex items-end justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{p.title}</p>
-              {showSeller && <p className="truncate text-xs text-white/80">by <MemberName userId={p.seller_id} name={p.seller_name} />{p.sold > 0 && <> · {shortCount(p.sold)} sold</>}</p>}
-            </div>
-            <span className="mp-display shrink-0 text-base">{price}</span>
-          </div>
-        </div>
-      </div>
-      {/* phones: one tight line under the photo */}
-      <p className="mt-2 truncate px-0.5 text-[13px] leading-snug md:hidden">
-        <span className="font-semibold text-foreground">{p.title}</span>
-        {showSeller && <span className="text-muted-foreground"> by <MemberName userId={p.seller_id} name={p.seller_name} /></span>}
-      </p>
-    </Link>
-    </div>
-  );
-}
-
-/** The shop gallery. `max` caps the columns. */
-export function ShopGallery({ rows, showSeller = true, max = 4 }: { rows: ShopPhoto[]; showSeller?: boolean; max?: number }) {
-  const cols = useGalleryColumns(max);
-  const columns = columnsOf(rows, cols, cols === 2 ? 0.2 : 0);
-  return (
-    <div className="flex items-start gap-3 md:gap-5" data-shop-grid="">
-      {columns.map((col, i) => (
-        <div key={i} className="flex min-w-0 flex-1 flex-col gap-4 md:gap-5">
-          {col.map((p, j) => <GalleryTile key={p.id} p={p} showSeller={showSeller} eager={j < 2} />)}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Phones: a sideways row of photos at one height (each keeps its own shape). */
-export function ShopStrip({ rows }: { rows: ShopPhoto[] }) {
-  return (
-    <div data-shop-strip="" className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {rows.map((p) => {
-        const src = previewUrl(p.preview_key);
-        const price = fromPrices(p);
-        return (
-          <Link key={p.id} to={photoShopPath(p.id)} aria-label={`${p.title}, from ${price}`} style={{ aspectRatio: String(ratioOf(p)) }}
-            className="mp-edge relative block h-44 shrink-0 snap-start overflow-hidden rounded-xl bg-muted outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring">
-            <div className="h-full w-full select-none" {...noSave}>
-              {src ? <OptimizedImage src={src} alt={p.title} className="h-full w-full object-cover" /> : null}
-            </div>
-            <span aria-hidden className="mp-pill absolute bottom-2 left-2 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums">{price}</span>
-          </Link>
-        );
-      })}
-    </div>
-  );
 }
 
 const SKELETON_RATIOS = [0.75, 1.33, 1, 0.8, 1.5, 0.67, 1.2, 0.9, 1.33, 0.75, 1, 1.5];
@@ -194,12 +101,11 @@ export function ShopLoading() {
 }
 
 export function ShopClosed() {
+  const { page } = useShop();
   return (
-    <main className={cn(MP_THEME, "min-h-screen bg-background")}>
+    <main className={MP_PAGE}>
       <PageSEO title="Photo Marketplace" description="Licences for photos by 50mm Retina World photographers." noindex />
-      <ShopEmpty icon={<Store />} title="The Photo Marketplace is not open yet" className="py-24" heading="h1">
-        Photographers are getting their photos ready. Please come back soon.
-      </ShopEmpty>
+      <ShopEmpty icon={<Store />} title={page.words.closed} className="py-24" heading="h1" />
     </main>
   );
 }

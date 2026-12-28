@@ -1,20 +1,18 @@
 /**
- * Photo Marketplace — the big search (Owner, 28 Dec 2026): a category box, the words, search by picture, and quick
- * topics under it. While typing, matching topics and categories are offered.
- *
- * Categories are the site's one list (public.categories, useCategories). Topics are the tags really used by photos on
- * sale, so a suggestion never leads to an empty page.
+ * Photo Marketplace — the big search (design approved by the Owner, 28 Dec 2026): a category box, the words, and search
+ * by picture. While typing, matching categories and topics are offered. Its words and parts are set in Admin →
+ * Marketplace → Search. Suggested topics are the tags really used by photos on sale, so none leads to an empty page.
  */
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Camera, Check, ChevronDown, ImageUp, Images, Search, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Chip } from "@/components/ui/page-kit";
 import { MP_THEME } from "@/components/marketplace/ShopParts";
-import { useCategories } from "@/hooks/useCategories";
+import { useShop } from "@/components/marketplace/ShopFrame";
+import { photosWord } from "@/components/marketplace/ShopHome";
 import { categoryIcon } from "@/lib/categories";
+import { iconName, type ShopCategory } from "@/lib/marketplace/page";
 import { PICTURE_TYPES } from "@/lib/marketplace/picture";
 import { cn } from "@/lib/utils";
 
@@ -23,107 +21,101 @@ interface Props {
   onType: (v: string) => void;
   onSearch: (v: string) => void;
   cat: string | null;
-  onCat: (slug: string | null) => void;
-  topics: { tag: string; photos: number }[];
-  onTopic: (tag: string) => void;
+  onCat: (id: string | null) => void;
+  cats: (ShopCategory & { photos: number })[];
+  /** Tags of photos on sale, for the suggestions. */
+  tags: { tag: string; photos: number }[];
+  /** The quick topics under the box; none on the results page. */
+  topics?: string[];
+  onTopic: (word: string) => void;
   onPicture: (file: File) => void;
 }
 
 const heading = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-export function ShopSearch({ typed, onType, onSearch, cat, onCat, topics, onTopic, onPicture }: Props) {
-  const { data: cats = [] } = useCategories();
+export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, topics = [], onTopic, onPicture }: Props) {
+  const { page: { search: s, who }, may, ready } = useShop();
+  const withPicture = s.picture && ready && (may.picture || who.picture === "all");
   const [byPicture, setByPicture] = useState(false);
   const [focus, setFocus] = useState(false);
   const [at, setAt] = useState(-1);
   const list = useId();
-  const chosen = cats.find((c) => c.slug === cat);
-  const ChosenIcon = chosen ? categoryIcon(chosen.icon_name) : Images;
+  const chosen = cats.find((c) => c.id === cat);
+  const ChosenIcon = chosen ? categoryIcon(iconName(chosen.icon)) : Images;
 
   const ideas = useMemo(() => {
     const w = typed.trim().toLowerCase();
-    if (w.length < 2) return [];
+    if (!s.suggest || w.length < 2) return [];
     const c = cats.filter((x) => x.name.toLowerCase().includes(w)).slice(0, 3)
-      .map((x) => ({ key: `c:${x.slug}`, word: x.name, note: "Category", go: () => { onType(""); onSearch(""); onCat(x.slug); } }));
-    const t = topics.filter((x) => x.tag.includes(w)).slice(0, 5)
-      .map((x) => ({ key: `t:${x.tag}`, word: heading(x.tag), note: x.photos === 1 ? "1 photo" : `${x.photos} photos`, go: () => { onType(""); onTopic(x.tag); } }));
+      .map((x) => ({ key: `c:${x.id}`, word: x.name, note: "Category", go: () => { onType(""); onCat(x.id); } }));
+    const t = tags.filter((x) => x.tag.includes(w)).slice(0, 5)
+      .map((x) => ({ key: `t:${x.tag}`, word: heading(x.tag), note: photosWord(x.photos), go: () => { onType(""); onTopic(x.tag); } }));
     return [...c, ...t];
-  }, [typed, cats, topics, onCat, onSearch, onTopic, onType]);
+  }, [typed, cats, tags, s.suggest, onCat, onTopic, onType]);
   const open = focus && ideas.length > 0;
 
-  const submit = () => { setFocus(false); setAt(-1); if (at >= 0 && ideas[at]) ideas[at].go(); else onSearch(typed.trim()); };
+  const submit = () => { setFocus(false); setAt(-1); if (open && at >= 0 && ideas[at]) ideas[at].go(); else onSearch(typed.trim()); };
+  const row = (on: boolean, icon: ReactNode, word: string, note: string, go: () => void, key?: string) => (
+    <DropdownMenuItem key={key} className={cn("min-h-11 gap-3", on && "bg-accent font-semibold")} onSelect={go}>
+      {icon}<span className="min-w-0 flex-1 truncate">{word}</span>{on ? <Check className="h-4 w-4" aria-hidden /> : <span className="text-xs text-muted-foreground">{note}</span>}
+    </DropdownMenuItem>
+  );
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
-      <form role="search" onSubmit={(e) => { e.preventDefault(); submit(); }}
-        className="mp-search relative flex h-14 items-stretch rounded-2xl md:h-16">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button type="button" variant="ghost" aria-label={`Category: ${chosen?.name ?? "All photos"}`}
-              className="h-full shrink-0 gap-2 rounded-l-2xl rounded-r-none border-r border-border px-3.5 text-[15px] font-medium md:min-w-44 md:justify-start md:px-5">
-              <ChosenIcon aria-hidden />
-              <span className="hidden max-w-36 truncate md:inline">{chosen?.name ?? "All photos"}</span>
-              <ChevronDown className="text-muted-foreground md:ml-auto" aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" sideOffset={8} className={cn(MP_THEME, "max-h-[min(26rem,60vh)] w-64 overflow-y-auto rounded-xl p-1.5")}>
-            <DropdownMenuItem className="min-h-11 gap-3 rounded-lg" onSelect={() => onCat(null)}>
-              <Images className="h-4 w-4" aria-hidden /> All photos {!cat && <Check className="ml-auto h-4 w-4 text-primary" aria-hidden />}
-            </DropdownMenuItem>
-            <DropdownMenuItem className="min-h-11 gap-3 rounded-lg" onSelect={() => setByPicture(true)}>
-              <ImageUp className="h-4 w-4" aria-hidden /> Search by picture
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            {cats.map((c) => {
-              const Icon = categoryIcon(c.icon_name);
-              return (
-                <DropdownMenuItem key={c.slug} className="min-h-11 gap-3 rounded-lg" onSelect={() => onCat(c.slug)}>
-                  <Icon className="h-4 w-4 text-muted-foreground" aria-hidden /> {c.name} {cat === c.slug && <Check className="ml-auto h-4 w-4 text-primary" aria-hidden />}
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <Input value={typed} type="search" enterKeyHint="search" placeholder="Search photos" aria-label="Search photos"
-          role="combobox" aria-expanded={open} aria-controls={list} aria-autocomplete="list" aria-activedescendant={at >= 0 ? `${list}-${at}` : undefined}
-          onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)}
-          onChange={(e) => { onType(e.target.value.slice(0, 80)); setAt(-1); setFocus(true); }}
-          onKeyDown={(e) => {
-            if (!open) return;
-            if (e.key === "ArrowDown") { e.preventDefault(); setAt((i) => (i + 1) % ideas.length); }
-            if (e.key === "ArrowUp") { e.preventDefault(); setAt((i) => (i <= 0 ? ideas.length - 1 : i - 1)); }
-            if (e.key === "Escape") setFocus(false);
-          }}
-          className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-4 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 [&::-webkit-search-cancel-button]:hidden" />
-        {typed && (
-          <Button type="button" variant="ghost" size="icon" aria-label="Clear search" className="h-full w-10 shrink-0 rounded-none text-muted-foreground" onClick={() => { onType(""); onSearch(""); }}><X /></Button>
+    <>
+      <form role="search" className="find" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        {s.cats && (
+          <DropdownMenu>
+            <div className="pickcat">
+              <DropdownMenuTrigger asChild>
+                <button type="button" className="cat" aria-label={`Category: ${chosen?.name ?? "All photos"}`}>
+                  <ChosenIcon className="ic" size={21} aria-hidden /><span>{chosen?.name ?? "All photos"}</span><ChevronDown className="ic" size={17} aria-hidden />
+                </button>
+              </DropdownMenuTrigger>
+            </div>
+            <DropdownMenuContent align="start" sideOffset={8} className={cn(MP_THEME, "max-h-[min(27rem,60vh)] w-[270px] overflow-y-auto p-2")}>
+              {row(!cat, <Images className="h-5 w-5" aria-hidden />, "All photos", "", () => onCat(null))}
+              {cats.map((c) => {
+                const Icon = categoryIcon(iconName(c.icon));
+                return row(cat === c.id, <Icon className="ml-3 h-5 w-5" aria-hidden />, c.name, String(c.photos), () => onCat(c.id), c.id);
+              })}
+              {withPicture && <><DropdownMenuSeparator />{row(false, <Camera className="h-5 w-5" aria-hidden />, "Search with a picture", "", () => setByPicture(true))}</>}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
-        <Button type="button" variant="ghost" size="icon" aria-label="Search by picture" className="h-full w-12 shrink-0 rounded-none" onClick={() => setByPicture(true)}><Camera /></Button>
-        <Button type="submit" aria-label="Search" className="h-full w-14 shrink-0 rounded-l-none rounded-r-2xl px-0 md:w-16"><Search /></Button>
-
-        {open && (
-          <div id={list} role="listbox" aria-label="Suggestions" className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-40 overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-left shadow-2xl">
-            {ideas.map((x, i) => (
-              <div key={x.key} id={`${list}-${i}`} role="option" aria-selected={at === i} onMouseDown={(e) => { e.preventDefault(); setFocus(false); x.go(); }}
-                className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-foreground hover:bg-accent", at === i && "bg-accent")}>
-                <Search className="h-4 w-4 text-muted-foreground" aria-hidden /> <span className="font-medium">{x.word}</span><span className="ml-auto text-xs text-muted-foreground">{x.note}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        <div className="box">
+          <input value={typed} type="text" enterKeyHint="search" placeholder={s.hint} aria-label={s.hint || "Search photos"} autoComplete="off" maxLength={80}
+            role="combobox" aria-expanded={open} aria-controls={list} aria-autocomplete="list" aria-activedescendant={open && at >= 0 ? `${list}-${at}` : undefined}
+            onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)}
+            onChange={(e) => { onType(e.target.value); setAt(-1); setFocus(true); }}
+            onKeyDown={(e) => {
+              if (!open) return;
+              if (e.key === "ArrowDown") { e.preventDefault(); setAt((i) => (i + 1) % ideas.length); }
+              if (e.key === "ArrowUp") { e.preventDefault(); setAt((i) => (i <= 0 ? ideas.length - 1 : i - 1)); }
+              if (e.key === "Escape") setFocus(false);
+            }} />
+          {typed && <button type="button" className="cam" aria-label="Clear search" onClick={() => { onType(""); onSearch(""); }}><X size={20} aria-hidden /></button>}
+          {withPicture && <button type="button" className="cam" aria-label="Search with a picture" onClick={() => setByPicture(true)}><Camera size={23} aria-hidden /></button>}
+          <button type="submit" className="hit" aria-label="Search"><Search size={23} aria-hidden /></button>
+          {open && (
+            <div id={list} role="listbox" aria-label="Suggestions" className="ideas">
+              {ideas.map((x, i) => (
+                <div key={x.key} id={`${list}-${i}`} role="option" aria-selected={at === i} className={at === i ? "now" : undefined}
+                  onMouseDown={(e) => { e.preventDefault(); setFocus(false); x.go(); }}>
+                  <Search size={18} aria-hidden /><b>{x.word}</b><small>{x.note}</small>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </form>
-
       {topics.length > 0 && (
-        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:justify-center md:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Popular topics">
-          {topics.slice(0, 7).map((t) => (
-            <Chip key={t.tag} on={false} onClick={() => onTopic(t.tag)}
-              className="mp-quick tap-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold"><Search className="h-3.5 w-3.5" aria-hidden />{heading(t.tag)}</Chip>
-          ))}
+        <div className="topics" role="group" aria-label="Popular topics" data-edit="topics">
+          {topics.map((t) => <button key={t} type="button" onClick={() => onTopic(t)}><Search size={16} aria-hidden />{heading(t)}</button>)}
         </div>
       )}
       <PictureDialog open={byPicture} onOpenChange={setByPicture} onPicture={(f) => { setByPicture(false); onPicture(f); }} />
-    </div>
+    </>
   );
 }
 
@@ -132,17 +124,17 @@ function PictureDialog({ open, onOpenChange, onPicture }: { open: boolean; onOpe
   const [over, setOver] = useState(false);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(MP_THEME, "max-w-md rounded-2xl")}>
+      <DialogContent className={cn(MP_THEME, "max-w-md")}>
         <DialogHeader>
-          <DialogTitle>Search by picture</DialogTitle>
+          <DialogTitle>Search with a picture</DialogTitle>
           <DialogDescription>We find the same photo first, then photos that look like it.</DialogDescription>
         </DialogHeader>
         <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) onPicture(f); }}
-          className={cn("flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-border px-6 py-10 text-center", over && "border-primary bg-primary/5")}>
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><ImageUp className="h-6 w-6" aria-hidden /></span>
+          className={cn("flex flex-col items-center gap-4 rounded-lg border-2 border-dashed border-input px-6 py-10 text-center", over && "border-primary bg-primary/5")}>
+          <ImageUp className="h-7 w-7" aria-hidden />
           <p className="hidden text-sm text-muted-foreground md:block">Drop a picture here, or</p>
-          <Button type="button" className="h-11 rounded-full px-6" onClick={() => file.current?.click()}><Upload /> Choose a picture</Button>
+          <Button type="button" className="h-11 px-6" onClick={() => file.current?.click()}><Upload /> Choose a picture</Button>
           <input ref={file} type="file" accept={PICTURE_TYPES} className="sr-only" aria-label="Choose a picture" tabIndex={-1}
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onPicture(f); }} />
         </div>
