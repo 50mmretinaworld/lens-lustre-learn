@@ -53,8 +53,14 @@ export function isChatScreen(pathname: string): boolean {
   return !!m && m[1] !== "requests";
 }
 
-/** Screens that never show the phone's bottom tab bar (sign-in pages, admin, a phone chat). */
-const NO_BOTTOM_BAR_PREFIXES = ["/login", "/signup", "/forgot-password", "/reset-password", "/admin"];
+/** Full-screen writing pages (the article editor): they bring their own top bar, so the site's bar, footer and bottom bar stay away. */
+const WRITING_PREFIXES = ["/journal/new", "/journal/edit/"];
+export function isWritingScreen(pathname: string): boolean {
+  return WRITING_PREFIXES.some((p) => pathname.startsWith(p));
+}
+
+/** Screens that never show the phone's bottom tab bar (sign-in pages, admin, the article editor, a phone chat). */
+const NO_BOTTOM_BAR_PREFIXES = ["/login", "/signup", "/forgot-password", "/reset-password", "/admin", ...WRITING_PREFIXES];
 
 /**
  * THE rule for "does this screen have the bottom tab bar?" — read by the bar itself (MobileBottomNav) AND by the app

@@ -55,7 +55,7 @@ function CommentsOverlay() {
  */
 const PHOTO_PROMPT_SNOOZE_KEY = "dp_prompt_snoozed_v1";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import { isBottomBarHidden, isChatScreen } from "@/lib/appBar";
+import { isBottomBarHidden, isChatScreen, isWritingScreen } from "@/lib/appBar";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import SiteFooter from "@/components/SiteFooter";
 import PageTransition from "@/components/PageTransition";
@@ -127,7 +127,7 @@ const LayoutInner = () => {
   // Dashboard context — SINGLE SOURCE OF TRUTH for sidebar + settings
   const { sidebarData, isLoading: dashboardLoading } = useDashboardContext();
 
-  const hideNav = hideNavRoutes.includes(pathname);
+  const hideNav = hideNavRoutes.includes(pathname) || isWritingScreen(pathname);
   // The marketing home page lives at BOTH "/" (logged-out) and "/home"
   // (logged-in — IndexGate redirects "/" to "/feed", so the logo links here).
   // Treating only "/" as home meant "/home" fell through to the feed shell:

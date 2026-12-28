@@ -13,7 +13,7 @@ export const onRequest = async (context: any) => {
 
   const a = await sbGet(
     `journal_articles?slug=eq.${encodeURIComponent(slug)}&status=eq.published` +
-      `&select=slug,title,excerpt,cover_image_url,published_at,tags,body&limit=1`,
+      `&select=slug,title,seo_title,excerpt,cover_image_url,published_at,tags,body&limit=1`,
     context.env,
   );
   if (!a) return res; // unknown/unpublished → let the SPA render (404 handled client-side)
@@ -33,7 +33,7 @@ export const onRequest = async (context: any) => {
   };
 
   const meta: SeoMeta = {
-    title: `${a.title} — 50mm Retina World`,
+    title: `${a.seo_title || a.title} — 50mm Retina World`,
     description,
     canonical,
     image: a.cover_image_url || undefined,

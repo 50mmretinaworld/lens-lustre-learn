@@ -259,7 +259,7 @@ function pushParagraphWithInlineImages(out: Block[], el: Element) {
   flushText();
 }
 
-function parseBodyHtml(html: string): Block[] {
+export function parseBodyHtml(html: string): Block[] {
   const doc = new DOMParser().parseFromString(
     `<div id="root">${normalizeBodyHtml(html)}</div>`,
     "text/html",
@@ -294,6 +294,23 @@ function parseBodyHtml(html: string): Block[] {
         for (const li of Array.from(child.querySelectorAll("li"))) {
           const t = collectText(li);
           if (t) out.push({ kind: "p", text: `•  ${t}` });
+        }
+      } else if (child.classList.contains("a-card") || child.classList.contains("a-btn")) {
+        // a site card or a button is one link: its words, then where it goes (paper cannot be clicked)
+        const a = child.querySelector("a");
+        const words = a ? [...a.querySelectorAll("strong, span > span")].map(collectText).filter(Boolean).join(" — ") || collectText(a) : "";
+        const href = a?.getAttribute("href") ?? "";
+        const to = href.startsWith("/") ? `${BRAND_URL}${href}` : href.replace(/^https?:\/\//i, "");
+        if (words) out.push({ kind: "p", text: to ? `${words}: ${to}` : words });
+      } else if (tag === "details") {
+        const q = child.querySelector("summary");
+        if (q && collectText(q)) out.push({ kind: "h3", text: collectText(q) });
+        q?.remove();
+        walk(child);
+      } else if (tag === "table") {
+        for (const row of Array.from(child.querySelectorAll("tr"))) {
+          const t = Array.from(row.children).map(collectText).filter(Boolean).join("  |  ");
+          if (t) out.push({ kind: "p", text: t });
         }
       } else if (tag === "div" || tag === "section" || tag === "article") {
         walk(child);

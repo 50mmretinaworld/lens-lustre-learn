@@ -3,6 +3,7 @@ import { getS3Settings, listAllS3Objects } from "../_shared/s3.ts";
 import {
   BUCKETS,
   extractPath,
+  keysInText,
   mediaReferenceKeys,
   type MediaRow,
 } from "../_shared/referenceSet.ts";
@@ -125,6 +126,20 @@ const REFERENCE_COLUMNS: { table: string; columns: string[] }[] = [
   { table: "scheduled_posts", columns: ["image_url", "image_urls"] },
   { table: "stories", columns: ["image_url"] },
   { table: "ticket_replies", columns: ["attachment_url"] },
+];
+
+/**
+ * Texts that carry photos INSIDE them (HTML, or JSON holding HTML), read with keysInText. `journal_versions` counts too:
+ * an editor can bring an older version of an article back, and its photos must still be there.
+ */
+const TEXT_COLUMNS: { table: string; texts: string[]; key: string }[] = [
+  { table: "journal_articles", texts: ["body"], key: "id" },
+  { table: "journal_versions", texts: ["snapshot"], key: "id" },
+  { table: "featured_artists", texts: ["body", "artist_bio"], key: "id" },
+  { table: "courses", texts: ["description"], key: "id" },
+  { table: "lessons", texts: ["content"], key: "id" },
+  { table: "email_templates", texts: ["body_html"], key: "id" },
+  { table: "site_settings", texts: ["value"], key: "key" },
 ];
 
 /**
@@ -298,6 +313,29 @@ Deno.serve(async (req) => {
       for (const { table, columns } of REFERENCE_COLUMNS) {
         queries.push(addUrls(table, columns));
       }
+
+      // Photos inside texts. Small pages, because a row can be a whole article; as fatal as a failure above.
+      const addTextKeys = async (table: string, columns: string[], key: string) => {
+        const PAGE = 100;
+        for (let from = 0; ; from += PAGE) {
+          const { data, error } = await adminClient
+            .from(table)
+            .select(columns.join(","))
+            .order(key)
+            .range(from, from + PAGE - 1);
+          if (error) {
+            throw new Error(
+              `reference scan failed on ${table}.${columns.join(",")} at offset ${from}: ` +
+              `${error.message ?? String(error)} — aborting rather than reporting a partial reference set`,
+            );
+          }
+          for (const row of (data ?? []) as unknown as Record<string, unknown>[]) {
+            for (const col of columns) for (const k of keysInText(row[col])) referencedPaths.add(k);
+          }
+          if (!data || data.length < PAGE) break;
+        }
+      };
+      for (const { table, texts, key } of TEXT_COLUMNS) queries.push(addTextKeys(table, texts, key));
 
       /**
        * THE MEDIA GRAPH. Not a url column, so it cannot live in

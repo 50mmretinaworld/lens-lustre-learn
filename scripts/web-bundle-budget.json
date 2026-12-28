@@ -12,6 +12,6 @@
     "aacWasm.worker.js": 716800,
     "pdf.js": 465920,
     "tesseract-core-simd-lstm.wasm.js": 4017152,
-    "vendor-lexical.js": 256000
+    "vendor-lexical.js": 275456
   }
 }
