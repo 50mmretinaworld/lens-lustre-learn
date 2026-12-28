@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, CircleHelp, GripVertical, ImagePlus, Loader2, TriangleAlert, X } from "lucide-react";
 import ArticleImg from "@/components/journal/ArticleImg";
+import { SITE_DISPLAY_HOST, SITE_HOST } from "@/lib/env";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -164,7 +165,6 @@ function LinkBox({ body }: { body: string }) {
   );
 }
 
-const SITE = "www.50mmretina.com";
 
 export default function DetailsPanel({ fields, address, change, changeGallery, status, checks, onHeading }: {
   fields: ArticleFields;
@@ -197,7 +197,7 @@ export default function DetailsPanel({ fields, address, change, changeGallery, s
             <Input value={fields.slug} placeholder={address} disabled={live} aria-label="Web address" className="h-9"
               onChange={(e) => change({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-{2,}/g, "-").slice(0, 100) })}
               onBlur={() => change({ slug: fields.slug.replace(/^-+|-+$/g, "") })} />
-            <p className="break-all text-xs text-muted-foreground">{live ? "Fixed after publishing, so shared links keep working." : `${SITE}/journal/${address}`}</p>
+            <p className="break-all text-xs text-muted-foreground">{live ? "Fixed after publishing, so shared links keep working." : `${SITE_HOST}/journal/${address}`}</p>
           </Section>
         </TabsContent>
         <TabsContent value="google" className="mt-0 space-y-7">
@@ -207,7 +207,7 @@ export default function DetailsPanel({ fields, address, change, changeGallery, s
           </Section>
           <Section title="In Google search">
             <div className="rounded-xl border border-border bg-background p-4">
-              <p className="truncate text-xs text-muted-foreground">{SITE} › journal</p>
+              <p className="truncate text-xs text-muted-foreground">{SITE_HOST} › journal</p>
               <p className="mt-1 line-clamp-2 text-lg leading-6 text-[#1a0dab] dark:text-[#8ab4f8]">{title.length > 60 ? `${title.slice(0, 59).trimEnd()}…` : title}</p>
               <p className={cn("mt-1 line-clamp-3 text-sm leading-5 text-muted-foreground", !fields.excerpt.trim() && "italic")}>{summary.length > 160 ? `${summary.slice(0, 159).trimEnd()}…` : summary}</p>
             </div>
@@ -216,7 +216,7 @@ export default function DetailsPanel({ fields, address, change, changeGallery, s
             <div className="overflow-hidden rounded-xl border border-border bg-background">
               {fields.coverUrl ? <ArticleImg src={fields.coverUrl} alt="" className="aspect-[1.91/1] w-full object-cover" style={{ objectPosition: fields.coverFocus || undefined }} /> : <div className="flex aspect-[1.91/1] items-center justify-center bg-muted text-sm text-muted-foreground">No cover photo yet</div>}
               <div className="border-t border-border p-3">
-                <p className="text-xs text-muted-foreground">50mmretina.com</p>
+                <p className="text-xs text-muted-foreground">{SITE_DISPLAY_HOST}</p>
                 <p className="mt-0.5 line-clamp-2 text-sm font-semibold text-foreground">{title}</p>
                 <p className="line-clamp-1 text-xs text-muted-foreground">{summary}</p>
               </div>

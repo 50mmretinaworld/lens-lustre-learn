@@ -3,6 +3,7 @@
  * database. Links to other sites are asked by the check-links function (a browser may not read another site's answer).
  */
 import { supabase } from "@/integrations/supabase/client";
+import { isOwnLink, ownPath } from "@/lib/ownLink";
 import { profilesPublic } from "@/lib/profilesPublic";
 import { tidyLink } from "@/components/editor/tidyLink";
 
@@ -36,11 +37,10 @@ async function ownPage(path: string): Promise<LinkState> {
 
 export async function checkLinks(html: string): Promise<LinkResult[]> {
   const links = articleLinks(html);
-  const own = (u: string) => /^(?:https?:\/\/(?:www\.)?50mmretina\.com)?(\/(?!\/).*)?$/i.exec(u);
-  const outside = links.filter((l) => !own(l.url) && /^https?:\/\//i.test(l.url)).map((l) => l.url).slice(0, 40);
+  const outside = links.filter((l) => !isOwnLink(l.url) && /^https?:\/\//i.test(l.url)).map((l) => l.url).slice(0, 40);
   const [answers, ours] = await Promise.all([
     outside.length ? supabase.functions.invoke<{ results: Record<string, LinkState> }>("check-links", { body: { urls: outside } }).then((r) => r.data?.results ?? {}, () => ({}) as Record<string, LinkState>) : ({} as Record<string, LinkState>),
-    Promise.all(links.map(async (l) => { const m = own(l.url); return m ? ownPage(m[1] ?? "/").catch((): LinkState => "unknown") : null; })),
+    Promise.all(links.map(async (l) => { const path = ownPath(l.url); return path ? ownPage(path).catch((): LinkState => "unknown") : null; })),
   ]);
   return links.map((l, i) => ({ ...l, state: ours[i] ?? (tidyLink(l.url) ? answers[l.url] ?? "unknown" : "broken") }));
 }

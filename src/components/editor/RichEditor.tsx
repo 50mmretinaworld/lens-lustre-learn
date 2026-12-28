@@ -58,6 +58,8 @@ import {
   AlignCenter, AlignLeft, AlignRight, Bold, ChevronDown, Code2, Columns2, GripVertical, Heading2, Heading3, Highlighter, ImageIcon, Italic, Link2, Palette,
   Plus, Quote, Redo2, RemoveFormatting, Search, Strikethrough, Table as TableIcon, Trash2, Underline, Undo2, type LucideIcon,
 } from "lucide-react";
+import { SITE_DISPLAY_HOST } from "@/lib/env";
+import { isOwnLink } from "@/lib/ownLink";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -387,7 +389,7 @@ function LinkBox({ editor, spot, current, onClose }: { editor: LexicalEditor; sp
       const spaces = text.length - text.trimEnd().length;
       if (spaces && spaces < s.getTextContent().length) end.set(end.key, end.offset - spaces, "text");
     }, { discrete: true });
-    editor.dispatchCommand(TOGGLE_LINK_COMMAND, value ? { url: value, ...(/^https?:/.test(value) && !value.includes("50mmretina.com") ? { target: "_blank", rel: "noopener noreferrer" } : { target: null, rel: null }) } : null);
+    editor.dispatchCommand(TOGGLE_LINK_COMMAND, value ? { url: value, ...(/^https?:/.test(value) && !isOwnLink(value) ? { target: "_blank", rel: "noopener noreferrer" } : { target: null, rel: null }) } : null);
     onClose();
     editor.focus();
   };
@@ -402,7 +404,7 @@ function LinkBox({ editor, spot, current, onClose }: { editor: LexicalEditor; sp
           <Button type="button" size="sm" onClick={apply}>Apply</Button>
           {current !== null && <Button type="button" size="sm" variant="ghost" onClick={() => done(null)}>Remove</Button>}
         </div>
-        {bad && <p className="px-1 pt-2 text-sm text-destructive">This is not a web address. Example: 50mmretina.com/journal</p>}
+        {bad && <p className="px-1 pt-2 text-sm text-destructive">This is not a web address. Example: {SITE_DISPLAY_HOST}/journal</p>}
       </div>
     </>,
     document.body,

@@ -7,6 +7,7 @@
  *   links            to our own pages open without reloading the site
  * Returns a function that removes the listeners.
  */
+import { ownPath } from "@/lib/ownLink";
 export interface ArticlePhoto { src: string; alt: string; caption: string }
 
 const PHOTOS = "figure.a-img img, .a-grid img, .a-compare img, p > img";
@@ -77,8 +78,8 @@ export function enhanceArticle(root: HTMLElement, on: { openPhoto?: (all: Articl
         if (to) { e.preventDefault(); to.scrollIntoView({ behavior: "smooth", block: "start" }); }
         return;
       }
-      const own = /^(?:https?:\/\/(?:www\.)?50mmretina\.com)?(\/(?!\/).*)$/i.exec(href);
-      if (own && on.openPage && link.target !== "_blank") { e.preventDefault(); on.openPage(own[1]); }
+      const own = ownPath(href);
+      if (own && on.openPage && link.target !== "_blank") { e.preventDefault(); on.openPage(own); }
       return;
     }
     if (!(t instanceof HTMLImageElement) || !on.openPhoto || !t.matches(PHOTOS)) return;

@@ -6,6 +6,7 @@
  * <div class="a-…">, so an article shows sensibly even where no script runs.
  */
 import { instagramEmbedUrl, instagramRef } from "@/lib/articleHtml";
+import { isOwnLink } from "@/lib/ownLink";
 
 export interface CompareData { before: string; after: string; caption: string }
 export interface ButtonData { label: string; url: string; look: "solid" | "line" }
@@ -42,7 +43,6 @@ const add = <K extends keyof HTMLElementTagNameMap>(to: HTMLElement, tag: K, att
 const textOf = (el: Element | null) => el?.textContent?.trim() ?? "";
 const stored = (src: string) => !!src && !src.startsWith("blob:");
 
-export const isOwnLink = (url: string) => /^(\/(?!\/)|#|https?:\/\/(www\.)?50mmretina\.com(\/|$))/i.test(url);
 export const linkAttrs = (url: string): Record<string, string> => (/^https?:/i.test(url) && !isOwnLink(url) ? { href: url, target: "_blank", rel: "noopener noreferrer" } : { href: url });
 
 export const KINDS: { [K in BlockKind]: Kind<BlockDataMap[K]> } = {

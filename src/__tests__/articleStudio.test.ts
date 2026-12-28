@@ -8,6 +8,7 @@ import { findInserts } from "@/components/editor/inserts";
 import { $loadHtml, $readHtml, EDITOR_NODES, htmlImport, wouldLoseContent } from "@/components/editor/htmlIo";
 import { tidyLink } from "@/components/editor/tidyLink";
 import { instagramRef, sanitizeArticleHtml, youTubeId } from "@/lib/articleHtml";
+import { ownPath } from "@/lib/ownLink";
 import { relatedFirst } from "@/lib/relatedArticles";
 import { parseBodyHtml } from "@/lib/generateArticlePdf";
 import { publicAddress, stateFor } from "../../supabase/functions/_shared/linkCheck";
@@ -93,6 +94,10 @@ it("related articles: most tags in common first, then the newest, five at most",
 });
 
 describe("link checker", () => {
+  it("knows our own links from others", () => {
+    expect(["/journal/x", "#head", "https://www.50mmretina.com/courses?a=1", "http://50mmretina.com", "https://50mmretina.com/"].map(ownPath)).toEqual(["/journal/x", "#head", "/courses?a=1", "/", "/"]);
+    for (const u of ["", "//evil.example", "https://50mmretina.com.evil.example/x", "https://example.org/50mmretina.com", "mailto:a@b.example", "journal"]) expect(ownPath(u), u).toBeNull();
+  });
   it("asks only the open internet", () => {
     for (const ip of ["127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "::", "fd00::1", "fe80::1", "::ffff:10.0.0.1", "::ffff:7f00:1", "2002:7f00:1::", "64:ff9b::a00:1"]) expect(publicAddress(ip), ip).toBe(false);
     for (const ip of ["8.8.8.8", "172.32.0.1", "104.16.1.1", "2606:4700::1111"]) expect(publicAddress(ip), ip).toBe(true);
