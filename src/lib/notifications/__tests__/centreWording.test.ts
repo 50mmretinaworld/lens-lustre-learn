@@ -17,6 +17,12 @@ describe("centre wording (N7): no member type is left with server text only", ()
     expect(missing).toEqual([]);
   });
 
+  it("the four results of a photo for sale have their own headline (SQL 20261228_8200)", () => {
+    for (const t of ["shop_photo_ready", "shop_photo_live", "shop_photo_rejected", "shop_photo_failed"]) {
+      expect(centreHeadline(t)?.fallback.length ?? 99, t).toBeLessThanOrEqual(32);
+    }
+  });
+
   it("a type with an app sentence gets no headline (no double wording)", () => {
     for (const t of Object.keys(ACTION_CATALOG)) expect(centreHeadline(t), t).toBeNull();
   });

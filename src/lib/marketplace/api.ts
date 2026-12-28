@@ -113,6 +113,39 @@ export async function getSettings(): Promise<MarketSettings> {
   return toSettings(data as Record<string, unknown>);
 }
 
+/** The seller agreement (SQL 20261228_8200): every version is kept; mp_settings.agreement_version names the current one. */
+export interface Agreement { version: string; points: string[]; is_draft: boolean; created_at: string }
+const AGREEMENT_COLS = "version,points,is_draft,created_at";
+
+export async function getAgreement(version: string): Promise<Agreement> {
+  const { data, error } = await db.from("mp_agreements").select(AGREEMENT_COLS).eq("version", version).maybeSingle();
+  fail(error);
+  if (!data) throw new Error("The seller agreement could not be read. Please try again later.");
+  return data as Agreement;
+}
+
+/** An approved photographer accepts the changed agreement. */
+export async function acceptAgreement(version: string): Promise<void> {
+  const { error } = await db.rpc("mp_seller_accept", { _version: version });
+  fail(error);
+}
+
+export async function adminAgreements(): Promise<{ current: Agreement; older: Agreement[] }> {
+  const [settings, list] = await Promise.all([getSettings(), db.from("mp_agreements").select(AGREEMENT_COLS).order("created_at", { ascending: false })]);
+  fail(list.error);
+  const all = (list.data ?? []) as Agreement[];
+  const current = all.find((a) => a.version === settings.agreement_version);
+  if (!current) throw new Error("The seller agreement could not be read.");
+  return { current, older: all.filter((a) => a !== current) };
+}
+
+/** Answers the version that is current now. `base` = the version this screen was opened with. */
+export async function adminSaveAgreement(points: string[], draft: boolean, base: string): Promise<string> {
+  const { data, error } = await db.rpc("admin_mp_agreement_save", { _points: points, _draft: draft, _base: base });
+  fail(error);
+  return String(data);
+}
+
 export async function updateSettings(patch: SettingsPatch): Promise<MarketSettings> {
   const { data, error } = await db.rpc("admin_mp_settings_update", { _patch: patch });
   fail(error);
@@ -196,6 +229,10 @@ export const AUDIT_WORDS: Record<string, string> = {
   seller_suspend: "suspended seller",
   seller_reinstate: "reinstated seller",
   settings_update: "changed marketplace settings",
+  agreement_save: "changed the seller agreement",
+  agreement_draft_line: "switched the draft line of the seller agreement",
+  agreement_kept: "kept an older seller agreement",
+  seller_accept: "accepted the new seller agreement",
   photo_start: "started uploading a photo",
   photo_ready: "made the preview of a photo by",
   photo_approve: "put on sale a photo by",

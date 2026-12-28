@@ -2,14 +2,12 @@
  * Admin → Marketplace → Prices and money (design approved 28 Dec): our commission on ₹ and $ sales, largest coupon,
  * hold days, a live "who gets what" example drawn by the same rule as the database (lib/marketplace/money), both price
  * lists (added and removed one by one), upload limits and "Remove GPS" (20261225_8090). All of it is mp_settings and is
- * saved with "Save settings". The agreement version is the same table but lives on the Licences page
- * (AgreementVersionBox below, with its own Save).
+ * saved with "Save settings". The seller agreement is on the Licences page (AgreementBox).
  */
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "@/hooks/core/use-toast";
-import { AGREEMENT_VERSION } from "@/lib/marketplace/agreement";
 import { getSettings, marketErrorText, updateSettings, type MarketSettings, type SettingsPatch } from "@/lib/marketplace/api";
 import { CURRENCY_SIGN, exampleRows, formatMinor, formatPrice, RAZORPAY_EXAMPLE_PCT, type Currency } from "@/lib/marketplace/money";
 import { Adder, Box, Btn, Chips, Hint, SwitchInput } from "./fields";
@@ -17,8 +15,11 @@ import PreviewStarter from "./PreviewStarter";
 
 const stamp = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+/** The lowest and highest price the database takes (MP-SET-004, MP-SET-012); ₹1 is Razorpay's own lowest payment. */
+const LIMITS: Record<Currency, [number, number, string]> = { inr: [1, 100000, "₹1 to ₹1,00,000"], usd: [0.5, 10000, "$0.50 to $10,000"] };
+
 /** A price list kept as text ("99, 149"; $ in dollars), shown as chips that are added and removed one by one, lowest first. */
-function PriceList({ cur, text, onText }: { cur: Currency; text: string; onText: (t: string) => void }) {
+function PriceList({ cur, text, onText, onTyped }: { cur: Currency; text: string; onText: (t: string) => void; onTyped: (t: string) => void }) {
   const sign = CURRENCY_SIGN[cur], decimals = cur === "usd";
   const list = text.split(/[,\s]+/).filter(Boolean);
   const write = (l: string[]) => onText([...l].sort((a, b) => Number(a) - Number(b)).join(", "));
@@ -27,9 +28,11 @@ function PriceList({ cur, text, onText }: { cur: Currency; text: string; onText:
   return (
     <Box title={`${sign} price list`}>
       <Chips items={list.map(label)} onRemove={(i) => write(list.filter((_, j) => j !== i))} />
-      <Adder label={`A new ${sign} price`} inputMode="decimal" onAdd={(v) => {
+      <Adder label={`A new ${sign} price`} inputMode="decimal" onTyped={onTyped} onAdd={(v) => {
         const n = Number(v.replace(/[^0-9.]/g, ""));
         if (!(n > 0) || (!decimals && !Number.isInteger(n)) || Math.round(n * 100) !== Math.round(n * 1000) / 10) return decimals ? "A price with at most 2 decimals." : "Whole rupees, please.";
+        const [low, high, words] = LIMITS[cur];
+        if (n < low || n > high) return `A price from ${words}.`;
         const t = n % 1 ? n.toFixed(2) : String(n);
         if (list.some((x) => Number(x) === n)) return "This price is there already.";
         write([...list, t]);
@@ -111,6 +114,7 @@ export function MoneyPage() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const gpsId = useId();
+  const typed = useRef<Record<Currency, string>>({ inr: "", usd: "" });   // a price typed but not added yet
 
   useEffect(() => {
     getSettings().then((s) => { setSaved(s); setForm(toForm(s)); }, (e) => setErr(marketErrorText(e)));
@@ -147,6 +151,8 @@ export function MoneyPage() {
 
   const save = async () => {
     setErr(null);
+    const left = (["inr", "usd"] as const).find((c) => typed.current[c]);
+    if (left) { setErr(`You typed ${typed.current[left]} in the ${CURRENCY_SIGN[left]} price list. Press Add next to it first, or empty the box.`); return; }
     const p = patch();
     if (typeof p === "string") { setErr(p); return; }
     if (!Object.keys(p).length) { toast({ title: "Nothing changed" }); return; }
@@ -171,8 +177,8 @@ export function MoneyPage() {
         </Box>
         <Split form={form} />
       </div>
-      <PriceList cur="inr" text={form.price_steps} onText={set("price_steps")} />
-      <PriceList cur="usd" text={form.price_steps_usd} onText={set("price_steps_usd")} />
+      <PriceList cur="inr" text={form.price_steps} onText={set("price_steps")} onTyped={(t) => { typed.current.inr = t; }} />
+      <PriceList cur="usd" text={form.price_steps_usd} onText={set("price_steps_usd")} onTyped={(t) => { typed.current.usd = t; }} />
       <Box title="Uploads">
         <div className="pair"><Num k="max_photos_per_seller" form={form} onChange={set("max_photos_per_seller")} /><Num k="max_original_mb" form={form} onChange={set("max_original_mb")} /></div>
         <div className="sw">
@@ -189,42 +195,5 @@ export function MoneyPage() {
       </div>
       <PreviewStarter />
     </>
-  );
-}
-
-/** Licences page: the photographers' agreement version (mp_settings.agreement_version). Saved at once, not with Publish. */
-export function AgreementVersionBox() {
-  const id = useId();
-  const [saved, setSaved] = useState<string | null>(null);
-  const [v, setV] = useState("");
-  const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => { getSettings().then((s) => { setSaved(s.agreement_version); setV(s.agreement_version); }, (e) => setErr(marketErrorText(e))); }, []);
-  const save = async () => {
-    const t = v.trim();
-    if (!t) { setErr("Write the version."); return; }
-    setBusy(true); setErr(null);
-    try {
-      const s = await updateSettings({ agreement_version: t });
-      setSaved(s.agreement_version); setV(s.agreement_version);
-      toast({ title: "Agreement version saved" });
-    } catch (e) {
-      setErr(marketErrorText(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Box title="Version" action={<Btn tone="go" disabled={busy || saved === null || v.trim() === saved} onClick={() => void save()}>Save the version</Btn>}>
-      {saved === null && !err ? <Loader2 className="animate-spin" aria-label="Loading" /> : (
-        <div className="f">
-          <label htmlFor={id}>Version of the photographers' agreement</label>
-          <input id={id} value={v} maxLength={20} onChange={(e) => setV(e.target.value)} />
-          <small>Past sales keep the text they were sold with. Ask the lawyer before new licence text goes live.</small>
-          <small>The website's agreement text is version {AGREEMENT_VERSION}. Change this only together with a new agreement text, or nobody can apply. This box saves at once, not with Publish.</small>
-        </div>
-      )}
-      {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
-    </Box>
   );
 }
