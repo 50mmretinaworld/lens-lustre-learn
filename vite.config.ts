@@ -113,6 +113,9 @@ export default defineConfig(({ mode }) => ({
           // THE ONE TEXT BOX (TextComposer, Owner 3 Dec "like Meta"): the editor loads only with a
           // screen that has the box, in its own cacheable file, never inside one screen's chunk.
           "vendor-lexical": ["lexical", "@lexical/react/LexicalComposer", "@lexical/react/LexicalComposerContext", "@lexical/react/LexicalPlainTextPlugin", "@lexical/react/LexicalContentEditable", "@lexical/react/LexicalErrorBoundary", "@lexical/react/LexicalHistoryPlugin", "@lexical/react/LexicalTypeaheadMenuPlugin"],
+          // The article editor's extra parts (headings, lists, links, tables). Only an editing page downloads this file;
+          // the text box above never does. Shared by every screen that uses components/editor/RichEditor.
+          "vendor-lexical-rich": ["@lexical/rich-text", "@lexical/list", "@lexical/link", "@lexical/table", "@lexical/markdown", "@lexical/react/LexicalRichTextPlugin", "@lexical/react/LexicalDraggableBlockPlugin"],
         },
       },
     },

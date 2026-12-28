@@ -236,7 +236,7 @@ async function resolveCompetition(slugOrId: string, meta: Metadata, global: any)
 async function resolveJournal(slug: string, meta: Metadata, global: any) {
   const { data } = orThrow(await supabase
     .from("journal_articles")
-    .select("id, slug, title, excerpt, cover_image_url, published_at, updated_at, author_id, tags, status, body")
+    .select("id, slug, title, seo_title, excerpt, cover_image_url, published_at, updated_at, author_id, tags, status, body")
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle());
@@ -254,7 +254,7 @@ async function resolveJournal(slug: string, meta: Metadata, global: any) {
     authorName = (prof as any)?.full_name || "";
   }
 
-  meta.title = applyTitleTemplate(data.title, global);
+  meta.title = applyTitleTemplate(data.seo_title?.trim() || data.title, global);
   meta.description = clampDesc(data.excerpt || `${data.title} — read on ${SITE_NAME_FALLBACK}.`);
   if (data.cover_image_url) meta.ogImage = data.cover_image_url;
   meta.ogType = "article";

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, Pause, Play, X, type LucideIcon } from "lucide-react";
+import ArticleImg from "@/components/journal/ArticleImg";
 import type { ArticlePhoto } from "@/lib/articleEnhance";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +47,7 @@ export default function PhotoViewer({ photos, start, onClose }: { photos: Articl
             </span>
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 md:px-20" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-            <img key={photo.src} src={photo.src} alt={photo.alt} className="max-h-full max-w-full object-contain animate-in fade-in duration-300" />
+            <ArticleImg key={photo.src} src={photo.src} alt={photo.alt} className="max-h-full max-w-full object-contain animate-in fade-in duration-300" />
             {many && <Round icon={ChevronLeft} label="Previous photo" onClick={() => { setPlaying(false); step(-1); }} className="absolute left-4 top-1/2 hidden -translate-y-1/2 md:flex" />}
             {many && <Round icon={ChevronRight} label="Next photo" onClick={() => { setPlaying(false); step(1); }} className="absolute right-4 top-1/2 hidden -translate-y-1/2 md:flex" />}
           </div>

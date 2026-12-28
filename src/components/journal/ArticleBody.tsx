@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import ArticleImg from "@/components/journal/ArticleImg";
 import PhotoViewer from "@/components/journal/PhotoViewer";
 import { enhanceArticle, type ArticlePhoto } from "@/lib/articleEnhance";
 import { ensureHtmlBody, sanitizeArticleHtml } from "@/lib/articleHtml";
@@ -30,7 +31,7 @@ export default function ArticleBody({ body, gallery, title, narrow = false }: { 
           <div className={cn("gap-3 space-y-3", narrow ? "columns-1" : "columns-1 md:columns-2")}>
             {inGallery.map((p, i) => (
               <button key={`${p.src}-${i}`} type="button" onClick={() => setOpen({ photos: inGallery, at: i })} aria-label={`Open gallery photo ${i + 1}`} className="block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-md">
-                <img src={p.src} alt={p.alt} loading="lazy" className="w-full object-cover" />
+                <ArticleImg src={p.src} alt={p.alt} loading="lazy" className="w-full object-cover" />
               </button>
             ))}
           </div>

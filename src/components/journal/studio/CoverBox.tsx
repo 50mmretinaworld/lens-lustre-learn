@@ -1,6 +1,7 @@
 /** The cover on the writing page: add or drop a photo, change it, and choose the part that must stay in view. */
 import { useRef, useState, type DragEvent, type PointerEvent } from "react";
 import { Focus, ImagePlus, Loader2, X } from "lucide-react";
+import ArticleImg from "@/components/journal/ArticleImg";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ function FocusPicker({ url, focus, onChange }: { url: string; focus: string; onC
   return (
     <div className="flex justify-center bg-muted">
       <div className="relative cursor-crosshair touch-none select-none" onPointerDown={pick} onPointerMove={pick} data-testid="cover-focus">
-        <img src={url} alt="Whole cover" draggable={false} className="max-h-[60vh] w-auto max-w-full" />
+        <ArticleImg src={url} alt="Whole cover" draggable={false} className="max-h-[60vh] w-auto max-w-full" />
         <span className="pointer-events-none absolute h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_0_2px_rgb(0_0_0/0.55)]" style={{ left: `${x}%`, top: `${y}%` }} />
       </div>
     </div>
@@ -36,7 +37,7 @@ export default function CoverBox({ url, focus, busy, onPick, onRemove, onFocus }
     <div className="mb-8" data-own-drop {...drop}>
       {url ? (
         <div className={cn("relative overflow-hidden rounded-xl bg-muted", over && "ring-2 ring-primary")}>
-          {aiming ? <FocusPicker url={url} focus={focus} onChange={onFocus} /> : <img src={url} alt="Cover" className="aspect-[2/1] w-full object-cover" style={{ objectPosition: focus || undefined }} />}
+          {aiming ? <FocusPicker url={url} focus={focus} onChange={onFocus} /> : <ArticleImg src={url} alt="Cover" className="aspect-[2/1] w-full object-cover" style={{ objectPosition: focus || undefined }} />}
           {over && <span className="absolute inset-0 flex items-center justify-center bg-background/70 text-base font-medium text-foreground">Drop to change the cover</span>}
           {aiming ? (
             <div className="flex items-center justify-between gap-3 border-t border-border bg-card px-3 py-2">

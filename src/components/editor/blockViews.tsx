@@ -6,6 +6,7 @@ import { useContext, useRef, useState, type CSSProperties, type PointerEvent } f
 import {
   AlignCenter, AlignLeft, AlignRight, Camera, ImagePlus, Loader2, Replace, SplitSquareVertical, Trash2, Type, X,
 } from "lucide-react";
+import ArticleImg from "@/components/journal/ArticleImg";
 import { Bar, BarButton, Line, MoveButtons, ring, useBlock } from "@/components/editor/blockParts";
 import { $isGridNode, $isImageNode, imageClass, toWidth, type GridImage, type ImageData, type ImageWidth } from "@/components/editor/nodes";
 import { EditorServicesContext, type BlockViewSet } from "@/components/editor/blockViewsContext";
@@ -73,7 +74,7 @@ function ImageView({ nodeKey, data }: { nodeKey: string; data: ImageData }) {
             This photo cannot be shown. Select it and choose Replace.
           </div>
         ) : (
-          <img src={photo.src} alt={data.alt} {...dragPhoto({ key: nodeKey })} onError={() => setBroken(photo.src)} className={cn("cursor-grab active:cursor-grabbing", uploading && "opacity-50")} />
+          <ArticleImg src={photo.src} alt={data.alt} {...dragPhoto({ key: nodeKey })} onError={() => setBroken(photo.src)} className={cn("cursor-grab active:cursor-grabbing", uploading && "opacity-50")} />
         )}
         {uploading && (
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 font-sans text-sm font-medium text-foreground">
@@ -133,7 +134,7 @@ function GridCell({ nodeKey, image, index, count, strong, onRemove }: { nodeKey:
   const photo = usePhoto(image.src);
   return (
     <div className="group relative" data-photo-cell>
-      <img src={photo.src} alt={image.alt} {...dragPhoto({ key: nodeKey, index })} title={count > 1 ? "Drag to another place" : undefined} className={cn("cursor-grab active:cursor-grabbing", photo.waiting && "opacity-50")} />
+      <ArticleImg src={photo.src} alt={image.alt} {...dragPhoto({ key: nodeKey, index })} title={count > 1 ? "Drag to another place" : undefined} className={cn("cursor-grab active:cursor-grabbing", photo.waiting && "opacity-50")} />
       {photo.waiting && <Loader2 className="pointer-events-none absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-spin text-foreground" />}
       <button type="button" aria-label={`Remove photo ${index + 1}`} title="Remove" onClick={onRemove}
         className={cn("absolute right-1.5 top-1.5 rounded-full bg-background/90 p-1.5 text-foreground shadow transition-opacity focus-visible:opacity-100", strong ? "opacity-100" : "opacity-0 group-hover:opacity-100")}>

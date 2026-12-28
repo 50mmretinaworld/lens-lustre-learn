@@ -1,6 +1,7 @@
 /** The right side of the writing page: web address, tags, gallery, how it looks in Google and when shared, and checks. */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, CircleHelp, GripVertical, ImagePlus, Loader2, TriangleAlert, X } from "lucide-react";
+import ArticleImg from "@/components/journal/ArticleImg";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,7 +103,7 @@ function GalleryBox({ photos, onChange }: { photos: string[]; onChange: (next: (
       {photos.map((url, i) => (
         <div key={`${url}-${i}`} draggable onDragStart={() => setFrom(i)} onDragEnd={() => { setFrom(null); setOver(null); }} onDragEnter={() => setOver(i)} onDrop={(e) => { if (from !== null) { e.preventDefault(); e.stopPropagation(); drop(i); } }}
           className={cn("group relative aspect-square cursor-grab overflow-hidden rounded-lg bg-muted active:cursor-grabbing", from === i && "opacity-40", over === i && from !== null && from !== i && "ring-2 ring-primary")}>
-          <img src={url} alt={`Gallery ${i + 1}`} loading="lazy" draggable={false} className="h-full w-full object-cover" />
+          <ArticleImg src={url} alt={`Gallery ${i + 1}`} loading="lazy" draggable={false} className="h-full w-full object-cover" />
           <GripVertical className="absolute bottom-1 left-1 h-4 w-4 text-white opacity-0 drop-shadow group-hover:opacity-100" />
           <button type="button" aria-label={`Remove gallery photo ${i + 1}`} onClick={() => onChange((old) => old.filter((_, k) => k !== i))} className="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-foreground shadow"><X className="h-3 w-3" /></button>
         </div>
@@ -213,7 +214,7 @@ export default function DetailsPanel({ fields, address, change, changeGallery, s
           </Section>
           <Section title="When shared on WhatsApp or Facebook">
             <div className="overflow-hidden rounded-xl border border-border bg-background">
-              {fields.coverUrl ? <img src={fields.coverUrl} alt="" className="aspect-[1.91/1] w-full object-cover" style={{ objectPosition: fields.coverFocus || undefined }} /> : <div className="flex aspect-[1.91/1] items-center justify-center bg-muted text-sm text-muted-foreground">No cover photo yet</div>}
+              {fields.coverUrl ? <ArticleImg src={fields.coverUrl} alt="" className="aspect-[1.91/1] w-full object-cover" style={{ objectPosition: fields.coverFocus || undefined }} /> : <div className="flex aspect-[1.91/1] items-center justify-center bg-muted text-sm text-muted-foreground">No cover photo yet</div>}
               <div className="border-t border-border p-3">
                 <p className="text-xs text-muted-foreground">50mmretina.com</p>
                 <p className="mt-0.5 line-clamp-2 text-sm font-semibold text-foreground">{title}</p>

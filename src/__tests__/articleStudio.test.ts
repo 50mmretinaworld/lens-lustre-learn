@@ -9,7 +9,9 @@ import { $loadHtml, $readHtml, EDITOR_NODES, htmlImport, wouldLoseContent } from
 import { tidyLink } from "@/components/editor/tidyLink";
 import { instagramRef, sanitizeArticleHtml, youTubeId } from "@/lib/articleHtml";
 import { relatedFirst } from "@/lib/relatedArticles";
+import { parseBodyHtml } from "@/lib/generateArticlePdf";
 import { publicAddress, stateFor } from "../../supabase/functions/_shared/linkCheck";
+import { keysInText } from "../../supabase/functions/_shared/referenceSet";
 
 function openAndSave(html: string): string {
   const editor = createEditor({ nodes: EDITOR_NODES, html: { import: htmlImport }, onError: (e) => { throw e; } });
@@ -65,6 +67,24 @@ describe("what a person types", () => {
     expect(youTubeId("https://youtu.be/dQw4w9WgXcQ?t=3")).toBe("dQw4w9WgXcQ");
     expect(instagramRef("https://www.instagram.com/reels/Cabc123/?x=1")).toBe("reel/Cabc123");
   });
+});
+
+it("the PDF keeps the words of every block apart, and says where a button goes", () => {
+  const text = (k: string) => parseBodyHtml(BLOCKS[k]).map((b) => (b.kind === "img" ? "[photo]" : b.text));
+  expect(text("questions")).toEqual(["Why?", "One.", "Two."]);
+  expect(text("table")).toEqual(["A  |  B", "1  |  2"]);
+  expect(text("button")).toEqual([expect.stringMatching(/^See: .+\/courses$/), "Out: example.org/"]);
+  expect(text("card")).toEqual([expect.stringMatching(/^Street — Course: .+\/courses\/x$/)]);
+  expect(text("before and after")).toEqual(["[photo]", "[photo]", "Same place"]);
+  expect(text("columns")).toEqual(["Left", "[photo]"]);
+  expect(text("contents")).toEqual(["Head"]);
+});
+
+it("a photo inside an article, or inside a kept version of one, counts as used", () => {
+  const body = '<p>a</p><img src="https://cdn.example/journal-images/u/1.webp?v=2" alt="it&apos;s"><img src="https://elsewhere.example/x.jpg">';
+  expect(keysInText(body)).toEqual(["journal-images/u/1.webp"]);
+  expect(keysInText({ body, photo_gallery: ["https://cdn.example/journal-images/u/2.webp"] })).toEqual(["journal-images/u/1.webp", "journal-images/u/2.webp"]);
+  expect(keysInText(null)).toEqual([]);
 });
 
 it("related articles: most tags in common first, then the newest, five at most", () => {

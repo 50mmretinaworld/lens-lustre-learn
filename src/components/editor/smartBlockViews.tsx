@@ -2,6 +2,7 @@
 import { useContext, useEffect, useRef, useState, type ComponentType, type DragEvent } from "react";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { ArrowLeftRight, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
+import ArticleImg from "@/components/journal/ArticleImg";
 import { Bar, BarButton, Line, ring, useBlock } from "@/components/editor/blockParts";
 import type { BlockDataMap, BlockKind, ButtonData, CardData, CompareData, FaqData, InstagramData } from "@/components/editor/blocks";
 import { EditorServicesContext } from "@/components/editor/blockViewsContext";
@@ -32,7 +33,7 @@ function Side({ nodeKey, side, src }: { nodeKey: string; side: "before" | "after
   return (
     <button type="button" data-own-drop {...drop} onClick={() => file.current?.click()} aria-label={`${label} photo`}
       className={cn("relative flex aspect-[4/3] flex-1 flex-col items-center justify-center gap-2 overflow-hidden rounded-lg font-sans text-sm", src ? "bg-muted" : "border-2 border-dashed text-muted-foreground hover:border-primary hover:text-primary", over && "border-primary text-primary ring-2 ring-primary")}>
-      {src ? <img src={photo.src} alt="" className={cn("!m-0 h-full w-full !rounded-none object-cover", photo.waiting && "opacity-50")} /> : <><ImagePlus className="h-5 w-5" /> {label} photo</>}
+      {src ? <ArticleImg src={photo.src} alt="" className={cn("!m-0 h-full w-full !rounded-none object-cover", photo.waiting && "opacity-50")} /> : <><ImagePlus className="h-5 w-5" /> {label} photo</>}
       {src && <span className="absolute left-2 top-2 rounded-md bg-background/85 px-2 py-1 text-xs font-medium leading-none text-foreground">{label}</span>}
       {photo.waiting && <Loader2 className="absolute h-5 w-5 animate-spin text-foreground" />}
       <input ref={file} type="file" accept="image/*" className="hidden" onClick={(e) => e.stopPropagation()} onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
@@ -132,7 +133,7 @@ const CardView = ({ data, selected, remove }: Block<"card">) => {
   const c = data as CardData;
   return (
     <>
-      <div className="a-card !m-0"><a>{c.image && <img src={c.image} alt="" draggable={false} />}<span><strong>{c.title}</strong>{c.sub && <span>{c.sub}</span>}</span></a></div>
+      <div className="a-card !m-0"><a>{c.image && <ArticleImg src={c.image} alt="" draggable={false} />}<span><strong>{c.title}</strong>{c.sub && <span>{c.sub}</span>}</span></a></div>
       {selected && <Bar><BarButton icon={Trash2} label="Remove card" onClick={remove} /></Bar>}
     </>
   );

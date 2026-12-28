@@ -245,12 +245,12 @@ function Toolbar({ ctx, marks, html, onToggleHtml, onLink, onFind }: { ctx: Inse
               <DropdownMenuContent align="start" onCloseAutoFocus={back} className="w-48">
                 <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Colour</DropdownMenuLabel>
                 <DropdownMenuItem onSelect={() => style({ color: null })} className="gap-3"><span className="h-4 w-4 rounded-full bg-foreground" /> Normal</DropdownMenuItem>
-                {COLOURS.map(([name, c]) => (
-                  <DropdownMenuItem key={c} onSelect={() => style({ color: c })} className="gap-3"><span className="h-4 w-4 rounded-full" style={{ background: c }} /> {name}</DropdownMenuItem>
+                {COLOURS.map(([label, c]) => (
+                  <DropdownMenuItem key={c} onSelect={() => style({ color: c })} className="gap-3"><span className="h-4 w-4 rounded-full" style={{ background: c }} /> {label}</DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Size</DropdownMenuLabel>
-                {SIZES.map(([name, v]) => <DropdownMenuItem key={name} onSelect={() => style({ "font-size": v })}>{name}</DropdownMenuItem>)}
+                {SIZES.map(([label, v]) => <DropdownMenuItem key={label} onSelect={() => style({ "font-size": v })}>{label}</DropdownMenuItem>)}
               </DropdownMenuContent>
             </DropdownMenu>
             <ToolButton icon={Link2} label="Link (Ctrl+K)" on={marks.link !== null} onClick={onLink} />

@@ -3,7 +3,8 @@
  * one single method … you always build without central control, that is why it always breaks").
  *
  *   1  the old two-layer box (react-mentions) is gone — not imported, not installed
- *   2  only TextComposer creates an editor; every other screen USES TextComposer
+ *   2  only TextComposer creates a text box; every other screen USES TextComposer. The one other engine is RichEditor
+ *      (articles: headings, photos, tables; Owner order 28 Dec 2026), and it too is made in one place only
  *   3  no screen builds a transparent-text overlay box (the two-layer design) again
  *   4  a tag is ONE block (token mode): the caret can never stand inside a name
  *   5  the stored text keeps its format: what goes in comes out unchanged
@@ -39,9 +40,9 @@ describe("1 — the old two-layer box is gone", () => {
 });
 
 describe("2 — one editor, used everywhere", () => {
-  it("only TextComposer creates an editor", () => {
+  it("only TextComposer creates a text box, and only RichEditor an article editor", () => {
     const makers = ALL.filter((f) => /<LexicalComposer\b|createEditor\(/.test(f.text)).map((f) => f.path);
-    expect(makers).toEqual(["src/components/composer/TextComposer.tsx"]);
+    expect(makers).toEqual(["src/components/composer/TextComposer.tsx", "src/components/editor/RichEditor.tsx"]);
   });
 });
 

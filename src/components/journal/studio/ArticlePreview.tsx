@@ -1,4 +1,5 @@
 /** The article as a reader will see it, on a computer or a phone. Text and photos are the published page's own (ArticleBody). */
+import ArticleImg from "@/components/journal/ArticleImg";
 import ArticleBody from "@/components/journal/ArticleBody";
 import { textStats } from "@/lib/articleHtml";
 import { cn } from "@/lib/utils";
@@ -12,7 +13,7 @@ export default function ArticlePreview({ fields, device }: { fields: Pick<Articl
       <div className={cn("bg-background", phone ? "a-phone mx-auto my-6 h-[calc(100%-48px)] w-[390px] max-w-[calc(100%-24px)] overflow-y-auto rounded-[28px] border-[6px] border-foreground/80 shadow-xl" : "min-h-full")}>
         {fields.coverUrl && (
           <div className={cn("relative overflow-hidden", phone ? "h-56" : "h-[46vh]")}>
-            <img src={fields.coverUrl} alt="" className="h-full w-full object-cover" style={{ objectPosition: fields.coverFocus || undefined }} />
+            <ArticleImg src={fields.coverUrl} alt="" className="h-full w-full object-cover" style={{ objectPosition: fields.coverFocus || undefined }} />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
           </div>
         )}

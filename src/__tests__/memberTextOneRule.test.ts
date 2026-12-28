@@ -18,6 +18,7 @@ const ROOT = resolve(__dirname, "../..");
 const SRC = join(ROOT, "src");
 
 const NOT_MEMBER_TEXT: Record<string, string> = {
+  "src/components/journal/PhotoViewer.tsx": "a photo caption inside a Journal article, typed by its editor in the article editor — no mention markup exists there",
   "src/components/chat/ChatMessage.tsx": "the help assistant's own replies and the member's question to it — no mention markup exists there",
 };
 

@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { ensureHtmlBody } from "@/lib/articleHtml";
+import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
 
 export interface ArticleFields {
   title: string;
@@ -224,20 +225,20 @@ export function useArticleDraft(routeId: string | undefined, userId: string | un
   }, [unsaved]);
 
   // Is somebody else saving the same article? Looked at when the page comes back into view and once a minute.
+  const look = useCallback(async () => {
+    if (document.hidden || !idRef.current || !seen.current) return;
+    const before = seen.current;
+    const { data } = await supabase.from("journal_articles").select("updated_at").eq("id", idRef.current).maybeSingle();
+    await queue.current; // a save of ours may be on its way
+    if (data && data.updated_at !== before && seen.current === before) setClash(data.updated_at);
+  }, []);
+  useVisibilityInterval(() => void look(), phase === "ready" ? 60_000 : null, { runOnVisible: true });
   useEffect(() => {
     if (phase !== "ready") return;
-    const look = async () => {
-      if (document.hidden || !idRef.current || !seen.current) return;
-      const before = seen.current;
-      const { data } = await supabase.from("journal_articles").select("updated_at").eq("id", idRef.current).maybeSingle();
-      await queue.current; // a save of ours may be on its way
-      if (data && data.updated_at !== before && seen.current === before) setClash(data.updated_at);
-    };
-    const t = window.setInterval(() => void look(), 60_000);
     const onFocus = () => void look();
     window.addEventListener("focus", onFocus);
-    return () => { window.clearInterval(t); window.removeEventListener("focus", onFocus); };
-  }, [phase]);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [phase, look]);
   /** Drop what is on this page and open the newer version. */
   const takeTheirs = useCallback(async (): Promise<ArticleFields | null> => {
     const { data } = await supabase.from("journal_articles").select("*").eq("id", idRef.current as string).maybeSingle();

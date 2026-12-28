@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { LexicalEditor } from "lexical";
 import { Check, Loader2, Search } from "lucide-react";
+import ArticleImg from "@/components/journal/ArticleImg";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -72,7 +73,7 @@ function PhotoAsk({ editor, onClose }: Props) {
                 return (
                   <button key={u} type="button" aria-pressed={n >= 0} aria-label={`Photo ${i + 1}`} onClick={() => setPicked((p) => (n >= 0 ? p.filter((x) => x !== u) : [...p, u]))}
                     className={cn("relative aspect-square overflow-hidden rounded-lg bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", n >= 0 && "ring-2 ring-primary ring-offset-2 ring-offset-background")}>
-                    <img src={u} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <ArticleImg src={u} alt="" loading="lazy" className="h-full w-full object-cover" />
                     {n >= 0 && <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="h-4 w-4" /></span>}
                   </button>
                 );
@@ -129,7 +130,7 @@ function CardAsk({ editor, onClose }: Props) {
         {found?.map((c) => (
           <li key={c.href}>
             <button type="button" onClick={() => add(c)} className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-muted">
-              {c.image ? <img src={c.image} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-md object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-md bg-muted" />}
+              {c.image ? <ArticleImg src={c.image} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-md object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-md bg-muted" />}
               <span className="min-w-0"><span className="block truncate text-sm font-medium text-foreground">{c.title}</span><span className="block truncate text-xs text-muted-foreground">{c.sub}</span></span>
             </button>
           </li>
