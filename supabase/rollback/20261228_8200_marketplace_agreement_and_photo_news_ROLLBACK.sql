@@ -137,5 +137,7 @@ BEGIN
   RETURN to_jsonb(_new) - 'id';
 END
 $fn$;
+REVOKE ALL ON FUNCTION public.admin_mp_settings_update(jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_mp_settings_update(jsonb) TO authenticated;
 
 COMMIT;

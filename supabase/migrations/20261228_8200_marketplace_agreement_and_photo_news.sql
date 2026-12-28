@@ -267,6 +267,8 @@ BEGIN
   RETURN to_jsonb(_new) - 'id';
 END
 $fn$;
+REVOKE ALL ON FUNCTION public.admin_mp_settings_update(jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_mp_settings_update(jsonb) TO authenticated;
 
 -- ── 2 + 3 · photo news, and the preview starts at once ─────────────────────────────────────────────────────────────
 INSERT INTO public.notification_types
@@ -305,12 +307,7 @@ BEGIN
   END IF;
 
   BEGIN
-    IF public.notification_centre_live('account', NEW.seller_id) THEN
-      PERFORM public.notification_centre_emit(_type, NEW.seller_id, NULL, NEW.id, _title, _text, NULL);
-    ELSE
-      INSERT INTO public.user_notifications (user_id, type, title, message, reference_id)
-      VALUES (NEW.seller_id, _type, _title, _text, NEW.id);
-    END IF;
+    PERFORM public.notification_centre_emit(_type, NEW.seller_id, NULL, NEW.id, _title, _text, NULL);
   EXCEPTION WHEN OTHERS THEN                                    -- a message problem never stops a preview or a decision
     RAISE LOG 'tg_mp_photos_news: % for photo % not sent: % / %', _type, NEW.id, SQLSTATE, SQLERRM;
   END;

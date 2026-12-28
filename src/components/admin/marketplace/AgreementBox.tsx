@@ -65,8 +65,8 @@ export default function AgreementBox() {
       <Hint>Every photographer reads and accepts this on Sell your photos. Current version: {now.version}, from {day(now.created_at)}. A changed text gets the next version by itself.</Hint>
       <ul className="rows">
         {points.map((t, i) => (
-          <li key={i}>
-            <div className="gr"><textarea aria-label={`Point ${i + 1}`} rows={3} maxLength={1000} value={t} onChange={(e) => setPoints(points.map((x, j) => (j === i ? e.target.value : x)))} /></div>
+          <li key={i} className="flex-wrap justify-end">
+            <div className="gr !basis-full"><textarea className="[field-sizing:content]" aria-label={`Point ${i + 1}`} rows={3} maxLength={1000} value={t} onChange={(e) => setPoints(points.map((x, j) => (j === i ? e.target.value : x)))} /></div>
             <UpDown i={i} n={points.length} name={`point ${i + 1}`} onMove={(to) => setPoints(moved(points, i, to))} />
             <IconBtn label={`Remove point ${i + 1}`} disabled={points.length === 1} onClick={() => setPoints(points.filter((_, j) => j !== i))}><Trash2 size={18} aria-hidden /></IconBtn>
           </li>
