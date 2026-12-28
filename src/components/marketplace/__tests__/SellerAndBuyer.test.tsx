@@ -19,7 +19,6 @@ vi.mock("@/lib/marketplace/photos", async (real) => ({ ...(await real<object>())
 import { ShopProvider } from "@/components/marketplace/ShopFrame";
 import SellerPhotos from "@/components/marketplace/SellerPhotos";
 import type { MarketSettings } from "@/lib/marketplace/api";
-import { AGREEMENT_VERSION } from "@/lib/marketplace/agreement";
 import { STANDARD } from "@/lib/marketplace/page";
 import MarketplacePurchases from "@/pages/MarketplacePurchases";
 import MarketplaceSell from "@/pages/MarketplaceSell";
@@ -27,7 +26,7 @@ import MarketplaceSell from "@/pages/MarketplaceSell";
 const id = (n: number) => `00000000-0000-4000-8000-0000000000f${n}`;
 const settings: MarketSettings = {
   commission_pct: 10, commission_pct_usd: 30, store_fee_pct: 15, coupon_max_pct: 50, hold_days: 7, max_original_mb: 40, max_photos_per_seller: 50,
-  price_steps: [199, 999], price_steps_usd: [500, 2000], agreement_version: AGREEMENT_VERSION, remove_gps: true, updated_at: "2026-12-20T10:00:00Z",
+  price_steps: [199, 999], price_steps_usd: [500, 2000], agreement_version: "2026-12-v2", remove_gps: true, updated_at: "2026-12-20T10:00:00Z",
 };
 const mine = (n: number, title: string, o: Record<string, unknown> = {}) => ({
   id: id(n), title, description: "", tags: [], price_std: 199, price_ext: 999, price_std_usd: null, price_ext_usd: null, model_release: false, property_release: false,
@@ -94,11 +93,64 @@ describe("a photographer's photos", () => {
   });
 });
 
+describe("the progress of a new photo", () => {
+  it("shows the step it is at and says the page can be closed", async () => {
+    answers.mp_my_photos = () => [mine(1, "Kingfisher", { status: "queued" }), mine(2, "Tea stall", { status: "review" }), mine(3, "Ferry")];
+    render(<SellerPhotos settings={settings} />);
+    const card = async (title: string) => within((await screen.findByText(title)).closest("li")!);
+    const step = (c: Awaited<ReturnType<typeof card>>) => c.getAllByRole("listitem").find((l) => l.getAttribute("aria-current") === "step");
+    const one = await card("Kingfisher"), two = await card("Tea stall"), three = await card("Ferry");
+    expect(step(one)).toHaveTextContent("Making the preview");
+    expect(one.getByText(/You can close this page: we will tell you when it is ready/)).toBeInTheDocument();
+    expect(step(two)).toHaveTextContent("Our team checks it");
+    expect(three.queryByLabelText("Progress")).toBeNull();
+  });
+});
+
+describe("/marketplace/sell and the seller agreement", () => {
+  const AGREEMENT = { version: "2026-12-v2", points: ["I took every photo.", "Second point."], is_draft: false, created_at: "2026-12-28T10:00:00Z" };
+  const seller = (v: string) => ({ status: "approved", legal_name: "A B", pan_last4: "123A", about_work: null, agreement_version: v, applied_at: "2026-12-20T10:00:00Z", reviewed_at: "2026-12-21T10:00:00Z", admin_note: null, own_limit: null });
+  const open = () => render(<ShopProvider value={shop(true)}><MemoryRouter><MarketplaceSell /></MemoryRouter></ShopProvider>);
+  beforeEach(() => {
+    answers.feature_allowed_me = () => true;
+    answers.mp_my_photos = () => [mine(1, "Kingfisher")];
+    answers.mp_my_sales = () => [];
+    tables.mp_settings = settings;
+    tables.mp_agreements = AGREEMENT;
+  });
+  it("shows the text of the database and applies with its version", async () => {
+    open();
+    expect(await screen.findByText("Seller agreement (version 2026-12-v2)")).toBeInTheDocument();
+    expect(screen.getByText("Second point.")).toBeInTheDocument();
+    expect(screen.queryByText(/^Draft:/)).toBeNull();
+    fireEvent.change(screen.getByLabelText(/Full legal name/), { target: { value: "Asha Rao" } });
+    fireEvent.change(screen.getByLabelText(/Last 4 characters/), { target: { value: "123A" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /I accept it/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply to sell" }));
+    await waitFor(() => expect(calls("mp_seller_apply")[0]).toMatchObject({ _agreement_version: "2026-12-v2" }));
+  });
+  it("asks an approved photographer to accept a changed agreement before adding a photo", async () => {
+    tables.mp_sellers = seller("2026-12-v1");
+    answers.mp_seller_accept = () => { tables.mp_sellers = seller("2026-12-v2"); return null; };
+    open();
+    expect(await screen.findByText("The seller agreement has changed")).toBeInTheDocument();
+    expect(await screen.findByText("Kingfisher")).toBeInTheDocument();          // photos stay visible
+    expect(screen.queryByLabelText("Photo file")).toBeNull();
+    expect(screen.getByRole("button", { name: "Accept" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("checkbox", { name: /I accept it/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    await waitFor(() => expect(calls("mp_seller_accept")).toEqual([{ _version: "2026-12-v2" }]));
+    expect(await screen.findByLabelText("Photo file")).toBeInTheDocument();
+    expect(screen.queryByText("The seller agreement has changed")).toBeNull();
+  });
+});
+
 describe("/marketplace/sell when applications are switched off", () => {
   const open = (sell: boolean) => render(<ShopProvider value={shop(sell)}><MemoryRouter><MarketplaceSell /></MemoryRouter></ShopProvider>);
   beforeEach(() => {
     answers.feature_allowed_me = () => true;
     tables.mp_settings = settings;
+    tables.mp_agreements = { version: "2026-12-v2", points: ["One."], is_draft: true, created_at: "2026-12-28T10:00:00Z" };
   });
   it("tells a new member, and shows no form", async () => {
     open(false);

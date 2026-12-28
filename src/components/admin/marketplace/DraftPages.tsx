@@ -9,7 +9,7 @@ import { useDraft } from "./draft";
 import {
   Adder, Area, Box, Btn, Chips, Choose, DateField, Hint, IconBtn, moveIn, Picture, Range, same, Segment, SwitchInput, Tabs, Text, Toggle, UpDown,
 } from "./fields";
-import { AgreementVersionBox } from "./MoneyPage";
+import AgreementBox from "./AgreementBox";
 import { PictureField, PicturePicker } from "./PicturePicker";
 
 const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
@@ -227,7 +227,7 @@ export function LicencesPage() {
           </Box>
         );
       })}
-      <AgreementVersionBox />
+      <AgreementBox />
     </>
   );
 }

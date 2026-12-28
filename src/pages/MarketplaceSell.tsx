@@ -2,8 +2,8 @@
  * /marketplace/sell — "Sell your photos": a member applies to become a marketplace photographer
  * (Photo Marketplace step 1, 20261224_8000). Admin approves in Admin → Marketplace.
  *
- * Shown only while the `marketplace` switch lets the member in; otherwise the page does not exist (NotFound).
- * A visitor who is not signed in goes to the sign-in page, like on My purchases: a shared link can bring them here.
+ * This address is shared as a link (Owner 28 Dec): a visitor goes to Join Now and comes back here afterwards, and every
+ * signed-in member gets this page. While the `marketplace` switch keeps a member out, it says the shop opens soon.
  * The database checks the same switch, the agreement version and every field again (mp_seller_apply), so this
  * screen is never the enforcement. Only the last 4 PAN characters are asked for and kept.
  * Approved sellers upload and manage their photos here (step 2, SellerPhotos, 20261224_8010).
@@ -11,13 +11,15 @@
  *
  * Design v2 (Owner 25 Dec 2026): an approved seller sees a dashboard — a money strip (held / in Wallet / sales,
  * from the same mp_my_sales list the Sales tab shows), then Photos | Sales | Offers tabs.
+ *
+ * The agreement text comes from the database (Admin → Marketplace → Licences, SQL 20261228_8200). After it changes, an
+ * approved photographer accepts the new one here before adding a photo; photos on sale stay on sale (Owner 28 Dec).
  */
 import "@/styles/marketplace.css";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Clock, Loader2, ShieldAlert, XCircle } from "lucide-react";
 import PageSEO from "@/components/PageSEO";
-import NotFound from "@/pages/NotFound";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,14 +31,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/core/useAuth";
 import { toast } from "@/hooks/core/use-toast";
-import { AGREEMENT_IS_DRAFT, AGREEMENT_POINTS, AGREEMENT_VERSION } from "@/lib/marketplace/agreement";
 import { useShop } from "@/components/marketplace/ShopFrame";
 import { MP_THEME } from "@/components/marketplace/ShopParts";
 import { SignInRedirect } from "@/components/marketplace/SignIn";
 import SellerPhotos from "@/components/marketplace/SellerPhotos";
 import SellerSales from "@/components/marketplace/SellerSales";
 import SellerCoupons from "@/components/marketplace/SellerCoupons";
-import { applyAsSeller, getMySeller, getSettings, marketErrorText, type MarketSettings, type MySeller } from "@/lib/marketplace/api";
+import { acceptAgreement, applyAsSeller, getAgreement, getMySeller, getSettings, marketErrorText, type Agreement, type MarketSettings, type MySeller } from "@/lib/marketplace/api";
 import { formatMinor, type Currency } from "@/lib/marketplace/money";
 import { mySales, totalsByCurrency, type Sale } from "@/lib/marketplace/orders";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,7 @@ type Rpc = (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown;
 const rpc: Rpc = (fn, a) => (supabase.rpc as unknown as Rpc)(fn, a);
 
 type Load = { state: "loading" } | { state: "closed" } | { state: "error"; message: string }
-  | { state: "ready"; settings: MarketSettings; mine: MySeller | null };
+  | { state: "ready"; settings: MarketSettings; agreement: Agreement; mine: MySeller | null };
 
 const PAN_RE = /^[0-9]{3}[A-Z]$/;
 const when = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
@@ -117,9 +118,49 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
+/** The agreement as the member reads it, with the tick box. */
+function AgreementText({ a, agreed, onAgreed }: { a: Agreement; agreed: boolean; onAgreed: (v: boolean) => void }) {
+  return (
+    <>
+      {a.is_draft && <p className="text-sm text-muted-foreground">Draft: a lawyer checks this text before the marketplace opens.</p>}
+      <ol className="max-h-72 list-decimal space-y-2 overflow-y-auto rounded-xl bg-muted p-3 pl-8 text-sm">
+        {a.points.map((t, i) => <li key={i}>{t}</li>)}
+      </ol>
+      <div className="flex items-start gap-3">
+        <Checkbox id="mp-agree" checked={agreed} onCheckedChange={(v) => onAgreed(v === true)} className="mt-0.5 h-5 w-5" />
+        <Label htmlFor="mp-agree" className="text-sm font-normal leading-snug">I have read the seller agreement and I accept it.</Label>
+      </div>
+    </>
+  );
+}
+
+/** The agreement changed after this photographer accepted it. */
+function AcceptAgain({ a, onDone }: { a: Agreement; onDone: () => Promise<void> }) {
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const accept = async () => {
+    setBusy(true); setError(null);
+    try { await acceptAgreement(a.version); toast({ title: "Thank you. You can add photos again." }); await onDone(); }
+    catch (e) { setError(marketErrorText(e)); }
+    finally { setBusy(false); }
+  };
+  return (
+    <section aria-labelledby="mp-again-h" className="space-y-4 rounded-2xl border border-primary/50 bg-card p-4 sm:p-5">
+      <div>
+        <h2 id="mp-again-h" className="text-base font-bold">The seller agreement has changed</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Please read and accept version {a.version} before you add a new photo. Your photos on sale stay on sale.</p>
+      </div>
+      <AgreementText a={a} agreed={agreed} onAgreed={setAgreed} />
+      {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+      <Button disabled={!agreed || busy} onClick={() => void accept()} className="h-11 rounded-full px-6">{busy && <Loader2 className="animate-spin" />} Accept</Button>
+    </section>
+  );
+}
+
 export default function MarketplaceSell() {
   const { user, loading: authLoading } = useAuth();
-  const { may, ready } = useShop();
+  const { may, ready, page } = useShop();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [legalName, setLegalName] = useState("");
   const [pan, setPan] = useState("");
@@ -136,7 +177,7 @@ export default function MarketplaceSell() {
       const { data: open, error } = await rpc("feature_allowed_me", { _feature: "marketplace" });
       if (error || open !== true) { setLoad({ state: "closed" }); return; }
       const [settings, mine] = await Promise.all([getSettings(), getMySeller(user.id)]);
-      setLoad({ state: "ready", settings, mine });
+      setLoad({ state: "ready", settings, agreement: await getAgreement(settings.agreement_version), mine });
       if (mine) { setLegalName(mine.legal_name); setPan(mine.pan_last4); setAbout(mine.about_work ?? ""); }
     } catch (e) {
       setLoad({ state: "error", message: marketErrorText(e) });
@@ -157,7 +198,7 @@ export default function MarketplaceSell() {
     return () => { live = false; };
   }, [hasSales]);
 
-  if (!authLoading && !user) return <SignInRedirect />;
+  if (!authLoading && !user) return <SignInRedirect to="/signup" />;
   if (load.state === "loading" || authLoading) {
     return (
       <main className={cn(MP_THEME, "flex min-h-screen items-center justify-center bg-background")} aria-busy="true">
@@ -165,14 +206,12 @@ export default function MarketplaceSell() {
       </main>
     );
   }
-  if (load.state === "closed") return <NotFound />;
-
-  const versionOk = load.state === "ready" && load.settings.agreement_version === AGREEMENT_VERSION;
   const mine = load.state === "ready" ? load.mine : null;
   // "Who can apply to sell" (Admin → Marketplace → Who can see it); the database checks it again
   const applyOff = ready && !may.sell && mine?.status !== "approved" && mine?.status !== "suspended";
-  const canApply = load.state === "ready" && versionOk && !applyOff && (!mine || mine.status === "pending" || mine.status === "rejected");
+  const canApply = load.state === "ready" && !applyOff && (!mine || mine.status === "pending" || mine.status === "rejected");
   const approved = mine?.status === "approved" && load.state === "ready";
+  const mustAccept = approved && mine?.agreement_version !== load.agreement.version;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -183,9 +222,10 @@ export default function MarketplaceSell() {
     if (!PAN_RE.test(p)) { setFormError("The last 4 characters of a PAN look like 123A: three numbers and a letter."); return; }
     if (about.length > 1000) { setFormError("About your work: 1000 characters at most."); return; }
     if (!agreed) { setFormError("Read the seller agreement and tick the box to accept it."); return; }
+    if (load.state !== "ready") return;
     setSending(true);
     try {
-      await applyAsSeller({ legalName: name, panLast4: p, aboutWork: about, agreementVersion: AGREEMENT_VERSION });
+      await applyAsSeller({ legalName: name, panLast4: p, aboutWork: about, agreementVersion: load.agreement.version });
       toast({ title: "Application sent", description: "An admin will review it." });
       setAgreed(false);
       await refresh();
@@ -222,29 +262,27 @@ export default function MarketplaceSell() {
         </header>
 
         <div className="space-y-5">
+          {load.state === "closed" && <Alert><AlertDescription>{page.words.closed}</AlertDescription></Alert>}
           {load.state === "error" && <Alert variant="destructive"><AlertDescription>{load.message}</AlertDescription></Alert>}
           {mine && !approved && <StatusPanel mine={mine} />}
 
           {approved && load.state === "ready" && (
             <>
               <MoneyStrip sales={salesError ? [] : sales} holdDays={load.settings.hold_days} />
+              {mustAccept && <AcceptAgain a={load.agreement} onDone={refresh} />}
               <Tabs defaultValue="photos" className="w-full">
                 <TabsList className="flex h-12 w-full rounded-full border border-border bg-muted p-1">
                   <TabsTrigger value="photos" className={tabCls}>Photos</TabsTrigger>
                   <TabsTrigger value="sales" className={tabCls}>Sales</TabsTrigger>
                   <TabsTrigger value="offers" className={tabCls}>Offers</TabsTrigger>
                 </TabsList>
-                <TabsContent value="photos" className="mt-5"><SellerPhotos settings={load.settings} limit={mine?.own_limit ?? undefined} /></TabsContent>
+                <TabsContent value="photos" className="mt-5"><SellerPhotos settings={load.settings} limit={mine?.own_limit ?? undefined} canAdd={!mustAccept} /></TabsContent>
                 <TabsContent value="sales" className="mt-5"><SellerSales sales={sales} error={salesError} holdDays={load.settings.hold_days} /></TabsContent>
                 <TabsContent value="offers" className="mt-5"><SellerCoupons settings={load.settings} /></TabsContent>
               </Tabs>
             </>
           )}
           {mine?.status === "suspended" && <SellerSales sales={sales} error={salesError} holdDays={load.state === "ready" ? load.settings.hold_days : 0} />}
-
-          {load.state === "ready" && !versionOk && (
-            <Alert><AlertDescription>The seller agreement is being updated. Please come back a little later.</AlertDescription></Alert>
-          )}
 
           {applyOff && load.state === "ready" && <Alert><AlertDescription>We are not taking new applications at the moment.</AlertDescription></Alert>}
 
@@ -281,17 +319,8 @@ export default function MarketplaceSell() {
                 </div>
               </Step>
 
-              <Step n={3} title={`Seller agreement (version ${AGREEMENT_VERSION})`}>
-                {AGREEMENT_IS_DRAFT && (
-                  <p className="text-sm text-muted-foreground">Draft: a lawyer checks this text before the marketplace opens.</p>
-                )}
-                <ol className="max-h-72 list-decimal space-y-2 overflow-y-auto rounded-xl bg-muted p-3 pl-8 text-sm">
-                  {AGREEMENT_POINTS.map((t) => <li key={t}>{t}</li>)}
-                </ol>
-                <div className="flex items-start gap-3">
-                  <Checkbox id="mp-agree" checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} className="mt-0.5 h-5 w-5" />
-                  <Label htmlFor="mp-agree" className="text-sm font-normal leading-snug">I have read the seller agreement and I accept it.</Label>
-                </div>
+              <Step n={3} title={`Seller agreement (version ${load.agreement.version})`}>
+                <AgreementText a={load.agreement} agreed={agreed} onAgreed={setAgreed} />
               </Step>
 
               {formError && <Alert variant="destructive"><AlertDescription>{formError}</AlertDescription></Alert>}
