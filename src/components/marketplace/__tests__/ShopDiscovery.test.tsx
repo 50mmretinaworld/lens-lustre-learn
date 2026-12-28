@@ -12,6 +12,7 @@ vi.mock("@/components/MemberName", () => ({ default: ({ name }: { name: string |
 vi.mock("@/hooks/core/use-mobile", () => ({ useIsMobile: () => false }));
 
 import { FIGURES_NOTE } from "@/lib/marketplace/shop";
+import MarketplaceFrame from "@/components/marketplace/ShopFrame";
 import MarketplacePhoto from "@/pages/MarketplacePhoto";
 import CollectionsTab from "@/components/admin/marketplace/CollectionsTab";
 import MarketplaceCollections from "@/pages/MarketplaceCollections";
@@ -43,12 +44,13 @@ beforeEach(() => {
 
 const Where = () => <output data-testid="where">{useLocation().search}</output>;
 const withData = (ui: ReactElement) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
-const at = (path: string) => withData(
+// `framed`: inside the frame App.tsx puts around the shop, which is what reads the admin's words
+const at = (path: string, framed = false) => withData(
   <MemoryRouter initialEntries={[path]}>
     <Where />
     <Routes>
       <Route path="/marketplace" element={<MarketplaceShop />} />
-      <Route path="/marketplace/photo/:id" element={<MarketplacePhoto />} />
+      <Route element={framed ? <MarketplaceFrame /> : undefined}><Route path="/marketplace/photo/:id" element={<MarketplacePhoto />} /></Route>
       <Route path="/marketplace/by/:handle" element={<MarketplaceSeller />} />
       <Route path="/marketplace/collections" element={<MarketplaceCollections />} />
       <Route path="/marketplace/collections/:slug" element={<MarketplaceCollections />} />
@@ -88,12 +90,12 @@ describe("shop filters and collections", () => {
     answers.mp_shop_photo = () => [detail];
     answers.mp_shop_figures = () => [{ photo_id: id(1), score: 82, reported_sold: 9 }];
     answers.mp_shop_page = () => ({ open: true, page: { words: { figuresNote: "Figures by our editors." } }, may: {} });
-    const first = at(`/marketplace/photo/${id(1)}`);
+    const first = at(`/marketplace/photo/${id(1)}`, true);
     expect(await screen.findByText("Figures by our editors.")).toBeInTheDocument();
     expect(screen.queryByText(FIGURES_NOTE)).toBeNull();
     first.unmount();
     answers.mp_shop_page = () => ({ open: true, page: { words: { figuresNote: "   " } }, may: {} });
-    at(`/marketplace/photo/${id(1)}`);
+    at(`/marketplace/photo/${id(1)}`, true);
     expect(await screen.findByText(FIGURES_NOTE)).toBeInTheDocument();
   });
   it("without a figure: the icons only, no number and no note", async () => {
