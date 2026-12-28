@@ -205,7 +205,7 @@ export default function JournalEditor() {
   const details = <DetailsPanel fields={fields} address={d.address()} change={change} changeGallery={changeGallery} status={status} checks={checks} onHeading={goToHeading} />;
 
   return (
-    <main className="flex h-[calc(100dvh-var(--banner-h,0px)-var(--safe-top))] flex-col overflow-hidden bg-background text-foreground" data-testid="article-studio">
+    <main className="h-app flex flex-col overflow-hidden bg-background text-foreground" data-testid="article-studio">
       <header className={cn("flex h-14 shrink-0 items-center gap-2 border-b border-border px-2 sm:px-4", calm && "hidden")}>
         <Button type="button" variant="ghost" size="icon" onClick={() => void leave()} aria-label="Back to articles" title="Back to articles"><ArrowLeft /></Button>
         <div className="min-w-0 flex-1">
