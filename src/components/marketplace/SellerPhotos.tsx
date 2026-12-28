@@ -4,11 +4,11 @@
  *
  * Every rule is in the database again (mp_photo_start / _update / _remove, 20261224_8010); the checks here only
  * save a wasted upload. The original goes straight to the private bucket; the watermarked preview is made on the
- * server a few minutes later (market-preview.yml), then an admin reviews it.
+ * server at once after the upload (market-preview.yml), then an admin reviews it.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
-import { ImageOff, ImagePlus, Loader2, Pencil, Trash2, Upload, X } from "lucide-react";
+import { Check, ImageOff, ImagePlus, Loader2, Pencil, Trash2, Upload, X } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
@@ -193,7 +193,7 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
       const id = await uploadPhoto(file, { ...details, rights_confirmed: true }, setPct);
       // the photo is in; a category that did not arrive can still be picked under Edit
       if (category) await setCategory(id, category).catch(() => undefined);
-      toast({ title: "Photo uploaded", description: "The preview is made in a few minutes, then an admin reviews it." });
+      toast({ title: "Photo uploaded", description: "You can close this page. We will tell you when it is ready." });
       setFile(null); setD({ ...EMPTY, tagText: "" }); setCat(""); setRights(false);
       if (fileRef.current) fileRef.current.value = "";
       onUploaded();
@@ -255,7 +255,7 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
               <Checkbox id="mp-rights" checked={rights} onCheckedChange={(v) => setRights(v === true)} className="mt-0.5 h-5 w-5" />
               <Label htmlFor="mp-rights" className="text-sm font-normal leading-snug">I took this photo myself and I own its copyright. I understand that selling someone else's photo is against the law and my account will be closed.</Label>
             </div>
-            {busy && <div className="space-y-1"><Progress value={pct ?? 0} aria-label="Upload progress" /><p className="text-xs text-muted-foreground">Uploading {pct}%</p></div>}
+            {busy && <div className="space-y-1"><Progress value={pct ?? 0} aria-label="Upload progress" /><p className="text-sm text-muted-foreground">Uploading {pct}%. Keep this page open until it is uploaded.</p></div>}
             {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
             <Button type="submit" disabled={busy} className="h-12 w-full rounded-full text-base sm:w-auto sm:px-8">{busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload photo</Button>
           </div>
@@ -332,6 +332,29 @@ function PriceQuestion({ ask, onDone }: { ask: NonNullable<MyPhoto["price_ask"]>
   );
 }
 
+/** Where a new photo is on its way to the shop. The work goes on without this page, and an alert tells each result (SQL 20261228_8200). */
+const STEPS = ["Uploaded", "Making the preview", "Our team checks it"] as const;
+function PhotoProgress({ status }: { status: PhotoStatus }) {
+  const at = status === "review" ? 2 : 1;
+  return (
+    <div className="space-y-2.5 rounded-xl bg-muted p-3">
+      <ol className="grid grid-cols-3 gap-1.5 text-xs leading-snug" aria-label="Progress">
+        {STEPS.map((t, i) => (
+          <li key={t} aria-current={i === at ? "step" : undefined} className={cn("space-y-1.5", i === at ? "font-semibold text-foreground" : "text-muted-foreground")}>
+            <span className="block h-1.5 overflow-hidden rounded-full bg-border" aria-hidden>
+              <span className={cn("block h-full rounded-full bg-primary", i < at ? "w-full" : i === at ? "mp-run w-1/2" : "w-0")} />
+            </span>
+            <span className="flex items-start gap-1">{i < at && <Check className="mt-0.5 h-3 w-3 shrink-0 text-primary" aria-hidden />}{t}{i < at && <span className="sr-only">, done</span>}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-sm text-muted-foreground">
+        {at === 1 ? "This usually takes 1 to 5 minutes. You can close this page: we will tell you when it is ready." : "The preview is ready. You can close this page: we will tell you the result."}
+      </p>
+    </div>
+  );
+}
+
 function PhotoCard({ p, onEdit, onRemove, onAnswered }: { p: MyPhoto; onEdit: () => void; onRemove: () => void; onAnswered: () => void }) {
   const src = previewUrl(p.preview_key);
   const note = p.status === "failed" ? FAIL_WORDS[p.fail_code ?? ""] ?? "This photo could not be used." : p.status === "rejected" ? p.review_note : null;
@@ -354,6 +377,7 @@ function PhotoCard({ p, onEdit, onRemove, onAnswered }: { p: MyPhoto; onEdit: ()
           </div>
         ))}
         {p.width && p.height && <p className="text-xs text-muted-foreground">{p.width} × {p.height} px</p>}
+        {(p.status === "queued" || p.status === "processing" || p.status === "review") && <PhotoProgress status={p.status} />}
         {note && <p className="text-sm text-destructive">{p.status === "rejected" ? `Reason: ${note}` : note}</p>}
         {p.price_ask && <PriceQuestion ask={p.price_ask} onDone={onAnswered} />}
         <div className="mt-auto flex gap-2 pt-1">
@@ -365,7 +389,8 @@ function PhotoCard({ p, onEdit, onRemove, onAnswered }: { p: MyPhoto; onEdit: ()
   );
 }
 
-export default function SellerPhotos({ settings, limit = settings.max_photos_per_seller }: { settings: MarketSettings; limit?: number }) {
+/** `canAdd` false = the seller agreement changed and is not accepted yet (the sell page shows it above). */
+export default function SellerPhotos({ settings, limit = settings.max_photos_per_seller, canAdd = true }: { settings: MarketSettings; limit?: number; canAdd?: boolean }) {
   const [photos, setPhotos] = useState<MyPhoto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<MyPhoto | null>(null);
@@ -390,7 +415,7 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
   const used = photos?.filter((p) => p.status !== "failed").length ?? 0;
   return (
     <div className="space-y-8">
-      <UploadForm settings={settings} onUploaded={() => void refresh()} />
+      {canAdd && <UploadForm settings={settings} onUploaded={() => void refresh()} />}
       <section aria-labelledby="mp-mine-h" className="space-y-4">
         <div className="flex items-end justify-between gap-3">
           <h2 id="mp-mine-h" className="text-base font-bold">My photos</h2>
