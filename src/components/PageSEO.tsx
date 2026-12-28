@@ -49,7 +49,7 @@ interface PageSEOProps {
   jsonLd?: JsonLdData;
   /** BUG-089: pre-validated raw JSON-LD string rendered as-is (e.g. managed pages). */
   rawJsonLd?: string;
-  /** Keep this page out of search results (marketplace pages that must not be listed). */
+  /** Keep this page out of search results (the Magazine reader: only the issue page is listed). */
   noindex?: boolean;
 }
 

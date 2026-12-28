@@ -42,6 +42,8 @@ const AdminVoteRewards = lazy(() => import("@/components/admin/AdminVoteRewards"
 const ReportsDesk = lazy(() => import("@/components/admin/reports/ReportsDesk"));
 const AdminCourses = lazy(() => import("@/components/admin/AdminCourses"));
 const AdminJournal = lazy(() => import("@/components/admin/AdminJournal"));
+/* Magazine (plan v3.3 §5): issues, page upload, page text, publish checks, Trash. Admin only. */
+const MagazineModule = lazy(() => import("@/modules/admin/MagazineModule"));
 const MarketplaceModule = lazy(() => import("@/modules/admin/MarketplaceModule"));
 const AdminCertificates = lazy(() => import("@/components/admin/AdminCertificates"));
 const AdminPhotoOfDay = lazy(() => import("@/components/admin/AdminPhotoOfDay"));
@@ -100,6 +102,7 @@ const AdminEmployee = lazy(() => import("@/components/admin/AdminEmployee"));
 const VALID_ROUTES = new Set([
   "banners", "potd", "on_page_images", "portfolio", "featured_artist",
   "journal", "courses", "certificates", "excellence",
+  "magazine", "magazine_trash", "magazine_access",
   "competitions", "competition_health", "entries", "judging_tags", "tag_semantics", "judge_monitoring", "vote_audit", "judge_activity", "vote_rewards",
   "users", "account_reviews", "messages", "applications", "referrals", "engagement", "employee",
   "comments", "keyword_blocklist", "reports", "post_reports",
@@ -145,6 +148,12 @@ const tabGroups = [
     ["courses", "Courses", BookOpen],
     ["certificates", "Certificates", Award],
     ["excellence", "Excellence", Star],
+  ] as const },
+  /* Owner 28 Dec 2026: the Magazine has its own main menu, not under Editorial. */
+  { label: "Magazine", items: [
+    ["magazine", "Issues", BookMarked],
+    ["magazine_trash", "Trash", Trash2],
+    ["magazine_access", "Who can see it", Users],
   ] as const },
   { label: "Competitions", items: [
     ["competitions", "Competitions", Trophy],
@@ -314,6 +323,9 @@ const AdminPanel = () => {
 
       {/* Editorial */}
       {currentRoute === "journal" && <LazyTab><AdminJournal /></LazyTab>}
+      {currentRoute === "magazine" && <LazyTab><MagazineModule key="issues" section="issues" /></LazyTab>}
+      {currentRoute === "magazine_trash" && <LazyTab><MagazineModule key="trash" section="trash" /></LazyTab>}
+      {currentRoute === "magazine_access" && <LazyTab><AdminVideoFeature feature="magazine" /></LazyTab>}
       {currentRoute === "marketplace" && <LazyTab><MarketplaceModule /></LazyTab>}
       {currentRoute === "courses" && <LazyTab><AdminCourses /></LazyTab>}
       {currentRoute === "certificates" && <LazyTab><AdminCertificates user={user} /></LazyTab>}

@@ -322,7 +322,7 @@ export function s3Endpoint(s3: StorageEndpointSubject) {
 
 export async function s3SignedFetch(
   s3: S3Settings,
-  method: "GET" | "DELETE" | "POST" | "PUT",
+  method: "GET" | "HEAD" | "DELETE" | "POST" | "PUT",
   url: string,
   body: Uint8Array = new Uint8Array(0),
   extraHeaders: Record<string, string> = {},
@@ -359,7 +359,7 @@ export async function s3SignedFetch(
   headers["Authorization"] =
     `AWS4-HMAC-SHA256 Credential=${s3.access_key_id}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
 
-  return fetch(url, { method, headers, body: method === "GET" || method === "DELETE" || body.length === 0 ? undefined : body });
+  return fetch(url, { method, headers, body: method === "GET" || method === "HEAD" || method === "DELETE" || body.length === 0 ? undefined : body });
 }
 
 /**
