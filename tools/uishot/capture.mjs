@@ -1213,6 +1213,10 @@ if (BASELINE_WRITE) {
      * identical counts on 266 of 272 scene keys; the other 6 moved by 2–3 (a timer or refetch landing inside or
      * outside the capture window). The recording is the higher of the two runs, and a scene fails only when it
      * asks more than that + 3 — one more request than the measured wobble. Lower SLACK only with new measurements.
+     *
+     * RE-RECORDED 28 Dec 2026 (59 keys, PageOutlet): the harness draws in StrictMode, which runs effects twice, and with
+     * the cover inside the frame it now does so on these scenes too. The built site does not: a signed-in /home made each
+     * of the repeated calls exactly once with the change (staging) and without it (live).
      */
     const SLACK = 3;
     const more = Object.entries(counts).filter(([k, n]) => typeof base[k] === "number" && n > base[k] + SLACK);
