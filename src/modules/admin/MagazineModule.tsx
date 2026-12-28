@@ -1,13 +1,15 @@
 /**
  * Admin → Magazine (plan v3.3 §5). Admin only (adminRoleAccess: no sub-role lists "magazine").
  *
+ * Its own main menu (Owner 28 Dec 2026): Issues, Trash and Who can see it (the switch card, drawn by AdminPanel).
+ *
  *   Issues  table of every issue (cover, number, title, pages, status, size, last changed) + New issue + Export
  *   Trash   removed issues and replaced sets of pages, Restore / Delete forever
  *   Editor  one issue: details, cover, music, pages, page text, server check, Publish / Unpublish / Delete
  *
  * Nothing here lets visitors review, rate or comment: Rating and Readers are typed by Admin (Owner decision).
  */
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, Loader2, Plus, RefreshCw } from "lucide-react";
 import IssueEditor from "@/components/admin/magazine/IssueEditor";
 import IssuesTable from "@/components/admin/magazine/IssuesTable";
@@ -15,14 +17,10 @@ import TrashTab from "@/components/admin/magazine/TrashTab";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PageHeader, StatTile } from "@/components/ui/page-kit";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/core/use-toast";
 import { exportAll, listIssues, listPageBytes, listTrash } from "@/lib/magazine/api";
 import { formatBytes, issueBytes, trashBytes } from "@/lib/magazine/sizes";
 import type { MagazineIssue, MagazineTrashRow } from "@/lib/magazine/types";
-
-/** The same Off / Selected members / All members card as Admin → Features (switch `magazine`). */
-const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
 
 type View = { kind: "list" } | { kind: "edit"; id: string | null };
 
@@ -37,9 +35,8 @@ function downloadJson(name: string, data: unknown) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function MagazineModule() {
+export default function MagazineModule({ section }: { section: "issues" | "trash" }) {
   const [view, setView] = useState<View>({ kind: "list" });
-  const [tab, setTab] = useState("issues");
   const [issues, setIssues] = useState<MagazineIssue[]>([]);
   const [trash, setTrash] = useState<MagazineTrashRow[]>([]);
   const [sizes, setSizes] = useState<Map<string, number>>(new Map());
@@ -96,52 +93,49 @@ export default function MagazineModule() {
     );
   }
 
+  const refresh = (
+    <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
+      {loading ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh
+    </Button>
+  );
+
+  if (section === "trash") {
+    return (
+      <div className="space-y-5 px-4 md:px-0">
+        <PageHeader title="Magazine trash" subtitle="Removed issues and replaced sets of pages. Kept 30 days, then deleted." aside={refresh} />
+        {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+        <TrashTab rows={trash} onChanged={() => void load()} />
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Magazine"
-        subtitle="Make and publish magazine issues. Visitors see an issue only after Publish, and only while the Magazine switch lets them in."
-        aside={
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => void doExport()} disabled={exporting}>
-              {exporting ? <Loader2 className="animate-spin" /> : <Download />} Export
-            </Button>
-            <Button size="sm" onClick={() => setView({ kind: "edit", id: null })}><Plus /> New issue</Button>
-          </div>
-        }
-      />
+    <div className="space-y-5 px-4 md:px-0">
+      {/* the three actions sit under the title on phones and tablets, beside it from 1024 px */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <PageHeader
+          className="min-w-0"
+          title="Magazine issues"
+          subtitle="Make and publish magazine issues. Visitors see an issue only after Publish, and only while Who can see it lets them in."
+        />
+        <div className="flex shrink-0 flex-wrap gap-2 lg:pt-1.5">
+          {refresh}
+          <Button variant="outline" size="sm" onClick={() => void doExport()} disabled={exporting}>
+            {exporting ? <Loader2 className="animate-spin" /> : <Download />} Export
+          </Button>
+          <Button size="sm" onClick={() => setView({ kind: "edit", id: null })}><Plus /> New issue</Button>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatTile label="Issues" value={formatBytes(totals.live)} hint={`${issues.length} issues`} />
-        <StatTile label="Trash" value={formatBytes(totals.bin)} hint={`${trash.length} items, kept 30 days`} />
+        <StatTile label="Issues" value={formatBytes(totals.live)} hint={issues.length === 1 ? "1 issue" : `${issues.length} issues`} />
+        <StatTile label="Trash" value={formatBytes(totals.bin)} hint={`${trash.length} ${trash.length === 1 ? "item" : "items"}, kept 30 days`} />
         <StatTile label="Total file space" value={formatBytes(totals.all)} hint="Shared with the site's photos (10 GB free)" />
       </div>
 
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
 
-      <Tabs value={tab} onValueChange={setTab}>
-        <div className="flex items-center justify-between gap-2">
-          <TabsList>
-            <TabsTrigger value="issues">Issues ({issues.length})</TabsTrigger>
-            <TabsTrigger value="trash">Trash ({trash.length})</TabsTrigger>
-            <TabsTrigger value="access">Who can see it</TabsTrigger>
-          </TabsList>
-          <Button variant="ghost" size="sm" onClick={() => void load()} disabled={loading}>
-            {loading ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh
-          </Button>
-        </div>
-        <TabsContent value="issues" className="mt-3">
-          <IssuesTable issues={issues} sizes={sizes} onOpen={(id) => setView({ kind: "edit", id })} />
-        </TabsContent>
-        <TabsContent value="trash" className="mt-3">
-          <TrashTab rows={trash} onChanged={() => void load()} />
-        </TabsContent>
-        <TabsContent value="access" className="mt-3">
-          <Suspense fallback={<Loader2 className="animate-spin" />}>
-            <AdminVideoFeature feature="magazine" />
-          </Suspense>
-        </TabsContent>
-      </Tabs>
+      <IssuesTable issues={issues} sizes={sizes} onOpen={(id) => setView({ kind: "edit", id })} />
     </div>
   );
 }

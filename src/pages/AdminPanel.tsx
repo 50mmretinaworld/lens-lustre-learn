@@ -101,7 +101,8 @@ const AdminEmployee = lazy(() => import("@/components/admin/AdminEmployee"));
 /* All valid admin route segments */
 const VALID_ROUTES = new Set([
   "banners", "potd", "on_page_images", "portfolio", "featured_artist",
-  "journal", "magazine", "courses", "certificates", "excellence",
+  "journal", "courses", "certificates", "excellence",
+  "magazine", "magazine_trash", "magazine_access",
   "competitions", "competition_health", "entries", "judging_tags", "tag_semantics", "judge_monitoring", "vote_audit", "judge_activity", "vote_rewards",
   "users", "account_reviews", "messages", "applications", "referrals", "engagement", "employee",
   "comments", "keyword_blocklist", "reports", "post_reports",
@@ -144,10 +145,15 @@ const tabGroups = [
   ] as const },
   { label: "Editorial", items: [
     ["journal", "Journal", Newspaper],
-    ["magazine", "Magazine", BookMarked],
     ["courses", "Courses", BookOpen],
     ["certificates", "Certificates", Award],
     ["excellence", "Excellence", Star],
+  ] as const },
+  /* Owner 28 Dec 2026: the Magazine has its own main menu, not under Editorial. */
+  { label: "Magazine", items: [
+    ["magazine", "Issues", BookMarked],
+    ["magazine_trash", "Trash", Trash2],
+    ["magazine_access", "Who can see it", Users],
   ] as const },
   { label: "Competitions", items: [
     ["competitions", "Competitions", Trophy],
@@ -317,7 +323,9 @@ const AdminPanel = () => {
 
       {/* Editorial */}
       {currentRoute === "journal" && <LazyTab><AdminJournal /></LazyTab>}
-      {currentRoute === "magazine" && <LazyTab><MagazineModule /></LazyTab>}
+      {currentRoute === "magazine" && <LazyTab><MagazineModule key="issues" section="issues" /></LazyTab>}
+      {currentRoute === "magazine_trash" && <LazyTab><MagazineModule key="trash" section="trash" /></LazyTab>}
+      {currentRoute === "magazine_access" && <LazyTab><div className="px-4 md:px-0"><AdminVideoFeature feature="magazine" /></div></LazyTab>}
       {currentRoute === "marketplace" && <LazyTab><MarketplaceModule /></LazyTab>}
       {currentRoute === "courses" && <LazyTab><AdminCourses /></LazyTab>}
       {currentRoute === "certificates" && <LazyTab><AdminCertificates user={user} /></LazyTab>}
