@@ -148,6 +148,7 @@ const AdminPanel = lazyRetry(() => import("./pages/AdminPanel"), "AdminPanel");
 const Journal = lazyRetry(() => import("./pages/Journal"), "Journal");
 const JournalArticle = lazyRetry(() => import("./pages/JournalArticle"), "JournalArticle");
 const JournalEditor = lazyRetry(() => import("./pages/JournalEditor"), "JournalEditor");
+const JournalDraft = lazyRetry(() => import("./pages/JournalDraft"), "JournalDraft");
 const Courses = lazyRetry(() => import("./pages/Courses"), "Courses");
 const CourseDetail = lazyRetry(() => import("./pages/CourseDetail"), "CourseDetail");
 const CourseEditor = lazyRetry(() => import("./pages/CourseEditor"), "CourseEditor");
@@ -469,6 +470,7 @@ const App = () => {
                 <Route path="/admin/*" element={<AdminPanel />} />
                 <Route path="/judge" element={<JudgePanel />} />
                 <Route path="/journal" element={<Journal />} />
+                <Route path="/journal/draft/:token" element={<JournalDraft />} />
                 <Route path="/journal/:slug" element={<JournalArticle />} />
                 <Route path="/courses" element={<Courses />} />
                 <Route path="/courses/:slug" element={<CourseDetail />} />

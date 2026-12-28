@@ -73,6 +73,9 @@ const CompetitionLightbox = lazy(() => import("@/components/CompetitionLightbox"
 const Signup = lazy(() => import("@/pages/Signup"));
 const EditProfile = lazy(() => import("@/pages/EditProfile"));
 const AdminPanel = lazy(() => import("@/pages/AdminPanel"));
+const JournalEditor = lazy(() => import("@/pages/JournalEditor"));
+const JournalArticle = lazy(() => import("@/pages/JournalArticle"));
+const JournalDraft = lazy(() => import("@/pages/JournalDraft"));
 const MessagesRoutes = lazy(() => import("@/pages/MessagesRoutes"));
 
 /**
@@ -510,6 +513,24 @@ export const A11Y_ONLY_SCREENS: Record<string, () => JSX.Element> = {
     (globalThis as { __harnessAdminUsers?: boolean }).__harnessAdminUsers = true;
     (globalThis as { __harnessAdminPush?: boolean }).__harnessAdminPush = true;
     return screen(<AdminPanel />, "/admin/push_notification", "/admin/*");
+  },
+  /** The article writing page: a new article, and a published one opened for editing (journalSample.ts). */
+  "screen-journal-new": () => {
+    Object.assign(globalThis, { __harnessRoles: ["admin", "content_editor"], __harnessJournal: true });
+    return screen(<JournalEditor />, "/journal/new", "/journal/new");
+  },
+  "screen-journal-edit": () => {
+    Object.assign(globalThis, { __harnessRoles: ["admin", "content_editor"], __harnessJournal: true });
+    return screen(<JournalEditor />, "/journal/edit/44444444-4444-4444-8444-444444444444", "/journal/edit/:id");
+  },
+  /** The same article as a reader gets it, and as the private draft link shows it. */
+  "screen-journal-read": () => {
+    Object.assign(globalThis, { __harnessJournal: true });
+    return screen(<JournalArticle />, "/journal/monsoon-light-on-the-hooghly", "/journal/:slug");
+  },
+  "screen-journal-draft": () => {
+    Object.assign(globalThis, { __harnessJournal: true });
+    return screen(<JournalDraft />, "/journal/draft/55555555-5555-4555-8555-555555555555", "/journal/draft/:token");
   },
   /**
    * J5a · Admin → Job Engine, the REAL AdminPanel route with the jobs sample

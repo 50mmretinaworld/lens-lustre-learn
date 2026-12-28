@@ -38,6 +38,7 @@ import {
   marketplaceSampleOn, sampleAdminCollections, sampleCollectionPick, sampleShopCollections, sampleShopSimilar, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
   sampleMyPhotos, sampleMySellerRows,
 } from "./marketplaceSample";
+import { answerJournal } from "./journalSample";
 import { sampleMessageBroadcasts, sampleBroadcastReport, sampleBroadcastRecipients, sampleBroadcastAudience } from "./adminBroadcastsSample";
 import { adminMessagesSampleOn, sampleMessageAdminState, sampleWordRules, sampleReports, sampleWatchlist, sampleMemberSearch, sampleProfileSearch } from "./adminMessagesSample";
 import { messagesFlag, messagesSampleOn, sampleConversations, sampleThread, sampleUnread } from "./messagesSample";
@@ -821,6 +822,8 @@ function harnessRoleRows(): unknown[] | undefined {
 }
 
 export const fixtureRoutes: FakeRoute[] = [
+  // The article writing page (screen-journal-*): its own rows and writes; every other scene is untouched.
+  answerJournal,
   // ── Table reads ──────────────────────────────────────────────────────────
   ({ method, path, params }) => {
     // HEAD is how supabase-js asks for a COUNT — `{ head: true, count: "exact" }`.
