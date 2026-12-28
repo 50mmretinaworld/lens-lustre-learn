@@ -44,9 +44,9 @@ export function useMagazineOpen(enabled = true) {
 
 /** Show the "Magazine" menu entry? */
 export function useMagazineMenuAllowed(): boolean {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { isAdmin } = useIsAdmin();
   const member = useFeatureAllowed("magazine");
-  const visitor = useMagazineOpen(!user);
+  const visitor = useMagazineOpen(!loading && !user);   // not while the sign-in is still being read
   return user ? isAdmin || member : visitor.data === true;
 }
