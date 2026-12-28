@@ -31,6 +31,10 @@
   color: inherit;
   font-size: 16px;
 }
+/* the member search (Who can see it) has an icon inside the box on both sides */
+.mpa input[role="combobox"] {
+  padding-inline: 34px;
+}
 .mpa .hint {
   color: var(--soft);
   font-size: 14px;
