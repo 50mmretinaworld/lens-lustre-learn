@@ -177,6 +177,14 @@ describe("the orphan reference set names every column that points at a stored fi
     ).toBe(false);
   });
 
+  /** A photo placed inside a text is in no URL column: the texts themselves must be read. */
+  it("the texts that carry photos are read, kept article versions included", () => {
+    for (const t of ["journal_articles", "journal_versions", "featured_artists", "courses", "lessons", "email_templates", "site_settings"]) {
+      expect(code).toMatch(new RegExp(`table:\\s*"${t}",\\s*texts:\\s*\\[[^\\]]+\\],\\s*key:`));
+    }
+    expect(code).toMatch(/of TEXT_COLUMNS\)\s*queries\.push\(addTextKeys\(/);
+  });
+
   /**
    * Recovery snapshots are references on purpose — a file that survives only
    * because a backup points at it is exactly the file a recovery needs.

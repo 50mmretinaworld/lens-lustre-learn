@@ -49,6 +49,7 @@ export const APP_ROUTES: readonly string[] = [
   "/home",
   "/journal",
   "/journal/:slug",
+  "/journal/draft/:token",
   "/journal/edit/:id",
   "/journal/new",
   "/judge",
