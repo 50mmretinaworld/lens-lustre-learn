@@ -6,7 +6,8 @@
 import "@/styles/marketplace.css";
 import "@/styles/marketplace-page.css";
 import { createContext, useContext, useLayoutEffect, type ReactNode } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Link } from "react-router-dom";
+import PageOutlet from "@/components/PageOutlet";
 import { useAuth } from "@/hooks/core/useAuth";
 import { lookVars, noticeShows, safePath, STANDARD, useShopPage, type ShopPage, type ShopPageState } from "@/lib/marketplace/page";
 
@@ -49,7 +50,7 @@ export default function MarketplaceFrame() {
   return (
     <ShopProvider value={shop}>
       {shop.ready && shop.open && <div className="mp-theme mps"><NoticeBar n={notice} /></div>}
-      <Outlet />
+      <PageOutlet />
     </ShopProvider>
   );
 }
