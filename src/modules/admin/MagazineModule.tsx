@@ -101,7 +101,7 @@ export default function MagazineModule({ section }: { section: "issues" | "trash
 
   if (section === "trash") {
     return (
-      <div className="space-y-5">
+      <div className="space-y-5 px-4 md:px-0">
         <PageHeader title="Magazine trash" subtitle="Removed issues and replaced sets of pages. Kept 30 days, then deleted." aside={refresh} />
         {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
         <TrashTab rows={trash} onChanged={() => void load()} />
@@ -110,24 +110,26 @@ export default function MagazineModule({ section }: { section: "issues" | "trash
   }
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Magazine issues"
-        subtitle="Make and publish magazine issues. Visitors see an issue only after Publish, and only while Who can see it lets them in."
-        aside={
-          <div className="flex flex-wrap gap-2">
-            {refresh}
-            <Button variant="outline" size="sm" onClick={() => void doExport()} disabled={exporting}>
-              {exporting ? <Loader2 className="animate-spin" /> : <Download />} Export
-            </Button>
-            <Button size="sm" onClick={() => setView({ kind: "edit", id: null })}><Plus /> New issue</Button>
-          </div>
-        }
-      />
+    <div className="space-y-5 px-4 md:px-0">
+      {/* the three actions sit under the title on phones and tablets, beside it from 1024 px */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <PageHeader
+          className="min-w-0"
+          title="Magazine issues"
+          subtitle="Make and publish magazine issues. Visitors see an issue only after Publish, and only while Who can see it lets them in."
+        />
+        <div className="flex shrink-0 flex-wrap gap-2 lg:pt-1.5">
+          {refresh}
+          <Button variant="outline" size="sm" onClick={() => void doExport()} disabled={exporting}>
+            {exporting ? <Loader2 className="animate-spin" /> : <Download />} Export
+          </Button>
+          <Button size="sm" onClick={() => setView({ kind: "edit", id: null })}><Plus /> New issue</Button>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatTile label="Issues" value={formatBytes(totals.live)} hint={`${issues.length} issues`} />
-        <StatTile label="Trash" value={formatBytes(totals.bin)} hint={`${trash.length} items, kept 30 days`} />
+        <StatTile label="Issues" value={formatBytes(totals.live)} hint={issues.length === 1 ? "1 issue" : `${issues.length} issues`} />
+        <StatTile label="Trash" value={formatBytes(totals.bin)} hint={`${trash.length} ${trash.length === 1 ? "item" : "items"}, kept 30 days`} />
         <StatTile label="Total file space" value={formatBytes(totals.all)} hint="Shared with the site's photos (10 GB free)" />
       </div>
 

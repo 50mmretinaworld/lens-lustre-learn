@@ -86,7 +86,7 @@ export default function IssueEditor({ issueId, onBack, onCreated }: { issueId: s
   }
   if (loadError) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 px-4 md:px-0">
         <PageHeader back={{ label: "All issues", onClick: onBack }} title="Magazine issue" />
         <Alert variant="destructive"><AlertDescription>{loadError}</AlertDescription></Alert>
       </div>
@@ -96,7 +96,7 @@ export default function IssueEditor({ issueId, onBack, onCreated }: { issueId: s
   const textVersion = issue?.draft_version ?? issue?.live_version ?? null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 px-4 md:px-0">
       <PageHeader
         back={{ label: "All issues", onClick: onBack }}
         title={issue ? issue.title : "New issue"}
