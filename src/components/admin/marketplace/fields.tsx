@@ -1,4 +1,5 @@
 /** Admin → Marketplace: the small pieces its pages are made of. A field knows its place in the draft ("hero.title"). */
+import OptimizedImage from "@/components/OptimizedImage";
 import { useId, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useDraft } from "./draft";
@@ -78,7 +79,7 @@ export function Tabs<T extends string>({ label, value, onPick, options }: { labe
 
 export function Picture({ value, className }: { value: string | null | undefined; className?: string }) {
   const src = pictureUrl(value);
-  return src ? <img src={src} alt="" className={className} loading="lazy" /> : null;
+  return src ? <OptimizedImage src={src} alt="" className={className} /> : null;
 }
 
 export function Chips({ items, onRemove }: { items: string[]; onRemove: (i: number) => void }) {

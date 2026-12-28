@@ -9,6 +9,7 @@ import { toast } from "@/hooks/core/use-toast";
 import { scanFileWithToast } from "@/lib/fileSecurityScanner";
 import { compressImageToFiles } from "@/lib/imageCompression";
 import { uploadImage } from "@/lib/imageUpload";
+import { safeRandomUUID } from "@/lib/safeUuid";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { pickPhotos, type CollectionPhoto } from "@/lib/marketplace/collections";
 import { useDraft } from "./draft";
@@ -33,7 +34,7 @@ export function PicturePicker({ value, onPick, onClose }: { value: string; onPic
     if (!(await scanFileWithToast(f, toast))) return;
     setBusy(true); setErr(null);
     try {
-      const id = crypto.randomUUID();
+      const id = safeRandomUUID();
       const { webpFile } = await compressImageToFiles(f, id, { maxDimension: 2400 });
       const r = await uploadImage({ bucket: "portfolio-images", file: webpFile, path: `marketplace/${id}.webp`, type: "seo", upsertOverride: true });
       if (!r?.url) throw new Error("The picture could not be uploaded. Please try again.");
@@ -44,8 +45,8 @@ export function PicturePicker({ value, onPick, onClose }: { value: string; onPic
 
   return (
     <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-[460px]">
-        <SheetHeader><SheetTitle>Choose a picture</SheetTitle><SheetDescription>A photo on sale, or one from your device.</SheetDescription></SheetHeader>
+      <SheetContent className="w-full overflow-y-auto bg-card sm:max-w-[440px]">
+        <SheetHeader className="text-left"><SheetTitle>Choose a picture</SheetTitle><SheetDescription>A photo on sale, or one from your device.</SheetDescription></SheetHeader>
         <div className="mpa mt-4 grid gap-4">
           <Btn disabled={busy} onClick={() => file.current?.click()}>{busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Upload size={18} aria-hidden />}Upload a picture</Btn>
           <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Upload a picture"

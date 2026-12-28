@@ -19,6 +19,9 @@
   background: var(--bg);
   color: var(--ink);
   font-family: Inter, system-ui, sans-serif;
+  /* the design's own text size; the site's pages start at 14px */
+  font-size: 16px;
+  line-height: 1.5;
 }
 .mps .ic {
   flex: none;
@@ -880,7 +883,7 @@ html[data-mps="Dark"] .mps .one li .ic {
   font-size: clamp(25px, 2.7cqi, 34px);
 }
 .mps .none h2 {
-  font-size: 22px;
+  font-size: 1.17em;
 }
 .mps .strip .grow {
   flex: 1;
@@ -896,11 +899,66 @@ html[data-mps="Dark"] .mps .one li .ic {
   outline: 3px solid #3b8cff;
   outline-offset: 2px;
 }
+/* the design's buttons start their words on the left (a browser centres them) */
+.mps :is(.cat, .back, .lics button, .who, .folk a, .colls a, .tiles a) {
+  text-align: start;
+}
+.mps :is(.sorts, .cats2, .tags) a {
+  display: inline-flex;
+  align-items: center;
+}
+/* the row keeps its 4px for the focus ring, and its first chip stands on the page edge */
+.mps .cats2 {
+  margin-inline: -4px;
+}
+/* a long text about the photographer pushes the shape and sort buttons to a line of their own, never squeezes them */
+.mps .res>header {
+  flex-wrap: wrap;
+}
+.mps .res>header>div:first-child {
+  flex: 1 1 380px;
+}
+/* the design lets every box shrink (its "* {min-width:0}"): without it the words box pushes the search past a phone's edge */
+.mps :is(.grow, .find, .box, .box input, .pickcat, .one > *) {
+  min-width: 0;
+}
+.mps .folk small.line-clamp-2 {
+  display: -webkit-box;
+}
+.mps .cur {
+  display: flex;
+  gap: 4px;
+  background: var(--fill);
+  border-radius: var(--rad);
+  padding: 4px;
+  margin-bottom: 10px;
+}
+.mps .who {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0;
+}
+.mps .who small {
+  display: block;
+  color: var(--soft);
+}
+.mps .one aside ul {
+  margin-top: 8px;
+}
+.mps .stage img {
+  object-fit: contain;
+}
 @container (max-width:700px) {
   .mps .pickcat {
     width: 100%;
   }
   .mps .strip .grow {
     flex: 1 0 100%;
+  }
+  /* phones: every control at least 44 px high */
+  .mps :is(.topics, .tags) :is(a, button),
+  .mps .cur button {
+    min-height: 44px;
   }
 }

@@ -6,13 +6,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import MemberName from "@/components/MemberName";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import { toast } from "@/hooks/core/use-toast";
-import { dashboard, orderCollections, pageVersion, pastSales, removePastSale, type Dashboard, type PastSale } from "@/lib/marketplace/adminPage";
+import { dashboard, pageVersion, pastSales, removePastSale, type Dashboard, type PastSale } from "@/lib/marketplace/adminPage";
 import { adminAudit, AUDIT_WORDS, marketErrorText, type AuditRow } from "@/lib/marketplace/api";
-import { adminCollections, type AdminCollection } from "@/lib/marketplace/collections";
 import { formatMinor } from "@/lib/marketplace/money";
 import CollectionsTab from "./CollectionsTab";
 import { useDraft } from "./draft";
-import { Box, Btn, Hint, moved, Picture, Tag, UpDown } from "./fields";
+import { Box, Btn, Hint, Picture, Tag } from "./fields";
 import OrdersTab from "./OrdersTab";
 
 const stamp = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -54,38 +53,15 @@ export function HomePage({ go }: { go: (page: string, tab?: string) => void }) {
       </div>
       <Box title="Quick changes"><div className="quick">{quick.map(([Icon, t, p, tab]) => <button key={t} type="button" onClick={() => go(p, tab)}><Icon size={22} aria-hidden />{t}</button>)}</div></Box>
       <Box title="Best sellers">
-        {d.best.length ? <div className="best">{d.best.map((p) => <button key={p.id} type="button" onClick={() => go("photos")}><Picture value={p.preview_key} /><b>{p.title}</b><small>{p.sold} sold</small></button>)}</div> : <Hint>No photo has been sold yet.</Hint>}
+        {d.best.length ? <div className="best">{d.best.map((p) => <button key={p.id} type="button" onClick={() => go(`photos?edit=${encodeURIComponent(p.id)}`)}><Picture value={p.preview_key} /><b>{p.title}</b><small>{p.sold} sold</small></button>)}</div> : <Hint>No photo has been sold yet.</Hint>}
       </Box>
     </>
   );
 }
 
-// ── Collections ──
+// ── Collections: one list (order, cover, name, count, Edit, on/off) and the box to make or edit one ──
 export function CollectionsPage() {
-  const [rows, setRows] = useState<AdminCollection[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const load = useCallback(() => adminCollections().then(setRows, (e) => setErr(marketErrorText(e))), []);
-  useEffect(() => { void load(); }, [load]);
-  const move = async (from: number, to: number) => {
-    const before = rows!, next = moved(before, from, to);
-    setRows(next); setErr(null);
-    try { await orderCollections(next.map((c) => c.id)); } catch (e) { setRows(before); setErr(marketErrorText(e)); }
-  };
-  return (
-    <>
-      {err && <Bad>{err}</Bad>}
-      {rows && rows.length > 1 && (
-        <Box title="Order on the shop page">
-          <ul className="rows">{rows.map((c, i) => (
-            <li key={c.id} className={c.shown ? undefined : "off"}><UpDown i={i} n={rows.length} name={c.name} onMove={(to) => void move(i, to)} />
-              <span className="cov"><Picture value={c.photos[0]?.preview_key} /></span><div className="gr"><b>{c.name}</b><small>{c.photos.length === 1 ? "1 photo" : `${c.photos.length} photos`}{c.shown ? "" : ", hidden"}</small></div></li>
-          ))}</ul>
-          <Hint>This works at once.</Hint>
-        </Box>
-      )}
-      <CollectionsTab onChanged={() => void load()} />
-    </>
-  );
+  return <CollectionsTab />;
 }
 
 // ── Orders ──
@@ -101,18 +77,11 @@ export function OrdersPage() {
   const remove = async (x: PastSale) => { try { await removePastSale(x.id); toast({ title: "Past sale removed" }); await load(); } catch (e) { setErr(marketErrorText(e)); } };
   return (
     <>
-      <div className="tools"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Licence number, buyer or photo" aria-label="Find an order" /></div>
-      <OrdersTab query={w} />
-      <Hint>Photographer's part = paid, less the payment fee, less our commission on the shown price.</Hint>
-      <Box title="Past sales, made outside the site">
-        {err && <Bad>{err}</Bad>}
-        {list?.length === 0 && <Hint>None. Add one in Photos, Edit, “Add a past sale”.</Hint>}
-        <ul className="rows">{list?.map((x) => (
-          <li key={x.id}><span className="cov"><Picture value={x.preview_key} /></span>
-            <div className="gr"><b>{x.title}</b><small>{x.buyer}, {dayWord(x.sold_on)}, bill {x.bill_no}</small></div><b>{formatMinor(Number(x.amount_minor), x.currency)}</b>
-            {x.removed ? <Tag tone="bad">Removed</Tag> : <Btn onClick={() => confirm({ title: "Remove this past sale?", description: `${x.title}, bill ${x.bill_no}. It stays in the list as removed.`, confirmLabel: "Remove", onConfirm: () => remove(x) })}>Remove</Btn>}</li>
-        ))}</ul>
-      </Box>
+      <div className="tools"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Order, buyer or photo" aria-label="Find an order" /></div>
+      {err && <Bad>{err}</Bad>}
+      <OrdersTab query={w} past={list ?? []}
+        onRemovePast={(x) => confirm({ title: "Remove this past sale?", description: `${x.title}, bill ${x.bill_no}. It stays in the list as removed.`, confirmLabel: "Remove", onConfirm: () => remove(x) })} />
+      <Hint>Photographer's part = paid, less the payment fee, less our commission on the shown price. Past sales made outside the site are added in Photos, Edit, “Add a past sale”.</Hint>
       <ConfirmDialog {...dialogProps} />
     </>
   );

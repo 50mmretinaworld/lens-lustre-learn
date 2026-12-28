@@ -62,10 +62,8 @@ export interface ShopPhoto extends PricePairs {
   category: string | null;
   /** Editor's choice, set by an admin. */
   choice: boolean;
-  /** real counts (SQL 20261228_8170); never drawn as numbers in the shop (Owner, 28 Dec 2026) */
-  loves: number;
+  /** Did I love it? How many did, and how often it was sold, never reaches the shop (Owner, 28 Dec 2026; SQL 20261228_8190). */
   loved: boolean;
-  sold: number;
 }
 
 export interface ShopPhotoDetail extends ShopPhoto {
@@ -145,7 +143,7 @@ export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]
   return { rows: raw.map(toShopPhoto), total: raw.length ? n(raw[0].total) : 0 };
 }
 
-const marks = (r: Record<string, unknown>) => ({ loves: Number(r.loves ?? 0), loved: Boolean(r.loved), sold: Number(r.sold ?? 0), category: (r.category as string | null) ?? null, choice: r.choice === true });
+const marks = (r: Record<string, unknown>) => ({ loved: Boolean(r.loved), category: (r.category as string | null) ?? null, choice: r.choice === true });
 const toShopPhoto = (r: Record<string, unknown>): ShopPhoto =>
   ({ ...(r as unknown as ShopPhoto), ...prices(r), tags: (r.tags as string[]) ?? [], ...marks(r) });
 
@@ -177,11 +175,10 @@ export function useFigures(rows: { id: string }[]): Record<string, Figures> {
   return useQuery({ queryKey: ["marketplace", "figures", ids.join()], queryFn: () => shopFigures(ids), enabled: ids.length > 0, staleTime: 60_000, retry: false, placeholderData: (old) => old }).data ?? {};
 }
 
-export async function setLove(id: string, on: boolean): Promise<{ loves: number; loved: boolean }> {
+export async function setLove(id: string, on: boolean): Promise<{ loved: boolean }> {
   const { data, error } = await rpc("mp_photo_love", { _id: id, _on: on });
   fail(error);
-  const r = (data ?? {}) as { loves?: number; loved?: boolean };
-  return { loves: Number(r.loves ?? 0), loved: Boolean(r.loved) };
+  return { loved: Boolean((data as { loved?: boolean } | null)?.loved) };
 }
 
 /** Search by picture: the same photo first (`same` = how many of them), then photos that look like it. Only measurements are sent. */
@@ -253,7 +250,10 @@ export interface ShopPerson { seller_id: string; name: string | null; handle: st
 export async function shopPeople(limit = 5): Promise<ShopPerson[]> {
   const { data, error } = await rpc("mp_shop_people", { _limit: limit });
   fail(error);
-  return ((data as Record<string, unknown>[] | null) ?? []).map((r) => ({ ...(r as unknown as ShopPerson), photos: n(r.photos) }));
+  return ((data as Record<string, unknown>[] | null) ?? []).map((r) => ({
+    seller_id: r.seller_id as string, name: (r.seller_name as string | null) ?? null, handle: (r.seller_handle as string | null) ?? null,
+    avatar: (r.seller_avatar as string | null) ?? null, bio: (r.bio as string | null) ?? null, cover: (r.cover as string | null) ?? null, photos: n(r.photos),
+  }));
 }
 
 /** The words people search most (Admin: "Choose topics by themselves"). */
@@ -264,7 +264,7 @@ export async function shopTopWords(limit = 7): Promise<string[]> {
 }
 
 /** Counts a finished search for Admin → Marketplace → Search. The word only, never who; a failure changes nothing. */
-export const noteSearch = (q: string, found: boolean) => void rpc("mp_search_note", { _q: q, _found: found }).catch(() => undefined);
+export const noteSearch = (q: string, found: boolean) => void rpc("mp_search_note", { _q: q, _found: found }).then(() => undefined, () => undefined);
 
 /** The shop address of a photographer: their name-URL when they have one, else their id. */
 export function sellerShopPath(s: { seller_handle: string | null; seller_id: string }): string {

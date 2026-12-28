@@ -96,13 +96,16 @@ export function sampleAdminPhotos(b: Record<string, unknown>) {
 
 // ── step 3 · shop (20261224_8020) ───────────────────────────────────────────────────────────────────────────────
 // ₹ in whole rupees, $ in cents (SQL 8030); a photo may be sold in one currency only.
+// No count of hearts or sales: the shop never gets them (SQL 20261228_8190). `category` and Editor's `choice`: SQL 8170.
 const shopRow = (n: number, title: string, who: 0 | 1 | 2, tags: string[], std: number | null, ext: number | null, w = 1200, h = 800,
                  stdUsd: number | null = null, extUsd: number | null = null) => ({
   id: `00000000-0000-4000-8000-0000000000d${n}`, seller_id: SELLERS[who].user_id,
   seller_name: ["Ananya Mukherjee", "Rohit Nair", "Meera Iyer"][who], seller_handle: ["ananya.frames", "rohit.wild", "meera.iyer"][who],
   seller_avatar: null, title, tags, price_std: std, price_ext: ext, price_std_usd: stdUsd, price_ext_usd: extUsd,
   preview_key: `market/preview/00000000-0000-4000-8000-0000000000d${n}.webp`, preview_w: w, preview_h: h, listed_at: at(n),
+  category: CATEGORY_OF[n], choice: [1, 2, 3, 5, 7].includes(n), loved: false,
 });
+const CATEGORY_OF: Record<number, string> = { 1: "architecture", 2: "street", 3: "wildlife", 4: "street", 5: "bird", 6: "cultural", 7: "landscape" };
 const SHOP = [
   shopRow(1, "Brihadeeswarar temple at first light", 2, ["thanjavur", "temple", "architecture"], 999, 4999, 1200, 800, 2000, 7500),
   shopRow(2, "Howrah bridge in the monsoon rain, from the Mallick Ghat flower market", 0, ["kolkata", "monsoon", "bridge"], 299, 1499),
@@ -161,7 +164,7 @@ export function sampleShopPhotos(b: Record<string, unknown>) {
   const coll = b._collection ? COLLECTIONS.find((c) => c.shown && c.slug === b._collection) : null;
   if (b._collection && !coll) return [];
   let rows = (coll ? coll.photos.map(inShop) : SHOP).filter((r) => (!b._shape || shapeOf(r) === b._shape) && (!b._colour || coloursOf(r).includes(String(b._colour)))
-    && (!b._seller || r.seller_id === b._seller) && (!tag || r.tags.includes(tag))
+    && (!b._seller || r.seller_id === b._seller) && (!tag || r.tags.includes(tag)) && (!b._choice || r.choice) && (!b._category || r.category === b._category)
     && (!q || `${r.title} ${r.tags.join(" ")} ${r.seller_name}`.toLowerCase().includes(q)));
   const worth = (r: (typeof SHOP)[number]) => r.price_std ?? ((r.price_std_usd ?? 0) * 85) / 100;
   if (b._sort === "price_low") rows = [...rows].sort((a, c) => worth(a) - worth(c));
@@ -191,6 +194,68 @@ export function sampleShopTags() {
   for (const r of SHOP) for (const t of r.tags) m.set(t, (m.get(t) ?? 0) + 1);
   return [...m].sort((a, c) => c[1] - a[1] || a[0].localeCompare(c[0])).map(([tag, photos]) => ({ tag, photos }));
 }
+
+// ── the page an admin edits, the front page's parts, Admin → Marketplace (SQL 20261228_8160, 8170, 8180) ─────────────
+/** The published page: only what an admin saved; the standard page (lib/marketplace/page.ts) fills the rest. */
+const PAGE = {
+  hero: { photo: SHOP[6].preview_key, change: "same", credit: true },
+  search: { topics: ["temple", "monsoon", "tiger", "street food"] },
+  notice: { on: true, text: "New: Wild India, a collection of big cats and birds.", link: "See it", to_page: "/marketplace/collections/wild-india", from: "", to: "" },
+};
+const DRAFT = { ...PAGE, hero: { ...PAGE.hero, line: "Licences for photos by real Indian photographers. Our team checks every photo." } };
+
+/** The answers of the reads (each only while the sample is on) and of the writes, as the SQL gives them. Spread into RPCS. */
+const on = <T>(f: (b: Record<string, unknown>) => T, off: unknown) => (b: Record<string, unknown>) => (marketplaceSampleOn() ? f(b) : off);
+const bySeller = () => [...new Set(SHOP.map((r) => r.seller_id))].map((sid) => SHOP.filter((r) => r.seller_id === sid));
+const FIGURES: Record<string, { score: number | null; reported_sold: number | null }> = {
+  [SHOP[0].id]: { score: 82, reported_sold: 9 }, [SHOP[2].id]: { score: 64, reported_sold: null },
+};
+const dayOf = (daysAgo: number) => at(daysAgo).slice(0, 10);
+
+export const MARKET_PAGE_RPCS: Record<string, (b: Record<string, unknown>) => unknown> = {
+  mp_shop_page: on(() => ({ open: true, version: 3, page: PAGE, may: { buy: true, sell: true, hearts: true, picture: true } }), { open: false, version: null, page: {} }),
+  mp_shop_cats: on(() => [...new Set(SHOP.map((r) => r.category))].map((category) => {
+    const rows = SHOP.filter((r) => r.category === category);
+    return { category, photos: rows.length, preview_key: (rows.find((r) => r.choice) ?? rows[0]).preview_key };
+  }), []),
+  mp_shop_people: on((b) => bySeller().slice(0, Number(b._limit ?? 5)).map((rows) => ({
+    seller_id: rows[0].seller_id, seller_name: rows[0].seller_name, seller_handle: rows[0].seller_handle, seller_avatar: null,
+    bio: "Temples, rivers and the people around them.", cover: rows[0].preview_key, photos: rows.length,
+  })), []),
+  mp_shop_top_words: on((b) => ["temple", "monsoon", "tiger", "kolkata"].slice(0, Number(b._limit ?? 6)), []),
+  mp_shop_figures: on((b) => ((b._ids as string[] | undefined) ?? []).filter((x) => FIGURES[x]).map((x) => ({ photo_id: x, ...FIGURES[x] })), []),
+  mp_search_note: () => null,
+  mp_photo_love: (b) => ({ loved: b._on === true }),
+  // Admin → Marketplace (lib/marketplace/adminPage.ts): one change waits in the draft
+  admin_mp_page: on(() => ({ live: PAGE, draft: DRAFT, rev: 12, version: 3, published_at: at(1),
+    versions: [{ id: 3, at: at(1), note: null, by: "Admin" }, { id: 2, at: at(3), note: "Monsoon notice", by: "Admin" }, { id: 1, at: at(5), note: null, by: "Admin" }] }),
+    { live: {}, draft: null, rev: 1, version: 1, published_at: null, versions: [] }),
+  admin_mp_page_save: (b) => Number(b._rev ?? 12) + 1,
+  admin_mp_page_publish: (b) => ({ rev: Number(b._rev ?? 12) + 1, version: 4 }),
+  admin_mp_page_version: () => PAGE,
+  // always 14 days, like the SQL (generate_series)
+  admin_mp_dashboard: () => {
+    const live = marketplaceSampleOn(), n = [0, 1, 0, 2, 1, 0, 0, 3, 1, 0, 2, 0, 1, 1], inr = [0, 999, 0, 1598, 299, 0, 0, 2397, 499, 0, 1398, 0, 699, 199];
+    return {
+      photos: live ? 2 : 0, photos_oldest: live ? at(1) : null, sellers: live ? 2 : 0, copies: live ? 1 : 0, reports: 0,
+      days: Array.from({ length: 14 }, (_, i) => ({ day: dayOf(13 - i), n: live ? n[i] : 0, inr: live ? inr[i] * 100 : 0, usd: live && i === 7 ? 5000 : 0 })),
+      best: live ? [{ id: SHOP[0].id, title: SHOP[0].title, preview_key: SHOP[0].preview_key, sold: 4 }, { id: SHOP[1].id, title: SHOP[1].title, preview_key: SHOP[1].preview_key, sold: 2 }] : [],
+    };
+  },
+  admin_mp_searches: on(() => [{ word: "temple", times: 41, hits: 41 }, { word: "monsoon", times: 23, hits: 23 }, { word: "camel", times: 7, hits: 0 }], []),
+  admin_mp_photo_edit: () => null,
+  admin_mp_photos_bulk: (b) => ({ done: ((b._ids as unknown[] | undefined) ?? []).length, failed: [] }),
+  admin_mp_price_ask: () => "00000000-0000-4000-8000-0000000000e1",
+  admin_mp_figures: on((b) => ({ ...(FIGURES[String(b._photo)] ?? { score: null, reported_sold: null }), log: [] }), { score: null, reported_sold: null, log: [] }),
+  admin_mp_figures_set: () => null,
+  admin_mp_past_sales: on(() => [{ id: "00000000-0000-4000-8000-0000000000e2", photo_id: SHOP[0].id, title: SHOP[0].title, preview_key: SHOP[0].preview_key,
+    buyer: "Chennai Heritage Trust", sold_on: dayOf(20), currency: "inr", amount_minor: 1_500_000, bill_no: "CHT-2026-14", removed: false }], []),
+  admin_mp_past_sale_add: () => "00000000-0000-4000-8000-0000000000e3",
+  admin_mp_past_sale_remove: () => null,
+  admin_mp_order_mail: () => true,
+  admin_mp_seller_set: () => null,
+  admin_mp_collections_order: () => null,
+};
 
 /** The switch card's state for `marketplace` (Selected members: the Owner and one tester). */
 export function sampleMarketplaceFeatureState() {

@@ -22,6 +22,8 @@ interface Draft {
   doc: ShopPage;
   live: ShopPage;
   changes: number;
+  /** Is there a step of this visit to take back? */
+  canUndo: boolean;
   versions: PageVersion[];
   saving: boolean;
   error: string | null;
@@ -44,6 +46,7 @@ const WAIT_MS = 700;
 
 export function DraftProvider({ children, loading }: { children: ReactNode; loading: (error: string | null) => ReactNode }) {
   const [state, setState] = useState<{ doc: ShopPage; live: ShopPage; versions: PageVersion[] } | null>(null);
+  const [undoable, setUndoable] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const rev = useRef(0);
@@ -60,7 +63,7 @@ export function DraftProvider({ children, loading }: { children: ReactNode; load
     dirty.current = false;
     try {
       const r = await adminPage();
-      rev.current = r.rev; doc.current = r.doc; live.current = r.live; steps.current = [];
+      rev.current = r.rev; doc.current = r.doc; live.current = r.live; steps.current = []; setUndoable(0);
       setState({ doc: r.doc, live: r.live, versions: r.versions });
       setError(null);
     } catch (e) { setError(marketErrorText(e)); }
@@ -101,6 +104,7 @@ export function DraftProvider({ children, loading }: { children: ReactNode; load
     if (path && path === lastPath.current && dirty.current) return;
     lastPath.current = path;
     if (doc.current) steps.current = [...steps.current.slice(-49), doc.current];
+    setUndoable(steps.current.length);
   }, []);
 
   useEffect(() => {
@@ -112,23 +116,30 @@ export function DraftProvider({ children, loading }: { children: ReactNode; load
   const value = useMemo<Draft | null>(() => state && ({
     ...state, saving, error, reload,
     changes: countChanges(state.live, state.doc),
+    canUndo: undoable > 0,
     get: (p) => at(state.doc, p),
     set: (p, v) => { step(p); apply(put(doc.current!, p, v)); },
     edit: (change) => { step(""); const next = structuredClone(doc.current!); change(next); apply(next); },
     load: (d) => { step(""); apply(d); },
-    undo: () => { lastPath.current = ""; apply(steps.current.pop() ?? live.current!); },
+    // nothing to take back = nothing happens (an older draft, perhaps another admin's, is never thrown away by this)
+    undo: () => { const last = steps.current.pop(); lastPath.current = ""; setUndoable(steps.current.length); if (last) apply(last); },
     publish: async () => {
       try {
         const clean = tidy(doc.current!);
         if (JSON.stringify(clean) !== JSON.stringify(doc.current)) apply(clean);
         await flush();
         if (!countChanges(live.current!, doc.current!)) { toast({ title: "Nothing to publish" }); return; }
-        await publishPage(rev.current);
-        await reload();
+        // in the same line as the saves: what is typed meanwhile is saved after it, with the new number
+        const sent = doc.current!;
+        const job = queue.current.then(async () => { rev.current = Number((await publishPage(rev.current)).rev); live.current = sent; });
+        queue.current = job.catch(() => undefined);
+        await job;
+        if (doc.current === sent) await reload();
+        else { const { versions } = await adminPage(); setState({ doc: doc.current!, live: sent, versions }); }
         toast({ title: "Published", description: "Everyone sees it now." });
       } catch (e) { setError(marketErrorText(e)); }
     },
-  }), [state, saving, error, reload, step, apply, flush]);
+  }), [state, saving, error, undoable, reload, step, apply, flush]);
 
   return value ? <Ctx.Provider value={value}>{children}</Ctx.Provider> : <>{loading(error)}</>;
 }

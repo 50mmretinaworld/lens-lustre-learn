@@ -2,7 +2,9 @@
  * Admin → Marketplace → Photos: check new photos, correct words, category and topics, Editor's choice, first place, hide,
  * many at once, our figures (Love score, reported sales), past sales and "ask for another price".
  */
+import OptimizedImage from "@/components/OptimizedImage";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ImageOff, Loader2, Pencil } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import MemberName from "@/components/MemberName";
@@ -18,6 +20,7 @@ import { DecideDialog } from "./PhotoDecide";
 
 const STATES = [["review", "Waiting"], ["live", "On sale"], ["hidden", "Hidden"], ["rejected", "Turned down"], ["other", "Others"]] as const;
 type StateKey = (typeof STATES)[number][0];
+const many500 = (n: number) => (n >= 500 ? "500+" : String(n));
 const OTHER: PhotoStatus[] = ["uploading", "queued", "processing", "failed", "removed"];
 
 export function PhotosPage() {
@@ -28,15 +31,29 @@ export function PhotosPage() {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const [edit, setEdit] = useState<string | null>(null);
+  // /admin/mp_photos?edit=<id> (a best seller on the Dashboard) opens that photo
+  const [params, setParams] = useSearchParams();
+  const [edit, setEdit] = useState<string | null>(params.get("edit"));
   const [acting, setActing] = useState<{ row: AdminPhotoRow; decision: PhotoDecision } | null>(null);
 
   const load = useCallback(async () => {
-    try { setRows(await adminPhotos(null)); setErr(null); } catch (e) { setErr(marketErrorText(e)); setRows((r) => r ?? []); }
+    try {
+      // each state by itself: one answer holds 500 photos at most
+      const lists = await Promise.all([...STATES.map(([k]) => k).filter((k) => k !== "other"), null].map((k) => adminPhotos(k as PhotoStatus | null)));
+      setRows([...new Map(lists.flat().map((r) => [r.id, r])).values()]);
+      setErr(null);
+    } catch (e) { setErr(marketErrorText(e)); setRows((r) => r ?? []); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
   const inState = useCallback((r: AdminPhotoRow, s: StateKey) => (s === "other" ? OTHER.includes(r.status) : r.status === s), []);
+  const asked = params.get("edit");
+  useEffect(() => {
+    if (!asked || !rows) return;
+    const r = rows.find((x) => x.id === asked);
+    if (r) setState(STATES.find(([k]) => inState(r, k))?.[0] ?? "review");
+    setParams((p) => { p.delete("edit"); return p; }, { replace: true });
+  }, [asked, rows, inState, setParams]);
   const catName = useMemo(() => new Map(live.cats.map((c) => [c.id, c.name])), [live.cats]);
   if (!rows) return <Loader2 className="animate-spin" aria-label="Loading photos" />;
 
@@ -57,7 +74,7 @@ export function PhotosPage() {
   return (
     <>
       <Tabs label="Photo status" value={state} onPick={(s) => { setState(s); setSel([]); }}
-        options={STATES.map(([k, n]) => [k, `${n} ${rows.filter((r) => inState(r, k)).length}`] as const)} />
+        options={STATES.map(([k, n]) => [k, `${n} ${many500(rows.filter((r) => inState(r, k)).length)}`] as const)} />
       <div className="tools">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title, topic or photographer" aria-label="Find a photo" />
         {state !== "other" && <Btn onClick={() => setSel(sel.length ? [] : list.slice(0, 200).map((r) => r.id))}>{sel.length ? "Choose none" : "Choose all"}</Btn>}
@@ -82,7 +99,7 @@ export function PhotosPage() {
           return (
             <article key={r.id} className={on ? "on" : undefined}>
               <button type="button" className="im" disabled={!canEdit} aria-label={`Edit ${r.title}`} onClick={() => setEdit(r.id)}>
-                {src ? <img src={src} alt="" loading="lazy" /> : <span className="flex h-full items-center justify-center"><ImageOff aria-hidden /></span>}
+                {src ? <OptimizedImage src={src} alt="" /> : <span className="flex h-full items-center justify-center"><ImageOff aria-hidden /></span>}
               </button>
               {state !== "other" && <input type="checkbox" aria-label={`Choose ${r.title}`} checked={on} onChange={() => setSel((s) => (on ? s.filter((x) => x !== r.id) : [...s, r.id]))} />}
               <div>

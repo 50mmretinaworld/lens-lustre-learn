@@ -47,8 +47,8 @@
   --ring: 214 100% 52%;
   --radius: var(--mps-rad, 10px);
   --mp-font-display: var(--mps-head, "MP Archivo", "Inter", sans-serif);
-  --font-display: var(--mp-font-display);
-  --font-heading: var(--mp-font-display);
+  --font-display: var(--mp-font-display), sans-serif;
+  --font-heading: var(--mp-font-display), sans-serif;
   color: hsl(var(--foreground));
 }
 .mp-theme,

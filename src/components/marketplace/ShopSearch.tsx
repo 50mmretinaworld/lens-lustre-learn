@@ -4,8 +4,9 @@
  * Marketplace → Search. Suggested topics are the tags really used by photos on sale, so none leads to an empty page.
  */
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { Camera, Check, ChevronDown, ImageUp, Images, Search, Upload, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import OptimizedImage from "@/components/OptimizedImage";
+import { Camera, Check, ChevronDown, Images, Search, Upload, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MP_THEME } from "@/components/marketplace/ShopParts";
@@ -14,6 +15,8 @@ import { photosWord } from "@/components/marketplace/ShopHome";
 import { categoryIcon } from "@/lib/categories";
 import { iconName, type ShopCategory } from "@/lib/marketplace/page";
 import { PICTURE_TYPES } from "@/lib/marketplace/picture";
+import { previewUrl } from "@/lib/marketplace/photos";
+import { shopPhotos } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -37,6 +40,7 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
   const { page: { search: s, who }, may, ready } = useShop();
   const withPicture = s.picture && ready && (may.picture || who.picture === "all");
   const [byPicture, setByPicture] = useState(false);
+  const cam = useRef<HTMLButtonElement>(null);
   const [focus, setFocus] = useState(false);
   const [at, setAt] = useState(-1);
   const list = useId();
@@ -47,9 +51,9 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
     const w = typed.trim().toLowerCase();
     if (!s.suggest || w.length < 2) return [];
     const c = cats.filter((x) => x.name.toLowerCase().includes(w)).slice(0, 3)
-      .map((x) => ({ key: `c:${x.id}`, word: x.name, note: "Category", go: () => { onType(""); onCat(x.id); } }));
+      .map((x) => ({ key: `c:${x.id}`, Icon: categoryIcon(iconName(x.icon)), word: x.name, note: "Category", go: () => { onType(""); onCat(x.id); } }));
     const t = tags.filter((x) => x.tag.includes(w)).slice(0, 5)
-      .map((x) => ({ key: `t:${x.tag}`, word: heading(x.tag), note: photosWord(x.photos), go: () => { onType(""); onTopic(x.tag); } }));
+      .map((x) => ({ key: `t:${x.tag}`, Icon: Search, word: heading(x.tag), note: photosWord(x.photos), go: () => { onType(""); onTopic(x.tag); } }));
     return [...c, ...t];
   }, [typed, cats, tags, s.suggest, onCat, onTopic, onType]);
   const open = focus && ideas.length > 0;
@@ -95,14 +99,14 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
               if (e.key === "Escape") setFocus(false);
             }} />
           {typed && <button type="button" className="cam" aria-label="Clear search" onClick={() => { onType(""); onSearch(""); }}><X size={20} aria-hidden /></button>}
-          {withPicture && <button type="button" className="cam" aria-label="Search with a picture" onClick={() => setByPicture(true)}><Camera size={23} aria-hidden /></button>}
+          {withPicture && <button ref={cam} type="button" className="cam" aria-label="Search with a picture" onClick={() => setByPicture(true)}><Camera size={23} aria-hidden /></button>}
           <button type="submit" className="hit" aria-label="Search"><Search size={23} aria-hidden /></button>
           {open && (
             <div id={list} role="listbox" aria-label="Suggestions" className="ideas">
               {ideas.map((x, i) => (
                 <div key={x.key} id={`${list}-${i}`} role="option" aria-selected={at === i} className={at === i ? "now" : undefined}
                   onMouseDown={(e) => { e.preventDefault(); setFocus(false); x.go(); }}>
-                  <Search size={18} aria-hidden /><b>{x.word}</b><small>{x.note}</small>
+                  <x.Icon size={18} aria-hidden /><b>{x.word}</b><small>{x.note}</small>
                 </div>
               ))}
             </div>
@@ -114,31 +118,55 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
           {topics.map((t) => <button key={t} type="button" onClick={() => onTopic(t)}><Search size={16} aria-hidden />{heading(t)}</button>)}
         </div>
       )}
-      <PictureDialog open={byPicture} onOpenChange={setByPicture} onPicture={(f) => { setByPicture(false); onPicture(f); }} />
+      <PictureDialog open={byPicture} onClosed={() => cam.current?.focus()} onOpenChange={setByPicture} onPicture={(f) => { setByPicture(false); onPicture(f); }} />
     </>
   );
 }
 
-function PictureDialog({ open, onOpenChange, onPicture }: { open: boolean; onOpenChange: (o: boolean) => void; onPicture: (f: File) => void }) {
+function PictureDialog({ open, onOpenChange, onPicture, onClosed }: { onClosed: () => void; open: boolean; onOpenChange: (o: boolean) => void; onPicture: (f: File) => void }) {
   const file = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
+  const samples = (useQuery({ queryKey: ["marketplace", "samples"], queryFn: () => shopPhotos({ limit: 3 }).then((r) => r.rows), staleTime: 300_000, enabled: open }).data ?? []).filter((p) => previewUrl(p.preview_key));
+  const trySample = async (url: string) => {
+    setBusy(true); setFailed(false);
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(String(r.status));
+      onPicture(new File([await r.blob()], "sample.webp", { type: "image/webp" }));
+    } catch { setFailed(true); } finally { setBusy(false); }
+  };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(MP_THEME, "max-w-md")}>
+      <DialogContent className={cn(MP_THEME, "max-w-md")} onCloseAutoFocus={(e) => { e.preventDefault(); onClosed(); }}>
         <DialogHeader>
           <DialogTitle>Search with a picture</DialogTitle>
-          <DialogDescription>We find the same photo first, then photos that look like it.</DialogDescription>
+          <DialogDescription className="sr-only">We find the same photo first, then photos that look like it.</DialogDescription>
         </DialogHeader>
-        <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+        {/* design 28 Dec: one dashed box that is the button; a picture can also be dropped on it */}
+        <button type="button" onClick={() => file.current?.click()}
+          onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) onPicture(f); }}
-          className={cn("flex flex-col items-center gap-4 rounded-lg border-2 border-dashed border-input px-6 py-10 text-center", over && "border-primary bg-primary/5")}>
-          <ImageUp className="h-7 w-7" aria-hidden />
-          <p className="hidden text-sm text-muted-foreground md:block">Drop a picture here, or</p>
-          <Button type="button" className="h-11 px-6" onClick={() => file.current?.click()}><Upload /> Choose a picture</Button>
-          <input ref={file} type="file" accept={PICTURE_TYPES} className="sr-only" aria-label="Choose a picture" tabIndex={-1}
-            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onPicture(f); }} />
-        </div>
-        <p className="text-center text-xs text-muted-foreground">JPG, PNG or WebP, up to 25 MB. Your picture stays on your device.</p>
+          className={cn("grid justify-items-center gap-1 rounded-[var(--mps-rad,10px)] border-2 border-dashed border-input p-6 text-center font-semibold outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", over && "border-primary bg-primary/5")}>
+          <Upload className="h-[26px] w-[26px]" aria-hidden />
+          <span>Choose a picture</span>
+          <span className="text-[13px] font-normal text-muted-foreground">JPG, PNG or WebP, up to 25 MB. It stays on your device.</span>
+        </button>
+        <input ref={file} type="file" accept={PICTURE_TYPES} className="sr-only" aria-label="Choose a picture" tabIndex={-1}
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onPicture(f); }} />
+        {samples.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-[15px]">Or try one of these</p>
+            <div className="flex gap-2">
+              {samples.map((p) => (
+                <button key={p.id} type="button" aria-label="Try this picture" className="flex-1 overflow-hidden rounded-md" disabled={busy} onClick={() => void trySample(previewUrl(p.preview_key)!)}>
+                  <OptimizedImage src={previewUrl(p.preview_key)!} alt="" className="h-[76px] w-full object-cover" />
+                </button>
+              ))}
+            </div>
+            {failed && <p role="alert" className="text-sm text-destructive">This picture could not be opened. Please choose your own.</p>}
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );

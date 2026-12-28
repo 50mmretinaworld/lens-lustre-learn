@@ -9,7 +9,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 vi.mock("@/components/MemberName", () => ({ default: ({ name }: { name: string }) => <span>{name}</span> }));
 
-import { STANDARD } from "@/lib/marketplace/page";
+import { STANDARD, type ShopPage } from "@/lib/marketplace/page";
 import { DraftProvider, useDraft } from "../draft";
 import { PhotosPage } from "../PhotosPage";
 
@@ -19,6 +19,10 @@ const photo = {
   choice: false, pin: false, loves: 3, sold: 1, orders_paid: 1, orders_refunded: 0, past_sales: 0, price_asked: false,
 };
 let figures: { score: number | null; reported_sold: number | null; log: unknown[] };
+/** What admin_mp_page answers as the saved draft (null = none), and a Publish that waits until `release` is called. */
+let savedDraft: ShopPage | null;
+let publishing: Promise<void>;
+let release: () => void;
 const calls = (fn: string) => rpc.mock.calls.filter((c) => c[0] === fn).map((c) => c[1]);
 
 function Probe() {
@@ -26,8 +30,12 @@ function Probe() {
   return (
     <>
       <p>changes {d.changes}</p>
-      <button onClick={() => d.set("hero.title", "New words")}>change</button>
+      <p>title {String(d.get("hero.title"))}</p>
+      <p>line {String(d.get("hero.line"))}</p>
+      <p>undo {d.canUndo ? "on" : "off"}</p>
       <button onClick={d.undo}>undo</button>
+      <button onClick={() => d.set("hero.title", "New words")}>change</button>
+      <button onClick={() => d.set("hero.line", "Typed meanwhile")}>type</button>
       <button onClick={() => void d.publish()}>publish</button>
     </>
   );
@@ -36,12 +44,14 @@ const show = (ui: React.ReactNode) => render(<MemoryRouter><DraftProvider loadin
 
 beforeEach(() => {
   figures = { score: null, reported_sold: null, log: [] };
+  savedDraft = null;
+  publishing = Promise.resolve();
   let rev = 4;
   rpc.mockReset();
   rpc.mockImplementation(async (fn: string, a?: Record<string, unknown>) => {
-    if (fn === "admin_mp_page") return { data: { live: STANDARD, draft: null, rev, version: 1, published_at: null, versions: [] }, error: null };
+    if (fn === "admin_mp_page") return { data: { live: STANDARD, draft: savedDraft, rev, version: 1, published_at: null, versions: [] }, error: null };
     if (fn === "admin_mp_page_save") return { data: ++rev, error: null };
-    if (fn === "admin_mp_page_publish") return { data: { rev: ++rev, version: 2 }, error: null };
+    if (fn === "admin_mp_page_publish") { await publishing; return { data: { rev: ++rev, version: 2 }, error: null }; }
     if (fn === "admin_mp_photos") return { data: [photo], error: null };
     if (fn === "admin_mp_figures") return { data: figures, error: null };
     if (fn === "admin_mp_figures_set") {
@@ -67,6 +77,41 @@ describe("the draft", () => {
     expect(saved).toHaveLength(1);
     expect(saved[0]._rev).toBe(4);
     expect(saved[0]._doc.hero.title).toBe("New words");
+  });
+
+  it("Undo is off with nothing to take back, and never throws away an older saved draft", async () => {
+    savedDraft = { ...STANDARD, hero: { ...STANDARD.hero, title: "Saved last week" } };
+    show(<Probe />);
+    expect(await screen.findByText("title Saved last week")).toBeInTheDocument();
+    expect(screen.getByText("undo off")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("undo"));
+    expect(screen.getByText("title Saved last week")).toBeInTheDocument();
+    expect(screen.getByText("changes 1")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("change"));
+    expect(screen.getByText("undo on")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("undo"));
+    fireEvent.click(screen.getByText("undo"));                            // once more than there are steps
+    expect(screen.getByText("title Saved last week")).toBeInTheDocument();
+    expect(screen.getByText("undo off")).toBeInTheDocument();
+    await waitFor(() => expect(calls("admin_mp_page_save")).toHaveLength(1), { timeout: 3000 });
+    expect(calls("admin_mp_page_save")[0]._doc.hero.title).toBe("Saved last week");
+  });
+
+  it("keeps an edit made while Publish is running, and saves it afterwards with the new number", async () => {
+    publishing = new Promise((r) => { release = r; });
+    show(<Probe />);
+    expect(await screen.findByText("changes 0")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("change"));
+    fireEvent.click(screen.getByText("publish"));
+    await waitFor(() => expect(calls("admin_mp_page_publish")).toEqual([{ _rev: 5, _note: null }]));
+    fireEvent.click(screen.getByText("type"));                            // Publish has not answered yet
+    release();
+    await waitFor(() => expect(calls("admin_mp_page_save")).toHaveLength(2), { timeout: 3000 });
+    const [, after] = calls("admin_mp_page_save");
+    expect(after._rev).toBe(6);                                           // the number Publish gave back
+    expect(after._doc.hero).toMatchObject({ title: "New words", line: "Typed meanwhile" });
+    expect(screen.getByText("line Typed meanwhile")).toBeInTheDocument();
+    expect(screen.getByText("changes 1")).toBeInTheDocument();             // the title is published, the line not yet
   });
 });
 

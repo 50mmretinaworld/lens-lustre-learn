@@ -230,6 +230,13 @@ export const AUDIT_WORDS: Record<string, string> = {
   order_mail: "sent the download link again to",
   seller_set: "changed the terms of",
   collection_order: "changed the order of collections",
+  collection_save: "saved a collection",
+  collection_delete: "deleted a collection",
+  photo_approve_override: "put on sale, after checking a look-alike, a photo by",
+  photo_back_to_review: "changed a photo, so it waits for review again",
+  order_release: "paid into the Wallet a sale of",
+  order_reverse: "took back from the Wallet a sale of",
+  order_void: "closed an unpaid order for a photo by",
 };
 
 /** Which decisions an admin may take from a status (same table as admin_mp_seller_decide). */

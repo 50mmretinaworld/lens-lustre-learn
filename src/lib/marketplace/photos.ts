@@ -172,7 +172,7 @@ export async function adminDecidePhoto(id: string, decision: PhotoDecision, note
 export function photoDecisionsFor(status: PhotoStatus): PhotoDecision[] {
   switch (status) {
     case "review": return ["approve", "reject", "remove"];
-    case "live": return ["reject", "remove"];
+    case "live": case "hidden": return ["reject", "remove"];
     case "rejected": return ["remove"];
     default: return [];
   }

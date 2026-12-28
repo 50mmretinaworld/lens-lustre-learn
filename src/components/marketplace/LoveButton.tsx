@@ -33,8 +33,8 @@ export function LoveButton({ id, loved, score = null, big = false }: { id: strin
   return (
     <Button type="button" variant="ghost" aria-pressed={on} aria-label={words} onClick={(e) => void press(e)} data-mp-love=""
       className={cn("gap-1.5 rounded-full font-semibold tabular-nums",
-        big ? "h-11 border border-border bg-card px-4 text-sm" : "mp-pill tap-44 h-8 px-2.5 text-xs hover:bg-black/70 hover:text-white")}>
-      <Heart className={cn(big ? "h-[18px] w-[18px]" : "h-3.5 w-3.5", on && "fill-red-500 text-red-500")} aria-hidden />
+        big ? "-ml-1 h-11 px-1 text-sm" : "mp-pill tap-44 h-8 px-2.5 text-xs hover:bg-black/70 hover:text-white")}>
+      <Heart className={cn(big ? "h-[17px] w-[17px]" : "h-3.5 w-3.5", on && "fill-red-500 text-red-500")} aria-hidden />
       {score !== null && <span>{big ? "Our score" : "Score"} {score.toLocaleString("en-IN")}</span>}
     </Button>
   );

@@ -6,7 +6,8 @@
   --pan: hsl(var(--card));
   --in: hsl(var(--background));
   --ln: hsl(var(--border));
-  --soft: hsl(var(--muted-foreground));
+  /* the design's grey for help lines; the site's muted colour is almost white in the dark admin */
+  --soft: hsl(var(--foreground) / 0.72);
   --ac: hsl(var(--primary));
   --aci: hsl(var(--primary-foreground));
   color: hsl(var(--foreground));
@@ -118,9 +119,19 @@
   grid-template-columns: minmax(0,1fr);
   max-width: 1180px;
 }
+.mpa.ed,
 .mpa .ed {
   display: grid;
   gap: 16px;
+  min-width: 0;
+}
+/* as in the design: words in a button start on the left, and a button that cannot be used now is pale */
+.mpa button {
+  text-align: start;
+}
+.mpa button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 .mpa .p {
   background: var(--pan);
@@ -252,6 +263,7 @@
 .mpa .tabs {
   background: var(--pan);
 }
+.mpa.ed>.tabs :is(a, button),
 .mpa .ed>.tabs :is(a, button) {
   padding: 0 9px;
 }
@@ -944,6 +956,23 @@
 .mpa-top h1 {
   font: 700 26px/1.2 var(--font-heading, inherit);
 }
+.mpa-top .pagesel {
+  display: none;
+}
+@media (max-width: 900px) {
+  .mpa-top h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .mpa-top .pagesel {
+    display: block;
+    width: 100%;
+    font-weight: 700;
+  }
+}
 .mpa-cols {
   display: grid;
   grid-template-columns: minmax(410px, 5fr) minmax(0, 7fr);
@@ -991,10 +1020,17 @@
   }
   .mpa-fr {
     height: min(52vh, 460px);
-    min-height: 300px;
+    min-height: 320px;
+  }
+  .mpa-fr.tel {
+    height: 560px;
   }
 }
 @media (max-width: 600px) {
+  .mpa-fr {
+    height: 300px;
+    min-height: 0;
+  }
   .mpa .pub,
   .mpa .pub span {
     width: 100%;
@@ -1002,4 +1038,9 @@
   .mpa .pub .b {
     flex: 1;
   }
+}
+
+/* the browser draws its own parts (calendar, number arrows, lists) for a dark page */
+.dark .mpa {
+  color-scheme: dark;
 }

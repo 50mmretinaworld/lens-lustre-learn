@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2, Undo2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CategoriesPage, GooglePage, LicencesPage, SearchPage, ShopPagePage, WhoPage, WordsPage, type PageTab } from "@/components/admin/marketplace/DraftPages";
+import { CategoriesPage, GooglePage, LicencesPage, PAGE_TABS, SearchPage, ShopPagePage, WhoPage, WordsPage, type PageTab } from "@/components/admin/marketplace/DraftPages";
 import { DraftProvider, useDraft } from "@/components/admin/marketplace/draft";
 import { Btn } from "@/components/admin/marketplace/fields";
 import { LivePreview } from "@/components/admin/marketplace/LivePreview";
@@ -31,9 +31,12 @@ function Desk({ section }: { section: MarketplaceTab }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const d = useDraft();
-  const [tab, setTab] = useState<PageTab>("top");
+  // the open part of Shop page lives in the address (?part=notice), so it stays when the page is opened from elsewhere
+  const part = params.get("part");
+  const tab: PageTab = PAGE_TABS.some(([k]) => k === part) ? (part as PageTab) : "top";
+  const setTab = useCallback((t: PageTab) => navigate(t === "top" ? "/admin/mp_page" : `/admin/mp_page?part=${t}`, { replace: true }), [navigate]);
   const [busy, setBusy] = useState(false);
-  const go = useCallback((page: string, part?: string) => { if (part) setTab(part as PageTab); navigate(`/admin/mp_${page}`); }, [navigate]);
+  const go = useCallback((page: string, to?: string) => navigate(page === "page" && to && to !== "top" ? `/admin/mp_page?part=${to}` : `/admin/mp_${page}`), [navigate]);
 
   // /admin/marketplace?tab=photos (admin front page, bell) opens that page
   const old = section === "marketplace" ? params.get("tab") : null;
@@ -46,9 +49,9 @@ function Desk({ section }: { section: MarketplaceTab }) {
     mp_who: () => <WhoPage />, mp_history: () => <HistoryPage />,
   };
   const see = section === "mp_page" ? SEE_TAB[tab] : SEE[section];
-  const open = (part: string) => {
-    if (part === "topics") go("search");
-    else go("page", part === "hero" ? "top" : part);
+  const open = (what: string) => {
+    if (what === "topics") go("search");
+    else go("page", what === "hero" ? "top" : what);
   };
   const title = MARKETPLACE_MENU.find((m) => m.tab === section)?.label;
   const publish = async () => { setBusy(true); try { await d.publish(); } finally { setBusy(false); } };
@@ -57,10 +60,11 @@ function Desk({ section }: { section: MarketplaceTab }) {
     <div className="mx-auto max-w-[1500px] space-y-5 px-4 md:px-0">
       <div className="mpa mpa-top">
         <h1>{title}</h1>
+        <select className="pagesel" aria-label="Marketplace menu" value={section} onChange={(e) => navigate(`/admin/${e.target.value}`)}>{MARKETPLACE_MENU.map((m) => <option key={m.tab} value={m.tab}>{m.label}</option>)}</select>
         {(DRAFT.includes(section) || d.changes > 0) && (
           <div className="pub">
             <span aria-live="polite">{d.saving ? "Keeping your draft…" : d.changes ? `${d.changes} ${d.changes === 1 ? "change" : "changes"} not published` : "Everything is published"}</span>
-            <Btn disabled={!d.changes || busy} onClick={d.undo}><Undo2 size={18} aria-hidden />Undo</Btn>
+            <Btn disabled={!d.canUndo || busy} onClick={d.undo}><Undo2 size={18} aria-hidden />Undo</Btn>
             <Btn tone="go" disabled={!d.changes || busy} onClick={() => void publish()}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />}Publish</Btn>
           </div>
         )}

@@ -1,4 +1,5 @@
 /** Admin → Marketplace → Photos → Edit photo: words, category, topics, marks, our figures, past sales, another price. */
+import OptimizedImage from "@/components/OptimizedImage";
 import { useCallback, useEffect, useId, useState } from "react";
 import { Heart, Loader2, Plus, ShoppingBag } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -18,7 +19,7 @@ const shown = (v: number | null) => (v === null ? "none" : v.toLocaleString("en-
 const stamp = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** The two numbers our team gives. They are kept apart from the real hearts and orders, and the shop says whose they are. */
-function FiguresForm({ row }: { row: AdminPhotoRow }) {
+function FiguresForm({ row, children }: { row: AdminPhotoRow; children?: React.ReactNode }) {
   const [saved, setSaved] = useState<FiguresState | null>(null);
   const [score, setScore] = useState(""), [sold, setSold] = useState(""), [real, setReal] = useState(false);
   const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
@@ -61,6 +62,7 @@ function FiguresForm({ row }: { row: AdminPhotoRow }) {
         <div><ShoppingBag size={22} aria-hidden /><b>{row.sold}</b><small>really sold: {row.orders_paid} paid{row.orders_refunded ? `, ${row.orders_refunded} refunded` : ""}{row.past_sales ? `, ${row.past_sales} past` : ""}</small></div>
       </div>
       <small>Only admins see these two real counts.</small>
+      {children}
       {(saved?.log.length ?? 0) > 0 && (
         <details><summary>Changes to the numbers ({saved!.log.length})</summary>
           <ul className="rows">{saved!.log.map((l, i) => <li key={i}><div className="gr"><b>Love {shown(l.old.score)} → {shown(l.new.score)}, Sold {shown(l.old.reported_sold)} → {shown(l.new.reported_sold)}</b><small>{l.by ?? "Admin"}, {stamp(l.at)}</small></div></li>)}</ul>
@@ -87,7 +89,7 @@ function PastSaleForm({ row, onDone }: { row: AdminPhotoRow; onDone: () => void 
     } catch (x) { setErr(marketErrorText(x)); } finally { setBusy(false); }
   };
   return (
-    <details className="nums">
+    <details>
       <summary><Plus size={18} aria-hidden />Add a past sale</summary>
       <form className="stackf" noValidate onSubmit={(e) => void add(e)}>
         <small>For a photo that was really sold outside the site. It is kept in Orders.</small>
@@ -161,11 +163,11 @@ export function PhotoDrawer({ row, cats, onClose, onChanged, onDecide }: { row: 
   );
   return (
     <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-[460px]">
-        <SheetHeader><SheetTitle>Edit photo</SheetTitle><SheetDescription>By <MemberName userId={row.seller_id} name={row.seller_name ?? "—"} /></SheetDescription></SheetHeader>
+      <SheetContent className="w-full overflow-y-auto bg-card sm:max-w-[440px]">
+        <SheetHeader className="text-left"><SheetTitle>Edit photo</SheetTitle><SheetDescription>By <MemberName userId={row.seller_id} name={row.seller_name ?? "—"} /></SheetDescription></SheetHeader>
         <div className="mpa mt-4 grid gap-4">
-          {src && <img src={src} alt="" className="lead" />}
-          <FiguresForm row={row} />
+          {src && <OptimizedImage src={src} alt="" className="lead" />}
+          <FiguresForm row={row}>{row.status !== "rejected" && <PastSaleForm row={row} onDone={onChanged} />}</FiguresForm>
           <Labeled label="Title">{(x) => <input id={x} value={f.title} maxLength={120} onChange={(e) => setF({ ...f, title: e.target.value })} />}</Labeled>
           <Labeled label="Text about the photo">{(x) => <textarea id={x} rows={3} value={f.description} maxLength={2000} onChange={(e) => setF({ ...f, description: e.target.value })} />}</Labeled>
           <Labeled label="Category">{(x) => (
@@ -184,8 +186,7 @@ export function PhotoDrawer({ row, cats, onClose, onChanged, onDecide }: { row: 
           <dl><div><dt>Price</dt><dd>{fromPrices(row)}</dd></div></dl>
           <Hint>The photographer sets the price.</Hint>
           {row.status !== "rejected" && <PriceAsk row={row} onDone={onChanged} />}
-          {row.status !== "rejected" && <PastSaleForm row={row} onDone={onChanged} />}
-          {photoDecisionsFor(row.status).filter((d) => d !== "approve" || row.status !== "hidden").map((d) => <Btn key={d} tone={d === "approve" ? "go" : "bad"} onClick={() => onDecide(d)}>{WORD[d]}</Btn>)}
+          {photoDecisionsFor(row.status).map((d) => <Btn key={d} tone={d === "approve" ? "go" : "bad"} onClick={() => onDecide(d)}>{WORD[d]}</Btn>)}
         </div>
       </SheetContent>
     </Sheet>

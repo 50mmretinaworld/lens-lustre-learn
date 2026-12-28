@@ -12,9 +12,9 @@
  * then title + photographer and the licence choice; a buy bar sticks above the app's bottom bar until the licence
  * box itself is on screen, and its licence part opens the licence choice as a bottom sheet.
  */
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronDown, Download, ImageOff, Loader2, ShieldCheck, ShoppingBag, Star, Tag, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Check, ChevronDown, ChevronRight, Download, ImageOff, Loader2, ShieldCheck, ShoppingBag, Star, Tag, X } from "lucide-react";
 import OptimizedImage from "@/components/OptimizedImage";
 import MemberName from "@/components/MemberName";
 import PageSEO from "@/components/PageSEO";
@@ -27,9 +27,9 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cleanCode, COUPON_RE, quoteCoupon, type Quote } from "@/lib/marketplace/coupons";
-import { Chip, chipCls } from "@/components/ui/page-kit";
 import { MP_THEME, ShopClosed, ShopGallery } from "@/components/marketplace/ShopParts";
 import { useShop } from "@/components/marketplace/ShopFrame";
+import { ShopStrip } from "@/components/marketplace/ShopResults";
 import { SignInLink } from "@/components/marketplace/SignIn";
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
@@ -86,11 +86,14 @@ function LicencePoints({ pick }: { pick: Licence }) {
 function CurrencyPick({ curs, c, onPick }: { curs: Currency[]; c: Currency; onPick: (x: Currency) => void }) {
   if (curs.length < 2) return null;
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Pay in">
-      {curs.map((x) => <Chip key={x} on={c === x} onClick={() => onPick(x)} className="tap-44 h-8 rounded-full px-3">{CURRENCY_WORDS[x]}</Chip>)}
+    <div className="cur" role="group" aria-label="Pay in">
+      {curs.map((x) => <button key={x} type="button" aria-pressed={c === x} className={c === x ? "now" : undefined} onClick={() => onPick(x)}>{CURRENCY_WORDS[x]}</button>)}
     </div>
   );
 }
+
+/** The big buy button of the design: full width, 54 px high. */
+const BIG = "h-[54px] w-full rounded-[var(--rad)] text-[17px] font-bold";
 
 function PhotoLoading() {
   return (
@@ -114,6 +117,7 @@ function PhotoLoading() {
 export default function MarketplacePhoto() {
   const noindex = useShopNoindex();
   const { page, may, ready: shopReady } = useShop();
+  const navigate = useNavigate();
   const { id = "" } = useParams();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [pick, setPick] = useState<Licence>("standard");
@@ -245,17 +249,12 @@ export default function MarketplacePhoto() {
   };
   const toDock = () => dock.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
+  // the photographer: the whole row leads to their photos (design 28 Dec)
   const sellerRow = (
-    <div className="flex items-center gap-3">
-      <PresenceAvatar src={p.seller_avatar} name={p.seller_name} userId={p.seller_id} size={40} to={sellerShopPath(p)} showDot={false} showRing={false} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium"><MemberName userId={p.seller_id} name={p.seller_name} /></p>
-        <p className="text-xs text-muted-foreground">Photographer</p>
-      </div>
-      <Button asChild variant="secondary" size="sm" className="shrink-0 rounded-full">
-        <Link to={sellerShopPath(p)}>See all photos</Link>
-      </Button>
-    </div>
+    <Link to={sellerShopPath(p)} className="who">
+      <PresenceAvatar src={p.seller_avatar} name={p.seller_name} userId={p.seller_id} size={44} showDot={false} showRing={false} />
+      <span className="min-w-0"><b className="block truncate"><MemberName userId={p.seller_id} name={p.seller_name} /></b><small>Photographer</small></span>
+    </Link>
   );
 
   // Owner 26 Dec: NO buying inside the apps (Google / Apple require their own payment for digital items).
@@ -267,7 +266,7 @@ export default function MarketplacePhoto() {
   ) : inApp ? (
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground" data-mp-no-app-buy="">Buying photo licences is not available in the app.</p>
   ) : !user ? (
-    <Button asChild size="lg" className="w-full"><SignInLink>Sign in to buy</SignInLink></Button>
+    <Button asChild size="lg" className={BIG}><SignInLink>Sign in to buy</SignInLink></Button>
   ) : own ? (
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">This is your photo.</p>
   ) : buy.s === "done" ? (
@@ -306,7 +305,7 @@ export default function MarketplacePhoto() {
           </CollapsibleContent>
         </Collapsible>
       ))}
-      <Button size="lg" className="w-full text-base" disabled={busy} onClick={startBuy}>
+      <Button size="lg" className={BIG} disabled={busy} onClick={startBuy}>
         {busy && <Loader2 className="animate-spin" />}
         {buy.s === "confirming" ? "Confirming your payment…" : `${page.words.buy} · ${priceText}`}
       </Button>
@@ -340,64 +339,49 @@ export default function MarketplacePhoto() {
   return (
     <main className={cn(MP_THEME, "min-h-screen bg-background")}>
       <PageSEO title={`${p.title} — photo licence`} description={`${p.title} by ${p.seller_name ?? "a 50mm Retina World photographer"}. ${priceWords}.`} noindex={noindex} />
-      <div className="mps mx-auto w-full max-w-[1360px] pb-12 md:px-10">
-        <div className="px-4 py-2 md:px-0 md:py-4">
-          <Button asChild variant="ghost" size="sm" className="-ml-2 h-9 px-2 text-muted-foreground">
-            <Link to="/marketplace"><ArrowLeft /> Photo Marketplace</Link>
-          </Button>
-        </div>
-
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
-          {/* the photo, on a quiet stage, at its own shape */}
-          <div className="lg:col-start-1 lg:row-start-1">
-            <div className="flex select-none items-center justify-center bg-muted md:rounded-[var(--radius)] md:p-6" {...noSave}>
-              <div className="relative flex max-h-[68vh] w-full items-center justify-center lg:max-h-[75vh]" style={{ aspectRatio: ratio }}>
+      <div className="mps"><ShopStrip back="Back" onBack={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/marketplace"))} /></div>
+      <div className="mps pb-12">
+        {/* design 28 Dec: the photo on a quiet stage at its own shape; beside it (under it on narrow screens) title, photographer, licences, Buy */}
+        <div className="one">
+          <div className="min-w-0">
+            <div className="stage select-none" {...noSave}>
+              <div style={{ "--r": ratio.replace(" / ", "/") } as CSSProperties}>
                 {src
                   ? <OptimizedImage src={src} alt={p.title} loading="eager" fetchPriority="high" className="h-full w-full object-contain" />
-                  : <ImageOff className="h-8 w-8 text-muted-foreground" aria-hidden />}
+                  : <span className="flex h-full items-center justify-center"><ImageOff className="h-8 w-8 text-muted-foreground" aria-hidden /></span>}
                 {/* on top of the mark that is burned into the preview file: a stronger one, when an admin chose it */}
                 {src && page.card.mark !== "Light" && <span aria-hidden className={cn("wm", page.card.mark)}>50mm Retina World</span>}
               </div>
             </div>
-            <p className="mt-2 px-4 text-xs text-muted-foreground md:px-0">Preview with watermark. You get the full photo, without the watermark, after you buy a licence.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Preview with watermark. You get the full photo, without the watermark, after you buy a licence.</p>
           </div>
 
-          {/* title, photographer and the buy dock: under the photo on phones, sticking on the right on wide screens */}
-          <aside className="px-4 pt-5 md:px-0 lg:sticky lg:top-[calc(var(--safe-top)+var(--frame-top)+1.5rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:pt-0">
-            <h1 className="mp-display text-[1.75rem] md:text-[2.25rem]">{p.title}</h1>
-            <div className="mt-4 flex items-center gap-3">
+          <aside className="min-w-0 self-start min-[1121px]:sticky min-[1121px]:top-[calc(var(--safe-top)+var(--frame-top)+1.5rem)] min-[1121px]:row-span-2">
+            <h1>{p.title}</h1>
+            {sellerRow}
+            <div className="marks">
               {page.card.hearts && (user ? may.hearts : page.who.hearts !== "off") && <LoveButton id={p.id} loved={p.loved} score={fig?.score} big />}
-              {page.card.sold && (p.sold > 0 || soldFigure !== null) && <span className="inline-flex items-center gap-1.5 text-sm font-semibold" data-mp-sold=""><ShoppingBag className="h-[18px] w-[18px]" aria-hidden />{soldFigure === null ? "Sold" : `${soldFigure.toLocaleString("en-IN")} sold, reported by us`}</span>}
-              {p.choice && <span className="inline-flex items-center gap-1.5 text-sm font-semibold"><Star className="h-[18px] w-[18px]" aria-hidden />Editor's choice</span>}
+              {page.card.sold && <span data-mp-sold=""><ShoppingBag size={17} aria-hidden />{soldFigure === null ? <span className="sr-only">Sold: no number given</span> : `${soldFigure.toLocaleString("en-IN")} sold, reported by us`}</span>}
+              {p.choice && <span><Star size={17} aria-hidden />Editor's choice</span>}
             </div>
-            {((page.card.hearts && fig?.score != null) || (page.card.sold && soldFigure !== null)) && <p className="mt-2 text-xs text-muted-foreground" data-mp-figures-note="">{FIGURES_NOTE}</p>}
-            <div className="mt-5">{sellerRow}</div>
+            {((page.card.hearts && fig?.score != null) || (page.card.sold && soldFigure !== null)) && <p className="-mt-2 mb-4 text-xs text-muted-foreground" data-mp-figures-note="">{FIGURES_NOTE}</p>}
 
-            <section ref={dock} id="mp-buy" aria-labelledby="mp-buy-h" className="mt-6 scroll-mt-24 space-y-4 border-t border-border pt-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 id="mp-buy-h" className="text-sm font-semibold">Choose a licence</h2>
-                <CurrencyPick curs={curs} c={c} onPick={chooseCur} />
-              </div>
+            <section ref={dock} id="mp-buy" aria-label="Choose a licence" className="scroll-mt-24">
+              <CurrencyPick curs={curs} c={c} onPick={chooseCur} />
               <LicenceSwitch p={p} c={c} pick={pick} onPick={choose} />
-              <div className="flex items-end justify-between gap-3 pt-1">
-                <p key={`${pick}-${c}-${priceText}`} className="mp-display mp-price-in text-[2.75rem] text-foreground">{priceText}</p>
-                <p className="pb-1.5 text-right text-xs text-muted-foreground">{licName} licence</p>
-              </div>
+              <div ref={buyBox} className="mt-1">{buyArea}</div>
               <LicencePoints pick={pick} />
-              <div ref={buyBox}>{buyArea}</div>
             </section>
-          </aside>
-
-          {/* description, tags and the file facts */}
-          <div className="space-y-6 px-4 pt-8 md:px-0 lg:col-start-1 lg:row-start-2 lg:pt-6">
-            {p.description && <p className="max-w-prose whitespace-pre-line text-sm leading-relaxed">{p.description}</p>}
             {p.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2" aria-label="Tags">
-                {p.tags.map((t) => (
-                  <Link key={t} to={`/marketplace?tag=${encodeURIComponent(t)}`} className={cn(chipCls(false), "tap-44 h-8 rounded-full px-3 text-sm")}>#{t}</Link>
-                ))}
+              <div className="tags" aria-label="Tags">
+                {p.tags.map((t) => <Link key={t} to={`/marketplace?tag=${encodeURIComponent(t)}`}>{t}</Link>)}
               </div>
             )}
+          </aside>
+
+          {/* the description and the file facts */}
+          <div className="min-w-0 space-y-6">
+            {p.description && <p className="max-w-prose whitespace-pre-line text-sm leading-relaxed">{p.description}</p>}
             <section aria-labelledby="mp-file-h">
               <h2 id="mp-file-h" className="mb-3 text-sm font-semibold">About this file</h2>
               <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border text-sm sm:grid-cols-4">
@@ -424,36 +408,36 @@ export default function MarketplacePhoto() {
                 <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden />
                 <span>Checked by our team. The photographer confirmed they own all rights. Copying or removing the watermark breaks Indian copyright law.</span>
               </p>
-              <p className="mt-2 text-xs"><Link to={`/marketplace/report?photo=${p.id}`} className="text-muted-foreground underline underline-offset-2 hover:text-foreground">Check a licence or report a problem with this photo</Link></p>
+              <p className="mt-1 text-xs"><Link to={`/marketplace/report?photo=${p.id}`} className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-2 hover:text-foreground">Check a licence or report a problem with this photo</Link></p>
             </section>
           </div>
         </div>
 
         {similar.length > 0 && (
-          <section className="mt-12 px-4 md:px-0" aria-labelledby="mp-sim-h">
-            <h2 id="mp-sim-h" className="mb-3 text-base font-semibold md:text-lg">Similar photos</h2>
+          <section className="sec" aria-labelledby="mp-sim-h">
+            <header><h2 id="mp-sim-h">Similar photos</h2></header>
             <ShopGallery rows={similar} />
           </section>
         )}
 
         {more.length > 0 && (
-          <section className="mt-12 px-4 md:px-0" aria-labelledby="mp-more-h">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 id="mp-more-h" className="min-w-0 truncate text-base font-semibold md:text-lg">More from <MemberName userId={p.seller_id} name={p.seller_name ?? "this photographer"} /></h2>
-              <Link to={sellerShopPath(p)} className="shrink-0 text-sm text-primary hover:underline">See all</Link>
-            </div>
+          <section className="sec" aria-labelledby="mp-more-h">
+            <header>
+              <h2 id="mp-more-h" className="min-w-0">More from <MemberName userId={p.seller_id} name={p.seller_name ?? "this photographer"} /></h2>
+              <Link to={sellerShopPath(p)} className="all" aria-label="See all photos by this photographer">See all <ChevronRight size={18} aria-hidden /></Link>
+            </header>
             <ShopGallery rows={more} showSeller={false} />
           </section>
         )}
 
         {/* room so the last lines are not hidden under the phone buy bar */}
-        {!noBar && <div className="h-20 lg:hidden" aria-hidden />}
+        {!noBar && <div className="h-20 min-[1121px]:hidden" aria-hidden />}
       </div>
 
       {/* phones: the buy bar, just above the app's bottom bar (never inside the apps: no buying there) */}
       {!noBar && <div
         className={cn(
-          "mp-glass fixed inset-x-0 bottom-[var(--frame-bottom,0px)] z-40 border-t border-border transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none lg:hidden",
+          "mp-glass fixed inset-x-0 bottom-[var(--frame-bottom,0px)] z-40 border-t border-border transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none min-[1121px]:hidden",
           dockSeen && "invisible translate-y-2 opacity-0",
         )}
         data-mp-buybar=""

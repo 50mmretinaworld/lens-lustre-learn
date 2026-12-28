@@ -11,7 +11,6 @@ import { ShopSearch } from "@/components/marketplace/ShopSearch";
 import { lookVars } from "@/lib/marketplace/page";
 import { cn } from "@/lib/utils";
 import { useDraft } from "./draft";
-import { Tabs } from "./fields";
 
 const COMPUTER = 1280, PHONE = 390;
 const nothing = () => undefined;
@@ -31,9 +30,25 @@ export function LivePreview({ look, onOpen }: { look: string; onOpen: (part: str
     ro.observe(el);
     return () => ro.disconnect();
   }, [size]);
+  // show the part this page changes; photos and lists arrive later and move it, so aim again until the admin scrolls
+  const moved = useRef(false);
   useEffect(() => {
-    const el = frame.current, part = look ? el?.querySelector(look) : null;
-    if (el && part) el.scrollTop += part.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
+    const el = frame.current;
+    if (!el) return;
+    moved.current = false;
+    const aim = () => {
+      const part = look ? el.querySelector(look) : null;
+      if (!moved.current && part) el.scrollTop += part.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
+    };
+    const mine = () => { moved.current = true; };
+    aim();
+    const watch = typeof MutationObserver === "undefined" ? null : new MutationObserver(aim);
+    watch?.observe(el, { childList: true, subtree: true });
+    el.addEventListener("load", aim, true);
+    el.addEventListener("wheel", mine, { passive: true });
+    el.addEventListener("touchstart", mine, { passive: true });
+    const end = setTimeout(() => { watch?.disconnect(); el.removeEventListener("load", aim, true); }, 5000);
+    return () => { clearTimeout(end); watch?.disconnect(); el.removeEventListener("load", aim, true); el.removeEventListener("wheel", mine); el.removeEventListener("touchstart", mine); };
   }, [look, size, w]);
 
   const cats = shownCats(doc, useShopCats());
@@ -42,12 +57,19 @@ export function LivePreview({ look, onOpen }: { look: string; onOpen: (part: str
   const may = { buy: who.buy !== "off", sell: who.sell !== "off", hearts: who.hearts !== "off", picture: who.picture !== "off" };
   const style = { ...lookVars(doc.look), width, zoom: w ? Math.min(1, w / width) : 1 } as CSSProperties;
 
+  // a click, or Enter on a link inside, opens the settings of that part; nothing in the preview works as in the shop
+  const openPart = (e: React.SyntheticEvent) => {
+    e.preventDefault(); e.stopPropagation();
+    const part = (e.target as HTMLElement).closest("[data-edit]")?.getAttribute("data-edit");
+    if (part) onOpen(part);
+  };
+
   return (
     <aside className="mpa-pv" aria-label="The page with your changes">
-      <header className="mpa"><b>The page with your changes</b><Tabs<"Computer" | "Phone"> label="Size" value={size} onPick={setSize} options={[["Computer", "Computer"], ["Phone", "Phone"]] as const} /></header>
+      <header className="mpa"><b>The page with your changes</b><div className="seg" role="group" aria-label="Size">{(["Computer", "Phone"] as const).map((v) => <button key={v} type="button" aria-pressed={size === v} onClick={() => setSize(v)}>{v}</button>)}</div></header>
       <div ref={frame} className={cn("mpa-fr", size === "Phone" && "tel")} tabIndex={0} role="group" aria-label="Preview"
-        onPointerDownCapture={stop} onKeyDownCapture={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); } }} onSubmitCapture={(e) => { e.preventDefault(); e.stopPropagation(); }}
-        onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); const part = (e.target as HTMLElement).closest("[data-edit]")?.getAttribute("data-edit"); if (part) onOpen(part); }}>
+        onPointerDownCapture={(e) => { moved.current = true; stop(e); }} onKeyDownCapture={(e) => { moved.current = true; if (e.key === "Enter" || e.key === " ") openPart(e); }} onSubmitCapture={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onClickCapture={openPart}>
         <div className="mp-theme mps" data-mps={doc.look.theme} style={style}>
           <ShopProvider value={{ open: true, ready: true, page: doc, may }}>
             <NoticeBar n={{ ...doc.notice, from: "", to: "" }} />

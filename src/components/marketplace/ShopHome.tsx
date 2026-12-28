@@ -8,16 +8,17 @@ import { useQuery } from "@tanstack/react-query";
 import { Camera, Check, ChevronDown, ChevronRight, ImageOff, ShoppingBag } from "lucide-react";
 import OptimizedImage from "@/components/OptimizedImage";
 import MemberName from "@/components/MemberName";
+import { CollectionCard } from "@/components/marketplace/CollectionCard";
 import { PhotoCard, PhotoWall } from "@/components/marketplace/PhotoWall";
 import { ShopEmpty } from "@/components/marketplace/ShopParts";
 import { useShop } from "@/components/marketplace/ShopFrame";
 import { useAuth } from "@/hooks/core/useAuth";
 import { categoryIcon } from "@/lib/categories";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
-import { heroPicture, iconName, pictureUrl, type LicenceWords, type SectionId, type ShopCategory, type ShopPage } from "@/lib/marketplace/page";
+import { heroPicture, iconName, photoOfPreview, pictureUrl, type LicenceWords, type SectionId, type ShopCategory, type ShopPage } from "@/lib/marketplace/page";
 import { previewUrl } from "@/lib/marketplace/photos";
 import {
-  collectionPath, COLLECTIONS_PATH, noSave, sellerShopPath, shopCats, shopCollections, shopPeople, shopPhotos,
+  COLLECTIONS_PATH, noSave, sellerShopPath, shopCats, shopCollections, shopPeople, shopPhoto, shopPhotos,
   type CatCount, type ShopPhoto, useFigures,
 } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
@@ -75,8 +76,8 @@ export function CategoryTiles({ cats }: { cats: (ShopCategory & { photos: number
         const Icon = categoryIcon(iconName(c.icon));
         const src = pictureUrl(c.photo);
         return (
-          <Link key={c.id} to={catPath(c.id)}>
-            {src ? <img src={src} alt="" loading="lazy" {...noSave} /> : <i><Icon size={30} aria-hidden /></i>}
+          <Link key={c.id} to={catPath(c.id)} {...noSave}>
+            {src ? <OptimizedImage src={src} alt="" /> : <i><Icon size={30} aria-hidden /></i>}
             <b>{c.name}<small>{photosWord(c.photos)}</small></b>
           </Link>
         );
@@ -103,8 +104,8 @@ function SellBanner({ page, spare }: { page: ShopPage; spare: string | null }) {
   const src = pictureUrl(page.sell.photo) ?? spare;
   return (
     <section className="sec s-sell" data-edit="sell" aria-labelledby="mps-sell">
-      <div className={cn("sell", page.sell.side)}>
-        {src && <img src={src} alt="" loading="lazy" {...noSave} />}
+      <div className={cn("sell", page.sell.side)} {...noSave}>
+        {src && <OptimizedImage src={src} alt="" />}
         <i style={{ opacity: page.sell.dark / 100 }} />
         <div>
           <h2 id="mps-sell">{page.sections.find((s) => s.id === "sell")?.title}</h2>
@@ -127,6 +128,10 @@ export function ShopHome({ search }: { search: ReactNode }) {
   const spare = previewUrl((choice[0] ?? d.fresh.data?.[0])?.preview_key ?? null);
   const chosen = heroPicture(page, choice, SEED);
   const heroUrl = chosen.url ?? spare;
+  // whose photo is on top: from Editor's choice, or asked for when the admin chose any other photo of the shop
+  const topId = chosen.url && !chosen.by ? photoOfPreview(page.hero.photo) : null;
+  const top = useQuery({ queryKey: ["marketplace", "home", "top", topId], queryFn: () => shopPhoto(topId!), enabled: !!topId && page.hero.credit, staleTime: 300_000 }).data;
+  const by = chosen.by ?? (chosen.url ? top : choice[0] ?? d.fresh.data?.[0]) ?? null;
   const selling = may.sell && !isNativeIOSApp(); // selling is not offered in the iPhone app
   const wall = (rows: ShopPhoto[] | undefined) => (rows?.length ? <PhotoWall rows={rows} /> : null);
 
@@ -139,14 +144,7 @@ export function ShopHome({ search }: { search: ReactNode }) {
       }
       case "colls": return (d.colls.data?.length ?? 0) > 0 && (
         <Section id={id} title={title} more={COLLECTIONS_PATH}>
-          <div className="colls">
-            {d.colls.data!.map((c) => (
-              <Link key={c.slug} to={collectionPath(c.slug)} data-collection="">
-                <span className="trio" {...noSave}>{c.covers.slice(0, 3).map((k) => <img key={k} src={previewUrl(k) ?? undefined} alt="" loading="lazy" />)}</span>
-                <b>{c.name}</b><small>{c.blurb} {photosWord(c.photos)}</small>
-              </Link>
-            ))}
-          </div>
+          <div className="colls">{d.colls.data!.map((c) => <CollectionCard key={c.slug} c={c} />)}</div>
         </Section>
       );
       case "fresh": return d.fresh.data?.length === 0 ? (
@@ -180,8 +178,8 @@ export function ShopHome({ search }: { search: ReactNode }) {
 
   return (
     <>
-      <section className={cn("hero", page.hero.size, page.hero.place)} data-edit="hero" aria-labelledby="mps-title">
-        {heroUrl && <img src={heroUrl} alt="" className="bg" fetchPriority="high" {...noSave} />}
+      <section className={cn("hero", page.hero.size, page.hero.place)} data-edit="hero" aria-labelledby="mps-title" {...noSave}>
+        {heroUrl && <OptimizedImage src={heroUrl} alt="" className="bg" loading="eager" fetchPriority="high" />}
         <i style={{ opacity: page.hero.dark / 100 }} />
         <nav className="top" aria-label="Your marketplace">
           {user && <Link to="/marketplace/purchases"><ShoppingBag size={18} aria-hidden />My purchases</Link>}
@@ -192,7 +190,7 @@ export function ShopHome({ search }: { search: ReactNode }) {
           <p>{page.hero.line}</p>
           {search}
         </div>
-        {page.hero.credit && chosen.by && <small className="credit">Photo: <MemberName userId={chosen.by.seller_id} name={chosen.by.seller_name} /></small>}
+        {page.hero.credit && by && <small className="credit">Photo: <MemberName userId={by.seller_id} name={by.seller_name} /></small>}
       </section>
       {page.sections.filter((s) => s.on).map((s) => <div key={s.id} className="contents">{draw(s.id, s.title, s.count)}</div>)}
     </>

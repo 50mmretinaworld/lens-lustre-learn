@@ -68,12 +68,16 @@ export function workSummary(items: WorkItem[]): { title: string; sub: string; to
   };
 }
 
+/** Marketplace is a menu of its own since 28 Dec 2026: its work stands beside the page where it is done. */
+const PAGE_OF: Record<string, string> = { sellers: "mp_people", shop_photos: "mp_photos", copied_photos: "mp_copies" };
+export const tabOf = (i: WorkItem): string => PAGE_OF[i.key] ?? i.tab;
+
 export interface TabCount { n: number; late: boolean }
 /** The number on each admin menu line. A menu with two kinds of work (Marketplace) shows the sum. */
 export function tabCounts(items: WorkItem[], now = Date.now()): Record<string, TabCount> {
   const out: Record<string, TabCount> = {};
   for (const i of items) {
-    const c = (out[i.tab] ??= { n: 0, late: false });
+    const c = (out[tabOf(i)] ??= { n: 0, late: false });
     c.n += i.n;
     c.late ||= isLate(i, now);
   }

@@ -157,6 +157,9 @@ export function noticeShows(n: ShopPage["notice"], now = new Date()): boolean {
 /** Only places inside this site can be opened from the notice bar. */
 export const safePath = (p: string) => (/^\/(?!\/)[^\s\\]*$/.test(p) ? p : "");
 
+/** The photo a preview file belongs to ("market/preview/<photo>.webp"); null for the admin's own picture. */
+export const photoOfPreview = (v: string) => /^market\/preview\/([0-9a-f-]{36})\.webp$/.exec(v)?.[1] ?? null;
+
 /** The top photo: the chosen one, or one of Editor's choice that changes every day / every visit. */
 export function heroPicture<T extends { preview_key: string | null; seller_id: string; seller_name: string | null }>(page: ShopPage, choice: T[], seed: { day: number; visit: number }): { url: string | null; by: T | null } {
   const { photo, change } = page.hero;
