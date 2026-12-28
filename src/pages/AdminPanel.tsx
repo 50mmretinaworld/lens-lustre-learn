@@ -325,7 +325,7 @@ const AdminPanel = () => {
       {currentRoute === "journal" && <LazyTab><AdminJournal /></LazyTab>}
       {currentRoute === "magazine" && <LazyTab><MagazineModule key="issues" section="issues" /></LazyTab>}
       {currentRoute === "magazine_trash" && <LazyTab><MagazineModule key="trash" section="trash" /></LazyTab>}
-      {currentRoute === "magazine_access" && <LazyTab><AdminVideoFeature feature="magazine" /></LazyTab>}
+      {currentRoute === "magazine_access" && <LazyTab><div className="px-4 md:px-0"><AdminVideoFeature feature="magazine" /></div></LazyTab>}
       {currentRoute === "marketplace" && <LazyTab><MarketplaceModule /></LazyTab>}
       {currentRoute === "courses" && <LazyTab><AdminCourses /></LazyTab>}
       {currentRoute === "certificates" && <LazyTab><AdminCertificates user={user} /></LazyTab>}
