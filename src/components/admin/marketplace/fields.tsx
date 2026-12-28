@@ -1,0 +1,114 @@
+/** Admin → Marketplace: the small pieces its pages are made of. A field knows its place in the draft ("hero.title"). */
+import { useId, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { useDraft } from "./draft";
+import { pictureUrl, type ShopPage } from "@/lib/marketplace/page";
+import { cn } from "@/lib/utils";
+
+export function Box({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  return <section className="p"><header><h3>{title}</h3>{action}</header>{children}</section>;
+}
+export function Btn({ tone, className, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { tone?: "go" | "bad" }) {
+  return <button type="button" className={cn("b", tone, className)} {...p} />;
+}
+export function IconBtn({ label, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+  return <button type="button" className="ib" aria-label={label} title={label} {...p} />;
+}
+export const Hint = ({ children }: { children: ReactNode }) => <p className="hint">{children}</p>;
+export const Tag = ({ tone, children }: { tone?: "ok" | "bad"; children: ReactNode }) => <span className={cn("tag", tone)}>{children}</span>;
+
+/** A label, one control and its short help. */
+export function Labeled({ label, hint, children }: { label: string; hint?: ReactNode; children: (id: string) => ReactNode }) {
+  const id = useId();
+  return <div className="f"><label htmlFor={id}>{label}</label>{children(id)}{hint && <small>{hint}</small>}</div>;
+}
+
+interface F { k: string; label: string; hint?: string }
+export function Text({ k, label, hint, max = 80 }: F & { max?: number }) {
+  const d = useDraft();
+  return <Labeled label={label} hint={hint}>{(id) => <input id={id} value={String(d.get(k) ?? "")} maxLength={max} onChange={(e) => d.set(k, e.target.value)} />}</Labeled>;
+}
+export function Area({ k, label, hint, rows = 2, max = 400 }: F & { rows?: number; max?: number }) {
+  const d = useDraft();
+  return <Labeled label={label} hint={hint}>{(id) => <textarea id={id} rows={rows} value={String(d.get(k) ?? "")} maxLength={max} onChange={(e) => d.set(k, e.target.value)} />}</Labeled>;
+}
+export function DateField({ k, label }: F) {
+  const d = useDraft();
+  return <Labeled label={label}>{(id) => <input id={id} type="date" value={String(d.get(k) ?? "")} onChange={(e) => d.set(k, e.target.value)} />}</Labeled>;
+}
+export function Range({ k, label, hint, max = 70 }: F & { max?: number }) {
+  const d = useDraft();
+  return <Labeled label={label} hint={hint}>{(id) => <input id={id} type="range" min={0} max={max} value={Number(d.get(k) ?? 0)} onChange={(e) => d.set(k, Number(e.target.value))} />}</Labeled>;
+}
+export function Choose({ k, label, hint, options }: F & { options: readonly (readonly [string, string])[] }) {
+  const d = useDraft();
+  return (
+    <Labeled label={label} hint={hint}>{(id) => (
+      <select id={id} value={String(d.get(k) ?? "")} onChange={(e) => d.set(k, e.target.value)}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+    )}</Labeled>
+  );
+}
+export function SwitchInput(p: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "role">) {
+  return <input type="checkbox" role="switch" {...p} />;
+}
+export function Toggle({ k, label, hint }: F) {
+  const d = useDraft(), id = useId();
+  return (
+    <div className="sw">
+      <div><label htmlFor={id}>{label}</label>{hint && <small>{hint}</small>}</div>
+      <SwitchInput id={id} checked={d.get(k) === true} onChange={(e) => d.set(k, e.target.checked)} />
+    </div>
+  );
+}
+export function Segment({ k, label, hint, options }: F & { options: readonly (readonly [string, string])[] }) {
+  const d = useDraft();
+  return (
+    <div className="f">
+      <span className="lb">{label}</span>
+      <div className="seg" role="group" aria-label={label}>{options.map(([v, t]) => <button key={v} type="button" aria-pressed={d.get(k) === v} onClick={() => d.set(k, v)}>{t}</button>)}</div>
+      {hint && <small>{hint}</small>}
+    </div>
+  );
+}
+export const same = (...w: string[]) => w.map((x) => [x, x] as const);
+
+export function Tabs<T extends string>({ label, value, onPick, options }: { label: string; value: T; onPick: (v: T) => void; options: readonly (readonly [T, ReactNode])[] }) {
+  return <div className="tabs" role="group" aria-label={label}>{options.map(([v, t]) => <button key={v} type="button" aria-pressed={value === v} onClick={() => onPick(v)}>{t}</button>)}</div>;
+}
+
+export function Picture({ value, className }: { value: string | null | undefined; className?: string }) {
+  const src = pictureUrl(value);
+  return src ? <img src={src} alt="" className={className} loading="lazy" /> : null;
+}
+
+export function Chips({ items, onRemove }: { items: string[]; onRemove: (i: number) => void }) {
+  if (!items.length) return null;
+  return <div className="chips">{items.map((t, i) => <span key={t}>{t}<button type="button" aria-label={`Remove ${t}`} onClick={() => onRemove(i)}><X size={15} aria-hidden /></button></span>)}</div>;
+}
+/** One box and "Add". `onAdd` answers a text when the word cannot be added. */
+export function Adder({ label, onAdd, inputMode }: { label: string; onAdd: (v: string) => string | void; inputMode?: "decimal" | "text" }) {
+  const [v, setV] = useState(""), [err, setErr] = useState<string | null>(null);
+  return (
+    <form className="add" noValidate onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); const w = v.trim(); if (!w) return; const bad = onAdd(w); setErr(typeof bad === "string" ? bad : null); if (!bad) setV(""); }}>
+      <input value={v} maxLength={60} inputMode={inputMode} aria-label={label} placeholder={label} onChange={(e) => { setV(e.target.value); setErr(null); }} />
+      <button className="b"><Plus size={18} aria-hidden />Add</button>
+      {err && <small role="alert" className="basis-full">{err}</small>}
+    </form>
+  );
+}
+
+/** Moves one row of a list up or down. */
+export function UpDown({ i, n, name, onMove }: { i: number; n: number; name: string; onMove: (to: number) => void }) {
+  return (
+    <span className="ud">
+      <IconBtn label={`Move ${name} up`} disabled={i === 0} onClick={() => onMove(i - 1)}><ArrowUp size={18} aria-hidden /></IconBtn>
+      <IconBtn label={`Move ${name} down`} disabled={i === n - 1} onClick={() => onMove(i + 1)}><ArrowDown size={18} aria-hidden /></IconBtn>
+    </span>
+  );
+}
+export function moved<T>(list: T[], from: number, to: number): T[] {
+  const l = [...list];
+  l.splice(to, 0, ...l.splice(from, 1));
+  return l;
+}
+export const moveIn = (key: "sections" | "cats", from: number, to: number) => (doc: ShopPage) => { (doc[key] as unknown[]) = moved(doc[key] as unknown[], from, to); };

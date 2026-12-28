@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Chip, Panel } from "@/components/ui/page-kit";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/core/use-toast";
+import { mailBuyer } from "@/lib/marketplace/adminPage";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { formatMinor } from "@/lib/marketplace/money";
 import { adminOrders, adminRefund, ORDER_WORDS, type AdminOrder, type OrderStatus } from "@/lib/marketplace/orders";
@@ -71,7 +72,8 @@ function RefundDialog({ row, onClose, onDone }: { row: AdminOrder; onClose: () =
   );
 }
 
-export default function OrdersTab() {
+/** `query` (small letters) looks in the licence number, the photo and both names. */
+export default function OrdersTab({ query = "" }: { query?: string }) {
   const [filter, setFilter] = useState<OrderStatus | null>(null);
   const [rows, setRows] = useState<AdminOrder[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +86,11 @@ export default function OrdersTab() {
   }, [filter]);
 
   useEffect(() => { void load(); }, [load]);
+  const list = rows?.filter((o) => !query || [o.licence_no, o.id, o.title, o.buyer_name, o.seller_name].join(" ").toLowerCase().includes(query));
+  const mail = async (o: AdminOrder) => {
+    setError(null);
+    try { toast({ title: (await mailBuyer(o.id)) ? "The buyer gets the link again by e-mail" : "This buyer has no e-mail address any more" }); } catch (e) { setError(marketErrorText(e)); }
+  };
 
   return (
     <div className="space-y-3">
@@ -95,8 +102,8 @@ export default function OrdersTab() {
       </div>
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       {!rows && !error && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label="Loading" />}
-      {rows && rows.length === 0 && <p className="text-sm text-muted-foreground">No orders.</p>}
-      {rows?.map((o) => (
+      {list && list.length === 0 && <p className="text-sm text-muted-foreground">No orders.</p>}
+      {list?.map((o) => (
         <Panel key={o.id} className="flex flex-wrap items-start justify-between gap-3 p-3 text-sm">
           <div className="min-w-0 space-y-0.5">
             <p className="font-medium">{o.title} <span className="font-normal text-muted-foreground">· {o.licence === "standard" ? "Standard" : "Extended"} · {o.channel}</span></p>
@@ -115,7 +122,10 @@ export default function OrdersTab() {
           <div className="flex items-center gap-2">
             <Badge variant={o.status === "refunded" ? "destructive" : "secondary"}>{ORDER_WORDS[o.status]}</Badge>
             {(o.status === "paid" || o.status === "released") && (
-              <Button size="sm" variant="outline" onClick={() => setRefunding(o)}>Refund</Button>
+              <>
+                <Button size="sm" variant="outline" onClick={() => void mail(o)}>Send link again</Button>
+                <Button size="sm" variant="outline" onClick={() => setRefunding(o)}>Refund</Button>
+              </>
             )}
           </div>
         </Panel>

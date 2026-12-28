@@ -203,7 +203,7 @@
 .mpa .sw small {
   display: block;
 }
-.mpa [role=switch] {
+.mpa input[role=switch] {
   appearance: none;
   width: 48px;
   height: 28px;
@@ -214,7 +214,7 @@
   flex: none;
   cursor: pointer;
 }
-.mpa [role=switch]::after {
+.mpa input[role=switch]::after {
   content: "";
   position: absolute;
   inset: 3px auto 3px 3px;
@@ -223,10 +223,10 @@
   background: #fff;
   transition: translate .12s;
 }
-.mpa [role=switch]:checked {
+.mpa input[role=switch]:checked {
   background: #1594dc;
 }
-.mpa [role=switch]:checked::after {
+.mpa input[role=switch]:checked::after {
   translate: 20px 0;
 }
 .mpa .seg,
@@ -931,4 +931,75 @@
 }
 .mpa .nums input {
   background: var(--pan);
+}
+
+/* the frame: heading and Publish on top, the editor, and the page beside it */
+.mpa-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+}
+.mpa-top h1 {
+  font: 700 26px/1.2 var(--font-heading, inherit);
+}
+.mpa-cols {
+  display: grid;
+  grid-template-columns: minmax(410px, 5fr) minmax(0, 7fr);
+  gap: 20px;
+  align-items: start;
+}
+.mpa-cols.one1 {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1180px;
+}
+.mpa-pv {
+  position: sticky;
+  top: 88px;
+  min-width: 0;
+}
+.mpa-pv > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.mpa-fr {
+  height: calc(100vh - 180px);
+  min-height: 420px;
+  overflow: auto;
+  border-radius: 12px;
+  background: #fff;
+}
+.mpa-fr.tel {
+  width: min(390px, 100%);
+  margin-inline: auto;
+}
+.mpa-fr * {
+  cursor: pointer;
+}
+@media (max-width: 1180px) {
+  .mpa-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mpa-pv {
+    position: static;
+    order: -1;
+  }
+  .mpa-fr {
+    height: min(52vh, 460px);
+    min-height: 300px;
+  }
+}
+@media (max-width: 600px) {
+  .mpa .pub,
+  .mpa .pub span {
+    width: 100%;
+  }
+  .mpa .pub .b {
+    flex: 1;
+  }
 }

@@ -150,7 +150,7 @@ export const decidedText = (c: Pick<ReportCase, "decision" | "decision_reason" |
 /** The page a chat or shop report is decided on. */
 export const CASE_PAGE: Partial<Record<CaseKind, { to: string; label: string }>> = {
   chat: { to: "/admin/messages?tab=reports", label: "Open in Messages" },
-  shop: { to: "/admin/marketplace?tab=theft", label: "Open in Marketplace" },
+  shop: { to: "/admin/mp_copies", label: "Open in Marketplace" },
 };
 
 // ── alerts ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -160,8 +160,8 @@ export function adminAlertLink(type: string | null | undefined, ref?: string | n
     case "post_report": case "comment_report": case "chat_report": case "shop_report": case "member_report":
       return ref ? `/admin/reports?case=${ref}` : "/admin/reports";
     case "report_fault": return "/admin/reports";
-    case "shop_seller": return "/admin/marketplace?tab=sellers";
-    case "shop_photo": return "/admin/marketplace?tab=photos";
+    case "shop_seller": return "/admin/mp_people";
+    case "shop_photo": return "/admin/mp_photos";
     case "withdrawal_request": return "/admin/wallet";
     case "deposit_request": return "/admin/transactions";
     case "support_ticket": case "new_ticket": return "/admin/support_tickets";

@@ -80,7 +80,7 @@ function PurchaseRow({ p, onDone }: { p: Purchase; onDone: () => void }) {
         </p>
         {p.seller_id && <p className="truncate text-sm text-muted-foreground">by <MemberName userId={p.seller_id} name={p.seller_name} /></p>}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">{p.licence === "standard" ? "Standard" : "Extended"} licence</span>
+          <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">{p.licence_words?.name ?? (p.licence === "standard" ? "Standard" : "Extended")} licence</span>
           <span className="font-semibold tabular-nums text-foreground">{formatMinor(p.paid_minor, p.currency)}</span>
           <span>{day(p.paid_at)}</span>
         </div>
@@ -88,6 +88,10 @@ function PurchaseRow({ p, onDone }: { p: Purchase; onDone: () => void }) {
           <code className="truncate font-mono text-xs text-muted-foreground">{p.licence_no}</code>
           <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-muted-foreground" aria-label="Copy licence number" onClick={copy}><Copy /></Button>
         </div>
+        {!!p.licence_words?.yes?.length && (
+          <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">What this licence allows</summary>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">{p.licence_words.yes.map((t) => <li key={t}>{t}</li>)}</ul></details>
+        )}
       </div>
       <div className="col-span-2 flex flex-col gap-2 sm:col-span-1 sm:items-end">
         {refunded ? (

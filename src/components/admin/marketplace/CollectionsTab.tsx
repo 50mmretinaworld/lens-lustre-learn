@@ -31,7 +31,7 @@ function Thumb({ p, className }: { p?: CollectionPhoto; className?: string }) {
     : <span className={cn("flex items-center justify-center bg-muted", className)}><ImageOff className="h-5 w-5 text-muted-foreground" aria-hidden /></span>;
 }
 
-export default function CollectionsTab() {
+export default function CollectionsTab({ onChanged }: { onChanged?: () => void } = {}) {
   const [rows, setRows] = useState<AdminCollection[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [edit, setEdit] = useState<AdminCollection | null>(null);
@@ -89,6 +89,7 @@ export default function CollectionsTab() {
       toast({ title: `${n} saved`, description: shown ? "Buyers see it in the marketplace." : "It is hidden from buyers." });
       fill(null);
       await load();
+      onChanged?.();
     } catch (err) {
       setFormErr(marketErrorText(err));
     } finally {
@@ -102,6 +103,7 @@ export default function CollectionsTab() {
       toast({ title: `${c.name} deleted` });
       if (edit?.id === c.id) fill(null);
       await load();
+      onChanged?.();
     } catch (e) { setError(marketErrorText(e)); }
   };
 

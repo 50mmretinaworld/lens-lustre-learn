@@ -46,6 +46,8 @@ export interface MySeller {
   applied_at: string;
   reviewed_at: string | null;
   admin_note: string | null;
+  /** This photographer's own photo limit; null = the normal one (SQL 20261228_8170). */
+  own_limit?: number | null;
 }
 
 export interface AdminSellerRow extends MySeller {
@@ -55,6 +57,13 @@ export interface AdminSellerRow extends MySeller {
   avatar_url: string | null;
   agreement_accepted_at: string;
   kyc_checked: boolean;
+  /** SQL 20261228_8170 */
+  star: boolean;
+  cover: string | null;
+  own_commission: number | null;
+  own_limit: number | null;
+  photos_live: number;
+  sold: number;
 }
 
 export interface AuditRow {
@@ -112,7 +121,7 @@ export async function updateSettings(patch: SettingsPatch): Promise<MarketSettin
 
 export async function getMySeller(userId: string): Promise<MySeller | null> {
   const { data, error } = await db.from("mp_sellers")
-    .select("status,legal_name,pan_last4,about_work,agreement_version,applied_at,reviewed_at,admin_note")
+    .select("status,legal_name,pan_last4,about_work,agreement_version,applied_at,reviewed_at,admin_note,own_limit")
     .eq("user_id", userId).maybeSingle();
   fail(error);
   return (data as MySeller | null) ?? null;
