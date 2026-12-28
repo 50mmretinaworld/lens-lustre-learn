@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { isBottomBarHidden, isWritingScreen, usePublishFrameTop } from "@/lib/appFrame";
 import { isNativeCapacitorApp } from "@/lib/native/authDeepLink";
@@ -59,6 +59,7 @@ const PHOTO_PROMPT_SNOOZE_KEY = "dp_prompt_snoozed_v1";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import SiteFooter from "@/components/SiteFooter";
+import PageOutlet from "@/components/PageOutlet";
 import PageTransition from "@/components/PageTransition";
 import { isOwnProfilePhoto } from "@/lib/profilePhoto";
 import { useAuth } from "@/hooks/core/useAuth";
@@ -464,7 +465,7 @@ const LayoutInner = () => {
           <div className={isSidebarEligibleRoute ? "flex-1 min-w-0 w-full max-w-[590px] mx-auto" : undefined}>
             <AnimatePresence mode="wait">
               <PageTransition key={pathname}>
-                <Outlet />
+                <PageOutlet />
               </PageTransition>
             </AnimatePresence>
           </div>
