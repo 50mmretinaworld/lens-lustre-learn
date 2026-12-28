@@ -246,7 +246,7 @@ export default function MarketplaceSell() {
             <Alert><AlertDescription>The seller agreement is being updated. Please come back a little later.</AlertDescription></Alert>
           )}
 
-          {applyOff && load.state === "ready" && <Alert><AlertDescription>New photographers cannot apply at the moment.</AlertDescription></Alert>}
+          {applyOff && load.state === "ready" && <Alert><AlertDescription>We are not taking new applications at the moment.</AlertDescription></Alert>}
 
           {canApply && load.state === "ready" && (
             <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
