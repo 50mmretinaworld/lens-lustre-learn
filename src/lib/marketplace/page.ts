@@ -18,6 +18,9 @@ export interface ShopSection { id: SectionId; title: string; on: boolean; count:
 export interface ShopCategory { id: string; name: string; icon: string; photo: string; on: boolean }
 export interface LicenceWords { name: string; line: string; yes: string[] }
 
+/** The usual note under the figures our team gives a photo. Admin → Marketplace → Words and pages can change the wording. */
+export const FIGURES_NOTE = "Score and sold figures are given by 50mm Retina World. They are not counted from this site.";
+
 export interface ShopPage {
   hero: { photo: string; change: "same" | "day" | "visit"; title: string; line: string; dark: number; place: "left" | "centre"; size: "Small" | "Medium" | "Large"; credit: boolean };
   sell: { photo: string; dark: number; side: "left" | "right" };
@@ -30,7 +33,7 @@ export interface ShopPage {
   cats: ShopCategory[];
   hideEmpty: boolean;
   lic: { std: LicenceWords; ext: LicenceWords };
-  words: { buy: string; none: string; noneLine: string; sellLine: string; sellBtn: string; thanks: string; closed: string; mailTitle: string; faq: [string, string][] };
+  words: { buy: string; none: string; noneLine: string; sellLine: string; sellBtn: string; thanks: string; closed: string; mailTitle: string; figuresNote: string; faq: [string, string][] };
   seo: { title: string; text: string; share: string; index: boolean; ai: boolean };
   who: { buy: Access; sell: Access; hearts: Access; picture: Access; guest: boolean };
 }
@@ -76,6 +79,7 @@ export const STANDARD: ShopPage = {
     buy: "Buy licence", none: "No photo found", noneLine: "Try another word, or choose a category.",
     sellLine: "Set your own price. We check every photo and pay into your 50mm Retina World Wallet.", sellBtn: "Apply to sell",
     thanks: "Thank you. Your photo is ready to download.", closed: "The Marketplace opens soon.", mailTitle: "Your photo licence from 50mm Retina World",
+    figuresNote: FIGURES_NOTE,
     faq: [["What do I get after I pay?", "The full-size photo without a watermark, and a licence with its own number."], ["Can I print it on a T-shirt I sell?", "Yes, with the Extended licence."], ["Who checks the photos?", "Our team looks at every photo before it goes on sale."]],
   },
   seo: { title: "Photo Marketplace | 50mm Retina World", text: "Buy licences for photos by real photographers. Wildlife, travel, street and more, each photo checked by our team.", share: "", index: true, ai: true },
@@ -92,6 +96,11 @@ function fill<T>(std: T, got: unknown): T {
     return Object.fromEntries(Object.entries(std).map(([k, v]) => [k, fill(v, g[k])])) as T;
   }
   return (typeof got === typeof std ? got : std) as T;
+}
+
+/** The note under our figures on the photo page: the admin's words, or the usual ones when the box is left empty. It is never blank. */
+export function figuresNote(page: Pick<ShopPage, "words">): string {
+  return (page.words.figuresNote ?? "").trim() || FIGURES_NOTE;
 }
 
 /** A whole page from whatever is saved. Sections unknown to this version are dropped; new ones come last. */
