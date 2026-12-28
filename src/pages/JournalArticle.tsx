@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import ProfileLink from "@/components/ProfileLink";
 import { publicUrl, shareLink } from "@/lib/publicUrl";
 import { useParams, Link } from "react-router-dom";
-import DOMPurify from "dompurify";
+import ArticleBody from "@/components/journal/ArticleBody";
+import { relatedFirst } from "@/lib/relatedArticles";
 import { motion } from "framer-motion";
 import { Clock, Tag, Download, Share2, Check, ArrowRight } from "lucide-react";
 import CommentsSection from "@/components/CommentsSection";
@@ -30,6 +31,10 @@ interface Article {
   published_at: string | null;
   created_at: string;
   author_id: string;
+  /** Google title, when it is not the page's own. */
+  seo_title: string | null;
+  /** The part of the cover that stays in view. */
+  cover_focus: string | null;
 }
 
 interface AuthorInfo {
@@ -38,24 +43,6 @@ interface AuthorInfo {
   bio: string | null;
   /** F-95 — the name-URL handle, carried beside the name it belongs to. */
   custom_url?: string | null;
-}
-
-/** Convert legacy [img:URL] block format to HTML if needed */
-function ensureHtmlBody(rawBody: string): string {
-  if (!rawBody) return "";
-  if (/<[a-z][\s\S]*>/i.test(rawBody)) return rawBody;
-  const parts = rawBody.split("\n\n");
-  return parts
-    .map((part) => {
-      const trimmed = part.trim();
-      if (!trimmed) return "";
-      const imgMatch = trimmed.match(/^\[img:(.*?)\]$/);
-      if (imgMatch)
-        return `<div class="my-8"><img src="${imgMatch[1]}" alt="Article image" loading="lazy" /></div>`;
-      return `<p>${trimmed}</p>`;
-    })
-    .filter(Boolean)
-    .join("\n");
 }
 
 const AuthorCard = ({
@@ -175,6 +162,7 @@ interface OtherArticle {
   cover_image_url: string | null;
   published_at: string | null;
   created_at: string;
+  tags: string[];
 }
 
 const JournalArticle = () => {
@@ -184,7 +172,6 @@ const JournalArticle = () => {
   const [author, setAuthor] = useState<AuthorInfo | null>(null);
   const [others, setOthers] = useState<OtherArticle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [lightboxImg, setLightboxImg] = useState<string | null>(null);
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -206,18 +193,18 @@ const JournalArticle = () => {
             .maybeSingle(),
           supabase
             .from("journal_articles")
-            .select("id, slug, title, excerpt, cover_image_url, published_at, created_at")
+            .select("id, slug, title, excerpt, cover_image_url, published_at, created_at, tags")
             .eq("status", "published")
             .neq("id", data.id)
             .order("published_at", { ascending: false, nullsFirst: false })
-            .limit(5),
+            .limit(40),
         ]);
         setAuthor({
           full_name: profile?.full_name || null,
           avatar_url: (profile as any)?.avatar_url || null,
           bio: (profile as any)?.bio || null,
         });
-        setOthers((otherRows as OtherArticle[]) || []);
+        setOthers(relatedFirst((otherRows as OtherArticle[]) || [], data.tags ?? []));
       }
       setLoading(false);
     };
@@ -305,14 +292,13 @@ const JournalArticle = () => {
     );
   }
 
-  const htmlBody = ensureHtmlBody(article.body);
   const publishedAt = article.published_at || article.created_at;
   const readingTimeMin = Math.max(1, Math.round((article.body || "").replace(/<[^>]+>/g, " ").split(/\s+/).length / 220));
 
   return (
     <main ref={pageRootRef} className="min-h-screen bg-background text-foreground">
       <PageSEO
-        title={article.title}
+        title={article.seo_title || article.title}
         description={article.excerpt || undefined}
         ogImage={article.cover_image_url || undefined}
         ogType="article"
@@ -336,6 +322,7 @@ const JournalArticle = () => {
             src={article.cover_image_url}
             alt={article.title}
             className="w-full h-full object-cover"
+            style={{ objectPosition: article.cover_focus || undefined }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
         </div>
@@ -430,37 +417,7 @@ const JournalArticle = () => {
                 />
               </div>
 
-              {/* Body */}
-              <div
-                className="prose-editorial prose-editorial-dropcap max-w-none"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(htmlBody) }}
-              />
-
-              {/* Photo gallery */}
-              {article.photo_gallery.length > 0 && (
-                <div className="mt-16">
-                  <div className="flex items-center gap-4 mb-8">
-                    <div className="w-12 h-px bg-primary" />
-                    <span
-                      className="text-[10px] text-primary"
-                    >
-                      Photo Gallery
-                    </span>
-                  </div>
-                  <div className="columns-1 md:columns-2 gap-3 space-y-3">
-                    {article.photo_gallery.map((url, i) => (
-                      <img
-                        key={i}
-                        src={url}
-                        alt={`${article.title} gallery photo ${i + 1}`}
-                        className="w-full object-cover break-inside-avoid cursor-pointer hover:brightness-75 transition-all duration-500 rounded-md"
-                        loading="lazy"
-                        onClick={() => setLightboxImg(url)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
+              <ArticleBody body={article.body} gallery={article.photo_gallery} title={article.title} />
 
               {/* Comments */}
               {/* Other Articles (mobile/tablet only — desktop shows in sidebar) */}
@@ -606,21 +563,6 @@ const JournalArticle = () => {
         </div>
       </div>
 
-      {/* Lightbox */}
-      {lightboxImg && (
-        <div
-          className="fixed inset-0 z-[100] bg-background/90 backdrop-blur-sm flex items-center justify-center p-6 cursor-pointer"
-          onClick={() => setLightboxImg(null)}
-        >
-          <img
-            loading="lazy"
-            decoding="async"
-            src={lightboxImg}
-            alt="Enlarged view"
-            className="max-w-full max-h-[85vh] object-contain"
-          />
-        </div>
-      )}
     </main>
   );
 };

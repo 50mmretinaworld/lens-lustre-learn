@@ -1,0 +1,137 @@
+/** Admin → Marketplace: Collections order, Coupons, and Copies and reports, in the new look (approved by the Owner, 28 Dec 2026). */
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { rpc, from: () => ({ select: () => ({ maybeSingle: async () => ({ data: { coupon_max_pct: 30 }, error: null }) }) }) },
+}));
+vi.mock("@/components/MemberName", () => ({ default: ({ name }: { name: string }) => <span>{name}</span> }));
+
+import { CollectionsPage } from "../ShopDeskPages";
+import CouponsTab from "../CouponsTab";
+import TheftTab from "../TheftTab";
+
+Element.prototype.scrollIntoView = () => undefined;
+const coll = (id: string, name: string) => ({ id, slug: id, name, blurb: null, shown: true, updated_at: "2026-12-20T10:00:00Z", photos: [{ id: `p-${id}`, title: "Shore", preview_key: null, on_sale: true }] });
+const flag = {
+  id: "f1", created_at: "2026-12-26T10:00:00Z", status: "open", distance: 2, licensed: false, note: null, decided_at: null, photo_id: "p1", photo_title: "Taj at dawn",
+  preview_key: null, photo_status: "live", seller_id: "s1", seller_name: "Asha Rao", kind: "post", item_id: "post1", idx: 0, uploader: "u1", uploader_name: "Ravi", found_url: null,
+};
+const report = (id: string, kind: string, photo: string | null, status = "new") => ({
+  id, created_at: "2026-12-27T10:00:00Z", kind, status, photo_id: photo, photo_title: photo ? `Photo ${id}` : null, licence_no: null, where_url: null,
+  details: "This is my photo.", contact_email: null, admin_note: null, decided_at: null, reporter: "m1", reporter_name: "Meera",
+});
+let answers: Record<string, (a: Record<string, unknown>) => { data?: unknown; error?: { message: string } | null }>;
+const calls = (fn: string) => rpc.mock.calls.filter((c) => c[0] === fn).map((c) => c[1]);
+const order = () => rpc.mock.calls.map((c) => c[0] as string).filter((f) => f === "admin_mp_photo_edit" || f === "admin_mp_report_decide");
+const show = (ui: React.ReactNode) => render(<MemoryRouter><div className="mpa">{ui}</div></MemoryRouter>);
+
+beforeEach(() => {
+  answers = {
+    admin_mp_collections: () => ({ data: [coll("c1", "Blue Hours"), coll("c2", "Old Streets")] }),
+    admin_mp_collection_pick: () => ({ data: [] }),
+    admin_mp_coupons: () => ({ data: [{ id: "k1", code: "NEWYEAR15", pct: 15, starts_at: "2026-12-20T00:00:00Z", ends_at: "2099-01-05T18:29:59Z", max_uses: null, note: null, ended_at: null, created_at: "2026-12-20T00:00:00Z", accepted: 3, declined: 1, uses: 2 }] }),
+    admin_mp_coupon_save: () => ({ data: "k2" }),
+    admin_mp_theft_flags: () => ({ data: [flag] }),
+    admin_mp_reports: () => ({ data: [report("r1", "not_the_owner", "p9"), report("r2", "stolen_elsewhere", "p8")] }),
+  };
+  rpc.mockReset().mockImplementation(async (fn: string, a: Record<string, unknown>) => {
+    const r = answers[fn]?.(a ?? {}) ?? {};
+    return { data: r.data ?? null, error: r.error ?? null };
+  });
+});
+
+describe("Collections: one list", () => {
+  it("moves a collection with the arrows and saves the order at once", async () => {
+    show(<CollectionsPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Move Old Streets up" }));
+    await waitFor(() => expect(calls("admin_mp_collections_order")).toEqual([{ _ids: ["c2", "c1"] }]));
+    expect(screen.getByRole("button", { name: "Move Old Streets up" })).toBeDisabled();
+    expect(screen.queryByRole("heading", { name: "Order on the shop page" })).toBeNull();
+  });
+});
+
+describe("Coupons", () => {
+  it("offers a coupon with the same checks, and ends one", async () => {
+    show(<CouponsTab />);
+    expect(await screen.findByText("NEWYEAR15, 15%")).toBeInTheDocument();
+    expect(screen.getByText("Running")).toBeInTheDocument();
+    expect(screen.getByText("3 photographers said yes, 1 said no")).toBeInTheDocument();
+    expect(await screen.findByText("Largest allowed: 30%.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Code"), { target: { value: "spring-15" } });
+    fireEvent.change(screen.getByLabelText("Discount %"), { target: { value: "40" } });
+    fireEvent.click(screen.getByRole("button", { name: "Offer it to photographers" }));
+    expect(await screen.findByText(/The discount is 1 to 30%/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Discount %"), { target: { value: "15" } });
+    fireEvent.change(screen.getByLabelText("Uses in total"), { target: { value: "100" } });
+    fireEvent.click(screen.getByRole("button", { name: "Offer it to photographers" }));
+    await waitFor(() => expect(calls("admin_mp_coupon_save")).toHaveLength(1));
+    expect(calls("admin_mp_coupon_save")[0]).toMatchObject({ _code: "SPRING15", _pct: 15, _starts_at: null, _max_uses: 100, _note: null });
+    fireEvent.click(screen.getByRole("button", { name: "End NEWYEAR15 now" }));
+    await waitFor(() => expect(calls("admin_mp_coupon_end")).toEqual([{ _coupon: "k1" }]));
+  });
+});
+
+describe("Copies and reports: decisions in the row", () => {
+  const rowOf = async (text: string) => (await screen.findByText(text)).closest("li") as HTMLElement;
+
+  it("asks for a note, confirms, then records 'It is a copy'", async () => {
+    show(<TheftTab />);
+    const row = within(await rowOf("Taj at dawn"));
+    fireEvent.click(row.getByRole("button", { name: "It is a copy" }));
+    expect(await row.findByRole("alert")).toHaveTextContent("Write a short note first");
+    fireEvent.change(row.getByLabelText("Note about Taj at dawn"), { target: { value: "Same picture on a profile" } });
+    fireEvent.click(row.getByRole("button", { name: "It is a copy" }));
+    expect(calls("admin_mp_theft_decide")).toHaveLength(0);
+    const ask = await screen.findByRole("alertdialog");
+    fireEvent.click(within(ask).getByRole("button", { name: "It is a copy" }));
+    await waitFor(() => expect(calls("admin_mp_theft_decide")).toEqual([{ _id: "f1", _status: "confirmed", _note: "Same picture on a profile" }]));
+  });
+
+  it("'Take off sale' hides the photo first, then closes the report as action taken", async () => {
+    show(<TheftTab />);
+    const row = within(await rowOf("Photo r1"));
+    fireEvent.change(row.getByLabelText("Note about Photo r1"), { target: { value: "Owner proved it" } });
+    fireEvent.click(row.getByRole("button", { name: "Take off sale" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Take off sale" }));
+    await waitFor(() => expect(calls("admin_mp_report_decide")).toEqual([{ _id: "r1", _status: "actioned", _note: "Owner proved it" }]));
+    expect(calls("admin_mp_photo_edit")).toEqual([{ _id: "p9", _patch: { hidden: true } }]);
+    expect(order()).toEqual(["admin_mp_photo_edit", "admin_mp_report_decide"]);
+  });
+
+  it("does not close the report when hiding fails, but goes on when the photo is not on sale anyway", async () => {
+    answers.admin_mp_photo_edit = () => ({ error: { message: "MP-ADMIN-001: admins only" } });
+    show(<TheftTab />);
+    let row = within(await rowOf("Photo r1"));
+    fireEvent.change(row.getByLabelText("Note about Photo r1"), { target: { value: "Owner proved it" } });
+    fireEvent.click(row.getByRole("button", { name: "Take off sale" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Take off sale" }));
+    expect(await row.findByRole("alert")).toHaveTextContent("Admins only");
+    expect(calls("admin_mp_report_decide")).toHaveLength(0);
+
+    answers.admin_mp_photo_edit = () => ({ error: { message: "MP-EDIT-003: this photo cannot be edited now" } });
+    row = within(await rowOf("Photo r1"));
+    fireEvent.click(row.getByRole("button", { name: "Take off sale" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Take off sale" }));
+    await waitFor(() => expect(calls("admin_mp_report_decide")).toEqual([{ _id: "r1", _status: "actioned", _note: "Owner proved it" }]));
+  });
+
+  it("'Keep on sale' closes with no action; a report about use elsewhere gets 'Action taken'; 'Looking at it' needs no confirmation", async () => {
+    show(<TheftTab />);
+    const one = within(await rowOf("Photo r1"));
+    fireEvent.change(one.getByLabelText("Note about Photo r1"), { target: { value: "Seller showed the RAW file" } });
+    fireEvent.click(one.getByRole("button", { name: "Keep on sale" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Keep on sale" }));
+    await waitFor(() => expect(calls("admin_mp_report_decide")).toEqual([{ _id: "r1", _status: "rejected", _note: "Seller showed the RAW file" }]));
+    expect(calls("admin_mp_photo_edit")).toHaveLength(0);
+
+    const two = within(await rowOf("Photo r2"));
+    expect(two.queryByRole("button", { name: "Take off sale" })).toBeNull();
+    expect(two.getByRole("button", { name: "Action taken" })).toBeInTheDocument();
+    fireEvent.change(two.getByLabelText("Note about Photo r2"), { target: { value: "Wrote to the site" } });
+    fireEvent.click(two.getByRole("button", { name: "Looking at it" }));
+    await waitFor(() => expect(calls("admin_mp_report_decide")).toContainEqual({ _id: "r2", _status: "in_review", _note: "Wrote to the site" }));
+  });
+});

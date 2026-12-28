@@ -1,0 +1,21 @@
+/* Only what the writing screen needs. Classes starting with "ed-" are removed from the saved HTML (htmlIo.ts cleanHtml). */
+.ed-underline { text-decoration: underline; }
+.ed-strike { text-decoration: line-through; }
+.ed-underline-strike { text-decoration: underline line-through; }
+.ed-nested { list-style: none; }
+.ed-nested::marker { content: ""; }
+.prose-editorial hr.ed-hr { cursor: pointer; }
+.prose-editorial hr.ed-hr-on { outline: 2px solid hsl(var(--primary)); outline-offset: 8px; }
+.prose-editorial .ed-cell-on { background: hsl(var(--primary) / 0.14); }
+.ed-table-selection *::selection { background: transparent; }
+.ed-block { position: relative; }
+.ed-handle { will-change: transform; }
+.prose-editorial figure.a-img input { font-size: 14px; }
+::highlight(ed-find) { background-color: hsl(48 96% 60% / 0.45); }
+::highlight(ed-find-now) { background-color: hsl(28 96% 56%); color: #111; }
+/* Columns are outlined while writing, so an empty one can be found. */
+[contenteditable] .a-col { border-radius: 8px; outline: 1px dashed hsl(var(--border)); outline-offset: 6px; min-height: 2.4em; }
+@media (min-width: 768px) { [contenteditable] .a-cols { gap: 2.2em; } }
+
+/* A photo that starts a column begins level with the text beside it. The text engine puts an empty marker before it, so it is not the first child. */
+.prose-editorial .a-col > [data-lexical-decorator-boundary]:first-child + .ed-block > * { margin-top: 0; }

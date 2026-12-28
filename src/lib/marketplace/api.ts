@@ -46,6 +46,8 @@ export interface MySeller {
   applied_at: string;
   reviewed_at: string | null;
   admin_note: string | null;
+  /** This photographer's own photo limit; null = the normal one (SQL 20261228_8170). */
+  own_limit?: number | null;
 }
 
 export interface AdminSellerRow extends MySeller {
@@ -55,6 +57,13 @@ export interface AdminSellerRow extends MySeller {
   avatar_url: string | null;
   agreement_accepted_at: string;
   kyc_checked: boolean;
+  /** SQL 20261228_8170 */
+  star: boolean;
+  cover: string | null;
+  own_commission: number | null;
+  own_limit: number | null;
+  photos_live: number;
+  sold: number;
 }
 
 export interface AuditRow {
@@ -112,7 +121,7 @@ export async function updateSettings(patch: SettingsPatch): Promise<MarketSettin
 
 export async function getMySeller(userId: string): Promise<MySeller | null> {
   const { data, error } = await db.from("mp_sellers")
-    .select("status,legal_name,pan_last4,about_work,agreement_version,applied_at,reviewed_at,admin_note")
+    .select("status,legal_name,pan_last4,about_work,agreement_version,applied_at,reviewed_at,admin_note,own_limit")
     .eq("user_id", userId).maybeSingle();
   fail(error);
   return (data as MySeller | null) ?? null;
@@ -210,6 +219,24 @@ export const AUDIT_WORDS: Record<string, string> = {
   coupon_end: "ended a coupon",
   coupon_accept: "accepted a coupon",
   coupon_decline: "declined a coupon",
+  page_publish: "published the shop page",
+  photo_admin_edit: "edited a photo by",
+  photo_figures: "changed the score or reported sales of a photo by",
+  price_ask: "asked for another price from",
+  price_ask_yes: "said yes to another price",
+  price_ask_no: "said no to another price",
+  past_sale_add: "added a past sale of",
+  past_sale_remove: "removed a past sale of",
+  order_mail: "sent the download link again to",
+  seller_set: "changed the terms of",
+  collection_order: "changed the order of collections",
+  collection_save: "saved a collection",
+  collection_delete: "deleted a collection",
+  photo_approve_override: "put on sale, after checking a look-alike, a photo by",
+  photo_back_to_review: "changed a photo, so it waits for review again",
+  order_release: "paid into the Wallet a sale of",
+  order_reverse: "took back from the Wallet a sale of",
+  order_void: "closed an unpaid order for a photo by",
 };
 
 /** Which decisions an admin may take from a status (same table as admin_mp_seller_decide). */

@@ -31,6 +31,7 @@ const HEADLINES: Record<string, string> = {
   needs_review: "Your entry needs a look",
   new_competition: "New competition",
   badge_awarded: "New badge",
+  shop_price_ask: "A question about your photo's price",
   certificate_issued: "Your certificate is ready",
   potd_featured: "Your photo is Photo of the Day",
   featured_artist: "You're a featured artist",

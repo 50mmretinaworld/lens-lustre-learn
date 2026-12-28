@@ -120,6 +120,20 @@ export function extractPath(url: string): string | null {
   return null;
 }
 
+/**
+ * Every `<bucket>/<path>` key named anywhere inside a text or a JSON value: an article's HTML, a kept version of it, an
+ * e-mail template, a page kept in site_settings. A photo placed in the text is in no URL column of its own.
+ */
+export function keysInText(value: unknown): string[] {
+  const text = typeof value === "string" ? value : JSON.stringify(value ?? "");
+  const out = new Set<string>();
+  for (const m of text.matchAll(/https?:\/\/[^\s"'<>()\\]+/g)) {
+    const key = extractPath(m[0]);
+    if (key) out.add(key);
+  }
+  return [...out];
+}
+
 /** One row of `media_objects`, as the reference scan needs to see it. */
 export interface MediaRow {
   id: string;

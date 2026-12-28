@@ -76,6 +76,8 @@ interface Metadata {
   body?: string;
   /** B: 404 when the thing the address names does not exist (the middleware sends this status). */
   status?: number;
+  /** Marketplace, "AI answers" switched off: the middleware gives AI answer robots no text and a noindex. */
+  noai?: boolean;
 }
 
 const supabase = createClient(
@@ -236,7 +238,7 @@ async function resolveCompetition(slugOrId: string, meta: Metadata, global: any)
 async function resolveJournal(slug: string, meta: Metadata, global: any) {
   const { data } = orThrow(await supabase
     .from("journal_articles")
-    .select("id, slug, title, excerpt, cover_image_url, published_at, updated_at, author_id, tags, status, body")
+    .select("id, slug, title, seo_title, excerpt, cover_image_url, published_at, updated_at, author_id, tags, status, body")
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle());
@@ -254,7 +256,7 @@ async function resolveJournal(slug: string, meta: Metadata, global: any) {
     authorName = (prof as any)?.full_name || "";
   }
 
-  meta.title = applyTitleTemplate(data.title, global);
+  meta.title = applyTitleTemplate(data.seo_title?.trim() || data.title, global);
   meta.description = clampDesc(data.excerpt || `${data.title} — read on ${SITE_NAME_FALLBACK}.`);
   if (data.cover_image_url) meta.ogImage = data.cover_image_url;
   meta.ogType = "article";
@@ -808,6 +810,11 @@ async function resolveMarketplace(segments: string[], meta: Metadata, global: an
     url: `${site}/marketplace/photo/${p.id}`, title: `${p.title} — from ${mpFrom(p)}`, image: mpPreview(p.preview_key) || undefined,
   }));
 
+  // Admin → Marketplace → Google and AI (SQL 20261228_8160). No published words, or an older database: the words below.
+  const seo = await shopRead<any>("mp_shop_page").then((r) => r[0]?.page?.seo ?? {}, () => ({}));
+  if (seo.index === false) meta.noindex = true;
+  if (seo.ai === false) meta.noai = true;
+
   if (segments.length === 1) {
     const rows = await read("mp_shop_photos", { _limit: 40 });
     if (!rows) return closed();
@@ -816,6 +823,10 @@ async function resolveMarketplace(segments: string[], meta: Metadata, global: an
     meta.description = clampDesc(`Buy a Standard or Extended licence for photos by ${SITE_NAME_FALLBACK} photographers. Every photo is checked by our team before it goes on sale.`);
     meta.body = listBody("marketplace", "Photo Marketplace",
       "Licences for photos by real photographers. You see a watermarked preview; the full photo is sent after payment.", items, site);
+    if (seo.title) meta.title = plainText(seo.title, 120);
+    if (seo.text) meta.description = clampDesc(plainText(seo.text, 320));
+    const share = /^https:\/\//.test(String(seo.share ?? "")) ? String(seo.share) : mpPreview(seo.share);
+    if (share) meta.ogImage = share;
     meta.jsonLd = collectionJsonLd(meta, "Photo Marketplace", items);
     return;
   }

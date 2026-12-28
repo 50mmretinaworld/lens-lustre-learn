@@ -2410,6 +2410,7 @@ export type Database = {
         Row: {
           author_id: string
           body: string
+          cover_focus: string | null
           cover_image_url: string | null
           created_at: string
           excerpt: string | null
@@ -2417,7 +2418,10 @@ export type Database = {
           is_featured: boolean
           notification_sent: boolean
           photo_gallery: string[]
+          preview_token: string | null
+          publish_at: string | null
           published_at: string | null
+          seo_title: string | null
           slug: string
           status: string
           tags: string[]
@@ -2427,6 +2431,7 @@ export type Database = {
         Insert: {
           author_id: string
           body?: string
+          cover_focus?: string | null
           cover_image_url?: string | null
           created_at?: string
           excerpt?: string | null
@@ -2434,7 +2439,10 @@ export type Database = {
           is_featured?: boolean
           notification_sent?: boolean
           photo_gallery?: string[]
+          preview_token?: string | null
+          publish_at?: string | null
           published_at?: string | null
+          seo_title?: string | null
           slug: string
           status?: string
           tags?: string[]
@@ -2444,6 +2452,7 @@ export type Database = {
         Update: {
           author_id?: string
           body?: string
+          cover_focus?: string | null
           cover_image_url?: string | null
           created_at?: string
           excerpt?: string | null
@@ -2451,7 +2460,10 @@ export type Database = {
           is_featured?: boolean
           notification_sent?: boolean
           photo_gallery?: string[]
+          preview_token?: string | null
+          publish_at?: string | null
           published_at?: string | null
+          seo_title?: string | null
           slug?: string
           status?: string
           tags?: string[]
@@ -2459,6 +2471,35 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      journal_versions: {
+        Row: {
+          article_id: string
+          created_at: string
+          id: string
+          snapshot: Json
+        }
+        Insert: {
+          article_id: string
+          created_at: string
+          id?: string
+          snapshot: Json
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          id?: string
+          snapshot?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_versions_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "journal_articles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       judge_activity_logs: {
         Row: {
@@ -5768,6 +5809,7 @@ export type Database = {
       }
     }
     Functions: {
+      journal_preview: { Args: { _token: string }; Returns: Json }
       _field_visible: {
         Args: {
           _is_friend_tier: boolean

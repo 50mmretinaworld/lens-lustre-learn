@@ -1,43 +1,34 @@
 /**
- * Admin → Marketplace → Collections (SQL 20261226_8120; design approved by the Owner, 26 Dec 2026).
- * A name, a short text and photos on sale: tick them, the first one ticked is the cover. Buyers see the newest four at
- * the top of the shop and all of them under "See all". A photo taken off sale leaves by itself.
+ * Admin → Marketplace → Collections (SQL 20261226_8120, order 20261228_8170; design approved by the Owner, 28 Dec 2026).
+ * ONE list: order arrows, cover, name, photo count, Edit and an on/off switch in the row. "Edit" or "New collection" opens
+ * the box below it: name, short text and photos on sale (tick them, the first one ticked is the cover), Save and Delete.
+ * The order and the switch work at once. A photo taken off sale leaves by itself.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ImageOff, Loader2, RefreshCw } from "lucide-react";
-import OptimizedImage from "@/components/OptimizedImage";
+import { ImageOff, Image as ImageIcon, Loader2, Plus, Trash2 } from "lucide-react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Panel } from "@/components/ui/page-kit";
-import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/core/use-toast";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
+import { orderCollections } from "@/lib/marketplace/adminPage";
 import { marketErrorText } from "@/lib/marketplace/api";
 import {
   adminCollections, deleteCollection, MAX_COLLECTION_PHOTOS, pickPhotos, saveCollection, type AdminCollection, type CollectionPhoto,
 } from "@/lib/marketplace/collections";
-import { previewUrl } from "@/lib/marketplace/photos";
-import { cn } from "@/lib/utils";
+import { Box, Btn, Hint, Labeled, moved, Picture, SwitchInput, UpDown } from "./fields";
 
 const count = (n: number) => (n === 1 ? "1 photo" : `${n.toLocaleString("en-IN")} photos`);
+const Bad = ({ children }: { children: React.ReactNode }) => <Alert variant="destructive"><AlertDescription>{children}</AlertDescription></Alert>;
 
-function Thumb({ p, className }: { p?: CollectionPhoto; className?: string }) {
-  const src = p ? previewUrl(p.preview_key) : null;
-  return src ? <OptimizedImage src={src} alt="" className={cn("object-cover", className)} />
-    : <span className={cn("flex items-center justify-center bg-muted", className)}><ImageOff className="h-5 w-5 text-muted-foreground" aria-hidden /></span>;
-}
+/** "new" = the box for a new collection; an id = that collection; null = closed. */
+type Open = "new" | string | null;
 
 export default function CollectionsTab() {
   const [rows, setRows] = useState<AdminCollection[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [edit, setEdit] = useState<AdminCollection | null>(null);
+  const [open, setOpen] = useState<Open>(null);
   const [name, setName] = useState("");
   const [blurb, setBlurb] = useState("");
-  const [shown, setShown] = useState(true);
   const [chosen, setChosen] = useState<CollectionPhoto[]>([]);
   const [q, setQ] = useState("");
   const [found, setFound] = useState<{ q: string; rows: CollectionPhoto[]; total: number } | null>(null);
@@ -45,21 +36,24 @@ export default function CollectionsTab() {
   const [busy, setBusy] = useState(false);
   const [formErr, setFormErr] = useState<string | null>(null);
   const { confirm, dialogProps } = useConfirmAction();
-  const form = useRef<HTMLFormElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
-    setError(null);
-    try { setRows(await adminCollections()); } catch (e) { setError(marketErrorText(e)); }
+    try { setRows(await adminCollections()); setError(null); } catch (e) { setError(marketErrorText(e)); setRows((r) => r ?? []); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
+  const editing = open && open !== "new" ? rows?.find((c) => c.id === open) ?? null : null;
+  const boxOpen = open === "new" || editing !== null;
+
   useEffect(() => {
+    if (!boxOpen) return;
     let live = true;
     const t = setTimeout(() => {
       pickPhotos(q).then((r) => { if (live) setFound({ q, ...r }); }, (e) => { if (live) setFormErr(marketErrorText(e)); });
     }, q ? 300 : 0);
     return () => { live = false; clearTimeout(t); };
-  }, [q]);
+  }, [q, boxOpen]);
 
   const showMore = async () => {
     if (!found) return;
@@ -70,11 +64,30 @@ export default function CollectionsTab() {
     } catch (e) { setFormErr(marketErrorText(e)); } finally { setMore(false); }
   };
 
-  const fill = (c: AdminCollection | null) => {
-    setEdit(c); setName(c?.name ?? ""); setBlurb(c?.blurb ?? ""); setShown(c?.shown ?? true); setChosen(c?.photos ?? []); setQ(""); setFormErr(null);
-    if (c) form.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const openBox = (to: Open) => {
+    const c = to && to !== "new" ? rows?.find((x) => x.id === to) ?? null : null;
+    setOpen(to); setName(c?.name ?? ""); setBlurb(c?.blurb ?? ""); setChosen(c?.photos ?? []); setQ(""); setFormErr(null);
+    if (to) requestAnimationFrame(() => editor.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
   const toggle = (p: CollectionPhoto) => setChosen((l) => (l.some((x) => x.id === p.id) ? l.filter((x) => x.id !== p.id) : [...l, p]));
+
+  const move = async (from: number, to: number) => {
+    const before = rows!, next = moved(before, from, to);
+    setRows(next); setError(null);
+    try { await orderCollections(next.map((c) => c.id)); } catch (e) { setRows(before); setError(marketErrorText(e)); }
+  };
+
+  /** The switch in the row: saves the collection as it is stored, shown or not. */
+  const flip = async (c: AdminCollection, shown: boolean) => {
+    setRows((l) => l?.map((x) => (x.id === c.id ? { ...x, shown } : x)) ?? l); setError(null);
+    try {
+      await saveCollection({ id: c.id, name: c.name, blurb: c.blurb ?? "", photos: c.photos.map((p) => p.id), shown });
+      toast({ title: shown ? `${c.name} is shown` : `${c.name} is hidden`, description: shown ? "Buyers see it in the marketplace." : "Buyers do not see it now." });
+    } catch (e) {
+      setRows((l) => l?.map((x) => (x.id === c.id ? { ...x, shown: !shown } : x)) ?? l);
+      setError(marketErrorText(e));
+    }
+  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,11 +96,13 @@ export default function CollectionsTab() {
     if (n.length < 2) { setFormErr("Give it a name of at least 2 letters."); return; }
     if (chosen.length === 0) { setFormErr("Choose at least one photo."); return; }
     if (chosen.length > MAX_COLLECTION_PHOTOS) { setFormErr(`A collection holds at most ${MAX_COLLECTION_PHOTOS} photos.`); return; }
+    // a new collection starts hidden, as drawn: switch it on in the list when it is ready
+    const shown = editing ? rows?.find((c) => c.id === editing.id)?.shown ?? editing.shown : false;
     setBusy(true);
     try {
-      await saveCollection({ id: edit?.id ?? null, name: n, blurb, photos: chosen.map((p) => p.id), shown });
-      toast({ title: `${n} saved`, description: shown ? "Buyers see it in the marketplace." : "It is hidden from buyers." });
-      fill(null);
+      await saveCollection({ id: editing?.id ?? null, name: n, blurb, photos: chosen.map((p) => p.id), shown });
+      toast({ title: `${n} saved`, description: shown ? "Buyers see it in the marketplace." : "It is hidden from buyers. Switch it on in the list to show it." });
+      openBox(null);
       await load();
     } catch (err) {
       setFormErr(marketErrorText(err));
@@ -100,99 +115,89 @@ export default function CollectionsTab() {
     try {
       await deleteCollection(c.id);
       toast({ title: `${c.name} deleted` });
-      if (edit?.id === c.id) fill(null);
+      if (open === c.id) openBox(null);
       await load();
     } catch (e) { setError(marketErrorText(e)); }
   };
 
   // the chosen photos first (in their order), then the rest of the search
   const grid = [...chosen, ...(found?.rows ?? []).filter((p) => !chosen.some((c) => c.id === p.id))];
+  const offSale = chosen.filter((p) => !p.on_sale).length;
 
   return (
-    <div className="space-y-4">
-      <Panel className="p-4" as="section">
-        <form ref={form} onSubmit={(e) => void save(e)} className="scroll-mt-24 space-y-3" noValidate>
-          <div>
-            <h2 className="font-semibold">{edit ? `Edit ${edit.name}` : "Make a collection"}</h2>
-            <p className="text-sm text-muted-foreground">A named group of photos on sale. Buyers see it at the top of the marketplace.</p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="mp-co-name">Name</Label>
-              <Input id="mp-co-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Blue Hours" autoComplete="off" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="mp-co-text">Short text</Label>
-              <Input id="mp-co-text" value={blurb} onChange={(e) => setBlurb(e.target.value)} maxLength={200} placeholder="Sea, sky and city in calm light" autoComplete="off" />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="mp-co-q">Photos ({chosen.length} chosen; the first one is the cover)</Label>
-            <Input id="mp-co-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search photos on sale" autoComplete="off"
-              onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
-          </div>
-          {!found && !formErr && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label="Loading photos" />}
-          {found && grid.length === 0 && <p className="text-sm text-muted-foreground">{found.q ? "No photo on sale matches this search." : "No photos on sale yet."}</p>}
-          <div className="grid grid-cols-2 gap-3 pt-1 sm:grid-cols-3 lg:grid-cols-5" role="group" aria-label="Photos to choose">
-            {grid.map((p) => {
-              const at = chosen.findIndex((c) => c.id === p.id);
-              const on = at >= 0;
-              return (
-                <button key={p.id} type="button" aria-pressed={on} onClick={() => toggle(p)}
-                  className="min-w-0 self-start rounded-lg text-left outline-none ring-offset-2 ring-offset-card focus-visible:ring-2 focus-visible:ring-ring">
-                  <span className={cn("relative block aspect-[3/2] overflow-hidden rounded-lg", on && "outline outline-2 outline-offset-2 outline-primary")}>
-                    <Thumb p={p} className="h-full w-full" />
-                    {on && <span aria-hidden className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="h-4 w-4" /></span>}
-                  </span>
-                  <span className="mt-1.5 block truncate text-xs">{p.title}</span>
-                  {at === 0 && <span className="block text-xs text-muted-foreground">Cover</span>}
-                  {!p.on_sale && <span className="block text-xs text-muted-foreground">Not on sale now</span>}
+    <>
+      <Box title="Collections" action={<Btn tone="go" onClick={() => openBox(open === "new" ? null : "new")}><Plus size={18} aria-hidden />New collection</Btn>}>
+        {error && <Bad>{error}</Bad>}
+        {!rows && <Loader2 className="animate-spin" aria-label="Loading collections" />}
+        {rows?.length === 0 && <Hint>No collections yet.</Hint>}
+        {rows && rows.length > 0 && (
+          <ul className="rows">{rows.map((c, i) => {
+            const on = c.photos.filter((p) => p.on_sale).length;
+            const cover = c.photos.find((p) => p.on_sale) ?? c.photos[0];
+            return (
+              <li key={c.id} className={c.shown ? undefined : "off"}>
+                <UpDown i={i} n={rows.length} name={c.name} onMove={(to) => void move(i, to)} />
+                <button type="button" className="cov" aria-label={`Open ${c.name}`} onClick={() => openBox(open === c.id ? null : c.id)}>
+                  {cover?.preview_key ? <Picture value={cover.preview_key} /> : <ImageIcon size={20} aria-hidden />}
                 </button>
-              );
-            })}
-          </div>
-          {found && found.rows.length < found.total && (
-            <Button type="button" variant="secondary" size="sm" onClick={() => void showMore()} disabled={more}>{more && <Loader2 className="animate-spin" />} Show more photos</Button>
-          )}
-          <div className="flex items-center gap-2.5 pt-1">
-            <Switch id="mp-co-shown" checked={shown} onCheckedChange={setShown} />
-            <Label htmlFor="mp-co-shown">Show it to buyers</Label>
-          </div>
-          {formErr && <Alert variant="destructive"><AlertDescription>{formErr}</AlertDescription></Alert>}
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={busy}>{busy && <Loader2 className="animate-spin" />} Save collection</Button>
-            {edit && <Button type="button" variant="ghost" onClick={() => fill(null)} disabled={busy}>Cancel</Button>}
-          </div>
-        </form>
-      </Panel>
+                <div className="gr">
+                  <b>{c.name}</b>
+                  <small>{count(on)}{on < c.photos.length ? `, ${c.photos.length - on} not on sale now` : ""}</small>
+                </div>
+                <Btn aria-label={`${open === c.id ? "Close" : "Edit"} ${c.name}`} onClick={() => openBox(open === c.id ? null : c.id)}>{open === c.id ? "Close" : "Edit"}</Btn>
+                <SwitchInput aria-label={`Show ${c.name}`} checked={c.shown} onChange={(e) => void flip(c, e.target.checked)} />
+              </li>
+            );
+          })}</ul>
+        )}
+        <Hint>The order and the switch work at once. Buyers see the shown collections in this order.</Hint>
+      </Box>
 
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Collections</h2>
-        <Button variant="ghost" size="sm" onClick={() => void load()} aria-label="Refresh collections"><RefreshCw /></Button>
-      </div>
-      {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-      {!rows && !error && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label="Loading" />}
-      {rows && rows.length === 0 && <p className="text-sm text-muted-foreground">No collections yet.</p>}
-      {rows?.map((c) => {
-        const onSale = c.photos.filter((p) => p.on_sale);
-        return (
-          <Panel key={c.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
-            <Thumb p={onSale[0]} className="h-12 w-[72px] shrink-0 rounded-md" />
-            <div className="min-w-0 flex-1 basis-40">
-              <p className="truncate font-semibold">{c.name}</p>
-              <p className="text-xs text-muted-foreground">
-                {count(onSale.length)}{onSale.length < c.photos.length ? ` · ${c.photos.length - onSale.length} not on sale now` : ""}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant={c.shown ? "default" : "secondary"}>{c.shown ? "Shown" : "Hidden"}</Badge>
-              <Button size="sm" variant="outline" onClick={() => fill(c)} aria-label={`Edit ${c.name}`}>Edit</Button>
-              <Button size="sm" variant="ghost" onClick={() => confirm({ title: `Delete ${c.name}?`, description: "The collection goes; its photos stay on sale.", confirmLabel: "Delete", onConfirm: () => remove(c) })} aria-label={`Delete ${c.name}`}>Delete</Button>
-            </div>
-          </Panel>
-        );
-      })}
+      {boxOpen && (
+        <div ref={editor} className="scroll-mt-24">
+          <Box title={editing ? `Edit ${editing.name}` : "New collection"}>
+            <form onSubmit={(e) => void save(e)} className="stackf" noValidate>
+              <Labeled label="Name">{(id) => <input id={id} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Blue Hours" autoComplete="off" />}</Labeled>
+              <Labeled label="Short text">{(id) => <input id={id} value={blurb} onChange={(e) => setBlurb(e.target.value)} maxLength={200} placeholder="Sea, sky and city in calm light" autoComplete="off" />}</Labeled>
+              <div className="f">
+                <span className="lb">Photos. The first one is the cover</span>
+                <small>{chosen.length} chosen{offSale ? `, ${offSale} not on sale now` : ""}</small>
+                <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search photos on sale" aria-label="Search photos on sale" autoComplete="off"
+                  onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
+                {!found && !formErr && <Loader2 className="animate-spin" aria-label="Loading photos" />}
+                {found && grid.length === 0 && <Hint>{found.q ? "No photo on sale matches this search." : "No photos on sale yet."}</Hint>}
+                <div className="picks" role="group" aria-label="Photos to choose">
+                  {grid.map((p) => {
+                    const at = chosen.findIndex((c) => c.id === p.id);
+                    return (
+                      <button key={p.id} type="button" aria-pressed={at >= 0} onClick={() => toggle(p)}
+                        aria-label={`${p.title}${at === 0 ? ", cover" : ""}${p.on_sale ? "" : ", not on sale now"}`} title={p.title}>
+                        {p.preview_key ? <Picture value={p.preview_key} />
+                          : <span className="grid aspect-square place-items-center rounded-lg bg-muted"><ImageOff size={20} aria-hidden /></span>}
+                        {at >= 0 && <i aria-hidden>{at + 1}</i>}
+                      </button>
+                    );
+                  })}
+                </div>
+                {found && found.rows.length < found.total && (
+                  <Btn onClick={() => void showMore()} disabled={more} className="justify-self-start">{more && <Loader2 className="animate-spin" aria-hidden />}Show more photos</Btn>
+                )}
+              </div>
+              {formErr && <Bad>{formErr}</Bad>}
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" className="b go" disabled={busy}>{busy && <Loader2 className="animate-spin" aria-hidden />}Save collection</button>
+                <Btn onClick={() => openBox(null)} disabled={busy}>Cancel</Btn>
+                {editing && (
+                  <Btn tone="bad" disabled={busy} onClick={() => confirm({ title: `Delete ${editing.name}?`, description: "The collection goes; its photos stay on sale.", confirmLabel: "Delete", onConfirm: () => remove(editing) })}>
+                    <Trash2 size={18} aria-hidden />Delete this collection
+                  </Btn>
+                )}
+              </div>
+            </form>
+          </Box>
+        </div>
+      )}
       <ConfirmDialog {...dialogProps} />
-    </div>
+    </>
   );
 }

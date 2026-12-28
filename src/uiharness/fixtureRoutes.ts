@@ -36,8 +36,10 @@ import { adminPushSampleOn, sampleAudience, sampleAutomations, sampleBroadcasts,
 import { adminJobsSampleOn, sampleJobsOverview, sampleJobsList } from "./adminJobsSample";
 import {
   marketplaceSampleOn, sampleAdminCollections, sampleCollectionPick, sampleShopCollections, sampleShopSimilar, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
+  MARKET_PAGE_RPCS,
   sampleMyPhotos, sampleMySellerRows,
 } from "./marketplaceSample";
+import { answerJournal } from "./journalSample";
 import { sampleMessageBroadcasts, sampleBroadcastReport, sampleBroadcastRecipients, sampleBroadcastAudience } from "./adminBroadcastsSample";
 import { adminMessagesSampleOn, sampleMessageAdminState, sampleWordRules, sampleReports, sampleWatchlist, sampleMemberSearch, sampleProfileSearch } from "./adminMessagesSample";
 import { messagesFlag, messagesSampleOn, sampleConversations, sampleThread, sampleUnread } from "./messagesSample";
@@ -397,6 +399,8 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   admin_mp_collection_pick: (b) => (marketplaceSampleOn() ? sampleCollectionPick(b) : []),
   admin_mp_collection_save: (b) => b._id ?? "00000000-0000-4000-8000-0000000000c9",
   admin_mp_collection_delete: () => null,
+  // the shop page an admin edits, the front page's parts, Admin → Marketplace's pages (20261228_8160, 8170, 8180)
+  ...MARKET_PAGE_RPCS,
   // M8b Messages admin page (screen-admin-messages*). Reads answer from the sample; writes answer as the SQL would.
   message_admin_state: () => (adminMessagesSampleOn() ? sampleMessageAdminState() : { mode: "allowed_selected", groups_enabled: false, updated_at: null, members: [], rules: [], log: [] }),
   admin_message_word_rules: () => (adminMessagesSampleOn() ? sampleWordRules() : []),
@@ -823,6 +827,8 @@ function harnessRoleRows(): unknown[] | undefined {
 }
 
 export const fixtureRoutes: FakeRoute[] = [
+  // The article writing page (screen-journal-*): its own rows and writes; every other scene is untouched.
+  answerJournal,
   // ── Table reads ──────────────────────────────────────────────────────────
   ({ method, path, params }) => {
     // HEAD is how supabase-js asks for a COUNT — `{ head: true, count: "exact" }`.

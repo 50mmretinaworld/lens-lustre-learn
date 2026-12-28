@@ -8,16 +8,16 @@ import { Button } from "@/components/ui/button";
 import { PageHeader, panelCls } from "@/components/ui/page-kit";
 import { cn } from "@/lib/utils";
 import { useAdminWork } from "@/hooks/admin/useAdminWork";
-import { ageText, isLate, itemLabel, realWork, workSummary, type WorkItem } from "@/lib/admin/workDesk";
+import { ageText, isLate, itemLabel, realWork, workSummary, type WorkItem, tabOf } from "@/lib/admin/workDesk";
 
-const TAB_QUERY: Record<string, string> = { sellers: "?tab=sellers", shop_photos: "?tab=photos", copied_photos: "?tab=theft", held_messages: "?tab=words" };
+const TAB_QUERY: Record<string, string> = { held_messages: "?tab=words" };
 const age = (i: WorkItem) => {
   if (i.key === "backup") return i.oldest ? `last one ${new Date(i.oldest).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}` : "never made";
   return i.oldest ? `oldest ${ageText(i.oldest)}` : "";
 };
 
 export function WorkTiles({ items, canOpen }: { items: WorkItem[]; canOpen: (tab: string) => boolean }) {
-  const work = realWork(items).filter((i) => canOpen(i.tab)).sort((a, b) => Number(isLate(b)) - Number(isLate(a)));
+  const work = realWork(items).filter((i) => canOpen(tabOf(i))).sort((a, b) => Number(isLate(b)) - Number(isLate(a)));
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="work-tiles">
       {work.map((i) => {
@@ -25,7 +25,7 @@ export function WorkTiles({ items, canOpen }: { items: WorkItem[]; canOpen: (tab
         return (
           <Link
             key={i.key}
-            to={`/admin/${i.tab}${TAB_QUERY[i.key] ?? ""}`}
+            to={`/admin/${tabOf(i)}${TAB_QUERY[i.key] ?? ""}`}
             data-testid={`work-${i.key}`}
             className={cn(panelCls, "block p-4 transition-colors hover:border-primary", late && "border-destructive")}
           >
