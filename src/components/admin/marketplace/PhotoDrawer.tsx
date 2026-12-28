@@ -11,7 +11,9 @@ import { getSettings, marketErrorText, type MarketSettings } from "@/lib/marketp
 import { fromPrices, type Currency } from "@/lib/marketplace/money";
 import type { ShopCategory } from "@/lib/marketplace/page";
 import { photoDecisionsFor, previewUrl, type AdminPhotoRow, type PhotoDecision } from "@/lib/marketplace/photos";
-import { FIGURES_NOTE } from "@/lib/marketplace/shop";
+import { Link } from "react-router-dom";
+import { figuresNote } from "@/lib/marketplace/shop";
+import { useDraft } from "./draft";
 import { Adder, Btn, Chips, Hint, Labeled, SwitchInput } from "./fields";
 
 const whole = (t: string): number | null | "bad" => (t.trim() === "" ? null : /^\d{1,7}$/.test(t.trim()) && Number(t) <= 1_000_000 ? Number(t) : "bad");
@@ -24,6 +26,7 @@ function FiguresForm({ row, children }: { row: AdminPhotoRow; children?: React.R
   const [score, setScore] = useState(""), [sold, setSold] = useState(""), [real, setReal] = useState(false);
   const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const box = useId();
+  const { live } = useDraft(); // the note that is published now
   const load = useCallback(async () => {
     try {
       const f = await photoFigures(row.id);
@@ -55,7 +58,7 @@ function FiguresForm({ row, children }: { row: AdminPhotoRow; children?: React.R
         )}
         {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
         <button className="b go" disabled={busy || !saved}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />}Save the numbers</button>
-        <small>The photo page also says: “{FIGURES_NOTE}”</small>
+        <small>The photo page also says: “{figuresNote(live)}” <Link to="/admin/mp_words" className="underline">Change this note</Link></small>
       </form>
       <div className="two3">
         <div><Heart size={22} aria-hidden /><b>{row.loves}</b><small>members really tapped the heart</small></div>

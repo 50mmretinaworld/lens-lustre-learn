@@ -41,7 +41,7 @@ import { CURRENCY_WORDS, currenciesOf, formatMinor, formatPrice, licencePrice, t
 import { previewUrl } from "@/lib/marketplace/photos";
 import { LoveButton } from "@/components/marketplace/LoveButton";
 import {
-  defaultCurrency, FIGURES_NOTE, fileSize, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos, shopSimilar,
+  defaultCurrency, figuresNote, fileSize, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos, shopSimilar,
   type ShopPhoto, type ShopPhotoDetail, useFigures, useShopNoindex } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
@@ -364,7 +364,7 @@ export default function MarketplacePhoto() {
               {page.card.sold && <span data-mp-sold=""><ShoppingBag size={17} aria-hidden />{soldFigure === null ? <span className="sr-only">Sold: no number given</span> : `${soldFigure.toLocaleString("en-IN")} sold, reported by us`}</span>}
               {p.choice && <span><Star size={17} aria-hidden />Editor's choice</span>}
             </div>
-            {((page.card.hearts && fig?.score != null) || (page.card.sold && soldFigure !== null)) && <p className="-mt-2 mb-4 text-xs text-muted-foreground" data-mp-figures-note="">{FIGURES_NOTE}</p>}
+            {((page.card.hearts && fig?.score != null) || (page.card.sold && soldFigure !== null)) && <p className="-mt-2 mb-4 text-xs text-muted-foreground" data-mp-figures-note="">{figuresNote(page)}</p>}
 
             <section ref={dock} id="mp-buy" aria-label="Choose a licence" className="scroll-mt-24">
               <CurrencyPick curs={curs} c={c} onPick={chooseCur} />

@@ -244,6 +244,7 @@ export function WordsPage() {
         <Text k="words.noneLine" label="Line below it" />
         <Text k="words.closed" label="When the shop is closed" />
         <Text k="words.thanks" label="After paying" />
+        <Area k="words.figuresNote" label="Note under Love and Sold" hint="Shown on the photo page under the score and sold figures. If you leave it empty, the usual note shows." max={200} />
       </Box>
       <Box title="E-mail to the buyer"><Text k="words.mailTitle" label="Subject" /></Box>
       <Box title="Questions">

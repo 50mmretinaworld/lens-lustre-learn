@@ -84,6 +84,18 @@ describe("shop filters and collections", () => {
     expect(screen.getByRole("button", { name: "Love this photo. Our score 82" })).toBeInTheDocument();
     expect(screen.getByText(FIGURES_NOTE)).toBeInTheDocument();
   });
+  it("the note is the admin's wording; an empty box gives the usual note, never a blank", async () => {
+    answers.mp_shop_photo = () => [detail];
+    answers.mp_shop_figures = () => [{ photo_id: id(1), score: 82, reported_sold: 9 }];
+    answers.mp_shop_page = () => ({ open: true, page: { words: { figuresNote: "Figures by our editors." } }, may: {} });
+    const first = at(`/marketplace/photo/${id(1)}`);
+    expect(await screen.findByText("Figures by our editors.")).toBeInTheDocument();
+    expect(screen.queryByText(FIGURES_NOTE)).toBeNull();
+    first.unmount();
+    answers.mp_shop_page = () => ({ open: true, page: { words: { figuresNote: "   " } }, may: {} });
+    at(`/marketplace/photo/${id(1)}`);
+    expect(await screen.findByText(FIGURES_NOTE)).toBeInTheDocument();
+  });
   it("without a figure: the icons only, no number and no note", async () => {
     answers.mp_shop_photo = () => [detail];
     at(`/marketplace/photo/${id(1)}`);
