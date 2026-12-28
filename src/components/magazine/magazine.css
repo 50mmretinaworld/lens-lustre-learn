@@ -1,0 +1,886 @@
+/*
+ * MAGAZINE — styles for the library, the issue page and the reader (plan v3.3 §4; Owner-approved preview
+ * _control/tools/magazine-preview). Loaded only with the Magazine pages (lazy chunk), never in the first download.
+ * House rules kept here too: no spaced capitals, no square corners, no text under 12 px.
+ */
+
+/* ---------- covers: shown whole with a soft blurred fill ---------- */
+.mz-cover {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  aspect-ratio: var(--mz-ratio, 900 / 1230);
+  background: hsl(var(--muted));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+.mz-cover .mz-cover-fill {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  filter: blur(18px);
+  opacity: 0.7;
+}
+.mz-cover .mz-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* the latest issue: a real book with a soft 3D tilt */
+.mz-book3d {
+  perspective: 1400px;
+  display: flex;
+  justify-content: center;
+  /* room on the right for the page edges of the tilted book, so it never leaves its column */
+  padding: 8px 20px;
+}
+.mz-book3d .mz-b {
+  position: relative;
+  width: min(280px, 100%);
+  transform: rotateY(-18deg) rotateX(3deg);
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+.mz-book3d:hover .mz-b {
+  transform: rotateY(-10deg) rotateX(2deg);
+}
+.mz-book3d .mz-b .mz-cover {
+  border-radius: 2px 6px 6px 2px;
+  box-shadow: 16px 20px 36px rgba(0, 0, 0, 0.35);
+}
+.mz-book3d .mz-b::before {
+  content: "";
+  position: absolute;
+  top: 1.5%;
+  bottom: 1.5%;
+  right: -12px;
+  width: 12px;
+  transform: rotateY(90deg);
+  transform-origin: left;
+  background: repeating-linear-gradient(to bottom, #f4f1ea 0 2px, #ddd8cf 2px 3px);
+}
+.mz-book3d .mz-b::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.15) 3%, transparent 8%);
+  pointer-events: none;
+}
+
+/* Latest issue: book and text as ONE centred two-column block (book ~40 %, 48 px gutter, text centred beside it) */
+.mz-hero {
+  padding: 40px;
+  overflow: hidden;
+}
+.mz-hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 48px;
+  align-items: center;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* Every issue: columns that fill the width — 2 on phones, 3 on tablets, 4 on computers — equal gaps */
+.mz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.mz-card .mz-cover {
+  transition: transform 0.25s ease;
+}
+.mz-card:hover .mz-cover {
+  transform: translateY(-4px);
+}
+
+/* Issue page: cover column + one text column; every text block shares the same width */
+.mz-issue {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.mz-col {
+  max-width: 42rem;
+  min-width: 0;
+}
+.mz-display {
+  font-family: var(--font-display, Georgia, serif);
+  font-weight: 800;
+  line-height: 1.06;
+}
+/* All pages: wraps into rows, never cut at the edge */
+.mz-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 12px;
+}
+.mz-thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  aspect-ratio: var(--mz-ratio, 900 / 1230);
+}
+.mz-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+@media (min-width: 640px) {
+  .mz-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .mz-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+  }
+}
+@media (max-width: 860px) {
+  .mz-hero {
+    padding: 24px 16px;
+  }
+  .mz-hero-in {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .mz-book3d .mz-b {
+    width: min(240px, 100%);
+  }
+  .mz-issue {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .mz-issue .mz-cover-col {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 560px) {
+  /* phones: the cover takes the full content width, edge to edge with the text below it */
+  .mz-issue .mz-cover-col {
+    max-width: none;
+  }
+}
+
+/* ---------- the reader: a dark reading room ---------- */
+.mz-reader {
+  --room: #121214;
+  --room-2: #1d1d21;
+  --room-fg: #ecebe8;
+  --room-muted: #a3a19c;
+  --room-line: #2e2e34;
+  --room-panel: #1c1c20;
+  --room-row: #24242a;
+  --gold: #ffd27a;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 70;
+  background: radial-gradient(120% 90% at 50% 40%, var(--room-2), var(--room));
+  color: var(--room-fg);
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: contain;
+}
+html.app-ios .mz-reader {
+  top: var(--safe-top);
+}
+.mz-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  height: 56px;
+  transition: opacity 0.3s ease;
+}
+.mz-bar.mz-top {
+  top: 0;
+}
+.mz-bar.mz-bottom {
+  bottom: 0;
+  gap: 10px;
+  padding: 6px 14px;
+}
+.mz-overlay .mz-bar.mz-top {
+  background: linear-gradient(rgba(10, 10, 12, 0.86), rgba(10, 10, 12, 0.55));
+}
+.mz-overlay .mz-bar.mz-bottom {
+  background: linear-gradient(rgba(10, 10, 12, 0.55), rgba(10, 10, 12, 0.86));
+}
+.mz-reader.mz-idle .mz-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+.mz-reader.mz-idle .mz-bar:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.mz-title {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  padding: 0 6px;
+}
+.mz-title b {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mz-title span {
+  font-size: 12px;
+  color: var(--room-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mz-ib {
+  color: var(--room-fg) !important;
+  border-radius: 10px !important;
+  flex: 0 0 auto;
+}
+.mz-ib:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+.mz-ib[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: var(--gold) !important;
+}
+.mz-ib svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+.mz-more {
+  display: none !important;
+}
+.mz-pn {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  min-width: 76px;
+  text-align: center;
+  color: var(--room-muted);
+  white-space: nowrap;
+}
+.mz-prog {
+  font-size: 13px;
+  color: var(--room-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mz-range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--gold);
+}
+@media (max-width: 560px) {
+  .mz-opt {
+    display: none !important;
+  }
+  .mz-more {
+    display: inline-flex !important;
+  }
+  .mz-title b {
+    font-size: 15px;
+  }
+  .mz-prog .mz-long {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .mz-prog .mz-long {
+    display: none;
+  }
+}
+
+/* the stage: the book sits here, swipes and pinches land here */
+.mz-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.mz-book {
+  position: absolute;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.mz-book .stf__parent {
+  touch-action: none;
+}
+.mz-book .stf__wrapper {
+  position: absolute;
+  inset: 0;
+}
+.mz-page {
+  background: #fbfaf7;
+  overflow: hidden;
+}
+.mz-page img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.mz-page.mz-blank {
+  background: #f4f2ec;
+}
+.mz-fold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 8%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.16) 45%, rgba(0, 0, 0, 0.24) 50%, rgba(0, 0, 0, 0.16) 55%, transparent);
+  z-index: 5;
+}
+
+/* Scroll view: pages one under another */
+.mz-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 64px 8px 72px;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.mz-sp {
+  position: relative;
+  flex: 0 0 auto;
+  background: #fbfaf7;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.mz-sp img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.mz-sp .mz-pnum {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(20, 20, 24, 0.72);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.mz-ptools {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: flex;
+  gap: 6px;
+}
+.mz-ptools .mz-ib {
+  background: rgba(20, 20, 24, 0.72) !important;
+}
+
+/* panels (All pages, Bookmarks, Search, View, Text view, More) */
+.mz-panel {
+  position: absolute;
+  z-index: 40;
+  right: 12px;
+  top: 64px;
+  /* height fits the content (never a big empty area below) */
+  bottom: auto;
+  max-height: calc(100% - 76px);
+  width: min(380px, calc(100% - 24px));
+  background: var(--room-panel);
+  border: 1px solid var(--room-line);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  touch-action: pan-y;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.mz-panel.mz-wide {
+  width: min(720px, calc(100% - 24px));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+.mz-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--room-line);
+}
+.mz-panel header b {
+  font-size: 15px;
+}
+.mz-panel .mz-body {
+  overflow: auto;
+  padding: 12px 16px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  overscroll-behavior: contain;
+}
+.mz-muted {
+  color: var(--room-muted);
+  font-size: 13px;
+  margin: 0;
+}
+.mz-tgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 12px;
+}
+.mz-tbtn {
+  display: flex !important;
+  flex-direction: column;
+  gap: 4px;
+  height: auto !important;
+  padding: 0 !important;
+  color: var(--room-muted) !important;
+  font-size: 12px !important;
+  white-space: normal !important;
+}
+.mz-tbtn.mz-cur .mz-thumb {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.mz-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  background: var(--room-row);
+  border-radius: 10px;
+  padding: 8px;
+}
+.mz-row .mz-thumb {
+  width: 54px;
+}
+.mz-row small {
+  display: block;
+  color: var(--room-muted);
+  font-size: 12px;
+}
+.mz-rowbtn {
+  justify-content: flex-start !important;
+  text-align: left;
+  height: auto !important;
+  padding: 0 !important;
+  color: var(--room-fg) !important;
+  white-space: normal !important;
+  display: block !important;
+}
+.mz-opt-btn {
+  display: grid !important;
+  gap: 4px;
+  justify-items: start;
+  text-align: left;
+  height: auto !important;
+  white-space: normal !important;
+  background: var(--room-row) !important;
+  border: 1px solid var(--room-line) !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  color: var(--room-fg) !important;
+}
+.mz-opt-btn[aria-pressed="true"] {
+  border-color: var(--gold) !important;
+}
+.mz-opt-btn.mz-flex {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  justify-content: flex-start !important;
+  text-align: left;
+  width: 100%;
+}
+.mz-opt-btn svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+.mz-ghost-out {
+  background: transparent !important;
+  color: var(--room-fg) !important;
+  border-color: #3a3a42 !important;
+}
+.mz-tv .mz-body button {
+  font-size: inherit;
+}
+.mz-tv .mz-body h3 button,
+.mz-tv .mz-body li button {
+  color: inherit !important;
+}
+.mz-opt-btn small {
+  color: var(--room-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.mz-seg {
+  display: flex;
+  gap: 4px;
+  background: #2a2a30;
+  border-radius: 10px;
+  padding: 3px;
+}
+.mz-seg button {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--room-muted);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  min-height: 40px;
+}
+.mz-seg button[aria-pressed="true"] {
+  background: #44444d;
+  color: #fff;
+}
+.mz-input {
+  width: 100%;
+  background: #121216;
+  border: 1px solid var(--room-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--room-fg);
+  font-size: 16px;
+}
+.mz-hits {
+  display: grid;
+  gap: 8px;
+}
+.mz-hits mark {
+  background: var(--gold);
+  color: #1b1b1b;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* Text view */
+.mz-tv .mz-body {
+  font-family: var(--font-body, Georgia, serif);
+  line-height: 1.6;
+}
+.mz-tv section {
+  border-top: 1px solid var(--room-line);
+  padding: 14px 0;
+  max-width: 66ch;
+}
+.mz-tv h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--room-muted);
+  margin: 0 0 4px;
+}
+.mz-tv .mz-src {
+  font-size: 12px;
+  color: var(--gold);
+}
+.mz-tv section.mz-reading {
+  outline: 2px solid var(--gold);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+.mz-tv.mz-sepia {
+  background: #f3e9d6;
+  color: #3b2f22;
+}
+.mz-tv.mz-sepia section {
+  border-color: #d9c9ad;
+}
+.mz-tv.mz-sepia h3,
+.mz-tv.mz-sepia .mz-muted {
+  color: #6e5a43;
+}
+.mz-tv.mz-sepia .mz-src {
+  color: #8a5a1f;
+}
+.mz-tv.mz-light {
+  background: #fbfaf7;
+  color: #1b1b1b;
+}
+.mz-tv.mz-light section {
+  border-color: #e3e0d8;
+}
+.mz-tv.mz-light h3,
+.mz-tv.mz-light .mz-muted {
+  color: #5d5a55;
+}
+.mz-tv.mz-light .mz-src {
+  color: #8a5a1f;
+}
+.mz-tv.mz-sepia .mz-ib,
+.mz-tv.mz-light .mz-ib {
+  color: inherit !important;
+}
+
+/* Zoom: one page large, ‹ › move on and it stays zoomed */
+.mz-zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: #0b0b0d;
+  display: flex;
+  flex-direction: column;
+}
+.mz-zoom .mz-zbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  background: #0f0f12;
+  border-bottom: 1px solid #26262c;
+  position: relative;
+  z-index: 4;
+}
+.mz-zarea {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.mz-zside {
+  position: absolute !important;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 999px !important;
+  border: 1px solid #3a3a42 !important;
+  background: rgba(28, 28, 32, 0.88) !important;
+  color: #fff !important;
+}
+.mz-zside.mz-l {
+  left: max(12px, env(safe-area-inset-left, 0px));
+}
+.mz-zside.mz-r {
+  right: max(12px, env(safe-area-inset-right, 0px));
+}
+@media (max-width: 560px) {
+  .mz-zside {
+    top: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+  }
+  .mz-zst {
+    display: none;
+  }
+}
+
+/* Magnifier: a round lens that follows the mouse or finger */
+.mz-magcap {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  cursor: none;
+  touch-action: none;
+}
+.mz-lens {
+  position: fixed;
+  z-index: 31;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  background: #fbfaf7;
+}
+.mz-lens img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  will-change: transform;
+}
+.mz-lens .mz-lk {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .mz-lens {
+    width: 180px;
+    height: 180px;
+  }
+}
+.mz-magbar {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(28, 28, 32, 0.94);
+  border: 1px solid #3a3a42;
+  border-radius: 999px;
+  padding: 4px 4px 4px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.mz-magbar > span {
+  font-size: 13px;
+  color: var(--room-muted);
+  margin-right: 4px;
+}
+.mz-magbar .mz-seg {
+  background: transparent;
+  padding: 0;
+}
+.mz-magbar .mz-seg button {
+  border-radius: 999px;
+  min-width: 48px;
+  font-variant-numeric: tabular-nums;
+}
+.mz-magbar .mz-seg button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #1b1b1b;
+}
+@media (max-width: 560px) {
+  .mz-magbar > span {
+    display: none;
+  }
+  .mz-magbar {
+    padding: 4px;
+  }
+}
+
+/* start card, notices */
+.mz-start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 45;
+  background: rgba(10, 10, 12, 0.55);
+  padding: 16px;
+}
+.mz-start .mz-in {
+  background: var(--room-panel);
+  border: 1px solid var(--room-line);
+  border-radius: 16px;
+  padding: 22px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+}
+.mz-notice {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  transform: translateX(-50%);
+  background: #2a2a30;
+  color: var(--room-fg);
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  z-index: 46;
+  max-width: calc(100% - 24px);
+  text-align: center;
+}
+.mz-gone {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--room);
+  padding: 24px;
+  text-align: center;
+}
+.mz-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mz-reader *,
+  .mz-book3d .mz-b,
+  .mz-card .mz-cover {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ⋯ More on phones: a bottom sheet that is exactly as tall as its rows */
+@media (max-width: 560px) {
+  .mz-panel.mz-sheet {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    transform: none;
+    max-height: 80%;
+  }
+}
+.mz-opt-btn.mz-flex svg {
+  flex: 0 0 22px;
+}
+.mz-opt-btn.mz-flex span {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+/* Stacked (tablet and phone): the text column is centred under the centred cover / book, same width everywhere */
+@media (max-width: 860px) {
+  .mz-issue .mz-col,
+  .mz-hero-text {
+    width: 100%;
+    max-width: 42rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

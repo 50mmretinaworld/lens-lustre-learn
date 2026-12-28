@@ -16,13 +16,14 @@ import {
 import {
   LogOut, Shield, Scale, Wallet, LayoutDashboard, User, ImageIcon,
   Users, Rss, UserPlus, HelpCircle, Settings, Trophy, Edit2, Compass,
-  Sun, Moon, Globe, BookOpen, Award, FileText, Download, Image as ImageLucide, Crown, Bell, Aperture, Store, ShoppingBag, Camera,
+  Sun, Moon, Globe, BookOpen, Award, FileText, Download, Image as ImageLucide, Crown, Bell, Aperture, Bookmark, Store, ShoppingBag, Camera,
 } from "lucide-react";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { storeUrlForThisDevice } from "@/lib/native/appLinks";
 import { useTheme } from "@/hooks/core/useTheme";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/I18nContext";
+import { useMagazineMenuAllowed } from "@/hooks/magazine/useMagazineAllowed";
 import { useFeatureAllowed } from "@/hooks/core/useFeatureAllowed";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
@@ -64,6 +65,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { balance: walletBalance } = useWalletSummary(!isAdmin ? user?.id : undefined);
+  const magazineAllowed = useMagazineMenuAllowed();   // the `magazine` switch (admins always)
   const marketplaceAllowed = useFeatureAllowed("marketplace");   // Photo Marketplace switch (Owner 25 Dec: account menu)
   const { data: profileCore } = useProfileCore(user?.id);
   const ownPath = memberPath(profileCore?.custom_url);
@@ -124,6 +126,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
         { icon: Crown, label: "Winners", to: "/winners", show: true },
         { icon: Award, label: "Premium Members", to: "/premium-members", show: true },
         { icon: Trophy, label: "Compete", to: "/competitions", show: true },
+        { icon: Bookmark, label: "Magazine", to: "/magazine", show: magazineAllowed },
         { icon: HelpCircle, label: "Help", to: "/help-support", show: true },
       ]
     : [
@@ -146,6 +149,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
         { icon: Trophy, label: "Compete", to: "/competitions", show: true },
         { icon: FileText, label: "Journal", to: "/journal", show: true },
         { icon: BookOpen, label: "Courses", to: "/courses", show: true },
+        { icon: Bookmark, label: "Magazine", to: "/magazine", show: magazineAllowed },
         { icon: Users, label: "Friends", to: "/friends", show: true },
         { icon: Award, label: "Certificates", to: "/certificates", show: true },
         { icon: UserPlus, label: "Referrals", to: "/referrals", show: !isNativeIOSApp() },

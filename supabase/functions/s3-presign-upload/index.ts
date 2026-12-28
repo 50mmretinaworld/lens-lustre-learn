@@ -6,6 +6,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getSecureHeaders } from "../_shared/secureHeaders.ts";
 import { signedPutHeaders, validateUploadDeclaration } from "../_shared/uploadDeclaration.ts";
+import { isMagazineKey, magazineUploadRule } from "../_shared/magazineFiles.ts";
 import {
   assertStorageLane,
   s3Endpoint,
@@ -188,6 +189,14 @@ Deno.serve(async (req) => {
       return json(403, { error: "Forbidden: pair.path not owned by caller" });
     }
 
+    // Magazine (plan v3.3 §7): admins only, WebP / music only, one file per link, year-long cache header signed.
+    const magazineRule = magazineUploadRule(filePath, contentType, decl.size, isAdmin);
+    if (magazineRule.applies && !magazineRule.ok) return json(magazineRule.status, { error: magazineRule.error });
+    if (pairPath && (magazineRule.applies || isMagazineKey(pairPath))) {
+      return json(400, { error: "Magazine files are uploaded one at a time" });
+    }
+    const cacheControl = magazineRule.applies && magazineRule.ok ? magazineRule.cacheControl : undefined;
+
     // The keys that will be signed: the configured prefix joined to the
     // validated paths, re-validated as a whole.
     const primaryKey = storageKeyWithPrefix(s3.path_prefix, filePath);
@@ -208,7 +217,7 @@ Deno.serve(async (req) => {
       // Proven to address exactly "/<bucket>/<s3Key>" before it is signed.
       const objectUrl = storageObjectUrl(s3, s3Key);
       const fullUrl = new URL(objectUrl);
-      const { signedHeaders, canonicalHeaders } = signedPutHeaders(fullUrl.host, d);
+      const { signedHeaders, canonicalHeaders } = signedPutHeaders(fullUrl.host, d, cacheControl);
 
       const params = new URLSearchParams({
         "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
@@ -260,6 +269,8 @@ Deno.serve(async (req) => {
       key: primary.key,
       contentType,
       expiresIn: TTL_SECONDS,
+      // The PUT must carry exactly these extra headers (they are signed).
+      ...(cacheControl ? { headers: { "Cache-Control": cacheControl } } : {}),
       ...(pair ? { pair: { uploadUrl: pair.uploadUrl, publicUrl: pair.publicUrl, key: pair.key, contentType: pairDecl?.contentType } } : {}),
     });
   } catch (err: any) {

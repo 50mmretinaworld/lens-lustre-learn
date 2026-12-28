@@ -30,6 +30,7 @@ const BADGE = /AutoBadge|UserBadgeInline|VerifiedTick|UserIdentityBlock|MemberNa
  * Keep each reason honest — this list is what the Owner reads when asking "where does a name show without a badge".
  */
 const REVIEWED: Record<string, Record<string, string>> = {
+  "src/pages/MagazineIssue.tsx": { "c.photographer": "editorial credit an admin typed into the issue's contents; no member id" },
   "src/modules/admin/MarketplaceModule.tsx": {
     "row.legal_name": "the seller's legal name for the ID check (as on the PAN card), not the display name; MemberName is in the same title",
     "r.legal_name": "the seller's legal name for the ID check (as on the PAN card); the display name above it carries the badge",

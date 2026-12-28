@@ -157,6 +157,10 @@ const VerifyCertificate = lazyRetry(() => import("./pages/VerifyCertificate"), "
 const CertificateVerifyByToken = lazyRetry(() => import("./pages/CertificateVerifyByToken"), "CertificateVerifyByToken");
 const Winners = lazyRetry(() => import("./pages/Winners"), "Winners");
 const PremiumMembers = lazyRetry(() => import("./pages/PremiumMembers"), "PremiumMembers");
+// Magazine (plan v3.3 §4): library, issue page and the book reader — all on demand; page-flip only in the reader chunk.
+const Magazine = lazyRetry(() => import("./pages/Magazine"), "Magazine");
+const MagazineIssue = lazyRetry(() => import("./pages/MagazineIssue"), "MagazineIssue");
+const MagazineReader = lazyRetry(() => import("./pages/MagazineReader"), "MagazineReader");
 // Photo Marketplace step 1 (20261224_8000): "Sell your photos" application, behind the `marketplace` switch.
 const MarketplaceSell = lazyRetry(() => import("./pages/MarketplaceSell"), "MarketplaceSell");
 // Photo Marketplace step 3 (20261224_8020): the shop, a photo, a photographer's shop. The database decides who sees it.
@@ -474,6 +478,9 @@ const App = () => {
                 <Route path="/certificate/:token" element={<CertificateVerifyByToken />} />
                 <Route path="/winners" element={<Winners />} />
                 <Route path="/premium-members" element={<PremiumMembers />} />
+                <Route path="/magazine" element={<Magazine />} />
+                <Route path="/magazine/:slug" element={<MagazineIssue />} />
+                <Route path="/magazine/:slug/read" element={<MagazineReader />} />
                 <Route path="/marketplace/sell" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplaceSell />} />
                 <Route path="/marketplace" element={<MarketplaceShop />} />
                 <Route path="/marketplace/photo/:id" element={<MarketplacePhoto />} />
