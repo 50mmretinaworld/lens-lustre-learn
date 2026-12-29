@@ -37,7 +37,7 @@ BEGIN
        AND NOT EXISTS (SELECT 1 FROM public.mp_sellers s WHERE s.user_id = p.id) ORDER BY p.created_at LIMIT 3) q) x;
   IF _a IS NULL OR _s2 IS NULL THEN RAISE EXCEPTION 'PROBE FAIL: not enough people to test with'; END IF;
   UPDATE public.feature_access SET mode = 'everyone' WHERE feature = 'marketplace';
-  UPDATE public.mp_page SET live = jsonb_set(jsonb_set(live, '{who}', coalesce(live -> 'who', '{}'::jsonb)), '{who,buy}', 'true') WHERE id;
+  UPDATE public.mp_page SET live = jsonb_set(jsonb_set(live, '{who}', coalesce(live -> 'who', '{}'::jsonb)), '{who,buy}', '"all"') WHERE id;
   INSERT INTO public.mp_sellers (user_id, status, legal_name, pan_last4, agreement_version, agreement_accepted_at, kyc_checked, reviewed_at)
   SELECT v.s, 'approved', 'Probe Person', '123A', t.agreement_version, now(), true, now() FROM public.mp_settings t, (VALUES (_s1), (_s2)) v(s) WHERE t.id;
   INSERT INTO public.mp_photos (id, seller_id, status, title, tags, price_std, price_ext, rights_confirmed_at, original_key, original_mime, original_bytes,

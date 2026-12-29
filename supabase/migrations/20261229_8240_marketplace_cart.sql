@@ -83,6 +83,7 @@ CREATE TABLE public.mp_checkouts (
   CONSTRAINT mp_checkouts_back_fits CHECK (back_minor <= due_minor)
 );
 COMMENT ON TABLE public.mp_checkouts IS 'Photo Marketplace (8240): one Razorpay payment for many photos. Each photo has its own row in mp_orders (checkout_id).';
+-- P28: mp_checkouts · few rows · one gateway order and one payment belong to one checkout (no double use), and the confirm looks up by them.
 CREATE UNIQUE INDEX mp_checkouts_gateway_order_uidx ON public.mp_checkouts (gateway_order_id) WHERE gateway_order_id IS NOT NULL;
 CREATE UNIQUE INDEX mp_checkouts_gateway_payment_uidx ON public.mp_checkouts (gateway_payment_id) WHERE gateway_payment_id IS NOT NULL;
 -- P28: mp_checkouts · a buyer's last checkouts (use again, hourly limit) · FK index of the coupon.
@@ -93,9 +94,11 @@ REVOKE ALL ON public.mp_checkouts FROM PUBLIC, anon, authenticated;
 
 ALTER TABLE public.mp_orders ADD COLUMN checkout_id uuid REFERENCES public.mp_checkouts (id);
 COMMENT ON COLUMN public.mp_orders.checkout_id IS '8240: the payment this photo was bought in together with others; NULL = bought alone.';
+-- P28: mp_orders · only cart orders · all photos of one payment (confirm, refund, mail).
 CREATE INDEX mp_orders_checkout_idx ON public.mp_orders (checkout_id) WHERE checkout_id IS NOT NULL;
 DROP INDEX public.mp_orders_gateway_order_uidx;
 DROP INDEX public.mp_orders_gateway_payment_uidx;
+-- P28: mp_orders · replaces the two dropped above · one payment is one order, except cart orders, which share theirs.
 CREATE UNIQUE INDEX mp_orders_gateway_order_uidx ON public.mp_orders (gateway_order_id) WHERE gateway_order_id IS NOT NULL AND checkout_id IS NULL;
 CREATE UNIQUE INDEX mp_orders_gateway_payment_uidx ON public.mp_orders (gateway_payment_id) WHERE gateway_payment_id IS NOT NULL AND checkout_id IS NULL;
 
@@ -656,6 +659,7 @@ $fn$;
 REVOKE ALL ON FUNCTION public.mp_orders_by_gateway(text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.mp_orders_by_gateway(text, text) TO service_role;
 -- the event reader looks up by both ids; they were unique indexes over every order before
+-- P28: mp_orders · only cart orders · the webhook finds all photos of a payment or gateway order.
 CREATE INDEX mp_orders_shared_payment_idx ON public.mp_orders (gateway_payment_id) WHERE checkout_id IS NOT NULL AND gateway_payment_id IS NOT NULL;
 CREATE INDEX mp_orders_shared_order_idx ON public.mp_orders (gateway_order_id) WHERE checkout_id IS NOT NULL AND gateway_order_id IS NOT NULL;
 
