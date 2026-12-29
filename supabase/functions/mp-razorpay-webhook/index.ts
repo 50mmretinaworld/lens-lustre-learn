@@ -10,6 +10,9 @@
  * body with the webhook secret the admin saved (Admin → Wallet → Razorpay → "Webhook Secret"). No secret saved →
  * 503 and nothing happens. Payments that are not marketplace sales (Wallet top-ups share the account) are ignored.
  *
+ * A refund made from Admin → Orders (mp-refund, SQL 20261229_8270) carries notes.mp_order: that order is recorded by
+ * mp_refund_done, also when the refund is only a part of a payment several orders share.
+ *
  * Razorpay → Settings → Webhooks: URL https://<project>.supabase.co/functions/v1/mp-razorpay-webhook,
  * events refund.processed and payment.dispute.lost.
  */
@@ -30,7 +33,7 @@ function sameText(a: string, b: string): boolean {
   return d === 0;
 }
 
-type Entity = { id?: string; order_id?: string; payment_id?: string; amount?: number; amount_refunded?: number; status?: string };
+type Entity = { id?: string; order_id?: string; payment_id?: string; amount?: number; amount_refunded?: number; status?: string; notes?: Record<string, string | undefined> };
 
 Deno.serve(async (req) => {
   const reply = (status: number, body: unknown) =>
@@ -58,6 +61,14 @@ Deno.serve(async (req) => {
     if (event === "refund.processed") {
       const refund = ev.payload?.refund?.entity ?? {};
       paymentId = String(refund.payment_id ?? payment.id ?? "");
+      // a refund made from Admin → Orders (mp-refund, SQL 8270) names its order: that order, and only it, is refunded,
+      // also when it is a part of a payment shared by several orders (the cart)
+      const named = String(refund.notes?.mp_order ?? "");
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(named) && /^rfnd_[A-Za-z0-9]{6,40}$/.test(String(refund.id ?? ""))) {
+        const { data: res, error: doneErr } = await admin.rpc("mp_refund_done", { _order: named, _refund_id: String(refund.id), _ok: true, _error: null });
+        if (doneErr) console.error("mp-razorpay-webhook mp_refund_done", named, doneErr.message);   // before 8270: go on as before
+        else if (res !== "no_request") return reply(200, { order: named, result: res });
+      }
       // only a FULL refund ends the licence; a part refund is a goodwill gesture the admin records by hand
       const full = Number(payment.amount ?? 0) > 0 && Number(payment.amount_refunded ?? 0) >= Number(payment.amount ?? 0);
       if (!full) return reply(200, { ignored: "part refund" });
@@ -70,15 +81,22 @@ Deno.serve(async (req) => {
     }
     if (!/^pay_[A-Za-z0-9]{6,40}$/.test(paymentId)) return reply(200, { ignored: "no payment id" });
 
-    const { data: orderId, error: findErr } = await admin.rpc("mp_order_by_gateway", {
+    // one payment can hold many photos (cart, SQL 20261229_8240): every licence of it ends
+    const { data: found, error: findErr } = await admin.rpc("mp_orders_by_gateway", {
       _payment_id: paymentId, _gateway_order_id: payment.order_id ?? null,
     });
     if (findErr) { console.error("mp-razorpay-webhook find", findErr.message); return reply(500, { error: "lookup failed" }); }
-    if (!orderId) return reply(200, { ignored: "not a marketplace sale" });
+    const orders = (found ?? []) as string[];
+    if (!orders.length) return reply(200, { ignored: "not a marketplace sale" });
 
-    const { data: res, error: revErr } = await admin.rpc("mp_order_reverse", { _order: orderId, _gateway_ref: paymentId, _reason: reason });
-    if (revErr) { console.error("mp-razorpay-webhook reverse", orderId, revErr.message); return reply(500, { error: "reverse failed" }); }
-    return reply(200, { order: orderId, result: res });
+    const results: Record<string, unknown> = {};
+    let failed = false;
+    for (const orderId of orders) {
+      const { data: res, error: revErr } = await admin.rpc("mp_order_reverse", { _order: orderId, _gateway_ref: paymentId, _reason: reason });
+      if (revErr) { console.error("mp-razorpay-webhook reverse", orderId, revErr.message); failed = true; } else results[orderId] = res;
+    }
+    // Razorpay sends the event again after a 500; an order that is reversed already answers "already_refunded"
+    return failed ? reply(500, { error: "reverse failed" }) : reply(200, { orders: results });
   } catch (err) {
     console.error("mp-razorpay-webhook error:", (err as Error)?.message);
     return reply(500, { error: "Internal error" });

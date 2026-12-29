@@ -1,4 +1,5 @@
 /** The photographer's and the buyer's own pages: category and price question (SQL 20261228_8170), "Who can apply to sell", a licence as it was bought. */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,12 +15,12 @@ vi.mock("@/integrations/supabase/client", () => {
 vi.mock("@/hooks/core/useAuth", () => ({ useAuth: () => auth }));
 vi.mock("@/components/PageSEO", () => ({ default: () => null }));
 vi.mock("@/components/MemberName", () => ({ default: ({ name }: { name: string | null }) => <>{name}</> }));
-vi.mock("@/lib/marketplace/photos", async (real) => ({ ...(await real<object>()), uploadPhoto: upload }));
+vi.mock("@/lib/marketplace/uploadJobs", async (real) => ({ ...(await real<object>()), addMarketUpload: upload }));
 
 import { ShopProvider } from "@/components/marketplace/ShopFrame";
 import SellerPhotos from "@/components/marketplace/SellerPhotos";
 import type { MarketSettings } from "@/lib/marketplace/api";
-import { STANDARD } from "@/lib/marketplace/page";
+import { FIGURE_WORDS, STANDARD } from "@/lib/marketplace/page";
 import MarketplacePurchases from "@/pages/MarketplacePurchases";
 import MarketplaceSell from "@/pages/MarketplaceSell";
 
@@ -48,7 +49,7 @@ beforeEach(() => {
   URL.revokeObjectURL = () => undefined;
 });
 
-const shop = (sell: boolean) => ({ open: true, ready: true, page: STANDARD, may: { buy: true, sell, hearts: true, picture: true } });
+const shop = (sell: boolean) => ({ open: true, ready: true, page: STANDARD, may: { buy: true, sell, hearts: true, picture: true }, figureWords: FIGURE_WORDS });
 /** A Radix select: open it, pick the option. */
 const choose = (box: HTMLElement, option: RegExp | string) => {
   fireEvent.click(box);
@@ -60,14 +61,16 @@ describe("a photographer's photos", () => {
     answers.mp_my_photos = () => [];
     render(<SellerPhotos settings={settings} />);
     const file = new File([new Uint8Array(200_000)], "Ganga ghats.jpg", { type: "image/jpeg" });
-    fireEvent.change(screen.getByLabelText("Photo file"), { target: { files: [file] } });
+    fireEvent.change(screen.getByLabelText("Photo files"), { target: { files: [file] } });
     choose(await screen.findByRole("combobox", { name: "Category" }), "Wildlife");
     choose(screen.getAllByRole("combobox", { name: "Standard licence" })[0], /199/);
     choose(screen.getAllByRole("combobox", { name: "Extended licence" })[0], /999/);
     fireEvent.click(screen.getByRole("checkbox", { name: /I took this photo myself/ }));
     fireEvent.click(screen.getByRole("button", { name: "Upload photo" }));
-    await waitFor(() => expect(calls("mp_photo_category")).toEqual([{ _id: id(5), _category: "wildlife" }]));
-    expect(upload.mock.calls[0][1]).toMatchObject({ title: "Ganga ghats", price_std: 199, price_ext: 999, rights_confirmed: true });
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    expect(upload.mock.calls[0][0]).toMatchObject({ file, category: "wildlife", details: { title: "Ganga ghats", price_std: 199, price_ext: 999 } });
+    // the form is free at once for the next photo
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Upload photo" })).not.toBeInTheDocument());
   }, 15_000); // the first test of the file also pays for loading the select and dialog modules
   it("picks a category when editing a photo that is not on sale yet", async () => {
     answers.mp_my_photos = () => [mine(1, "Kingfisher", { status: "review" })];
@@ -79,7 +82,7 @@ describe("a photographer's photos", () => {
     fireEvent.click(within(box).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(calls("mp_photo_update")).toHaveLength(1));
     expect(calls("mp_photo_category")).toEqual([{ _id: id(1), _category: "bird" }]);
-    expect(rpc.mock.calls.map((c) => c[0]).filter((f) => f !== "mp_my_photos")).toEqual(["mp_photo_category", "mp_photo_update"]);
+    expect(rpc.mock.calls.map((c) => c[0]).filter((f) => f === "mp_photo_category" || f === "mp_photo_update")).toEqual(["mp_photo_category", "mp_photo_update"]);
   });
   it("answers our team's price question with yes, and with no", async () => {
     answers.mp_my_photos = () => [mine(1, "Kingfisher", { price_ask: ask(3) }), mine(2, "Tea stall", { price_ask: ask(4) })];
@@ -93,17 +96,60 @@ describe("a photographer's photos", () => {
   });
 });
 
-describe("the progress of a new photo", () => {
-  it("shows the step it is at and says the page can be closed", async () => {
+describe("the progress of a new photo (Card Design: My photos as drawn)", () => {
+  it("shows the state on the picture, the steps done and one line of help", async () => {
     answers.mp_my_photos = () => [mine(1, "Kingfisher", { status: "queued" }), mine(2, "Tea stall", { status: "review" }), mine(3, "Ferry")];
     render(<SellerPhotos settings={settings} />);
-    const card = async (title: string) => within((await screen.findByText(title)).closest("li")!);
-    const step = (c: Awaited<ReturnType<typeof card>>) => c.getAllByRole("listitem").find((l) => l.getAttribute("aria-current") === "step");
+    const card = async (title: string) => (await screen.findByText(title)).closest("li")!;
+    const done = (c: HTMLElement) => c.querySelectorAll(".mpb-steps i.f").length;
     const one = await card("Kingfisher"), two = await card("Tea stall"), three = await card("Ferry");
-    expect(step(one)).toHaveTextContent("Making the preview");
-    expect(one.getByText(/You can close this page: we will tell you when it is ready/)).toBeInTheDocument();
-    expect(step(two)).toHaveTextContent("Our team checks it");
-    expect(three.queryByLabelText("Progress")).toBeNull();
+    expect(within(one).getByText("Waiting for preview")).toHaveClass("mpb-state");
+    expect(within(one).getByText("Making the preview. This usually takes 1 to 5 minutes.")).toBeInTheDocument();
+    expect(done(one)).toBe(1);
+    expect(within(two).getByText("Our team checks it. We will tell you the result.")).toBeInTheDocument();
+    expect(done(two)).toBe(2);
+    expect(within(three).getByText("On sale")).toHaveClass("ok");
+    expect(within(three).getByText("Buyers can see it in the shop.")).toBeInTheDocument();
+    expect(done(three)).toBe(3);
+    // Remove stays, as a small button on the picture
+    expect(within(three).getByRole("button", { name: "Remove Ferry" })).toBeInTheDocument();
+  });
+});
+
+describe("the card view (Card Design)", () => {
+  const key = (n: number) => `market/preview/${id(n)}.webp`;
+  it("Change view on a card on sale saves the view without sending the photo to review", async () => {
+    answers.mp_my_photos = () => [mine(1, "Ferry", { preview_key: key(1), preview_w: 1200, preview_h: 800 })];
+    answers.mp_photo_card = () => ({ view: null, auto: null });
+    render(<SellerPhotos settings={settings} />);
+    const card = within((await screen.findByText("Ferry")).closest("li")!);
+    fireEvent.click(card.getByRole("button", { name: "Change view" }));
+    const box = await screen.findByRole("dialog");
+    expect(within(box).getByRole("img", { name: /Card view\. Drag to move the photo/ })).toBeInTheDocument();
+    for (const k of ["Auto", "Left", "Middle", "Right", "Close-up", "Whole photo"]) expect(within(box).getByRole("button", { name: k })).toBeInTheDocument();
+    fireEvent.click(within(box).getByRole("button", { name: "Whole photo" }));
+    fireEvent.click(within(box).getByRole("button", { name: "White" }));
+    fireEvent.click(within(box).getByRole("button", { name: "Save this view" }));
+    await waitFor(() => expect(calls("mp_photo_card")).toHaveLength(1));
+    expect(calls("mp_photo_card")[0]).toMatchObject({ _id: id(1), _view: { mode: "whole", bg: "light", k: "whole" }, _usual: false });
+    expect(calls("mp_photo_update")).toHaveLength(0);
+  }, 15_000); // the first pop-up of the file pays for loading the editor
+  it("keyboard on the picture: arrows move, plus zooms, Undo goes back", async () => {
+    answers.mp_my_photos = () => [mine(1, "Ferry", { preview_key: key(1), preview_w: 1200, preview_h: 800 })];
+    render(<SellerPhotos settings={settings} />);
+    fireEvent.click(within((await screen.findByText("Ferry")).closest("li")!).getByRole("button", { name: "Change view" }));
+    const box = await screen.findByRole("dialog");
+    const zoom = within(box).getByRole("slider", { name: /Zoom/ }) as HTMLInputElement;
+    expect(zoom.value).toBe("100");
+    const pic = within(box).getByRole("img", { name: /Card view/ });
+    fireEvent.keyDown(pic, { key: "+" });
+    expect(zoom.value).toBe("108");
+    fireEvent.keyDown(pic, { key: "ArrowLeft" });
+    expect(within(box).getByRole("button", { name: "Auto" })).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(within(box).getByRole("button", { name: "Undo" }));
+    fireEvent.click(within(box).getByRole("button", { name: "Undo" }));
+    expect(zoom.value).toBe("100");
+    expect(within(box).getByRole("button", { name: "Auto" })).toHaveAttribute("aria-pressed", "true");
   });
 });
 
@@ -135,12 +181,12 @@ describe("/marketplace/sell and the seller agreement", () => {
     open();
     expect(await screen.findByText("The seller agreement has changed")).toBeInTheDocument();
     expect(await screen.findByText("Kingfisher")).toBeInTheDocument();          // photos stay visible
-    expect(screen.queryByLabelText("Photo file")).toBeNull();
+    expect(screen.queryByLabelText("Photo files")).toBeNull();
     expect(screen.getByRole("button", { name: "Accept" })).toBeDisabled();
     fireEvent.click(screen.getByRole("checkbox", { name: /I accept it/ }));
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
     await waitFor(() => expect(calls("mp_seller_accept")).toEqual([{ _version: "2026-12-v2" }]));
-    expect(await screen.findByLabelText("Photo file")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Photo files")).toBeInTheDocument();
     expect(screen.queryByText("The seller agreement has changed")).toBeNull();
   });
 });
@@ -172,13 +218,41 @@ describe("My purchases", () => {
       { ...bought, licence_words: { name: "Web", line: "Websites only.", yes: ["Websites and blogs", "Up to 500 prints"] } },
       { ...bought, id: id(7), title: "Tea stall", licence: "extended", licence_no: "MP-2026-000099", licence_words: null },   // bought before the words were kept
     ];
-    render(<MemoryRouter><MarketplacePurchases /></MemoryRouter>);
+    answers.mp_cart_ids = () => [];
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={["/marketplace/purchases?tab=bought"]}><MarketplacePurchases /></MemoryRouter></QueryClientProvider>);
     const row = within((await screen.findByText("MP-2026-000123")).closest("li")!);
-    expect(row.getByText("Web licence")).toBeInTheDocument();
+    expect(row.getByText(/, Web$/)).toBeInTheDocument();
+    for (const b of ["Download", "Receipt (PDF)", "Licence (PDF)", "Help"]) expect(row.getByRole("button", { name: b })).toBeEnabled();
     expect(row.getByText("What this licence allows")).toBeInTheDocument();
     expect(row.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Websites and blogs", "Up to 500 prints"]);
     const older = within(screen.getByText("MP-2026-000099").closest("li")!);
-    expect(older.getByText("Extended licence")).toBeInTheDocument();
+    expect(older.getByText(/, Extended$/)).toBeInTheDocument();
     expect(older.queryByText("What this licence allows")).toBeNull();
+  });
+
+  it("asks for help and for more downloads", async () => {
+    const bought = { photo_id: id(1), licence: "standard", currency: "inr", paid_minor: 9900, status: "paid", download_limit: 5, paid_at: "2026-12-28T10:00:00Z", preview_key: null,
+      seller_id: id(8), seller_name: "Ananya", seller_handle: null, licence_words: null };
+    let asked = false;
+    answers.mp_my_purchases = () => [
+      { ...bought, id: id(6), title: "Childhood", licence_no: "50MM-2026-000001", downloads: 2, can_download: true, asks: { file: "2026-12-29T10:00:00Z" } },
+      { ...bought, id: id(7), title: "Kingfisher dive", licence_no: "50MM-2026-000002", downloads: 5, can_download: false, asks: asked ? { more: "2026-12-29T10:00:00Z" } : null },
+    ];
+    answers.mp_cart_ids = () => [];
+    answers.mp_order_help = () => { asked = true; return id(9); };
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={["/marketplace/purchases?tab=bought"]}><MarketplacePurchases /></MemoryRouter></QueryClientProvider>);
+    const used = within((await screen.findByText("50MM-2026-000002")).closest("li")!);
+    expect(used.getByText("All 5 downloads are used.")).toBeInTheDocument();
+    expect(used.queryByRole("button", { name: "Download" })).toBeNull();
+    fireEvent.click(used.getByRole("button", { name: "Ask for more downloads" }));
+    await waitFor(() => expect(calls("mp_order_help").at(-1)).toEqual({ _order: id(7), _kind: "more", _words: null }));
+    expect(await screen.findByRole("button", { name: "Asked for more" })).toBeDisabled();
+
+    fireEvent.click(within(screen.getByText("50MM-2026-000001").closest("li")!).getByRole("button", { name: "Help" }));
+    const box = within(await screen.findByRole("dialog"));
+    expect(box.getByRole("button", { name: "Wrong file" })).toBeDisabled();                       // asked before
+    fireEvent.change(box.getByLabelText("Tell us more"), { target: { value: " The file stops at 40%. " } });
+    fireEvent.click(box.getByRole("button", { name: "Send to the team" }));
+    await waitFor(() => expect(calls("mp_order_help").at(-1)).toEqual({ _order: id(6), _kind: "download", _words: "The file stops at 40%." }));
   });
 });

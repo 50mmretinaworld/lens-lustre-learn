@@ -74,6 +74,9 @@ export async function wipeMemberDataOnSignOut(): Promise<WipeResult> {
     clearVideoUploads().catch(() => false),
     clearPhotoUploads().catch(() => false), // S5-b: the photo twin
     clearSavedVideos().catch(() => false), // S7b-6
+    // photos for sale still going up belong to the departing member. Loaded here, not with the site: the upload bridge
+    // holds the file already for everybody who is signed in, and only the first download gets smaller.
+    import("@/lib/marketplace/uploadJobs").then((m) => m.clearMarketUploads()).catch(() => false),
   ]);
   return { imageCaches, deviceStore, feedCache, outbox, videoUploads, savedVideos };
 }

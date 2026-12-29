@@ -13,7 +13,7 @@ vi.mock("@/hooks/core/use-mobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/lib/marketplace/picture", async (real) => ({ ...(await real<object>()), readPicture: async () => ({ phash: "f0f0f0f0f0f0f0f0", colours: ["blue"], shape: "landscape" }) }));
 
 import { ShopProvider } from "@/components/marketplace/ShopFrame";
-import { STANDARD, type ShopPage } from "@/lib/marketplace/page";
+import { FIGURE_WORDS, STANDARD, type ShopPage } from "@/lib/marketplace/page";
 import MarketplacePhoto from "@/pages/MarketplacePhoto";
 import MarketplaceShop from "@/pages/MarketplaceShop";
 
@@ -41,7 +41,7 @@ beforeEach(() => {
 const Where = () => { const l = useLocation(); return <output data-testid="where">{l.pathname + l.search}</output>; };
 const at = (path: string, page: ShopPage = STANDARD) => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <ShopProvider value={{ open: true, ready: true, page, may: { buy: true, sell: true, hearts: true, picture: true } }}>
+    <ShopProvider value={{ open: true, ready: true, page, may: { buy: true, sell: true, hearts: true, picture: true }, figureWords: FIGURE_WORDS }}>
       <MemoryRouter initialEntries={[path]}>
         <Where />
         <Routes>
@@ -65,7 +65,7 @@ describe("a member's search", () => {
     expect(await screen.findByRole("link", { name: /^Shore/ })).toBeInTheDocument();
     await waitFor(() => expect(calls("mp_search_note")).toEqual([{ _q: "sea", _found: true }]));
     search("nothing here");
-    expect(await screen.findByText("No photo found")).toBeInTheDocument();
+    expect(await screen.findByText("No photo found for “nothing here”.")).toBeInTheDocument();
     // while the new photos were on their way the old ones were still on screen: they must not count for the new word
     await waitFor(() => expect(calls("mp_search_note")).toEqual([{ _q: "sea", _found: true }, { _q: "nothing here", _found: false }]));
     expect(screen.getByRole("heading", { name: "“nothing here”" })).toBeInTheDocument();

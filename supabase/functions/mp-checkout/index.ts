@@ -6,6 +6,10 @@
  * currency and ties the two together (mp_order_attach, service role). The browser opens Razorpay Checkout with the
  * answer; mp-confirm records the payment afterwards.
  *
+ * Many photos in one payment (SQL 20261229_8240): POST { items: [{ photo, licence }], currency, coupon?, expect } —
+ * mp_checkout_place decides the sum; when it is not the sum the buyer saw (expect, smallest unit) nothing is made.
+ * Answer: the same, with checkout_id and photos in place of order_id.
+ *
  * Answer: { order_id, key_id, razorpay_order_id, amount, currency, title }
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -34,13 +38,25 @@ Deno.serve(async (req) => {
     const currency = String(body.currency ?? "");
     // step 5 (SQL 8050): an optional coupon code — the database checks it (accepted by this photographer, dates, caps)
     const coupon = typeof body.coupon === "string" && /^[A-Za-z0-9]{1,20}$/.test(body.coupon) ? body.coupon.toUpperCase() : null;
-    if (!UUID.test(photo)) return reply(400, { error: "MP-ORDER-008: this photo is not for sale" });
+    const many = Array.isArray(body.items);
+    if (!many && !UUID.test(photo)) return reply(400, { error: "MP-ORDER-008: this photo is not for sale" });
 
     // 1 · the database decides the price, as the buyer
-    const { data: rows, error: placeErr } = await user.rpc("mp_order_place", { _photo: photo, _licence: licence, _currency: currency, _coupon: coupon });
-    if (placeErr) return reply(400, { error: placeErr.message });
-    const o = (rows as Array<{ order_id: string; amount_minor: number; currency: string; gateway_order_id: string | null; title: string }> | null)?.[0];
-    if (!o?.order_id) return reply(500, { error: "MP-ORDER-009: the order was not made" });
+    let placed;
+    if (many) {
+      const items = (body.items as unknown[]).slice(0, 301).map((i) => {
+        const v = (i ?? {}) as Record<string, unknown>;
+        return { photo: String(v.photo ?? ""), licence: String(v.licence ?? "") };
+      });
+      if (items.length > 300 || !Number.isSafeInteger(body.expect)) return reply(400, { error: "MP-CART-002: choose 1 to 300 photos and a currency" });
+      placed = await user.rpc("mp_checkout_place", { _items: items, _currency: currency, _coupon: coupon, _expect_minor: body.expect });
+    } else {
+      placed = await user.rpc("mp_order_place", { _photo: photo, _licence: licence, _currency: currency, _coupon: coupon });
+    }
+    if (placed.error) return reply(400, { error: placed.error.message });
+    const o = (placed.data as Array<{ order_id?: string; checkout_id?: string; photos?: number; amount_minor: number; currency: string; gateway_order_id: string | null; title: string }> | null)?.[0];
+    const ref = many ? o?.checkout_id : o?.order_id;
+    if (!o || !ref) return reply(500, { error: "MP-ORDER-009: the order was not made" });
 
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const cfg = await razorpayConfig(admin);
@@ -54,8 +70,8 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           amount: Number(o.amount_minor),
           currency: String(o.currency).toUpperCase(),
-          receipt: `mp_${o.order_id}`.slice(0, 40),
-          notes: { mp_order: o.order_id },
+          receipt: `mp_${ref}`.slice(0, 40),
+          notes: many ? { mp_checkout: ref } : { mp_order: ref },
         }),
       });
       if (!r.ok || typeof r.json?.id !== "string") {
@@ -66,12 +82,13 @@ Deno.serve(async (req) => {
         return reply(502, { error: "MP-PAY-012: Razorpay answered another amount — nothing was charged" });
       }
       gatewayOrder = r.json.id as string;
-      const { error: attachErr } = await admin.rpc("mp_order_attach", { _order: o.order_id, _gateway_order_id: gatewayOrder });
+      const { error: attachErr } = await admin.rpc(many ? "mp_checkout_attach" : "mp_order_attach",
+        { [many ? "_checkout" : "_order"]: ref, _gateway_order_id: gatewayOrder });
       if (attachErr) return reply(409, { error: attachErr.message });
     }
 
     return reply(200, {
-      order_id: o.order_id,
+      ...(many ? { checkout_id: ref, photos: Number(o.photos) } : { order_id: ref }),
       key_id: cfg.key_id,             // the publishable key; the secret never leaves the server
       razorpay_order_id: gatewayOrder,
       amount: Number(o.amount_minor),

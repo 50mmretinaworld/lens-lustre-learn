@@ -45,6 +45,7 @@ const ZOOMABLE_SURFACES = [
   "src/components/CompetitionLightbox.tsx",
   "src/components/VotingLightbox.tsx",
   "src/components/profile/FeaturedPhotos.tsx",
+  "src/components/marketplace/PhotoExtras.tsx",
 ];
 
 describe("Every member-facing photo viewer uses the ONE zoom component", () => {

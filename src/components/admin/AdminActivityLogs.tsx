@@ -7,6 +7,7 @@ import { toast } from "@/hooks/core/use-toast";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import { Button } from "@/components/ui/button";
+import { DateBox } from "@/components/ui/date-box";
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -232,12 +233,12 @@ const AdminActivityLogs = () => {
           </div>
           <div>
             <label className="block text-[11px] text-muted-foreground mb-1.5" style={headingFont}>From</label>
-            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
+            <DateBox type="date" aria-label="From" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
               className="bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" style={bodyFont} />
           </div>
           <div>
             <label className="block text-[11px] text-muted-foreground mb-1.5" style={headingFont}>To</label>
-            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}
+            <DateBox type="date" aria-label="To" value={dateTo} onChange={(e) => setDateTo(e.target.value)}
               className="bg-transparent border-b border-border focus:border-primary outline-none py-2 text-xs" style={bodyFont} />
           </div>
           <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer" style={bodyFont}>

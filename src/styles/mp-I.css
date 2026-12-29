@@ -1,0 +1,263 @@
+/*
+ * Admin → Marketplace, unit I (29 Dec 2026): Photos and Edit photo, Categories, Collections, Search.
+ * Drawings "Admin: Photos and Edit photo", "Admin: Search and Categories", "Admin: Collections". Readable in light and dark.
+ */
+
+/* the search takes the room; order, category and days beside it (wrap on a phone) */
+.mpa .mpi-tools {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.mpa .mpi-tools > .fbox {
+  flex: 1 1 360px;
+  max-width: none;
+}
+.mpa .mpi-tools > select {
+  width: auto;
+  flex: 0 0 auto;
+}
+.mpa .mpi-tools > .tick {
+  white-space: nowrap;
+}
+
+/* the bar of the chosen photos: the drawn blue band with dark buttons, the same in both themes */
+.mpa .mpi-bulk {
+  background: #1d4560;
+  color: #fff;
+}
+.mpa .mpi-bulk .b,
+.mpa .mpi-bulk .mpi-sel {
+  background: #0f172a;
+  border-color: #334155;
+  color: #fff;
+}
+.mpa .mpi-bulk .b:hover {
+  background: #1e293b;
+}
+.mpa .mpi-bulk .b.bad {
+  color: #fca5a5;
+  border-color: #f87171;
+}
+.mpa .mpi-bulk .mpi-sel {
+  width: auto;
+  min-height: 42px;
+  font-weight: 600;
+}
+.mpa .mpi-busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+/* the line after a bulk change, with Undo (light box, as drawn) */
+.mpa .mpi-toast {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  justify-self: start;
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #eef3f8;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+.mpa .mpi-toast .b {
+  background: #111827;
+  border-color: #111827;
+  color: #fff;
+}
+
+/* Edit photo: number with copy, the two links, then the file line */
+.mpa .mpi-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.mpa .mpi-no {
+  min-height: 32px;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.mpa .mpi-ln {
+  display: inline-block;
+  padding: 12px 0;
+  line-height: 20px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+.mpa .mpi-ask {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #38bdf8;
+  background: hsl(var(--card));
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.25);
+}
+.mpa .mpi-ask .b.go {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #0b1220;
+}
+
+/* Categories: the name keeps its room; Delete goes to the next line when the row is full */
+.mpa .mpi-cats li,
+.mpa .mpi-colls li {
+  flex-wrap: wrap;
+}
+.mpa .mpi-cats .gr,
+.mpa .mpi-colls .gr {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+.mpa .mpi-cats li > .b.bad {
+  margin-inline-start: auto;
+  color: #b91c1c;
+}
+.dark .mpa .mpi-cats li > .b.bad {
+  color: #ffa3a3;
+}
+/* the shared red button is pale on white: a darker red in the light theme */
+.mpa .mpi-acts .b.bad {
+  color: #b91c1c;
+}
+.dark .mpa .mpi-acts .b.bad {
+  color: #ffa3a3;
+}
+/* the green "Cover" tag keeps light words in both themes, as drawn */
+.mpa .mpi-order .tag.ok {
+  color: #ecfdf5;
+}
+/* Categories: a wrong name is red at once, under its box */
+.mpa input.mpi-bad {
+  border-color: #dc2626;
+}
+.mpa .mpi-er {
+  color: #b91c1c;
+}
+.dark .mpa input.mpi-bad {
+  border-color: #f87171;
+}
+.dark .mpa .mpi-er {
+  color: #fca5a5;
+}
+
+/* Search: a bar for each word, "Found nothing" below */
+.mpa .mpi-words .gr {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+}
+.mpa .mpi-meter {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 99px;
+  background: hsl(var(--foreground) / 0.15);
+  overflow: hidden;
+}
+.mpa .mpi-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #0ea5e9;
+}
+.dark .mpa .mpi-meter i {
+  background: #38bdf8;
+}
+.mpa .mpi-sub {
+  display: block;
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+/* Collections: the chosen photos in their order */
+.mpa .mpi-order {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mpa .mpi-order li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  cursor: grab;
+  position: relative;
+  border-radius: 10px;
+}
+.mpa .mpi-order li.drag {
+  opacity: 0.45;
+}
+.mpa .mpi-order li.over {
+  outline: 3px dashed var(--ac);
+  outline-offset: 3px;
+}
+.mpa .mpi-order img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.mpa .mpi-order .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mpa .mpi-order .arrows {
+  display: inline-flex;
+}
+/* a mouse drags: the arrows show for the keyboard only; a finger uses the arrows */
+@media (hover: hover) and (pointer: fine) {
+  .mpa .mpi-order li:not(:focus-within) .arrows {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 640px) {
+  .mpa .mpi-tools > select,
+  .mpa .mpi-tools > .mpf-dt {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .mpa .mpi-order {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* the arrows on a line of their own, at the same height under every photo */
+  .mpa .mpi-order .arrows {
+    flex: 1 0 100%;
+  }
+  .mpa .mpi-order .row > .tag {
+    margin-block: 8px;
+  }
+}
+
+/* Categories: the handle, and the row it goes to */
+.mpa .hdl {
+  cursor: grab;
+  touch-action: none;
+}
+.mpa .rows li.drag {
+  opacity: .55;
+}
+.mpa .rows li.over {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
+}

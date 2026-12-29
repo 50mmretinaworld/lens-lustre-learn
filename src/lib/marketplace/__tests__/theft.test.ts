@@ -73,13 +73,15 @@ describe("theft helpers", () => {
   });
   it("licence numbers", () => {
     expect(LICENCE_RE.test("50MM-2026-000001")).toBe(true);
+    expect(LICENCE_RE.test("50MM-2026-000022-7TUM")).toBe(true);   // the shape of every number since SQL 8080
+    expect(LICENCE_RE.test("50MM-2026-000022-7TU")).toBe(false);
     expect(LICENCE_RE.test("50MM-26-1")).toBe(false);
   });
   it("words and links for a match", () => {
     expect(likeness(0)).toBe("Same picture");
     expect(likeness(5)).toBe("Almost the same");
     expect(likeness(10)).toBe("Very similar");
-    expect(foundPath({ kind: "post", item_id: ITEM })).toBe(postPath(ITEM));
-    expect(foundPath({ kind: "story", item_id: ITEM })).toBeNull();
+    expect(foundPath({ kind: "post", item_id: ITEM, there: true })).toBe(postPath(ITEM));
+    expect(foundPath({ kind: "story", item_id: ITEM, there: true })).toBeNull();
   });
 });

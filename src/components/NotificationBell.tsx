@@ -1,5 +1,5 @@
 import AutoBadge from "@/components/AutoBadge";
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { useMemberHandles } from "@/hooks/profile/useMemberHandles";
 import ProfileLink from "@/components/ProfileLink";
 import FriendRequestButtons from "@/components/social/FriendRequestButtons";
@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { Bell, UserPlus, Gift, X, HelpCircle, MessageCircle, Heart, Award, Trophy, Eye, Vote, Users, Camera, BookOpen, GraduationCap, Star, Cake, Newspaper, Tag, Megaphone } from "lucide-react";
 import AdminPushText from "@/components/notifications/AdminPushText";
 import { toast } from "@/hooks/core/use-toast";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/core/useAuth";
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
@@ -20,7 +20,6 @@ import { getNotifLink } from "@/lib/notificationLinks";
 import { useCentreUi } from "@/lib/notifications/centreUi";
 import { visibleCentreGroups } from "@/lib/notifications/sections";
 import CentreNotificationList from "@/components/notifications/CentreNotificationList";
-import AdminAlertList from "@/components/notifications/AdminAlertList";
 import { useT } from "@/i18n/I18nContext";
 import { notificationEntryState } from "@/lib/navigationContract";
 import { useDismissOnRouteChange } from "@/hooks/core/useDismissOnRouteChange";
@@ -31,6 +30,11 @@ import { useAdminIds } from "@/hooks/core/useAdminIds";
 import { markGroupRead, useNotificationHistory } from "@/hooks/notifications/useNotificationHistory";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { isWalletNotificationType } from "@/lib/native/iosReview";
+
+// Only an admin draws these three; everybody else never loads them.
+const AdminAlertList = lazy(() => import("@/components/notifications/AdminAlertList"));
+const DeskCount = lazy(() => import("@/components/admin/DeskBell").then((m) => ({ default: m.DeskCount })));
+const DeskLine = lazy(() => import("@/components/admin/DeskBell").then((m) => ({ default: m.DeskLine })));
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -137,6 +141,8 @@ const NotificationBell = () => {
   const t = useT();
   const navigate = useNavigate();
   const { isAdmin } = useIsAdmin();
+  // In Admin the bell counts the work that waits, the same number as on the phone, the menu and the front page (29 Dec 2026).
+  const inAdmin = useLocation().pathname.startsWith("/admin") && isAdmin;
   const [open, setOpen] = useState(false);
   const { playNotificationSound } = useNotificationSound();
   const prevCountRef = useRef(0);
@@ -450,7 +456,7 @@ const NotificationBell = () => {
         aria-haspopup="dialog"
       >
         <Bell className="h-6 w-6" />
-        {totalCount > 0 && (
+        {inAdmin ? <Suspense fallback={null}><DeskCount /></Suspense> : totalCount > 0 && (
           <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[11px] font-bold leading-none">
             {totalCount > 99 ? "99+" : totalCount}
           </span>
@@ -523,11 +529,12 @@ const NotificationBell = () => {
 
               {/* Content */}
               <div className="overflow-y-auto flex-1">
+                {inAdmin && <Suspense fallback={null}><DeskLine onOpen={() => { setOpen(false); navigate("/admin"); }} /></Suspense>}
                 {/* With the centre on, the list shows read rows too (the top of
                     "See all"), so "no UNREAD notifications" is not "nothing to
                     show" — BellCentreList says its own loading/empty. */}
                 {/* the admin's alerts first — with the centre on they were counted but never listed (27 Dec 2026) */}
-                <AdminAlertList alerts={adminNotifications} onRead={cache.removeAdminNotification} onOpen={() => setOpen(false)} />
+                {adminNotifications.length > 0 && <Suspense fallback={null}><AdminAlertList alerts={adminNotifications} onRead={cache.removeAdminNotification} onOpen={() => setOpen(false)} /></Suspense>}
                 {!centreRows && loading && totalCount === 0 ? (
                   <div className="py-8 text-center">
                     <span className="text-[10px] text-muted-foreground animate-pulse" style={headingFont}>

@@ -40,7 +40,7 @@ export default function SellerSales({ sales, error }: { sales: Sale[] | null; er
                   <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">{s.licence === "standard" ? "Standard" : "Extended"}</span>
                   <span>{CHANNEL[s.channel]}</span>
                   <span>{when(s.paid_at)}</span>
-                  <span className="font-mono">{s.licence_no}</span>
+                  <strong>{s.licence_no}</strong>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {s.paid_minor < s.shown_minor && <>Price {formatMinor(s.shown_minor, s.currency)}, coupon −{formatMinor(s.shown_minor - s.paid_minor, s.currency)}. </>}

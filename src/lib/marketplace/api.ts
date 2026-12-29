@@ -64,17 +64,13 @@ export interface AdminSellerRow extends MySeller {
   own_limit: number | null;
   photos_live: number;
   sold: number;
-}
-
-export interface AuditRow {
-  id: number;
-  at: string;
-  actor: string | null;
-  actor_name: string | null;
-  action: string;
-  target_user: string | null;
-  target_name: string | null;
-  detail: Record<string, unknown>;
+  /** SQL 20261229_8260: the name on the bank account saved in their Wallet; null = none saved. */
+  bank_name?: string | null;
+  /** SQL 20261229_8260: their part of sales paid and not refunded, paise / cents; held = not in their Wallet yet. */
+  earned_inr?: number;
+  earned_usd?: number;
+  held_inr?: number;
+  held_usd?: number;
 }
 
 /** "MP-SELLER-005: last 4 PAN characters look like 123A" → "last 4 PAN characters look like 123A". */
@@ -182,12 +178,6 @@ export async function adminDecide(userId: string, decision: SellerDecision, kycC
   return data as SellerStatus;
 }
 
-export async function adminAudit(limit = 100): Promise<AuditRow[]> {
-  const { data, error } = await db.rpc("admin_mp_audit", { _limit: limit });
-  fail(error);
-  return (data ?? []) as AuditRow[];
-}
-
 /** Who starts the preview job, and how the last start went (20261226_8100). The key itself is never sent back. */
 export interface PreviewStarter {
   key_set: boolean;
@@ -219,62 +209,6 @@ export async function adminStartPreviews(): Promise<string> {
   fail(error);
   return String(data);
 }
-
-/** Plain words for the activity list. */
-export const AUDIT_WORDS: Record<string, string> = {
-  seller_apply: "applied to sell",
-  seller_reapply: "applied again",
-  seller_approve: "approved seller",
-  seller_reject: "turned down seller",
-  seller_suspend: "suspended seller",
-  seller_reinstate: "reinstated seller",
-  settings_update: "changed marketplace settings",
-  agreement_save: "changed the seller agreement",
-  agreement_draft_line: "switched the draft line of the seller agreement",
-  agreement_kept: "kept an older seller agreement",
-  seller_accept: "accepted the new seller agreement",
-  photo_start: "started uploading a photo",
-  photo_ready: "made the preview of a photo by",
-  photo_approve: "put on sale a photo by",
-  photo_reject: "turned down a photo by",
-  photo_remove: "removed a photo by",
-  photo_withdraw: "took a photo off sale",
-  photo_resubmit: "sent a photo for review again",
-  photo_edit: "edited a photo",
-  order_place: "started buying a photo by",
-  order_paid: "paid for a photo by",
-  order_refund: "refunded a sale of",
-  theft_confirmed: "confirmed a copied photo by",
-  theft_dismissed: "cleared a look-alike photo by",
-  report_submit: "sent a copyright report",
-  report_in_review: "is looking at a report from",
-  report_actioned: "acted on a report from",
-  report_rejected: "closed a report from",
-  preview_key_saved: "saved the preview starter key",
-  preview_key_removed: "removed the preview starter key",
-  coupon_create: "made a coupon",
-  coupon_end: "ended a coupon",
-  coupon_accept: "accepted a coupon",
-  coupon_decline: "declined a coupon",
-  page_publish: "published the shop page",
-  photo_admin_edit: "edited a photo by",
-  photo_figures: "changed the score or reported sales of a photo by",
-  price_ask: "asked for another price from",
-  price_ask_yes: "said yes to another price",
-  price_ask_no: "said no to another price",
-  past_sale_add: "added a past sale of",
-  past_sale_remove: "removed a past sale of",
-  order_mail: "sent the download link again to",
-  seller_set: "changed the terms of",
-  collection_order: "changed the order of collections",
-  collection_save: "saved a collection",
-  collection_delete: "deleted a collection",
-  photo_approve_override: "put on sale, after checking a look-alike, a photo by",
-  photo_back_to_review: "changed a photo, so it waits for review again",
-  order_release: "paid into the Wallet a sale of",
-  order_reverse: "took back from the Wallet a sale of",
-  order_void: "closed an unpaid order for a photo by",
-};
 
 /** Which decisions an admin may take from a status (same table as admin_mp_seller_decide). */
 export function decisionsFor(status: SellerStatus): SellerDecision[] {

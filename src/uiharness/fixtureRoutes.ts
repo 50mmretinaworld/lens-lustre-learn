@@ -35,10 +35,11 @@ import {
 import { adminPushSampleOn, sampleAudience, sampleAutomations, sampleBroadcasts, samplePlaces, samplePushCompetitions, sampleSendResult } from "./adminPushSample";
 import { adminJobsSampleOn, sampleJobsOverview, sampleJobsList } from "./adminJobsSample";
 import {
-  marketplaceSampleOn, sampleAdminCollections, sampleCollectionPick, sampleShopCollections, sampleShopSimilar, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
+  marketplaceSampleOn, sampleAdminCollections, sampleCollectionPick, sampleShopCollections, sampleShopSimilar, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketHistory, sampleMarketSettings, sampleMarketplaceFeatureState,
   MARKET_PAGE_RPCS,
-  sampleMyPhotos, sampleMySellerRows,
+  sampleMyPhotos, sampleMySellerRows, sampleMyPhotoStats, sampleMySales, sampleTeamNews,
 } from "./marketplaceSample";
+import { MARKET_MONEY_RPCS } from "./marketplaceMoneySample";
 import { answerJournal } from "./journalSample";
 import { sampleMessageBroadcasts, sampleBroadcastReport, sampleBroadcastRecipients, sampleBroadcastAudience } from "./adminBroadcastsSample";
 import { adminMessagesSampleOn, sampleMessageAdminState, sampleWordRules, sampleReports, sampleWatchlist, sampleMemberSearch, sampleProfileSearch } from "./adminMessagesSample";
@@ -375,16 +376,30 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   admin_jobs_list: (b) => (adminJobsSampleOn() ? sampleJobsList(b) : []),
   // Photo Marketplace step 1 (screen-admin-marketplace, screen-marketplace-sell). Writes answer as the SQL would.
   admin_mp_sellers: (b) => (marketplaceSampleOn() ? sampleAdminSellers(b) : []),
-  admin_mp_audit: () => (marketplaceSampleOn() ? sampleMarketAudit() : []),
+  admin_mp_history: () => ({ rows: marketplaceSampleOn() ? sampleMarketHistory() : [], more: false, first: null }),
+  admin_mp_copies: () => [],
+  admin_mp_reports_list: () => ({ total: 0, counts: {}, rows: [] }),
   admin_mp_seller_decide: (b) => ({ approve: "approved", reject: "rejected", suspend: "suspended", reinstate: "approved" } as Record<string, string>)[String(b._decision)] ?? "pending",
   admin_mp_settings_update: (b) => ({ ...sampleMarketSettings, ...(b._patch as Record<string, unknown>), updated_at: new Date().toISOString() }),
   mp_seller_apply: () => "pending",
   // step 2 · photos (20261224_8010)
   mp_my_photos: () => (marketplaceSampleOn() ? sampleMyPhotos() : []),
+  // Sell your photos (20261229_8340): own numbers, messages from the team, the sales the money strip reads
+  mp_my_photo_stats: () => (marketplaceSampleOn() ? sampleMyPhotoStats() : []),
+  mp_my_team_news: () => (marketplaceSampleOn() ? sampleTeamNews() : []),
+  mp_my_sales: () => (marketplaceSampleOn() ? sampleMySales() : []),
+  mp_photo_seen: () => true,
+  mp_photo_category: () => null,
   admin_mp_photos: (b) => (marketplaceSampleOn() ? sampleAdminPhotos(b) : []),
   admin_mp_photo_decide: (b) => ({ approve: "live", reject: "rejected", remove: "removed" } as Record<string, string>)[String(b._decision)] ?? "review",
   mp_photo_update: () => "review",
   mp_photo_remove: () => "removed",
+  // Card Design (20261229_8230): the card view is saved as the SQL answers it
+  mp_photo_card: (b) => ({ view: b._view ?? null, auto: b._auto ?? null }),
+  mp_photo_card_all: () => 3,
+  mp_card_auto_fill: (b) => (Array.isArray(b._items) ? b._items.length : 0),
+  mp_my_card: () => ({ usual: null }),
+  admin_mp_card_missing: () => [],
   // step 3 · shop (20261224_8020)
   mp_shop_open: () => marketplaceSampleOn(),
   mp_shop_public: () => false,
@@ -401,6 +416,8 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   admin_mp_collection_delete: () => null,
   // the shop page an admin edits, the front page's parts, Admin → Marketplace's pages (20261228_8160, 8170, 8180)
   ...MARKET_PAGE_RPCS,
+  // Admin → Marketplace Orders, Coupons, money, Sales box (20261229_8270)
+  ...MARKET_MONEY_RPCS,
   // M8b Messages admin page (screen-admin-messages*). Reads answer from the sample; writes answer as the SQL would.
   message_admin_state: () => (adminMessagesSampleOn() ? sampleMessageAdminState() : { mode: "allowed_selected", groups_enabled: false, updated_at: null, members: [], rules: [], log: [] }),
   admin_message_word_rules: () => (adminMessagesSampleOn() ? sampleWordRules() : []),
@@ -858,6 +875,10 @@ export const fixtureRoutes: FakeRoute[] = [
     // Photo Marketplace sample: the settings row and the member's own seller row (RLS: own row only).
     if (marketplaceSampleOn() && table === "mp_settings") return countable([sampleMarketSettings], method);
     if (marketplaceSampleOn() && table === "mp_sellers") return countable(sampleMySellerRows(), method);
+    // the seller agreement the sell page reads (SQL 20261228_8200), one sample version
+    if (marketplaceSampleOn() && table === "mp_agreements") {
+      return countable([{ version: "2026-12-v1", points: ["I took every photo I sell, and I own its copyright.", "People who can be recognised gave their signed permission."], is_draft: false, created_at: "2026-12-20T10:00:00.000Z" }], method);
+    }
     if (marketplaceSampleOn() && (table === "support_tickets" || table === "admin_notifications")) return countable([], method);
     // Admin → Messages sample: AdminPanel's own header counters (nothing open, nothing unread).
     if ((adminMessagesSampleOn() || (globalThis as { __harnessAdminCounters?: boolean }).__harnessAdminCounters)

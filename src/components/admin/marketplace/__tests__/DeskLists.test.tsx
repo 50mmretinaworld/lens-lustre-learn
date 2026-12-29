@@ -15,13 +15,18 @@ import TheftTab from "../TheftTab";
 
 Element.prototype.scrollIntoView = () => undefined;
 const coll = (id: string, name: string) => ({ id, slug: id, name, blurb: null, shown: true, updated_at: "2026-12-20T10:00:00Z", photos: [{ id: `p-${id}`, title: "Shore", preview_key: null, on_sale: true }] });
-const flag = {
-  id: "f1", created_at: "2026-12-26T10:00:00Z", status: "open", distance: 2, licensed: false, note: null, decided_at: null, photo_id: "p1", photo_title: "Taj at dawn",
-  preview_key: null, photo_status: "live", seller_id: "s1", seller_name: "Asha Rao", kind: "post", item_id: "post1", idx: 0, uploader: "u1", uploader_name: "Ravi", found_url: null,
+const place = (id: string, kind: string, url: string | null = "https://cdn.example.com/a.webp") => ({
+  id, kind, item_id: `i-${id}`, idx: 0, distance: 2, status: "open", note: null, created_at: "2026-12-26T10:00:00Z", decided_at: null, url, there: kind === "post",
+});
+const group = {
+  photo_id: "p1", title: "Taj at dawn", preview_key: null, photo_status: "live", seller_id: "s1", seller_name: "Meera Okafor", seller_handle: "meera.okafor",
+  uploader: "u1", uploader_name: "Meera Okafor", uploader_handle: "meera_photos", licensed: false, at: "2026-12-26T10:00:00Z",
+  items: [place("f1", "post"), place("f2", "story"), place("f3", "story", null)],
 };
 const report = (id: string, kind: string, photo: string | null, status = "new") => ({
   id, created_at: "2026-12-27T10:00:00Z", kind, status, photo_id: photo, photo_title: photo ? `Photo ${id}` : null, licence_no: null, where_url: null,
-  details: "This is my photo.", contact_email: null, admin_note: null, decided_at: null, reporter: "m1", reporter_name: "Meera",
+  details: "This is my photo.", contact_email: null, admin_note: null, decided_at: null, reporter: "m1", reporter_name: "Meera", reporter_handle: "meera",
+  preview_key: null, seller_id: photo ? "s1" : null, seller_name: photo ? "Meera" : null, seller_handle: photo ? "meera.sells" : null,
 });
 let answers: Record<string, (a: Record<string, unknown>) => { data?: unknown; error?: { message: string } | null }>;
 const calls = (fn: string) => rpc.mock.calls.filter((c) => c[0] === fn).map((c) => c[1]);
@@ -34,8 +39,8 @@ beforeEach(() => {
     admin_mp_collection_pick: () => ({ data: [] }),
     admin_mp_coupons: () => ({ data: [{ id: "k1", code: "NEWYEAR15", pct: 15, starts_at: "2026-12-20T00:00:00Z", ends_at: "2099-01-05T18:29:59Z", max_uses: null, note: null, ended_at: null, created_at: "2026-12-20T00:00:00Z", accepted: 3, declined: 1, uses: 2 }] }),
     admin_mp_coupon_save: () => ({ data: "k2" }),
-    admin_mp_theft_flags: () => ({ data: [flag] }),
-    admin_mp_reports: () => ({ data: [report("r1", "not_the_owner", "p9"), report("r2", "stolen_elsewhere", "p8")] }),
+    admin_mp_copies: () => ({ data: [group] }),
+    admin_mp_reports_list: () => ({ data: { total: 2, counts: { all: 2, new: 2 }, rows: [report("r1", "not_the_owner", "p9"), report("r2", "stolen_elsewhere", "p8")] } }),
   };
   rpc.mockReset().mockImplementation(async (fn: string, a: Record<string, unknown>) => {
     const r = answers[fn]?.(a ?? {}) ?? {};
@@ -77,17 +82,44 @@ describe("Coupons", () => {
 describe("Copies and reports: decisions in the row", () => {
   const rowOf = async (text: string) => (await screen.findByText(text)).closest("li") as HTMLElement;
 
-  it("asks for a note, confirms, then records 'It is a copy'", async () => {
+  it("shows one group with @names, one decision for all of it, and asks for a note", async () => {
     show(<TheftTab />);
     const row = within(await rowOf("Taj at dawn"));
-    fireEvent.click(row.getByRole("button", { name: "It is a copy" }));
-    expect(await row.findByRole("alert")).toHaveTextContent("Write a short note first");
-    fireEvent.change(row.getByLabelText("Note about Taj at dawn"), { target: { value: "Same picture on a profile" } });
-    fireEvent.click(row.getByRole("button", { name: "It is a copy" }));
-    expect(calls("admin_mp_theft_decide")).toHaveLength(0);
-    const ask = await screen.findByRole("alertdialog");
-    fireEvent.click(within(ask).getByRole("button", { name: "It is a copy" }));
-    await waitFor(() => expect(calls("admin_mp_theft_decide")).toEqual([{ _id: "f1", _status: "confirmed", _note: "Same picture on a profile" }]));
+    expect(row.getByText(/Found 3 times, all from/)).toHaveTextContent("Found 3 times, all from Meera Okafor @meera_photos, another account");
+    expect(row.getByText("@meera.okafor")).toBeInTheDocument();
+    expect(row.getByRole("link", { name: "Open Post 1" })).toBeInTheDocument();
+    expect(row.getByRole("button", { name: "Open Story 2" })).toBeInTheDocument();
+    expect(row.getByText("This story has ended")).toBeInTheDocument();
+    fireEvent.click(row.getByRole("button", { name: "It is a copy: all 3" }));
+    const ask = within(await screen.findByRole("dialog"));
+    fireEvent.click(ask.getByRole("button", { name: "It is a copy: all 3" }));
+    expect(await ask.findByRole("alert")).toHaveTextContent("Write a short note first");
+    fireEvent.change(ask.getByLabelText("Note: what you saw and did"), { target: { value: "Same picture on a profile" } });
+    fireEvent.click(ask.getByRole("button", { name: "It is a copy: all 3" }));
+    await waitFor(() => expect(calls("admin_mp_copies_decide")).toEqual([{ _ids: ["f1", "f2", "f3"], _status: "confirmed", _note: "Same picture on a profile" }]));
+  });
+
+  it("'Choose some' decides only the pictures ticked", async () => {
+    show(<TheftTab />);
+    const row = within(await rowOf("Taj at dawn"));
+    fireEvent.click(row.getByRole("button", { name: "Choose some" }));
+    expect(row.getByRole("button", { name: "Fine: 0 chosen" })).toBeDisabled();
+    fireEvent.click(row.getByLabelText("Choose Story 2"));
+    fireEvent.click(row.getByRole("button", { name: "Fine: 1 chosen" }));
+    const ask = within(await screen.findByRole("dialog"));
+    fireEvent.change(ask.getByLabelText("Note: what you saw and did"), { target: { value: "Own picture" } });
+    fireEvent.click(ask.getByRole("button", { name: "Fine: 1 chosen" }));
+    await waitFor(() => expect(calls("admin_mp_copies_decide")).toEqual([{ _ids: ["f2"], _status: "dismissed", _note: "Own picture" }]));
+  });
+
+  it("reports: oldest first, searched by the database", async () => {
+    show(<TheftTab />);
+    await rowOf("Photo r1");
+    expect(calls("admin_mp_reports_list")[0]).toMatchObject({ _status: "new", _q: null, _sort: "old" });
+    fireEvent.change(screen.getByLabelText("Search the reports"), { target: { value: "50MM-2026-000123" } });
+    await waitFor(() => expect(calls("admin_mp_reports_list").at(-1)).toMatchObject({ _q: "50MM-2026-000123" }));
+    fireEvent.change(screen.getByLabelText("Order of the reports"), { target: { value: "new" } });
+    await waitFor(() => expect(calls("admin_mp_reports_list").at(-1)).toMatchObject({ _sort: "new" }));
   });
 
   it("'Take off sale' hides the photo first, then closes the report as action taken", async () => {

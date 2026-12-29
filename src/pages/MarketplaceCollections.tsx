@@ -49,7 +49,7 @@ export default function MarketplaceCollections() {
     return (
       <>
         <PageSEO title={`${load.c.name} — photo collection`} description={`${load.c.blurb ?? `${load.c.name}: a photo collection.`} Licences on the 50mm Retina World Photo Marketplace.`} noindex={noindex} />
-        <ScopedResults key={load.c.slug} collection={load.c.slug} title={load.c.name} text={load.c.blurb} />
+        <ScopedResults key={load.c.slug} collection={load.c.slug} title={load.c.name} text={load.c.blurb} scopeName={load.c.name} />
       </>
     );
   }

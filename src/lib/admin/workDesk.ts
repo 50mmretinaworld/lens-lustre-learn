@@ -38,11 +38,12 @@ export interface WorkItem { key: string; tab: string; n: number; oldest: string 
 
 /** Hours after which waiting work counts as late (shown in red). Work that is not listed is never late. */
 const LATE_AFTER_H: Record<string, number> = {
-  reports: 24, tickets: 24, withdrawals: 24, deposits: 24, sellers: 72, shop_photos: 72, copied_photos: 72, deletions: 72, account_reviews: 72, held_messages: 24,
+  reports: 24, tickets: 24, withdrawals: 24, deposits: 24, sellers: 72, shop_photos: 72, copied_photos: 72, shop_reports: 24, shop_asks: 24, deletions: 72, account_reviews: 72, held_messages: 24,
 };
 const ITEM_LABEL: Record<string, [one: string, many: string]> = {
   reports: ["Report", "Reports"], tickets: ["Support ticket", "Support tickets"], withdrawals: ["Withdrawal", "Withdrawals"], deposits: ["Deposit", "Deposits"],
   sellers: ["Seller to approve", "Sellers to approve"], shop_photos: ["Shop photo to check", "Shop photos to check"], copied_photos: ["Possible copied photo", "Possible copied photos"],
+  shop_reports: ["Report about a shop photo", "Reports about shop photos"], shop_asks: ["Request from a photo buyer", "Requests from photo buyers"],
   entries: ["Entry to check", "Entries to check"], applications: ["Role application", "Role applications"], deletions: ["Account to delete", "Accounts to delete"],
   account_reviews: ["Account under review", "Accounts under review"], held_messages: ["Held message", "Held messages"], referrals: ["Referral", "Referrals"],
   jobs: ["Failed job", "Failed jobs"], backup: ["Database backup", "Database backup"],
@@ -69,8 +70,17 @@ export function workSummary(items: WorkItem[]): { title: string; sub: string; to
 }
 
 /** Marketplace is a menu of its own since 28 Dec 2026: its work stands beside the page where it is done. */
-const PAGE_OF: Record<string, string> = { sellers: "mp_people", shop_photos: "mp_photos", copied_photos: "mp_copies" };
+const PAGE_OF: Record<string, string> = { sellers: "mp_people", shop_photos: "mp_photos", copied_photos: "mp_copies", shop_reports: "mp_copies", shop_asks: "mp_orders" };
 export const tabOf = (i: WorkItem): string => PAGE_OF[i.key] ?? i.tab;
+
+/** Admin → Marketplace → Dashboard, "Waiting for you": the shop's own lines of the same count (SQL 20261229_8280), in the drawn order. */
+const SHOP_WORDS: [key: string, one: string, many: string][] = [
+  ["shop_photos", "photo to check", "photos to check"], ["copied_photos", "picture that looks the same", "pictures that look the same"],
+  ["shop_reports", "report from people", "reports from people"], ["sellers", "photographer to check", "photographers to check"],
+  ["shop_asks", "buyer asks for help", "buyers ask for help"],
+];
+export const shopWork = (items: WorkItem[]): WorkItem[] => SHOP_WORDS.flatMap(([k]) => items.filter((i) => i.key === k && i.n > 0));
+export const waitingWords = (i: WorkItem): string => { const w = SHOP_WORDS.find(([k]) => k === i.key); return w ? w[i.n === 1 ? 1 : 2] : itemLabel(i); };
 
 export interface TabCount { n: number; late: boolean }
 /** The number on each admin menu line. A menu with two kinds of work (Marketplace) shows the sum. */

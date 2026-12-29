@@ -8,6 +8,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { numOrNull, type Currency, type PricePairs } from "./money";
+import { asCardData, type CardData } from "./cardView";
+import { rememberSearch } from "./searchTrail";
 
 type Rpc = (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 const rpc: Rpc = (fn, a) => (supabase.rpc as unknown as Rpc)(fn, a);
@@ -64,6 +66,8 @@ export interface ShopPhoto extends PricePairs {
   choice: boolean;
   /** Did I love it? How many did, and how often it was sold, never reaches the shop (Owner, 28 Dec 2026; SQL 20261228_8190). */
   loved: boolean;
+  /** How the photo sits in its card (SQL 20261229_8230). The photo's own page always shows the whole photo. */
+  card?: CardData;
 }
 
 export interface ShopPhotoDetail extends ShopPhoto {
@@ -81,9 +85,12 @@ export interface ShopSeller {
   seller_name: string | null;
   seller_handle: string | null;
   seller_avatar: string | null;
+  /** The about text the shop shows: an admin's, or the member's own when their profile shows it to everyone (SQL 8320). */
   bio: string | null;
   selling_since: string | null;
   photo_count: number;
+  /** Town, only when the member's profile shows it to everyone (SQL 8320). */
+  place?: string | null;
 }
 
 export interface ShopQuery {
@@ -143,7 +150,7 @@ export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]
   return { rows: raw.map(toShopPhoto), total: raw.length ? n(raw[0].total) : 0 };
 }
 
-const marks = (r: Record<string, unknown>) => ({ loved: Boolean(r.loved), category: (r.category as string | null) ?? null, choice: r.choice === true });
+const marks = (r: Record<string, unknown>) => ({ loved: Boolean(r.loved), category: (r.category as string | null) ?? null, choice: r.choice === true, card: asCardData(r.card) });
 const toShopPhoto = (r: Record<string, unknown>): ShopPhoto =>
   ({ ...(r as unknown as ShopPhoto), ...prices(r), tags: (r.tags as string[]) ?? [], ...marks(r) });
 
@@ -157,10 +164,10 @@ export function shortCount(v: number): string {
 
 /**
  * Figures that OUR TEAM gives a photo (SQL 20261228_8180), never counted hearts or orders. They are always printed with
- * words that say so: "Score 82", "9 sold, reported by us", and the note on the photo page (figuresNote: the admin's wording, never blank).
+ * words (the admin's, or the usual "Score 82", "9 sold, reported by us") and the note on the photo page (figuresNote: the admin's wording, never blank).
  */
 export interface Figures { score: number | null; reported_sold: number | null }
-export { FIGURES_NOTE, figuresNote } from "./page";
+export { FIGURES_NOTE, figuresNote, figureText } from "./page";
 
 export async function shopFigures(ids: string[]): Promise<Record<string, Figures>> {
   if (!ids.length) return {};
@@ -229,7 +236,7 @@ export async function shopSeller(handle: string): Promise<ShopSeller | null> {
   const { data, error } = await rpc("mp_shop_seller", { _handle: handle });
   fail(error);
   const r = ((data as Record<string, unknown>[] | null) ?? [])[0];
-  return r ? { ...(r as unknown as ShopSeller), photo_count: n(r.photo_count) } : null;
+  return r ? { ...(r as unknown as ShopSeller), photo_count: n(r.photo_count), place: (r.place as string | null | undefined) ?? null } : null;
 }
 
 export async function shopTags(limit = 20): Promise<{ tag: string; photos: number }[]> {
@@ -246,14 +253,49 @@ export async function shopCats(): Promise<CatCount[]> {
   return ((data as Record<string, unknown>[] | null) ?? []).map((r) => ({ ...(r as unknown as CatCount), photos: n(r.photos) }));
 }
 
-export interface ShopPerson { seller_id: string; name: string | null; handle: string | null; avatar: string | null; bio: string | null; cover: string | null; photos: number }
+/** `cover` = the card picture an admin chose, else the best photo; `best` = the best photo on sale (SQL 8320). */
+export interface ShopPerson { seller_id: string; name: string | null; handle: string | null; avatar: string | null; bio: string | null; cover: string | null; best: string | null; photos: number }
 export async function shopPeople(limit = 5): Promise<ShopPerson[]> {
   const { data, error } = await rpc("mp_shop_people", { _limit: limit });
   fail(error);
   return ((data as Record<string, unknown>[] | null) ?? []).map((r) => ({
     seller_id: r.seller_id as string, name: (r.seller_name as string | null) ?? null, handle: (r.seller_handle as string | null) ?? null,
-    avatar: (r.seller_avatar as string | null) ?? null, bio: (r.bio as string | null) ?? null, cover: (r.cover as string | null) ?? null, photos: n(r.photos),
+    avatar: (r.seller_avatar as string | null) ?? null, bio: (r.bio as string | null) ?? null, cover: (r.cover as string | null) ?? null,
+    best: (r.best as string | null) ?? null, photos: n(r.photos),
   }));
+}
+
+/** The about text a photographer has in the shop, set by an admin: words, "" = none, null = their own profile text (SQL 8320). */
+export async function setShopAbout(seller: string, about: string | null): Promise<void> {
+  const { error } = await rpc("admin_mp_seller_about", { _user: seller, _about: about });
+  fail(error);
+}
+
+/**
+ * "Did you mean …?" for a search that found nothing: `fix` = the search with each unknown word replaced by the closest word
+ * of the photos on sale (null = nothing to correct), `close` = up to 4 close words (SQL 8320). A failure answers nothing.
+ */
+export async function shopFix(q: string): Promise<{ fix: string | null; close: string[] }> {
+  const { data, error } = await rpc("mp_shop_fix", { _q: q });
+  if (error) return { fix: null, close: [] };
+  const d = (data ?? {}) as { fix?: unknown; close?: unknown };
+  return { fix: typeof d.fix === "string" && d.fix ? d.fix : null, close: Array.isArray(d.close) ? d.close.filter((x): x is string => typeof x === "string") : [] };
+}
+
+/** ₹ for $1: the one rate the price order uses too (SQL 8320). Only for showing "about ₹425"; nothing is paid with it. */
+export async function shopRate(): Promise<number | null> {
+  const { data, error } = await rpc("mp_shop_rate");
+  const v = Number(data);
+  return error || !Number.isFinite(v) || v <= 1 ? null : v;
+}
+export function useShopRate(enabled = true): number | null {
+  return useQuery({ queryKey: ["marketplace", "rate"], queryFn: shopRate, enabled, staleTime: 3_600_000, retry: false }).data ?? null;
+}
+
+/** "about ₹425" under a photo sold in dollars only, for a buyer whose device is set to India time. Rounded to the rupee. */
+export function aboutRupees(p: PricePairs, rate: number | null): string | null {
+  if (!rate || p.price_std != null || p.price_std_usd == null || defaultCurrency(["inr", "usd"]) !== "inr") return null;
+  return `about ₹${Math.round((p.price_std_usd * rate) / 100).toLocaleString("en-IN")}`;
 }
 
 /** The words people search most (Admin: "Choose topics by themselves"). */
@@ -263,8 +305,18 @@ export async function shopTopWords(limit = 7): Promise<string[]> {
   return (data as string[] | null) ?? [];
 }
 
+/** What fits while somebody types: photos on sale (by number "#27df", title) and photographers (SQL 20261229_8220). */
+export interface FoundPhoto extends PricePairs { id: string; title: string; seller_name: string | null; preview_key: string | null }
+export interface FoundPerson { id: string; name: string | null; handle: string | null; avatar: string | null; photos: number }
+export async function shopFind(q: string): Promise<{ photos: FoundPhoto[]; people: FoundPerson[] }> {
+  const { data, error } = await rpc("mp_shop_find", { _q: q });
+  fail(error);
+  const d = (data ?? {}) as { photos?: Record<string, unknown>[]; people?: FoundPerson[] };
+  return { photos: (d.photos ?? []).map((r) => ({ ...(r as unknown as FoundPhoto), ...prices(r) })), people: d.people ?? [] };
+}
+
 /** Counts a finished search for Admin → Marketplace → Search. The word only, never who; a failure changes nothing. */
-export const noteSearch = (q: string, found: boolean) => void rpc("mp_search_note", { _q: q, _found: found }).then(() => undefined, () => undefined);
+export const noteSearch = (q: string, found: boolean) => { rememberSearch(q, found); void (/^#[0-9a-f]/i.test(q.trim()) ? Promise.resolve() : rpc("mp_search_note", { _q: q, _found: found })).then(() => undefined, () => undefined); };
 
 /** The shop address of a photographer: their name-URL when they have one, else their id. */
 export function sellerShopPath(s: { seller_handle: string | null; seller_id: string }): string {
