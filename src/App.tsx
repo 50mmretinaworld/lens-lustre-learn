@@ -152,6 +152,7 @@ const JournalEditor = lazyRetry(() => import("./pages/JournalEditor"), "JournalE
 const JournalDraft = lazyRetry(() => import("./pages/JournalDraft"), "JournalDraft");
 const Courses = lazyRetry(() => import("./pages/Courses"), "Courses");
 const CourseDetail = lazyRetry(() => import("./pages/CourseDetail"), "CourseDetail");
+const CourseDraft = lazyRetry(() => import("./pages/CourseDraft"), "CourseDraft");
 const CourseEditor = lazyRetry(() => import("./pages/CourseEditor"), "CourseEditor");
 const LessonView = lazyRetry(() => import("./pages/LessonView"), "LessonView");
 const Certificates = lazyRetry(() => import("./pages/Certificates"), "Certificates");
@@ -458,7 +459,6 @@ const App = () => {
                   <Route path="/journal/edit/:id" element={<JournalEditor />} />
                   <Route path="/courses/new" element={<CourseEditor />} />
                   <Route path="/courses/edit/:id" element={<CourseEditor />} />
-                  <Route path="/courses/:slug/lessons/:lessonId" element={<LessonView />} />
                   <Route path="/entry/:entryId" element={<EntryDetail />} />
                   <Route path="/photos" element={<MyPhotos />} />
                   <Route path="/my-stories" element={<MyStories />} />
@@ -479,7 +479,10 @@ const App = () => {
                 <Route path="/journal/draft/:token" element={<JournalDraft />} />
                 <Route path="/journal/:slug" element={<JournalArticle />} />
                 <Route path="/courses" element={<Courses />} />
+                <Route path="/courses/draft/:token" element={<CourseDraft />} />
                 <Route path="/courses/:slug" element={<CourseDetail />} />
+                {/* free sample lessons are for visitors; every other lesson sends a visitor to its course page (LessonView) */}
+                <Route path="/courses/:slug/lessons/:lessonId" element={<LessonView />} />
                 <Route path="/certificates" element={<Certificates />} />
                 <Route path="/verify" element={<VerifyCertificate />} />
                 <Route path="/verify/:token" element={<CertificateVerifyByToken />} />

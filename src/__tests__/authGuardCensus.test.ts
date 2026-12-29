@@ -48,7 +48,6 @@ const MUST_BE_GUARDED = [
   'path="/journal/edit/:id"',
   'path="/courses/new"',
   'path="/courses/edit/:id"',
-  'path="/courses/:slug/lessons/:lessonId"',
 ];
 
 describe("the members-only routes are inside RequireAuth", () => {
@@ -82,7 +81,9 @@ describe("the guard's semantics", () => {
   it("public-by-design routes are NOT wrapped", () => {
     // /hashtag says "public posts" in its own UI; /IDverification is the public
     // staff-card check; posts are anon-readable by RLS (share links).
-    for (const p of ['path="/hashtag/:tag"', 'path="/post/:postId"', 'path="/IDverification"']) {
+    // A lesson: free samples are for visitors (29 Dec 2026). LessonView shows the way in for every other lesson, and the
+    // database gives its text to nobody who has not joined (SQL course_lesson).
+    for (const p of ['path="/courses/:slug/lessons/:lessonId"', 'path="/hashtag/:tag"', 'path="/post/:postId"', 'path="/IDverification"']) {
       expect(guardedBlock).not.toContain(p);
     }
   });

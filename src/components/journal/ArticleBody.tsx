@@ -12,7 +12,7 @@ import { ensureHtmlBody, sanitizeArticleHtml } from "@/lib/articleHtml";
 import { cn } from "@/lib/utils";
 import "@/components/editor/article-body.css";
 
-export default function ArticleBody({ body, gallery, title, narrow = false }: { body: string; gallery: string[]; title: string; narrow?: boolean }) {
+export default function ArticleBody({ body, gallery, title, narrow = false, dropcap = true }: { body: string; gallery: string[]; title: string; narrow?: boolean; dropcap?: boolean }) {
   const navigate = useNavigate();
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<{ photos: ArticlePhoto[]; at: number } | null>(null);
@@ -24,7 +24,7 @@ export default function ArticleBody({ body, gallery, title, narrow = false }: { 
   }, [html, inGallery, navigate]);
   return (
     <>
-      <div ref={root} className="prose-editorial prose-editorial-dropcap max-w-none" dangerouslySetInnerHTML={{ __html: html }} />
+      <div ref={root} className={cn("prose-editorial max-w-none", dropcap && "prose-editorial-dropcap")} dangerouslySetInnerHTML={{ __html: html }} />
       {gallery.length > 0 && (
         <section className="mt-16">
           <h2 className="mb-6 text-sm font-semibold text-foreground">Photo gallery</h2>

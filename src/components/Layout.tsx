@@ -55,7 +55,7 @@ function CommentsOverlay() {
  */
 const PHOTO_PROMPT_SNOOZE_KEY = "dp_prompt_snoozed_v1";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import { isBottomBarHidden, isChatScreen, isWritingScreen } from "@/lib/appBar";
+import { framePageKey, isBottomBarHidden, isChatScreen, isWritingScreen } from "@/lib/appBar";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import SiteFooter from "@/components/SiteFooter";
 import PageOutlet from "@/components/PageOutlet";
@@ -465,7 +465,7 @@ const LayoutInner = () => {
           ) : null}
           <div className={isSidebarEligibleRoute ? "flex-1 min-w-0 w-full max-w-[590px] mx-auto" : undefined}>
             <AnimatePresence mode="wait">
-              <PageTransition key={pathname}>
+              <PageTransition key={framePageKey(pathname)}>
                 <PageOutlet />
               </PageTransition>
             </AnimatePresence>

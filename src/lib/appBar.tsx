@@ -54,7 +54,7 @@ export function isChatScreen(pathname: string): boolean {
 }
 
 /** Full-screen writing pages (the article editor): they bring their own top bar, so the site's bar, footer and bottom bar stay away. */
-const WRITING_PREFIXES = ["/journal/new", "/journal/edit/"];
+const WRITING_PREFIXES = ["/journal/new", "/journal/edit/", "/courses/new", "/courses/edit/"];
 export function isWritingScreen(pathname: string): boolean {
   return WRITING_PREFIXES.some((p) => pathname.startsWith(p));
 }
@@ -69,4 +69,12 @@ const NO_BOTTOM_BAR_PREFIXES = ["/login", "/signup", "/forgot-password", "/reset
  */
 export function isBottomBarHidden(pathname: string): boolean {
   return NO_BOTTOM_BAR_PREFIXES.some((p) => pathname.startsWith(p)) || isChatScreen(pathname);
+}
+
+/**
+ * Which page the frame is showing. A new address is a new page, except in an editor: its first save turns /new into /edit/<id>
+ * and it must keep what is on the screen. The editors build themselves again when another article or course is opened (useEditorPage).
+ */
+export function framePageKey(pathname: string): string {
+  return isWritingScreen(pathname) ? `writing:${pathname.split("/")[1]}` : pathname;
 }

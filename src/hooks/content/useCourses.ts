@@ -5,6 +5,13 @@ import { profilesPublic } from "@/lib/profilesPublic";
 import { queryKeys } from "@/lib/queryKeys";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { isPaidCourse } from "@/lib/native/iosReview";
+import type { Database } from "@/integrations/supabase/types";
+import type { PageCourse, PageLesson } from "@/components/course/CoursePage";
+import { readDoc } from "@/lib/courses/course";
+import type { CourseRules } from "@/utils/courseAccess";
+
+type CourseRow = Database["public"]["Tables"]["courses"]["Row"];
+type DetailLesson = PageLesson & { sort_order: number; module_id: string | null };
 
 export interface CourseListItem {
   id: string;
@@ -24,6 +31,9 @@ export interface CourseListItem {
   lesson_count?: number;
   is_featured?: boolean;
   labels?: string[];
+  sale_price?: number | null;
+  sale_until?: string | null;
+  cover_focus?: string | null;
   admin_students: number;
   admin_rating: number;
   admin_rating_count: number;
@@ -55,9 +65,10 @@ export const useCourses = () => {
     queryFn: async (): Promise<CourseListItem[]> => {
       const { data, error } = await supabase
         .from("courses")
-        .select("id, title, slug, description, cover_image_url, category, difficulty, price, is_free, published_at, author_id, is_featured, labels, admin_students, admin_rating, admin_rating_count")
+        .select("id, title, slug, description, cover_image_url, category, difficulty, price, is_free, published_at, author_id, is_featured, labels, sale_price, sale_until, cover_focus, admin_students, admin_rating, admin_rating_count")
         .eq("status", "published")
         .order("is_featured", { ascending: false })
+        .order("sort_order") // the order the admin dragged them into
         .order("published_at", { ascending: false });
 
       if (error) throw error;
@@ -114,14 +125,13 @@ export const useCourseDetail = (slug: string | undefined, userId: string | undef
     queryKey: queryKeys.courseDetail(slug || ""),
     queryFn: async () => {
       // Try by slug first, then fallback to ID (certificates store course UUID as reference_id)
-      let courseData = null;
+      let courseData: CourseRow | null = null;
       let error = null;
 
       const slugResult = await supabase
         .from("courses")
         .select("*")
         .eq("slug", slug)
-        .eq("status", "published")
         .maybeSingle();
       
       courseData = slugResult.data;
@@ -132,7 +142,6 @@ export const useCourseDetail = (slug: string | undefined, userId: string | undef
           .from("courses")
           .select("*")
           .eq("id", slug)
-          .eq("status", "published")
           .maybeSingle();
         courseData = idResult.data;
         error = idResult.error;
@@ -142,44 +151,58 @@ export const useCourseDetail = (slug: string | undefined, userId: string | undef
       if (!courseData) return null;
 
       const [{ data: lessonData }, { data: profile }, { data: moduleData }] = await Promise.all([
-        supabase.from("lessons").select("id, title, sort_order, module_id").eq("course_id", courseData.id).order("sort_order"),
+        supabase.from("lessons").select("id, title, sort_order, module_id, kind, minutes, free_sample").eq("course_id", courseData.id).order("sort_order"),
         profilesPublic().select("full_name, custom_url").eq("id", courseData.author_id).maybeSingle(),
         supabase.from("course_modules").select("*").eq("course_id", courseData.id).order("sort_order", { ascending: true }),
       ]);
 
-      let enrolled = false;
+      let enrolledAt: string | null = null;
+      let mine: { may_join: boolean; homework: Record<string, string> } = { may_join: true, homework: {} };
       let completedLessonIds: string[] = [];
       let hasCertificate = false;
 
       if (userId) {
-        const [{ data: enrollment }, { data: progress }, { data: certData }] = await Promise.all([
-          supabase.from("course_enrollments").select("id").eq("user_id", userId).eq("course_id", courseData.id).maybeSingle(),
+        const [{ data: enrollment }, { data: progress }, { data: certData }, { data: about }] = await Promise.all([
+          supabase.from("course_enrollments").select("enrolled_at").eq("user_id", userId).eq("course_id", courseData.id).maybeSingle(),
           supabase.from("lesson_progress").select("lesson_id").eq("user_id", userId).eq("completed", true),
           supabase.from("certificates").select("id").eq("user_id", userId).eq("reference_id", courseData.id).eq("type", "course_completion").maybeSingle(),
+          supabase.rpc("course_mine", { _course_id: courseData.id }),
         ]);
-        enrolled = !!enrollment;
+        enrolledAt = enrollment?.enrolled_at ?? null;
+        if (about) mine = about as typeof mine;
         hasCertificate = !!certData;
         const lessonIds = new Set((lessonData || []).map((l) => l.id));
         completedLessonIds = progress?.filter((p) => lessonIds.has(p.lesson_id)).map((p) => p.lesson_id) || [];
       }
 
-      const lessons = (lessonData || []) as { id: string; title: string; sort_order: number; module_id: string | null }[];
+      // Off the site: only for the members who joined it (the database gives it to nobody else but its writers).
+      if (courseData.status !== "published" && enrolledAt === null) return null;
 
-      const modulesWithLessons = (moduleData || []).map((mod: any) => ({
-        ...mod,
+      const lessons = (lessonData || []) as DetailLesson[];
+
+      const modulesWithLessons = (moduleData || []).map((mod) => ({
+        id: mod.id,
+        title: mod.title,
         lessons: lessons.filter((l) => l.module_id === mod.id),
       }));
 
-      const safeModules = modulesWithLessons.length > 0
-        ? modulesWithLessons
-        : [{ id: "fallback", title: "General", sort_order: 0, lessons }];
+      // lessons of old courses that were never put into a module come first, without a heading
+      const known = new Set(modulesWithLessons.map((m) => m.id));
+      const loose = lessons.filter((l) => !l.module_id || !known.has(l.module_id));
+      const modules = loose.length ? [{ id: "loose", title: "", lessons: loose }, ...modulesWithLessons] : modulesWithLessons;
+      const rules: CourseRules = { in_order: courseData.in_order, drip: courseData.drip, enrolledAt, modules: modulesWithLessons, homework: mine.homework };
 
       return {
-        course: courseData as CourseListItem & { author_id: string },
+        course: courseData,
+        // the page's words, with the old one-piece description split into summary and text
+        page: readDoc({ course: courseData }).course as PageCourse,
         lessons,
-        modules: safeModules,
+        modules,
+        rules,
+        mayJoin: mine.may_join,
         authorName: profile?.full_name || null,
-        enrolled,
+        authorHandle: profile?.custom_url ?? null,
+        enrolled: enrolledAt !== null,
         completedLessonIds,
         hasCertificate,
       };

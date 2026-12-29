@@ -154,11 +154,15 @@ describe("App Store review compliance — final iOS round", () => {
     expect(read("src/hooks/content/useCourses.ts")).toMatch(/isNativeIOSApp\(\) \? data\.filter\(\(c: any\) => !isPaidCourse\(c\)\)/);
     expect(read("src/components/FeedRightSidebar.tsx")).toMatch(/!\(isNativeIOSApp\(\) && isPaidCourse\(c\)\)/);
     expect(read("src/pages/CourseDetail.tsx")).toMatch(/if \(isNativeIOSApp\(\) && isPaidCourse\(course\) && !courseData\?\.enrolled\) return <Navigate to="\/courses" replace \/>;/);
-    expect(read("src/components/course/CourseSidebar.tsx")).toMatch(/course\.is_free \|\| isNativeIOSApp\(\)\s*\? t\("crs\.startLearning"\)/);
+    // the price and the wallet line stand only outside the iPhone app
+    const page = read("src/pages/CourseDetail.tsx");
+    expect(page).toMatch(/\{!isNativeIOSApp\(\) && <b>\{price\.now > 0/);
+    expect(page).toMatch(/\{!isNativeIOSApp\(\) && price\.now > 0 && \(/);
+    expect(page.match(/walletBalance/g)).toHaveLength(1);
   });
 
   it("6 — lesson videos play from youtube-nocookie.com, and the CSP lets them", () => {
-    expect(read("src/pages/LessonView.tsx")).toMatch(/src=\{toYouTubeNoCookie\(lesson\.video_url\)\}/);
+    expect(read("src/components/course/LessonParts.tsx")).toMatch(/src=\{toYouTubeNoCookie\(url\)\}/);
     expect(/frame-src[^;]*https:\/\/www\.youtube-nocookie\.com/.test(read("public/_headers"))).toBe(true);
   });
 
