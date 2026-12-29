@@ -301,7 +301,7 @@ BEGIN
   FOREACH _k IN ARRAY ARRAY['drop', 'offer', 'wait'] LOOP
     FOREACH _f IN ARRAY ARRAY['subject', 'line'] LOOP
       _v := btrim(coalesce(_doc #>> ARRAY['words', _k, _f], ''));
-      IF _v = '' OR char_length(_v) > CASE _f WHEN 'subject' THEN 90 ELSE 140 END OR _v ~ '[[:cntrl:]]' THEN
+      IF _v = '' OR char_length(_v) > (CASE _f WHEN 'subject' THEN 90 ELSE 140 END) OR _v ~ '[[:cntrl:]]' THEN
         RAISE EXCEPTION 'MP-CARTMAIL-004: write a subject (up to 90 letters) and a first line (up to 140)' USING ERRCODE = 'invalid_parameter_value';
       END IF;
     END LOOP;
