@@ -199,6 +199,12 @@
 .mpa .vers .gr {
   min-width: 180px;
 }
+.mpa.vlook,
+.mpa.vlook .mpa-pv {
+  position: static;
+  min-width: 0;
+  max-width: 100%;
+}
 .mpa.vlook .mpa-fr {
   height: min(70vh, 640px);
 }
