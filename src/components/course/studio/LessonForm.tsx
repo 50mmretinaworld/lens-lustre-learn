@@ -10,6 +10,7 @@ import { courseErrorText, sizeText, uploadCourseFile } from "@/lib/courses/api";
 import type { CourseInfo, Lesson, QuizQuestion } from "@/lib/courses/course";
 import { LessonHomework } from "@/components/course/LessonParts";
 import { NumberBox, SwitchRow } from "@/components/course/studio/fields";
+import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
 
 type Change = (p: Partial<Lesson>) => void;
 
@@ -44,11 +45,11 @@ export function VideoBox({ lesson, change }: { lesson: Lesson; change: Change })
         if (seconds > 0 && empty.current) { empty.current = false; change({ minutes: Math.max(1, Math.round(seconds / 60)) }); }
       } catch { /* not a message for us */ }
     };
-    const ask = () => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1 }), "https://www.youtube-nocookie.com");
     window.addEventListener("message", hear);
-    const again = window.setInterval(ask, 700), stop = window.setTimeout(() => window.clearInterval(again), 12_000);
-    return () => { window.removeEventListener("message", hear); window.clearInterval(again); window.clearTimeout(stop); };
+    return () => window.removeEventListener("message", hear);
   }, [id, change]);
+  // the player answers only when it is asked after it has started
+  useVisibilityInterval(() => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1 }), "https://www.youtube-nocookie.com"), id && lesson.minutes === null ? 1000 : null);
   const bad = typed.trim() !== "" && !youTubeId(typed);
   return (
     <div className="mb-8 grid gap-3.5">

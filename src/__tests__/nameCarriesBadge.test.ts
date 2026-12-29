@@ -30,6 +30,13 @@ const BADGE = /AutoBadge|UserBadgeInline|VerifiedTick|UserIdentityBlock|MemberNa
  * Keep each reason honest — this list is what the Owner reads when asking "where does a name show without a badge".
  */
 const REVIEWED: Record<string, Record<string, string>> = {
+  "src/components/admin/AdminCourses.tsx": { "nameOf(": "the name of a course, not a person" },
+  "src/components/admin/courses/CourseDesk.tsx": { "nameOf(c)": "the name of a course, not a person", "l.name": "the name of a label on a course picture, not a person" },
+  "src/components/course/CoursePage.tsx": { author: "a ready piece from the page: CourseDetail passes UserIdentityBlock, which draws the badge" },
+  "src/components/course/LessonParts.tsx": { "f.name": "the name of a file to download, not a person" },
+  "src/components/course/studio/LessonForm.tsx": { "f.name": "the name of a file to download, not a person" },
+  "src/components/course/studio/Outline.tsx": { name: "the name of a module or a lesson, not a person" },
+  "src/components/course/studio/SettingsPanel.tsx": { "l.name": "the name of a label on the course picture, not a person", "id: p.id, name: p.full_name": "code (the member taken from the picker), not printed; the row draws MemberName" },
   "src/pages/MagazineIssue.tsx": { "c.photographer": "editorial credit an admin typed into the issue's contents; no member id" },
   "src/components/admin/marketplace/SellersPage.tsx": {
     'p.delete("person")': "code (takes ?person= out of the address), not printed",
