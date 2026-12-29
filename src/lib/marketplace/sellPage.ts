@@ -147,16 +147,18 @@ function askWords(n: TeamNews): string {
   return n.state === "yes" ? `${head} You said yes.` : n.state === "no" ? `${head} You kept your price.` : head;
 }
 
-/** The two lines of a message, as drawn: "Desert wind: another price asked" / "29 Dec. We ask for ₹799 in place of ₹1,499." */
-export function newsWords(n: TeamNews): { head: string; line: string } {
+/** The two lines of a message, as drawn: "Desert wind: another price asked" / "29 Dec. We ask for ₹799 in place of ₹1,499."
+ *  onSale: the photo is in the shop now, so an older "taken out" or "turned down" says that it is over. */
+export function newsWords(n: TeamNews, onSale = false): { head: string; line: string } {
   const day = new Date(n.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
   const t = n.title ?? "A photo";
   const say = (s: string | null | undefined) => (s ? `${day}. ${s}` : `${day}.`);
+  const over = [n.note, onSale ? "It is on sale now." : null].filter(Boolean).join(" ");
   switch (n.kind) {
     case "price_asked": return { head: `${t}: another price asked`, line: say(askWords(n)) };
-    case "turned_down": return { head: `${t}: turned down`, line: say(n.note) };
+    case "turned_down": return { head: `${t}: turned down`, line: say(over) };
     case "removed": return { head: `${t}: removed`, line: say(n.note) };
-    case "hidden": return { head: `${t}: taken out of the shop`, line: say(n.note) };
+    case "hidden": return { head: `${t}: taken out of the shop`, line: say(over) };
     default: return {
       head: "The agreement changed",
       line: say(n.state === "accepted" ? "You accepted it." : n.state === "open" ? "Please read and accept it." : "A newer one followed."),

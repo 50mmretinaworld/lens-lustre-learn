@@ -145,7 +145,7 @@ export default function AdminVideoFeature({ feature }: { feature: FeatureKey }) 
     <div className="mx-auto max-w-5xl space-y-4" data-testid={`feature-${feature}`}>
       <header className="flex flex-wrap items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="h-5 w-5" /></div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[12rem] flex-1">
           <h2 id={`feat-${feature}`} className="text-lg font-semibold leading-tight">{info.title}</h2>
           <p className="text-xs text-muted-foreground">{info.blurb}</p>
         </div>
@@ -163,7 +163,7 @@ export default function AdminVideoFeature({ feature }: { feature: FeatureKey }) 
         </dl>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
         {/* WHO CAN USE IT */}
         <section aria-labelledby={`who-${feature}`} className={`${card} space-y-3 self-start`}>
           <h3 id={`who-${feature}`} className={label}>Who can use it</h3>

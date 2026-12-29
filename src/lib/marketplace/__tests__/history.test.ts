@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTION_GROUPS, ACTIONS, itemLink, monthsSince, monthWord, plainSentence, type HistoryRow } from "../history";
+import { ACTION_GROUPS, ACTIONS, doneBy, itemLink, monthsSince, monthWord, plainSentence, type HistoryRow } from "../history";
 import { arrivedWords, foundPath, timeLeft } from "../theft";
 
 const row = (o: Partial<HistoryRow>): HistoryRow => ({
@@ -24,6 +24,12 @@ describe("Admin History: what was done, to which photo (item 30)", () => {
     expect(plainSentence(row({ ...none, action: "order_refund" }))).toBe("gave the money back");
     expect(plainSentence(row({ ...none, action: "photo_reject" }))).toBe("turned down a photo");
     expect(plainSentence(row({ ...none, action: "something_new" }))).toBe("something new");
+  });
+  it("a preview is made by the site, not by the account of its job", () => {
+    expect(doneBy(row({ action: "photo_ready", actor_name: "member.db9be324" }))).toBeNull();
+    expect(doneBy(row({ actor: null, actor_name: null }))).toBeNull();
+    expect(doneBy(row({}))).toEqual({ id: "a", name: "Neil Basu" });
+    expect(doneBy(row({ actor_name: null }))).toEqual({ id: "a", name: "Deleted account" });
   });
   it("the list of actions holds every action once, and no sentence keeps a bracket", () => {
     const all = ACTION_GROUPS.flatMap((g) => g.actions.map(([k]) => k));
