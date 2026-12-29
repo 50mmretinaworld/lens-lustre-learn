@@ -167,7 +167,7 @@ BEGIN
                        'was', CASE WHEN y.d > 0 THEN CASE WHEN z.before > z.price THEN z.before END WHEN _new AND z.coupon THEN z.price END,
                        'now', CASE WHEN y.d = 0 AND _new AND z.coupon THEN z.price - (z.price * _c.pct) / 100 ELSE z.price END) ORDER BY z.first DESC, z.added_at DESC, z.id)
                       FROM (SELECT x.*, CASE WHEN y.d > 0 THEN x.before > x.price WHEN _new THEN x.coupon ELSE false END AS first FROM x
-                             ORDER BY 11 DESC NULLS LAST, x.added_at DESC, x.id LIMIT _s.photos) z)
+                             ORDER BY first DESC NULLS LAST, x.added_at DESC, x.id LIMIT _s.photos) z)
     INTO _all, _drops, _rows FROM y;
   IF coalesce(_all, 0) = 0 THEN RETURN NULL; END IF;
 

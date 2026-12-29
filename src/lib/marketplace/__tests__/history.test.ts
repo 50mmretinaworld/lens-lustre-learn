@@ -28,7 +28,7 @@ describe("Admin History: what was done, to which photo (item 30)", () => {
   it("the list of actions holds every action once, and no sentence keeps a bracket", () => {
     const all = ACTION_GROUPS.flatMap((g) => g.actions.map(([k]) => k));
     expect(all.length).toBe(Object.keys(ACTIONS).length);
-    for (const a of all) expect(plainSentence(row({ action: a, photo_id: null, photo_title: null }))).not.toMatch(/[{}]|  /);
+    for (const a of all) expect(plainSentence(row({ action: a, photo_id: null, photo_title: null }))).not.toMatch(/[{}]| {2}/);
   });
   it("months run from the first line to now, in India time", () => {
     const now = new Date("2026-12-31T20:00:00Z");                      // 1 January 2027 in India

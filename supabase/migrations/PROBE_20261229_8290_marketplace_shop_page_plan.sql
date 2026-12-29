@@ -86,7 +86,8 @@ BEGIN
   IF (SELECT g.plan_at FROM public.mp_page g WHERE g.id) IS NULL OR (public.admin_mp_page() ->> 'plan_at') IS NULL THEN RAISE EXCEPTION 'PROBE FAIL: the plan was not kept'; END IF;
   IF public.mp_page_plan_run() <> 0 THEN RAISE EXCEPTION 'PROBE FAIL: a plan ran before its time'; END IF;
   UPDATE public.mp_page g SET plan_at = now() - interval '1 minute' WHERE g.id;
-  IF public.mp_page_plan_run() <> 1 OR (SELECT g.live #>> '{hero,title}' FROM public.mp_page g WHERE g.id) <> 'Probe 8290'
+  _n := public.mp_page_plan_run();            -- its own statement: a read in the same one does not see the change yet
+  IF _n <> 1 OR (SELECT g.live #>> '{hero,title}' FROM public.mp_page g WHERE g.id) <> 'Probe 8290'
      OR (SELECT g.draft FROM public.mp_page g WHERE g.id) IS NOT NULL OR (SELECT g.plan_at FROM public.mp_page g WHERE g.id) IS NOT NULL THEN
     RAISE EXCEPTION 'PROBE FAIL: the planned run did not publish the draft';
   END IF;
