@@ -30,17 +30,26 @@ function Quick({ c, onChange, onStatus, onLabels }: { c: AdminCourse; onChange: 
   const state = stateOf(c), first = { students: c.students, rating: c.rating, count: c.rating_count };
   const [price, setPrice] = useState<number | null>(c.is_free ? 0 : c.price);
   const [shown, setShown] = useState(first);
+  const [when, setWhen] = useState("");
   // an Undo or another person's change comes in from outside
   useEffect(() => setPrice(c.is_free ? 0 : c.price), [c.is_free, c.price]);
   useEffect(() => setShown({ students: c.students, rating: c.rating, count: c.rating_count }), [c.students, c.rating, c.rating_count]);
+  /** Day, hour and minutes are chosen one after another: saved once, when the calendar closes. */
+  const setTimer = () => {
+    const at = when ? new Date(when) : null;
+    setWhen("");
+    if (!at || (c.publish_at && at.getTime() === Date.parse(c.publish_at))) return;
+    if (at.getTime() <= Date.now()) { toast({ title: "That time is over", description: "Choose a later one." }); return; }
+    onChange([statusRow(c, "planned", at.toISOString())], `Goes live ${versionTime(at.toISOString())}`);
+  };
   const all = [...labels, ...c.labels.filter((n) => !labels.some((l) => l.name === n)).map((name) => ({ name, colour: "#64748b" }))];
   return (
     <>
       <div className="f"><label htmlFor="q-state">On the site</label>
         <select id="q-state" value={state} onChange={(e) => onStatus(e.target.value as CourseState)}>{(Object.keys(STATE_WORDS) as CourseState[]).map((s) => <option key={s} value={s}>{STATE_WORDS[s]}</option>)}</select>
         {state === "planned" && c.publish_at && (
-          <DateBox boxed type="datetime-local" step={300} aria-label="Goes live on" min={toLocal(new Date())} value={toLocal(new Date(c.publish_at))}
-            onChange={(e) => { const at = new Date(e.target.value); if (at.getTime() > Date.now()) onChange([statusRow(c, "planned", at.toISOString())], `Goes live ${versionTime(at.toISOString())}`); }} />
+          <DateBox boxed type="datetime-local" step={300} aria-label="Goes live on" min={toLocal(new Date())} value={when || toLocal(new Date(c.publish_at))} required
+            onChange={(e) => setWhen(e.target.value)} onBlur={setTimer} />
         )}
       </div>
       <div className="f"><label htmlFor="q-price">Price in $</label>
