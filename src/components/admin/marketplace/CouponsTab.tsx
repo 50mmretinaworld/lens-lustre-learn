@@ -8,7 +8,9 @@
  * "Used N times" opens the orders that used it and the money each one was given; ended coupons wait behind "Show them".
  */
 import "@/styles/mp-F.css";
+import "@/styles/mp-G.css";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Copy, Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { DateBox } from "@/components/ui/date-box";
@@ -126,6 +128,17 @@ export default function CouponsTab() {
   const [ending, setEnding] = useState<string | null>(null);
   const [formErr, setFormErr] = useState<string | null>(null);
   const codeRef = useRef<HTMLInputElement>(null);
+  // ?code=SPRING20 (the search box of the Dashboard) shows that coupon, also when it has ended
+  const [params, setParams] = useSearchParams();
+  const askedCode = params.get("code");
+  const [flash, setFlash] = useState<string | null>(null);
+  useEffect(() => {
+    if (!askedCode || !rows) return;
+    const c = rows.find((x) => x.code === askedCode);
+    if (c) { if (isOver(c)) setShowEnded(true); setFlash(c.id); }
+    setParams((p) => { p.delete("code"); return p; }, { replace: true });
+  }, [askedCode, rows, setParams]);
+  useEffect(() => { if (flash) document.getElementById(`cp-${flash}`)?.scrollIntoView?.({ block: "center" }); }, [flash, showEnded]);
 
   const load = useCallback(async () => {
     try { setRows(await adminCoupons()); setError(null); } catch (e) { setError(marketErrorText(e)); setRows((r) => r ?? []); }
@@ -216,7 +229,7 @@ export default function CouponsTab() {
               const later = !over && new Date(c.starts_at).getTime() > now;
               const used = `Used ${c.uses}${c.max_uses ? ` of ${c.max_uses}` : ""} ${c.uses === 1 && !c.max_uses ? "time" : "times"}`;
               return (
-                <li key={c.id} className="wrap">
+                <li key={c.id} id={`cp-${c.id}`} className={flash === c.id ? "wrap mpg-at" : "wrap"}>
                   <div className="gr">
                     <b>{c.code}, {c.pct}%</b>
                     <small>{later ? `From ${short(c.starts_at)}. ` : ""}Until {day(c.ends_at)}. <button type="button" className="mpf-u" aria-expanded={looking === c.id} onClick={() => setLooking(looking === c.id ? null : c.id)}>{used}</button>{givenAway(money.get(c.id))}</small>

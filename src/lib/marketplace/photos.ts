@@ -11,7 +11,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { CDN_PREFIX } from "@/lib/env";
-import { numOrNull, type PricePairs } from "./money";
+import { numOrNull, type Currency, type PricePairs } from "./money";
 import { asCardData, asView, type CardAuto, type CardData, type CardView } from "./cardView";
 
 const db = supabase as unknown as SupabaseClient;
@@ -209,9 +209,9 @@ export async function adminPhotoCounts(o: AdminPhotoQuery): Promise<Record<strin
 
 export interface AdminFound {
   photos: (PricePairs & { id: string; title: string; seller_name: string | null; status: PhotoStatus; preview_key: string | null })[];
-  people: { id: string; name: string | null; handle: string | null; avatar: string | null; status: string }[];
-  orders: { id: string; title: string; status: string; licence_no: string | null; created_at: string; buyer_name: string | null }[];
-  coupons: { id: string; code: string; pct: number; open: boolean }[];
+  people: { id: string; name: string | null; handle: string | null; avatar: string | null; status: string; /** photos on sale (SQL 8280) */ live?: number }[];
+  orders: { id: string; title: string; status: string; licence_no: string | null; created_at: string; buyer_name: string | null; buyer_id?: string | null; currency?: Currency; minor?: number | null; pay?: string | null }[];
+  coupons: { id: string; code: string; pct: number; open: boolean; used?: number }[];
 }
 /** What fits while an admin types: photos of every state (number, title, photographer), photographers, orders, coupons. */
 export async function adminFind(q: string): Promise<AdminFound> {

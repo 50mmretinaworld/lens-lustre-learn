@@ -178,12 +178,12 @@ function rangeFrom(p: URLSearchParams): Days | null {
   return p.get("dates") === "all" ? null : periodDays("month");
 }
 
-/** ?seller=…&who=name(&held=1): the orders of one photographer (the counts on Admin → Photographers). */
-interface Of { id: string; name: string | null; held: boolean }
+/** ?seller=…&who=name(&held=1): the orders of one photographer (the counts on Admin → Photographers); ?held=1 alone: all held money (Dashboard). */
+interface Of { id: string | null; name: string | null; held: boolean }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function ofFrom(p: URLSearchParams): Of | null {
-  const id = p.get("seller") ?? "";
-  return UUID.test(id) ? { id, name: p.get("who"), held: p.get("held") === "1" } : null;
+  const id = p.get("seller") ?? "", held = p.get("held") === "1";
+  return UUID.test(id) ? { id, name: p.get("who"), held } : held ? { id: null, name: null, held } : null;
 }
 const TABS: OrdersTab[] = ["all", "paid", "created", "expired", "refunded"];
 const tabFrom = (p: URLSearchParams): OrdersTab => TABS.find((t) => t === p.get("tab")) ?? "all";
@@ -192,8 +192,8 @@ export function OrdersPage() {
   const [params] = useSearchParams();
   const [of, setOf] = useState<Of | null>(() => ofFrom(params));
   const [range, setRange] = useState<Days | null>(() => rangeFrom(params));
-  const [typed, setTyped] = useState("");
-  const [q, setQ] = useState("");
+  const [typed, setTyped] = useState(() => params.get("q") ?? "");       // ?q=… from the search box of the Dashboard
+  const [q, setQ] = useState(typed);
   const [tab, setTab] = useState<OrdersTab>(() => tabFrom(params));
   const [page, setPage] = useState(0);
   const [data, setData] = useState<Page | null>(null);
@@ -207,7 +207,7 @@ export function OrdersPage() {
 
   // a link from the Sales box (?from=…&to=…) chooses its days
   const key = params.toString();
-  useEffect(() => { const p = new URLSearchParams(key); setRange(rangeFrom(p)); setOf(ofFrom(p)); setTab(tabFrom(p)); setPage(0); }, [key]);
+  useEffect(() => { const p = new URLSearchParams(key); setRange(rangeFrom(p)); setOf(ofFrom(p)); setTab(tabFrom(p)); setTyped(p.get("q") ?? ""); setPage(0); }, [key]);
   useEffect(() => { const t = setTimeout(() => { setQ(typed.trim()); setPage(0); }, 350); return () => clearTimeout(t); }, [typed]);
 
   const load = useCallback(async () => {
@@ -251,7 +251,7 @@ export function OrdersPage() {
           quick={[["This month", periodDays("month", today)], ["Last 30 days", periodDays("30", today)], ["All dates", null]]} />
         <Btn onClick={() => void download()} disabled={saving}>{saving && <Loader2 className="animate-spin" size={18} aria-hidden />}Download for the accountant</Btn>
       </div>
-      {of && <div className="wr"><Btn onClick={() => { setOf(null); setPage(0); }} aria-label="Show the orders of all photographers">{of.name ? `Photos of ${of.name}` : "One photographer"}{of.held ? ", held money only" : ""}<X size={16} aria-hidden /></Btn></div>}
+      {of && <div className="wr"><Btn onClick={() => { setOf(null); setPage(0); }} aria-label="Show the orders of all photographers">{of.id ? `${of.name ? `Photos of ${of.name}` : "One photographer"}${of.held ? ", held money only" : ""}` : "Held money only"}<X size={16} aria-hidden /></Btn></div>}
       <div className="mpf-tl" aria-live="polite">
         {([["paid", "paid"], ["fee", "payment fee"], ["commission", "our commission"], ["photographer", "to photographers"]] as const).map(([k, t]) => (
           <div key={k}><strong>{bothSums(sums, k)}</strong>{t}</div>

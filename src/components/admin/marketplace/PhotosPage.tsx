@@ -76,13 +76,14 @@ export function PhotosPage() {
   }, [asked, openPhoto, setParams]);
   // /admin/mp_photos?seller=<id>&who=…&state=live (a count on Photographers) shows only that photographer's photos
   const askedSeller = params.get("seller");
+  const askedState = params.get("state");                                // ?state=other alone: "uploads failed" on the Dashboard
   useEffect(() => {
-    if (!askedSeller) return;
-    const who = params.get("who"), st = params.get("state");
-    setPerson({ id: askedSeller, name: who || null });
+    if (!askedSeller && !askedState) return;
+    const who = params.get("who"), st = askedState;
+    if (askedSeller) setPerson({ id: askedSeller, name: who || null });
     if (STATES.some(([k]) => k === st)) setState(st as StateKey);
     setParams((p) => { p.delete("seller"); p.delete("who"); p.delete("state"); return p; }, { replace: true });
-  }, [askedSeller, params, setParams]);
+  }, [askedSeller, askedState, params, setParams]);
   const changed = () => { void load(); if (editing) void adminPhotos({ ids: [editing.id] }).then(([r]) => setEditing((e) => (e && r ? r : e)), () => undefined); };
   const catName = useMemo(() => new Map(live.cats.map((c) => [c.id, c.name])), [live.cats]);
   if (!rows) return <Loader2 className="animate-spin" aria-label="Loading photos" />;

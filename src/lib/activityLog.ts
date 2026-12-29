@@ -10,10 +10,10 @@ interface LogPayload {
   page_path?: string;
 }
 
-/** Fire-and-forget activity logger */
-export const logActivity = async (userId: string, payload: LogPayload) => {
+/** Fire-and-forget activity logger. Answers the database's error code, null when the row is written. */
+export const logActivity = async (userId: string, payload: LogPayload): Promise<string | null> => {
   try {
-    await (supabase.from("activity_logs" as any).insert({
+    const { error } = await (supabase.from("activity_logs" as any).insert({
       user_id: userId,
       action_type: payload.action_type,
       action_category: payload.action_category,
@@ -22,10 +22,13 @@ export const logActivity = async (userId: string, payload: LogPayload) => {
       page_path: payload.page_path || window.location.pathname,
       user_agent: navigator.userAgent,
     } as any) as any);
+    return error ? String(error.code ?? "error") : null;
   } catch {
-    // Silent fail – logging should never break UX
+    return "error"; // Silent fail – logging should never break UX
   }
 };
+
+const remembered = (key: string): string | null => { try { return localStorage.getItem(key); } catch { return null; } };
 
 /**
  * ONE ROW PER REAL SIGN-IN, NOT ONE PER `SIGNED_IN` EVENT.
@@ -55,6 +58,10 @@ export const logActivity = async (userId: string, payload: LogPayload) => {
  *     cost the member 233 round-trips of mobile data. The index protects the
  *     data; the caller protects the member.
  *
+ *  3. (29 Dec 2026) This browser remembers the last sign-in it wrote. The check in
+ *     the caller starts empty on every page open, so every open of the site sent
+ *     one request the database refused (409), seen as an error on each page.
+ *
  * A duplicate that does slip through fails with a unique violation, which
  * `logActivity` already swallows — the member never sees anything.
  */
@@ -64,7 +71,10 @@ export const logAuthEvent = (
   /** `user.last_sign_in_at`. Omitted for events that are not sign-ins. */
   signInAt?: string | null,
 ) => {
-  logActivity(userId, {
+  const key = `login-logged:${userId}`;
+  const signIn = event === "login" && signInAt ? signInAt : null;
+  if (signIn && remembered(key) === signIn) return;
+  void logActivity(userId, {
     action_type: event,
     action_category: "auth",
     description: `Auth event: ${event}`,
@@ -72,5 +82,7 @@ export const logAuthEvent = (
     // WITHOUT it is deliberately not deduped (that is what keeps the 5,702
     // historical rows valid and untouched).
     metadata: signInAt ? { sign_in_at: signInAt } : {},
+  }).then((code) => {
+    if (signIn && (code === null || code === "23505")) { try { localStorage.setItem(key, signIn); } catch { /* private window: the database still keeps it single */ } }
   });
 };

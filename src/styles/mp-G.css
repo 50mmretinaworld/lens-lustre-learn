@@ -1,0 +1,67 @@
+/* Admin → Marketplace → Dashboard (unit G, 29 Dec 2026): the one search box, the tiles, the count line. */
+.mpa .mpg-find .fbox {
+  max-width: none;
+}
+/* the round sign of an order (₹) and of a coupon (%) in the list of answers */
+.mpa .hits .mpg-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--in);
+  border: 1px solid var(--ln);
+  font-style: normal;
+  font-weight: 700;
+}
+.mpa .mpg-tl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.mpa .mpg-tl > button {
+  display: block;
+  min-height: 98px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--pan);
+  text-align: start;
+  font-size: 14px;
+  color: inherit;
+}
+.mpa .mpg-tl > button:hover {
+  outline: 2px solid var(--ln);
+}
+.mpa .mpg-tl strong {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.mpa .mpg-tl small {
+  display: block;
+  min-height: 1.4em;
+  color: var(--soft);
+}
+.mpa .mpg-tl > .er,
+.mpa .mpg-tl > .er small {
+  color: #b42318;
+}
+.dark .mpa .mpg-tl > .er,
+.dark .mpa .mpg-tl > .er small {
+  color: #ff9d92;
+}
+@media (max-width: 640px) {
+  .mpa .mpg-tl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mpa .mpg-tl strong {
+    font-size: 20px;
+  }
+}
+/* the coupon the search box led to */
+.mpa .rows li.mpg-at {
+  outline: 2px solid var(--ln);
+  outline-offset: 2px;
+}

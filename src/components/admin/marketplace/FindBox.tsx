@@ -5,9 +5,11 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ImageOff, Loader2, Search, X } from "lucide-react";
+import MemberName from "@/components/MemberName";
 import OptimizedImage from "@/components/OptimizedImage";
 import PresenceAvatar from "@/components/PresenceAvatar";
-import { fromPrices } from "@/lib/marketplace/money";
+import { shortOrderNo, shortPayId } from "@/lib/marketplace/adminMoney";
+import { formatMinor, fromPrices } from "@/lib/marketplace/money";
 import { adminFind, photoNo, previewUrl, STATUS_WORDS, type AdminFound } from "@/lib/marketplace/photos";
 import { Tag } from "./fields";
 
@@ -26,11 +28,15 @@ interface Props {
   placeholder: string;
   onPhoto?: (p: AdminFound["photos"][number]) => void;
   onPerson?: (p: AdminFound["people"][number]) => void;
+  onOrder?: (o: AdminFound["orders"][number]) => void;
+  onCoupon?: (c: AdminFound["coupons"][number]) => void;
+  /** The box finds everything (Dashboard): each line says what it is (Photo, Photographer, Order, Coupon). */
+  kinds?: boolean;
   /** Enter without a chosen line. */
   onEnter?: () => void;
 }
 
-export function FindBox({ value, onType, label, placeholder, onPhoto, onPerson, onEnter }: Props) {
+export function FindBox({ value, onType, label, placeholder, onPhoto, onPerson, onOrder, onCoupon, kinds, onEnter }: Props) {
   const [found, setFound] = useState<{ q: string; r: AdminFound } | null>(null);
   const [focus, setFocus] = useState(false), [at, setAt] = useState(-1), [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -56,8 +62,9 @@ export function FindBox({ value, onType, label, placeholder, onPhoto, onPerson, 
         key: p.id, go: () => onPhoto!(p), body: (
           <>
             {src ? <OptimizedImage src={src} alt="" /> : <i><ImageOff size={20} aria-hidden /></i>}
-            <span><b><Marked text={p.title} part={num ? "" : w} /></b><small><Marked text={p.seller_name ?? "—"} part={num ? "" : w} />, {fromPrices(p)}</small><small className="no"><Marked text={photoNo(p.id)} part={bare} /></small></span>
-            <Tag tone={p.status === "live" ? "ok" : undefined}>{STATUS_WORDS[p.status]}</Tag>
+            {kinds ? <span><b><Marked text={p.title} part={num ? "" : w} /></b><small><Marked text={p.seller_name ?? "—"} part={num ? "" : w} />, {fromPrices(p)}, <Marked text={photoNo(p.id)} part={bare} /></small></span>
+              : <span><b><Marked text={p.title} part={num ? "" : w} /></b><small><Marked text={p.seller_name ?? "—"} part={num ? "" : w} />, {fromPrices(p)}</small><small className="no"><Marked text={photoNo(p.id)} part={bare} /></small></span>}
+            {kinds ? <Tag>Photo</Tag> : <Tag tone={p.status === "live" ? "ok" : undefined}>{STATUS_WORDS[p.status]}</Tag>}
           </>
         ),
       };
@@ -66,8 +73,27 @@ export function FindBox({ value, onType, label, placeholder, onPhoto, onPerson, 
       key: `u${p.id}`, go: () => onPerson!(p), body: (
         <>
           <PresenceAvatar src={p.avatar} name={p.name} userId={p.id} size={44} showDot={false} showRing={false} />
-          <span><b><Marked text={p.name ?? "—"} part={w} /></b>{p.handle && <small>@{p.handle}</small>}</span>
-          <Tag>All photos</Tag>
+          <span><b><Marked text={p.name ?? "—"} part={w} /></b>{kinds && p.live !== undefined ? <small>{p.live} {p.live === 1 ? "photo" : "photos"} on sale</small> : p.handle && <small>@{p.handle}</small>}</span>
+          <Tag>{kinds ? "Photographer" : "All photos"}</Tag>
+        </>
+      ),
+    })),
+    ...(onOrder ? r.orders : []).map((o) => ({
+      key: `o${o.id}`, go: () => onOrder!(o), body: (
+        <>
+          <em className="mpg-ic" aria-hidden>₹</em>
+          <span><b>Order <Marked text={shortOrderNo(o.id)} part={bare} />{o.minor != null && o.currency ? `, ${formatMinor(o.minor, o.currency)}` : ""}</b>
+            <small>{o.pay ? <><Marked text={shortPayId(o.pay)} part={w} />, bought by </> : `${o.title}, not paid, `}{o.buyer_id ? <MemberName userId={o.buyer_id} name={o.buyer_name ?? "Deleted account"} /> : "Deleted account"}</small></span>
+          <Tag>Order</Tag>
+        </>
+      ),
+    })),
+    ...(onCoupon ? r.coupons : []).map((c) => ({
+      key: `c${c.id}`, go: () => onCoupon!(c), body: (
+        <>
+          <em className="mpg-ic" aria-hidden>%</em>
+          <span><b><Marked text={c.code} part={w} /></b><small>{c.pct}% off, {c.used !== undefined ? `used ${c.used} ${c.used === 1 ? "time" : "times"}` : c.open ? "open" : "ended"}</small></span>
+          <Tag>Coupon</Tag>
         </>
       ),
     })),
@@ -97,7 +123,7 @@ export function FindBox({ value, onType, label, placeholder, onPhoto, onPerson, 
           {lines.map((x, i) => (
             <div key={x.key} id={`${list}-${i}`} role="option" aria-selected={at === i} className={at === i ? "now" : undefined} onMouseDown={(e) => { e.preventDefault(); pick(i); }}>{x.body}</div>
           ))}
-          {!lines.length && <p>{num ? "No photo has this number." : "Nothing has these words in its title or name."}</p>}
+          {!lines.length && <p>{kinds ? "Nothing found. Try a number, a name, a payment id or a coupon." : num ? "No photo has this number." : "Nothing has these words in its title or name."}</p>}
         </div>
       )}
     </div>
