@@ -56,7 +56,7 @@ export function HistoryList() {
 
   useEffect(() => {
     const mine = ++turn.current;
-    setErr(null);
+    setErr(null); setMore(false); // "Show more" belongs to the list of the old search until the new one is here
     history(ask).then(
       (p) => { if (mine === turn.current) { setRows(p.rows); setMore(p.more); setFirst(p.first); } },
       (e) => { if (mine === turn.current) { setRows([]); setMore(false); setErr(marketErrorText(e)); } },
