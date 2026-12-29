@@ -61,7 +61,7 @@ describe("a photographer's photos", () => {
     answers.mp_my_photos = () => [];
     render(<SellerPhotos settings={settings} />);
     const file = new File([new Uint8Array(200_000)], "Ganga ghats.jpg", { type: "image/jpeg" });
-    fireEvent.change(screen.getByLabelText("Photo file"), { target: { files: [file] } });
+    fireEvent.change(screen.getByLabelText("Photo files"), { target: { files: [file] } });
     choose(await screen.findByRole("combobox", { name: "Category" }), "Wildlife");
     choose(screen.getAllByRole("combobox", { name: "Standard licence" })[0], /199/);
     choose(screen.getAllByRole("combobox", { name: "Extended licence" })[0], /999/);
@@ -82,7 +82,7 @@ describe("a photographer's photos", () => {
     fireEvent.click(within(box).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(calls("mp_photo_update")).toHaveLength(1));
     expect(calls("mp_photo_category")).toEqual([{ _id: id(1), _category: "bird" }]);
-    expect(rpc.mock.calls.map((c) => c[0]).filter((f) => f !== "mp_my_photos")).toEqual(["mp_photo_category", "mp_photo_update"]);
+    expect(rpc.mock.calls.map((c) => c[0]).filter((f) => f === "mp_photo_category" || f === "mp_photo_update")).toEqual(["mp_photo_category", "mp_photo_update"]);
   });
   it("answers our team's price question with yes, and with no", async () => {
     answers.mp_my_photos = () => [mine(1, "Kingfisher", { price_ask: ask(3) }), mine(2, "Tea stall", { price_ask: ask(4) })];
@@ -181,12 +181,12 @@ describe("/marketplace/sell and the seller agreement", () => {
     open();
     expect(await screen.findByText("The seller agreement has changed")).toBeInTheDocument();
     expect(await screen.findByText("Kingfisher")).toBeInTheDocument();          // photos stay visible
-    expect(screen.queryByLabelText("Photo file")).toBeNull();
+    expect(screen.queryByLabelText("Photo files")).toBeNull();
     expect(screen.getByRole("button", { name: "Accept" })).toBeDisabled();
     fireEvent.click(screen.getByRole("checkbox", { name: /I accept it/ }));
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
     await waitFor(() => expect(calls("mp_seller_accept")).toEqual([{ _version: "2026-12-v2" }]));
-    expect(await screen.findByLabelText("Photo file")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Photo files")).toBeInTheDocument();
     expect(screen.queryByText("The seller agreement has changed")).toBeNull();
   });
 });

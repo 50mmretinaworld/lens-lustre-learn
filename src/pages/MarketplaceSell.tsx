@@ -9,8 +9,9 @@
  * Approved sellers upload and manage their photos here (step 2, SellerPhotos, 20261224_8010).
  * iPhone app: redirected away in App.tsx (seller money tools stay on the website and Android).
  *
- * Design v2 (Owner 25 Dec 2026): an approved seller sees a dashboard — a money strip (held / in Wallet / sales,
- * from the same mp_my_sales list the Sales tab shows), then Photos | Sales | Offers tabs.
+ * Design v2 (Owner 25 Dec 2026): an approved seller sees a dashboard — a money strip (held and when it is free / in Wallet /
+ * licences sold / Open my Wallet, from the same mp_my_sales list the Sales tab shows, drawing s-sell 29 Dec), then
+ * Photos | Sales | Offers tabs.
  *
  * The agreement text comes from the database (Admin → Marketplace → Licences, SQL 20261228_8200). After it changes, an
  * approved photographer accepts the new one here before adding a photo; photos on sale stay on sale (Owner 28 Dec).
@@ -25,7 +26,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,9 +37,9 @@ import { SignInRedirect } from "@/components/marketplace/SignIn";
 import SellerPhotos from "@/components/marketplace/SellerPhotos";
 import SellerSales from "@/components/marketplace/SellerSales";
 import SellerCoupons from "@/components/marketplace/SellerCoupons";
+import { SellerMoney } from "@/components/marketplace/SellerMoney";
 import { acceptAgreement, applyAsSeller, getAgreement, getMySeller, getSettings, marketErrorText, type Agreement, type MarketSettings, type MySeller } from "@/lib/marketplace/api";
-import { formatMinor, type Currency } from "@/lib/marketplace/money";
-import { mySales, totalsByCurrency, type Sale } from "@/lib/marketplace/orders";
+import { mySales, type Sale } from "@/lib/marketplace/orders";
 import { cn } from "@/lib/utils";
 
 type Rpc = (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message?: string } | null }>;
@@ -75,35 +75,6 @@ function StatusPanel({ mine }: { mine: MySeller }) {
   }
   return row(<XCircle />, "bg-destructive/10 text-destructive", "Your application was not approved",
     <>{mine.admin_note && <p className="text-foreground">Reason: {mine.admin_note}</p>}<p>You can fix the details below and apply again.</p></>);
-}
-
-/** The money strip: what is held in the refund window, what reached the Wallet, how many sales. */
-function MoneyStrip({ sales, holdDays }: { sales: Sale[] | null; holdDays: number }) {
-  const sum = (t: Partial<Record<Currency, number>>) => {
-    const parts = (Object.keys(t) as Currency[]).map((c) => formatMinor(t[c] ?? 0, c));
-    return parts.length ? parts.join(" + ") : "0";
-  };
-  const cells: { label: string; value: string }[] = sales ? [
-    { label: `Held for ${holdDays} days`, value: sum(totalsByCurrency(sales, "paid")) },
-    { label: "Sent to your Wallet", value: sum(totalsByCurrency(sales, "released")) },
-    { label: "Sales", value: sales.filter((s) => s.status === "paid" || s.status === "released").length.toLocaleString("en-IN") },
-  ] : [];
-  return (
-    <section aria-label="Your earnings" className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-2xl border border-border bg-card">
-      {(sales ? cells : [0, 1, 2].map(() => null)).map((c, i) => (
-        <div key={i} className="flex min-w-0 flex-col justify-between px-3 py-3.5 sm:px-5 sm:py-4">
-          {c ? (
-            <>
-              <p className="text-xs leading-snug text-muted-foreground">{c.label}</p>
-              <p className="mp-display mt-1 truncate text-lg sm:text-2xl" title={c.value}>{c.value}</p>
-            </>
-          ) : (
-            <><Skeleton className="h-3 w-16 rounded-full motion-reduce:animate-none" /><Skeleton className="mt-2 h-6 w-20 rounded-full motion-reduce:animate-none" /></>
-          )}
-        </div>
-      ))}
-    </section>
-  );
 }
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
@@ -268,7 +239,7 @@ export default function MarketplaceSell() {
 
           {approved && load.state === "ready" && (
             <>
-              <MoneyStrip sales={salesError ? [] : sales} holdDays={load.settings.hold_days} />
+              <SellerMoney sales={salesError ? [] : sales} />
               {mustAccept && <AcceptAgain a={load.agreement} onDone={refresh} />}
               <Tabs defaultValue="photos" className="w-full">
                 <TabsList className="flex h-12 w-full rounded-full border border-border bg-muted p-1">
