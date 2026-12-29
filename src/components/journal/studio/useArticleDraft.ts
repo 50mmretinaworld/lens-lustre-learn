@@ -70,7 +70,7 @@ const fieldsOf = (r: ArticleRow, slug: string): ArticleFields => ({
 
 const same = (a: ArticleFields, b: ArticleFields) => JSON.stringify(a) === JSON.stringify(b);
 
-export function useArticleDraft(routeId: string | undefined, userId: string | undefined, allowed: boolean) {
+export function useArticleDraft(routeId: string | undefined, userId: string | undefined, allowed: boolean, onMade: (id: string) => void) {
   const startId = !routeId || routeId === "new" ? null : routeId;
   const idRef = useRef<string | null>(startId);
   const [fields, setFields] = useState<ArticleFields>(EMPTY);
@@ -116,6 +116,8 @@ export function useArticleDraft(routeId: string | undefined, userId: string | un
 
   useEffect(() => {
     if (!allowed || !userId) return;
+    // A step Back (the crop box) tells the router the address our first save gave: that article is open here already.
+    if (startId && startId === idRef.current && seen.current) return;
     let live = true;
     void (async () => {
       if (!startId) {
@@ -166,6 +168,7 @@ export function useArticleDraft(routeId: string | undefined, userId: string | un
         idRef.current = data.id;
         seen.current = data.updated_at;
         writeCopy(null, null);
+        onMade(data.id);
         // Reload opens this article. Not a router move: that would rebuild the page and lose the caret.
         window.history.replaceState(window.history.state, "", `/journal/edit/${data.id}`);
       }
@@ -199,7 +202,7 @@ export function useArticleDraft(routeId: string | undefined, userId: string | un
     const next = queue.current.then(run).catch((e: unknown) => fail(e instanceof Error ? e.message : "The site could not be reached."));
     queue.current = next;
     return next;
-  }, [userId, address, adopt, adoptStatus, adoptTime]);
+  }, [userId, address, adopt, adoptStatus, adoptTime, onMade]);
 
   /** Every change goes through here, on top of the newest fields, so an upload that ends late cannot undo typing. */
   const edit = useCallback((fn: (f: ArticleFields) => ArticleFields) => {

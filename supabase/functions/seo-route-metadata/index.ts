@@ -280,7 +280,7 @@ async function resolveJournal(slug: string, meta: Metadata, global: any) {
 async function resolveCourse(slug: string, meta: Metadata, global: any) {
   const { data } = orThrow(await supabase
     .from("courses")
-    .select("id, slug, title, description, cover_image_url, difficulty, status")
+    .select("id, slug, title, description, about, learn, seo_title, seo_text, cover_image_url, difficulty, status")
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle());
@@ -290,13 +290,17 @@ async function resolveCourse(slug: string, meta: Metadata, global: any) {
   const { data: lessonRows } = await supabase.from("lessons").select("title, sort_order")
     .eq("course_id", (data as any).id).order("sort_order");
   const lessons = ((lessonRows ?? []) as any[]).map((l) => plainText(l.title, 140)).filter(Boolean);
+  const learn = ((data.learn ?? []) as string[]).map((x) => plainText(x, 140)).filter(Boolean);
   meta.body = pageBody("course", data.title, [
     plainText(data.description, 3000),
+    learn.length ? `What you will learn: ${learn.join("; ")}.` : "",
+    plainText(data.about, 3000),
     data.difficulty ? `Level: ${data.difficulty}.` : "",
-    lessons.length ? `What you will learn: ${lessons.join("; ")}.` : "",
+    lessons.length ? `Lessons: ${lessons.join("; ")}.` : "",
   ], [["All courses", "/courses"], ...answerLinks(COURSE_ANSWERS)], SITE_URL());
-  meta.title = applyTitleTemplate(data.title, global);
-  meta.description = clampDesc(data.description || `${data.title} — photography course on ${SITE_NAME_FALLBACK}.`);
+  // Title and text for Google as typed in the course editor (Google tab), else the name and the summary.
+  meta.title = applyTitleTemplate(data.seo_title || data.title, global);
+  meta.description = clampDesc(data.seo_text || data.description || `${data.title} — photography course on ${SITE_NAME_FALLBACK}.`);
   if (data.cover_image_url) meta.ogImage = data.cover_image_url;
   meta.jsonLd = [{
     "@context": "https://schema.org",

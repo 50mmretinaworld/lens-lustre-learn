@@ -34,3 +34,9 @@ export function shareAddress(t: { postId?: string | null; handle?: string | null
 export async function copyAddress(url: string): Promise<void> {
   await navigator.clipboard.writeText(url);
 }
+
+/** What to say after copying a private link. Browsers may refuse the clipboard (Safari does once the tap is a moment old): then the link itself is shown. */
+export async function copyPrivateLink(url: string, until: string): Promise<{ title: string; description: string }> {
+  const copied = await copyAddress(url).then(() => true, () => false);
+  return copied ? { title: "Private link copied", description: `Anyone who has it can read this draft until ${until}.` } : { title: "Copy this private link", description: url };
+}

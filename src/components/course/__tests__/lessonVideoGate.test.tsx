@@ -25,8 +25,9 @@ describe("the lesson video with no network", () => {
     expect(screen.queryByTitle("lesson")).toBeNull();
     expect(screen.getByRole("status").textContent).toMatch(/this video needs a connection/i);
   });
-  it("LessonView puts its YouTube player behind the gate", () => {
-    const src = readFileSync("src/pages/LessonView.tsx", "utf8");
-    expect(src).toMatch(/<LessonVideoGate>[\s\S]*<iframe[\s\S]*toYouTubeNoCookie\(lesson\.video_url\)[\s\S]*<\/LessonVideoGate>/);
+  it("the lesson page puts its YouTube player behind the gate", () => {
+    const src = readFileSync("src/components/course/LessonParts.tsx", "utf8");
+    expect(src).toMatch(/<LessonVideoGate>[\s\S]*<iframe[\s\S]*toYouTubeNoCookie\(url\)[\s\S]*<\/LessonVideoGate>/);
+    expect(readFileSync("src/pages/LessonView.tsx", "utf8")).not.toMatch(/<iframe/);
   });
 });

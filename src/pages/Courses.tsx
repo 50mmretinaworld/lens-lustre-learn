@@ -8,6 +8,10 @@ import { useAuth } from "@/hooks/core/useAuth";
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
 import UserIdentityBlock from "@/components/UserIdentityBlock";
 import CoverImage from "@/components/CoverImage";
+import CourseLabels from "@/components/course/CourseLabels";
+import { priceNow } from "@/lib/courses/course";
+import { formatUSDFixed } from "@/lib/currencyFormat";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import FilterChipRow from "@/components/FilterChipRow";
 import { Chip } from "@/components/ui/page-kit";
 import { useCourses, CourseListItem } from "@/hooks/content/useCourses";
@@ -22,6 +26,14 @@ const difficultyColor = (d: string) => {
     case "Advanced": return "text-red-700 dark:text-red-400 border-destructive bg-destructive/10";
     default: return "text-muted-foreground border-border";
   }
+};
+
+/** "Free", or the price of today with the old one struck out. The iPhone app sells nothing and shows no price. */
+const CoursePrice = ({ course }: { course: CourseListItem }) => {
+  const p = priceNow(course);
+  if (p.now <= 0) return <span className="text-primary font-medium">Free</span>;
+  if (isNativeIOSApp()) return null;
+  return <span className="font-medium text-foreground">{p.before !== null && <s className="mr-1.5 font-normal text-muted-foreground">{formatUSDFixed(p.before)}</s>}{formatUSDFixed(p.now)}</span>;
 };
 
 const Courses = () => {
@@ -96,16 +108,7 @@ const Courses = () => {
                       {course.is_featured && (
                         <span className="text-[10px] px-2.5 py-1 bg-yellow-500 text-yellow-950 font-semibold">★ {t("common.featured")}</span>
                       )}
-                      {course.labels?.map((label) => (
-                        <span key={label} className={`text-[10px]   px-2.5 py-1 font-semibold ${
-                          // F-D3-11: destructive/destructive-foreground was 3.43:1 at 8px; red-700/white is 6.47:1.
-                          label === "Few Seats Left" ? "bg-red-700 text-white" :
-                          label === "Filling Up 1st" ? "bg-accent text-accent-foreground" :
-                          label === "Early Bird Offer" ? "bg-primary text-primary-foreground" :
-                          label === "Most Demand" ? "bg-secondary text-secondary-foreground" :
-                          "bg-primary text-primary-foreground"
-                        }`}>{label}</span>
-                      ))}
+                      <CourseLabels names={course.labels ?? []} className="flex-col items-end" />
                     </div>
                   </div>
 
@@ -119,7 +122,7 @@ const Courses = () => {
                     <h2 className="text-lg md:text-xl font-semibold leading-snug group-hover:text-primary transition-colors duration-500">{course.title}</h2>
 
                     {course.description && (
-                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{course.description}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{course.description.split(/\n\s*\n/)[0]}</p>
                     )}
 
                     {/* Rating row */}
@@ -159,7 +162,7 @@ const Courses = () => {
                         <BookOpen className="h-3 w-3" />
                         {course.lesson_count} {course.lesson_count !== 1 ? "lessons" : "lesson"}
                       </span>
-                      {course.is_free && <span className="text-primary font-medium">Free</span>}
+                      <CoursePrice course={course} />
                     </div>
                   </div>
                 </Link>

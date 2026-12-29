@@ -115,6 +115,8 @@ export interface RichEditorProps {
   placeholder?: string;
   /** Drawn above the text, inside the same scrolling page (title, cover). */
   before?: ReactNode;
+  /** Drawn under the text, inside the same scrolling page. */
+  after?: ReactNode;
   /** "page": fills its parent, toolbar fixed on top. "box": a bordered field inside a form. */
   variant?: "page" | "box";
   /** Only the text: no toolbar. The "/" menu, the bar over selected words and every shortcut still work. */
@@ -215,7 +217,7 @@ function Toolbar({ ctx, marks, html, onToggleHtml, onLink, onFind }: { ctx: Inse
 
   return (
     <div role="toolbar" aria-label="Formatting" className="relative z-20 shrink-0 border-b border-border bg-background">
-      <div className="flex items-center gap-0.5 overflow-x-auto px-2 py-1.5 scrollbar-hide lg:justify-center">
+      <div className="flex items-center gap-0.5 overflow-x-auto px-2 py-1.5 scrollbar-hide lg:[justify-content:safe_center]">
         {!html && (
           <>
             <ToolButton icon={Undo2} label="Undo (Ctrl+Z)" disabled={!undo} onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)} />
@@ -498,7 +500,7 @@ function BlockHandle({ anchor }: { anchor: HTMLElement }) {
 
 type BodyProps = RichEditorProps & { onRefused: () => void };
 
-const Body = forwardRef<RichEditorHandle, BodyProps>(function Body({ initialHtml, onChange, placeholder, before, variant = "page", calm = false, ariaLabel, onRefused }, ref) {
+const Body = forwardRef<RichEditorHandle, BodyProps>(function Body({ initialHtml, onChange, placeholder, before, after, variant = "page", calm = false, ariaLabel, onRefused }, ref) {
   const [editor] = useLexicalComposerContext();
   const { uploadImage } = useContext(EditorServicesContext);
   const marks = useMarks(editor);
@@ -635,7 +637,7 @@ const Body = forwardRef<RichEditorHandle, BodyProps>(function Body({ initialHtml
               contentEditable={
                 <ContentEditable
                   aria-label={ariaLabel} data-testid="editor-body"
-                  className={cn("prose-editorial max-w-none outline-none", page ? "min-h-[320px]" : "min-h-[200px]")}
+                  className={cn("prose-editorial max-w-none outline-none", page && !after ? "min-h-[320px]" : page ? "min-h-[120px]" : "min-h-[200px]")}
                   aria-placeholder={placeholder ?? ""}
                   placeholder={<div className="prose-editorial pointer-events-none absolute inset-x-0 top-0 text-muted-foreground/70 md:left-14">{placeholder}</div>}
                 />
@@ -644,6 +646,7 @@ const Body = forwardRef<RichEditorHandle, BodyProps>(function Body({ initialHtml
             />
             {anchor && <BlockHandle anchor={anchor} />}
           </div>
+          {after}
         </div>
       </div>
       <input

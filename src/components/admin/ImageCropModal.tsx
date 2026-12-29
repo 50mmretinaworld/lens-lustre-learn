@@ -209,16 +209,25 @@ export default function ImageCropModal({
    * of its own to consume. The entry is popped again on a normal close, so the
    * member's real history is exactly as they left it either way.
    */
+  // Once per opening. It used to run again whenever the page behind drew itself with a new onCancel (an autosave is enough),
+  // and each run went one step Back: the box closed by itself or the member was thrown off the page.
+  const cancel = useRef(onCancel);
+  useEffect(() => { cancel.current = onCancel; });
   useEffect(() => {
     let closedByPop = false;
     window.history.pushState({ cropModal: true }, "");
-    const onPop = () => { closedByPop = true; onCancel(); };
+    const onPop = () => { closedByPop = true; cancel.current(); };
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("popstate", onPop);
-      if (!closedByPop) window.history.back();
+      if (closedByPop) return;
+      const address = window.location.href; // the first save of a new article or course, while the box was open, changes it
+      const keep = () => { if (window.location.href !== address) window.history.replaceState(window.history.state, "", address); };
+      window.addEventListener("popstate", keep, { once: true });
+      window.setTimeout(() => window.removeEventListener("popstate", keep), 1000); // only for our own step, not for a later Back
+      window.history.back();
     };
-  }, [onCancel]);
+  }, []);
 
   /**
    * PINCH TO ZOOM — the thing he asked for that no button can replace.

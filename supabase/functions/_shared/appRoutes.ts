@@ -29,6 +29,7 @@ export const APP_ROUTES: readonly string[] = [
   "/courses",
   "/courses/:slug",
   "/courses/:slug/lessons/:lessonId",
+  "/courses/draft/:token",
   "/courses/edit/:id",
   "/courses/new",
   "/dashboard",

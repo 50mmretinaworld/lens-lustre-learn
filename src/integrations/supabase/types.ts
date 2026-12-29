@@ -1544,8 +1544,32 @@ export type Database = {
           },
         ]
       }
+      course_labels: {
+        Row: { colour: string; id: string; name: string; ord: number }
+        Insert: { colour: string; id?: string; name: string; ord?: number }
+        Update: { colour?: string; id?: string; name?: string; ord?: number }
+        Relationships: []
+      }
       courses: {
         Row: {
+          about: string
+          certificate: boolean
+          cover_focus: string | null
+          drip: string
+          in_order: boolean
+          language: string
+          learn: string[]
+          needs: string[]
+          pass_mark: number
+          preview_token: string | null
+          publish_at: string | null
+          sale_price: number | null
+          sale_until: string | null
+          seo_text: string | null
+          seo_title: string | null
+          sort_order: number
+          tell_members: boolean
+          who: string
           admin_rating: number | null
           admin_rating_count: number | null
           admin_students: number | null
@@ -1569,6 +1593,24 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          about?: string
+          certificate?: boolean
+          cover_focus?: string | null
+          drip?: string
+          in_order?: boolean
+          language?: string
+          learn?: string[]
+          needs?: string[]
+          pass_mark?: number
+          preview_token?: string | null
+          publish_at?: string | null
+          sale_price?: number | null
+          sale_until?: string | null
+          seo_text?: string | null
+          seo_title?: string | null
+          sort_order?: number
+          tell_members?: boolean
+          who?: string
           admin_rating?: number | null
           admin_rating_count?: number | null
           admin_students?: number | null
@@ -1592,6 +1634,24 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          about?: string
+          certificate?: boolean
+          cover_focus?: string | null
+          drip?: string
+          in_order?: boolean
+          language?: string
+          learn?: string[]
+          needs?: string[]
+          pass_mark?: number
+          preview_token?: string | null
+          publish_at?: string | null
+          sale_price?: number | null
+          sale_until?: string | null
+          seo_text?: string | null
+          seo_title?: string | null
+          sort_order?: number
+          tell_members?: boolean
+          who?: string
           admin_rating?: number | null
           admin_rating_count?: number | null
           admin_students?: number | null
@@ -3305,6 +3365,11 @@ export type Database = {
       }
       lessons: {
         Row: {
+          files: Json
+          free_sample: boolean
+          kind: string
+          minutes: number | null
+          work: Json | null
           content: string
           course_id: string
           created_at: string
@@ -3317,6 +3382,11 @@ export type Database = {
           video_url: string | null
         }
         Insert: {
+          files?: Json
+          free_sample?: boolean
+          kind?: string
+          minutes?: number | null
+          work?: Json | null
           content?: string
           course_id: string
           created_at?: string
@@ -3329,6 +3399,11 @@ export type Database = {
           video_url?: string | null
         }
         Update: {
+          files?: Json
+          free_sample?: boolean
+          kind?: string
+          minutes?: number | null
+          work?: Json | null
           content?: string
           course_id?: string
           created_at?: string
@@ -5810,6 +5885,22 @@ export type Database = {
     }
     Functions: {
       journal_preview: { Args: { _token: string }; Returns: Json }
+      admin_course_copy: { Args: { _id: string }; Returns: string }
+      admin_course_desk: { Args: { _id: string }; Returns: Json }
+      admin_course_labels: { Args: { _labels: Json }; Returns: undefined }
+      admin_courses: { Args: never; Returns: Json }
+      admin_courses_change: { Args: { _rows: Json }; Returns: number }
+      course_for_editor: { Args: { _id: string }; Returns: Json }
+      course_homework_answer: { Args: { _answer?: string; _id: string; _ok: boolean }; Returns: undefined }
+      course_homework_send: { Args: { _lesson_id: string; _note?: string; _photos: string[] }; Returns: string }
+      course_lesson: { Args: { _lesson_id: string }; Returns: Json }
+      course_may_join: { Args: { _course_id: string }; Returns: boolean }
+      course_mine: { Args: { _course_id: string }; Returns: Json }
+      course_preview: { Args: { _token: string }; Returns: Json }
+      course_quiz_answer: { Args: { _answers: number[]; _lesson_id: string }; Returns: Json }
+      course_save: { Args: { _doc: Json; _id: string; _publish_at?: string; _seen: string; _tell?: boolean; _to: string }; Returns: Json }
+      course_share_draft: { Args: { _id: string; _on: boolean }; Returns: string }
+      course_version_list: { Args: { _id: string }; Returns: Json }
       _field_visible: {
         Args: {
           _is_friend_tier: boolean
