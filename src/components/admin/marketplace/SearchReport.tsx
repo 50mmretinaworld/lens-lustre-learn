@@ -39,7 +39,7 @@ export function SearchReportBox() {
   const makeTopic = (w: string) => { if (topics.length < 40 && !topics.some((x) => x.toLowerCase() === w.toLowerCase())) d.set("search.topics", [...topics, w]); };
   return (
     <Box title="What people search">
-      <Tabs label="Time" value={p} onPick={setP} options={PERIODS} />
+      <Tabs label="Time" value={p} onPick={(v) => setP(v)} options={PERIODS} />
       {!r && <Loader2 className="animate-spin" aria-label="Loading the searched words" />}
       {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
       {r?.old && <Hint>The last 30 days. Trend and sales show after the database update.</Hint>}

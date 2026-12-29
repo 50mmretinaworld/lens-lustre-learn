@@ -145,6 +145,7 @@
   border-radius: 14px;
   padding: 18px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-content: start;
 }
@@ -191,6 +192,7 @@
   color: inherit;
 }
 .mpa textarea {
+  field-sizing: content;
   resize: vertical;
   display: block;
 }
@@ -325,6 +327,7 @@
   border: 0;
 }
 .mpa .rows {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
 }
 .mpa .rows li {
@@ -338,6 +341,7 @@
   border: 0;
 }
 .mpa .rows .gr {
+  min-width: 0;
   flex: 1 1 0;
 }
 .mpa .rows small {
@@ -1286,6 +1290,6 @@
   background: hsl(var(--foreground));
   color: hsl(var(--background));
 }
-.mpa .p>header+.rows>li:first-child {
+.mpa .p>*+.rows>li:first-child {
   border-top: 1px solid var(--ln);
 }
