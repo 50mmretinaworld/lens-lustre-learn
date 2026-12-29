@@ -4,6 +4,8 @@
  * (scenes screen-admin-marketplace, screen-marketplace-sell). ?seller=pending|approved|rejected shows the
  * member page for that state; no ?seller = a member who has not applied yet.
  */
+import { PEOPLE_E, withMoneyE } from "./marketplaceSampleE";
+
 export function marketplaceSampleOn(): boolean {
   return (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace === true;
 }
@@ -36,7 +38,7 @@ const SELLERS = [
 /** admin_mp_sellers(_status) */
 export function sampleAdminSellers(b: Record<string, unknown>) {
   const s = typeof b._status === "string" ? b._status : null;
-  return SELLERS.filter((r) => !s || r.status === s);
+  return [...SELLERS.map(withMoneyE), ...PEOPLE_E].filter((r) => !s || r.status === s);   // unit E (8260): bank name, money, more people
 }
 
 /** mp_sellers as the signed-in member reads it (RLS: own row only), chosen by ?seller=. */
