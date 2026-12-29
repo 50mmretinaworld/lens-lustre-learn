@@ -105,6 +105,8 @@ BEGIN
 END;
 $function$;
 
+GRANT EXECUTE ON FUNCTION public.enroll_in_course(uuid, uuid), public.get_lesson_content(uuid) TO authenticated;   -- as before: members call both
+
 CREATE POLICY "Users can enroll themselves" ON public.course_enrollments FOR INSERT TO public WITH CHECK ((user_id = ( SELECT auth.uid() AS uid)));
 
 DROP FUNCTION public.course_publish_due(jsonb), public.admin_course_labels(jsonb), public.admin_course_desk(uuid), public.admin_course_copy(uuid), public.admin_courses_change(jsonb),

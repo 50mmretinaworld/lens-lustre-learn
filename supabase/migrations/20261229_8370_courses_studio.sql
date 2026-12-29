@@ -445,6 +445,8 @@ BEGIN
 END;
 $function$;
 
+GRANT EXECUTE ON FUNCTION public.enroll_in_course(uuid, uuid), public.get_lesson_content(uuid) TO authenticated;   -- as before: members call both
+
 -- One lesson for the lesson page. {"closed": "join" | the moment it opens} when it may not be read yet; NULL = no such lesson.
 CREATE FUNCTION public.course_lesson(_lesson_id uuid) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $fn$
 DECLARE _uid uuid := auth.uid(); _a text := public.course_lesson_access(auth.uid(), _lesson_id); _wall boolean;
