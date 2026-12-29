@@ -8,7 +8,7 @@ import { PriceQuestion } from "@/components/marketplace/SellerFields";
 import type { TeamNews } from "@/lib/marketplace/sellPage";
 import { newsWords } from "@/lib/marketplace/sellPage";
 
-export function SellerTeamNews({ news, error, onAnswered }: { news: TeamNews[] | null; error: string | null; onAnswered: () => void }) {
+export function SellerTeamNews({ news, error, onSale, onAnswered }: { news: TeamNews[] | null; error: string | null; onSale?: ReadonlySet<string>; onAnswered: () => void }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <section aria-labelledby="mpm-news-h" className="mpm-box space-y-3">
@@ -19,7 +19,7 @@ export function SellerTeamNews({ news, error, onAnswered }: { news: TeamNews[] |
       {!!news?.length && (
         <ul className="mpm-news">
           {news.map((n, i) => {
-            const w = newsWords(n);
+            const w = newsWords(n, !!n.photo_id && !!onSale?.has(n.photo_id));
             const key = `${n.kind}-${n.ask_id ?? n.photo_id ?? n.title}-${i}`;
             const ask = n.kind === "price_asked" && n.state === "open" && n.ask_id && n.ask ? n.ask : null;
             return (
