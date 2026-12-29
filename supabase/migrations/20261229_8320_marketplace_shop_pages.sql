@@ -264,7 +264,7 @@ BEGIN
     RAISE EXCEPTION 'MP-PAGE-012: the full licence text is too long (8,000 letters at most)' USING ERRCODE = 'invalid_parameter_value';
   END IF;
   IF _d #> '{words,tax}' IS NOT NULL AND (jsonb_typeof(_d #> '{words,tax}') <> 'string' OR char_length(_d #>> '{words,tax}') > 120) THEN
-    RAISE EXCEPTION 'MP-PAGE-013: the tax line is too long (120 letters at most)' USING ERRCODE = 'invalid_parameter_value';
+    RAISE EXCEPTION 'MP-PAGE-015: the tax line is too long (120 letters at most)' USING ERRCODE = 'invalid_parameter_value';
   END IF;$b$)
     ) AS w(f, a, b) WHERE w.f = _f LOOP
       IF length(_d) - length(replace(_d, _r.a, '')) <> length(_r.a) THEN

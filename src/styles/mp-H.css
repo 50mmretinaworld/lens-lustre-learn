@@ -86,36 +86,6 @@
   font-weight: 600;
 }
 
-/* the day and time boxes: the words, and the calendar or clock at the right */
-.mpa .planbox {
-  position: relative;
-  display: block;
-}
-.mpa .planbox select {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  padding-inline-end: 44px;
-  color: inherit;
-  cursor: pointer;
-}
-.mpa .planbox > svg {
-  position: absolute;
-  inset-inline-end: 13px;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.mpa .planbox[data-bad] select {
-  border-color: var(--er);
-  color: var(--er);
-}
-.mpa .planbox[data-bad] > svg {
-  color: var(--er);
-}
-
 /* a mistake at its box (items 15 72 73): red frame, red words under it */
 .mpa small.er,
 .mpa .er {
