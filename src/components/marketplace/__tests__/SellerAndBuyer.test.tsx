@@ -14,7 +14,7 @@ vi.mock("@/integrations/supabase/client", () => {
 vi.mock("@/hooks/core/useAuth", () => ({ useAuth: () => auth }));
 vi.mock("@/components/PageSEO", () => ({ default: () => null }));
 vi.mock("@/components/MemberName", () => ({ default: ({ name }: { name: string | null }) => <>{name}</> }));
-vi.mock("@/lib/marketplace/photos", async (real) => ({ ...(await real<object>()), uploadPhoto: upload }));
+vi.mock("@/lib/marketplace/uploadJobs", async (real) => ({ ...(await real<object>()), addMarketUpload: upload }));
 
 import { ShopProvider } from "@/components/marketplace/ShopFrame";
 import SellerPhotos from "@/components/marketplace/SellerPhotos";
@@ -66,8 +66,10 @@ describe("a photographer's photos", () => {
     choose(screen.getAllByRole("combobox", { name: "Extended licence" })[0], /999/);
     fireEvent.click(screen.getByRole("checkbox", { name: /I took this photo myself/ }));
     fireEvent.click(screen.getByRole("button", { name: "Upload photo" }));
-    await waitFor(() => expect(calls("mp_photo_category")).toEqual([{ _id: id(5), _category: "wildlife" }]));
-    expect(upload.mock.calls[0][1]).toMatchObject({ title: "Ganga ghats", price_std: 199, price_ext: 999, rights_confirmed: true });
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    expect(upload.mock.calls[0][0]).toMatchObject({ file, category: "wildlife", details: { title: "Ganga ghats", price_std: 199, price_ext: 999 } });
+    // the form is free at once for the next photo
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Upload photo" })).not.toBeInTheDocument());
   }, 15_000); // the first test of the file also pays for loading the select and dialog modules
   it("picks a category when editing a photo that is not on sale yet", async () => {
     answers.mp_my_photos = () => [mine(1, "Kingfisher", { status: "review" })];
