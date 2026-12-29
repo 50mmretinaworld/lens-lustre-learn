@@ -244,6 +244,8 @@ export const AUDIT_WORDS: Record<string, string> = {
   order_place: "started buying a photo by",
   order_paid: "paid for a photo by",
   order_refund: "refunded a sale of",
+  refund_ask: "asked Razorpay to give back the money of a sale of",
+  refund_failed: "could not give back the money of a sale (Razorpay said no)",
   theft_confirmed: "confirmed a copied photo by",
   theft_dismissed: "cleared a look-alike photo by",
   report_submit: "sent a copyright report",

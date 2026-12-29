@@ -9,6 +9,7 @@ import WhatsAppSettingsSection from "./settings/WhatsAppSettingsSection";
 import StorageSettingsSection from "./settings/StorageSettingsSection";
 import AiModelSection from "./settings/AiModelSection";
 import SocialMediaSection from "./settings/SocialMediaSection";
+import PreviewStarter from "./marketplace/PreviewStarter";
 
 interface Props {
   user: User | null;
@@ -82,6 +83,8 @@ export default function AdminSettings({ user }: Props) {
       <StorageSettingsSection user={user} s3={s3} setS3={setS3} />
       <AiModelSection user={user} ai={ai} setAi={setAi} />
       <SocialMediaSection user={user} social={social} setSocial={setSocial} />
+      {/* Photo Marketplace: the GitHub key that starts the preview job (moved here from Prices and money, 29 Dec 2026) */}
+      <PreviewStarter />
 
       <div className="border border-border/50 rounded-md px-5 py-4 bg-muted/20">
         <p className="text-[11px] text-muted-foreground leading-relaxed">
