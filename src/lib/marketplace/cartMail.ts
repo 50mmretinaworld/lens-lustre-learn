@@ -30,5 +30,6 @@ const COUNT = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "
 /** The same words as mp_cart_mail_words in the database. */
 export function fillMail(text: string, photos: number, code = "SPRING20", pct = 20): string {
   const w = photos === 1 ? " photo" : " photos";
-  return text.replaceAll("{photos}", photos + w).replaceAll("{Photos}", (COUNT[photos - 1] ?? photos) + w).replaceAll("{code}", code).replaceAll("{percent}", String(pct));
+  const marks: [string, string][] = [["{photos}", photos + w], ["{Photos}", (COUNT[photos - 1] ?? photos) + w], ["{code}", code], ["{percent}", String(pct)]];
+  return marks.reduce((t, [mark, word]) => t.split(mark).join(word), text);
 }
