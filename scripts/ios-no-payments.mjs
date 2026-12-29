@@ -57,6 +57,8 @@ export const STUB_MODULES = {
   // payment path even if a screen still names buyLicence (MarketplacePhoto also folds isNativeIOSApp() to true).
   "src/lib/marketplace/webBuy.ts": `
 export async function buyLicence() { throw new Error("MP-APP-010: buy in the app"); }
+export async function buyMany() { throw new Error("MP-APP-010: buy in the app"); }
+export async function finishOpenPayments() { return 0; }
 export async function confirmOrder() { throw new Error("MP-APP-010: buy in the app"); }
 `,
   // Admins run the site from the website; the admin panel holds the payment-gateway settings.

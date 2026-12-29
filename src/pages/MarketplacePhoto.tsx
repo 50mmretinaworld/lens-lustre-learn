@@ -24,7 +24,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cleanCode, COUPON_RE, quoteCoupon, RAZORPAY_LEAST, type Quote } from "@/lib/marketplace/coupons";
+import { cleanCode, COUPON_RE, quoteCoupon, type Quote } from "@/lib/marketplace/coupons";
 import { CouponBox } from "@/components/marketplace/CouponBox";
 import { MP_THEME, ShopClosed, ShopGallery } from "@/components/marketplace/ShopParts";
 import { useShop } from "@/components/marketplace/ShopFrame";
@@ -32,11 +32,14 @@ import { ShopStrip } from "@/components/marketplace/ShopResults";
 import { SignInLink } from "@/components/marketplace/SignIn";
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
-import { downloadLicence, PURCHASES_PATH } from "@/lib/marketplace/orders";
-import { buyLicence } from "@/lib/marketplace/webBuy";
+import { BOUGHT_PATH, downloadLicence } from "@/lib/marketplace/orders";
+import { buyLicence, buyMany } from "@/lib/marketplace/webBuy";
+import { BuyRow } from "@/components/marketplace/CartButton";
+import { MorePhotos } from "@/components/marketplace/MorePhotos";
+import { photosWord, useCartStore, withCoupon } from "@/lib/marketplace/cart";
 import { appStore, buyInApp, inAppReady, storePrice, storeProductId } from "@/lib/marketplace/storeBuy";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
-import { CURRENCY_WORDS, currenciesOf, formatMinor, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
+import { CURRENCY_WORDS, currenciesOf, formatMinor, formatPrice, licencePrice, priceToMinor, type Currency } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
 import { LoveButton } from "@/components/marketplace/LoveButton";
 import {
@@ -46,7 +49,7 @@ import { cn } from "@/lib/utils";
 
 type Licence = "standard" | "extended";
 type Buy = { s: "idle" } | { s: "starting" } | { s: "confirming" } | { s: "done"; orderId: string; licenceNo: string | null }
-  | { s: "waiting" } | { s: "error"; message: string };
+  | { s: "many"; sold: number; back: number } | { s: "waiting" } | { s: "error"; message: string };
 type Load = { state: "loading" } | { state: "closed" } | { state: "missing" } | { state: "error"; message: string }
   | { state: "ready"; p: ShopPhotoDetail };
 
@@ -120,10 +123,13 @@ export default function MarketplacePhoto() {
   const [cur, setCur] = useState<Currency | null>(null);
   const [buy, setBuy] = useState<Buy>({ s: "idle" });
   const [dl, setDl] = useState(false);
-  const [quote, setQuote] = useState<Quote | null>(null);
+  const [coupon, setCoupon] = useState<Pick<Quote, "code" | "pct"> | null>(null);
+  const [extra, setExtra] = useState<string[]>([]); // photos added for one payment with this one
+  const [cannot, setCannot] = useState<string[]>([]);
   const [quoting, setQuoting] = useState(false);
   const [codeErr, setCodeErr] = useState<string | null>(null);
   const { user } = useAuth();
+  const cart = useCartStore();
   const [more, setMore] = useState<ShopPhoto[]>([]);
   const [similar, setSimilar] = useState<ShopPhoto[]>([]);
   const [storeText, setStoreText] = useState<string | null>(null);
@@ -140,7 +146,9 @@ export default function MarketplacePhoto() {
     setPick("standard");
     setCur(null);
     setBuy({ s: "idle" });
-    setQuote(null);
+    setCoupon(null);
+    setExtra([]);
+    setCannot([]);
     setCodeErr(null);
     shopPhoto(id)
       .then((p) => { if (live) setLoad(p ? { state: "ready", p } : { state: "missing" }); })
@@ -204,22 +212,30 @@ export default function MarketplacePhoto() {
   const curs = currenciesOf(p);
   const c: Currency = cur && curs.includes(cur) ? cur : defaultCurrency(curs);
   const price = licencePrice(p, c, pick) ?? 0;
-  // a coupon price belongs to one licence + currency; any change asks again
-  const q = quote && quote.shown_minor === (c === "inr" ? price * 100 : price) ? quote : null;
-  const applyCode = (code: string) => {
+  // this photo, and the photos of the same photographer that were added for one payment
+  const minorOf = (x: ShopPhoto) => { const v = licencePrice(x, c, pick); return v === null ? null : priceToMinor(v, c); };
+  const each = priceToMinor(price, c);
+  const others = more.filter((x) => minorOf(x) !== null && !cannot.includes(x.id)).sort((a, b) => minorOf(a)! - minorOf(b)!);
+  const added = others.filter((x) => extra.includes(x.id));
+  const prices = [each, ...added.map((x) => minorOf(x)!)];
+  const base = prices.reduce((a, b) => a + b, 0);
+  const withPct = (pct: number) => withCoupon(prices, pct, c);
+  const wants = coupon && withPct(coupon.pct).need > 1 ? coupon : null;
+  const used = coupon && !wants ? coupon : null;
+  const due = used ? withPct(used.pct).due : base;
+  const applyCode = (code: string, inCur: Currency = c) => {
     const k = cleanCode(code);
     if (!COUPON_RE.test(k)) { setCodeErr("A coupon code is 4 to 20 letters or numbers."); return; }
     setQuoting(true); setCodeErr(null);
-    quoteCoupon(p.id, pick, c, k).then(setQuote, (e) => { setQuote(null); setCodeErr(marketErrorText(e)); }).finally(() => setQuoting(false));
+    quoteCoupon(p.id, pick, inCur, k).then((q) => setCoupon({ code: q.code, pct: q.pct }), (e) => { setCoupon(null); setCodeErr(marketErrorText(e)); }).finally(() => setQuoting(false));
   };
   const priceWords = curs.map((x) => `${page.lic.std.name} licence ${formatPrice(licencePrice(p, x, "standard")!, x)}, ${page.lic.ext.name} ${formatPrice(licencePrice(p, x, "extended")!, x)}`).join("; ");
   const mp = megapixels(p.width, p.height);
   const ratio = p.preview_w && p.preview_h ? `${p.preview_w} / ${p.preview_h}` : "4 / 3";
-  const priceText = q ? formatMinor(q.due_minor, c) : storeText ?? formatPrice(price, c);
-  const choose = (l: Licence) => { setPick(l); setQuote(null); };
-  const chooseCur = (x: Currency) => { setCur(x); setQuote(null); };
-  // Razorpay takes no less than ₹1; the price of a photo itself never changes for that
-  const tooLow = q !== null && c === "inr" && q.due_minor < RAZORPAY_LEAST;
+  const priceText = used || added.length ? formatMinor(due, c) : storeText ?? formatPrice(price, c);
+  const choose = (l: Licence) => { setPick(l); setCodeErr(null); };
+  // the share of 50mm differs between ₹ and $, so a coupon is asked about again
+  const chooseCur = (x: Currency) => { setCur(x); setExtra([]); if (coupon) applyCode(coupon.code, x); };
   const own = !!user && user.id === p.seller_id;
   const fig = figures[p.id];
   const soldFigure = fig?.reported_sold ?? null;
@@ -230,12 +246,18 @@ export default function MarketplacePhoto() {
   const startBuy = () => {
     if (!user) return;
     setBuy({ s: "starting" });
+    if (added.length) {
+      buyMany([p, ...added].map((x) => ({ photo: x.id, licence: pick })), c, used?.code ?? null, due, { email: user.email ?? undefined }, () => setBuy({ s: "confirming" }))
+        .then((r) => { void cart.refresh(); setBuy(r.kind === "paid" ? { s: "many", sold: r.sold, back: r.back } : r.kind === "waiting" ? { s: "waiting" } : { s: "idle" }); })
+        .catch((e) => setBuy({ s: "error", message: marketErrorText(e) }));
+      return;
+    }
     // inside the apps the store's own payment, never Razorpay (steps 6–7, SQL 8060)
     (isNativeIOSApp() || inAppReady()
-      ? buyInApp(p.id, pick, c, q?.code ?? null, () => setBuy({ s: "confirming" }))
-      : buyLicence(p.id, pick, c, { email: user.email ?? undefined }, () => setBuy({ s: "confirming" }), q?.code))
-      .then((r) => setBuy(r.kind === "paid" ? { s: "done", orderId: r.orderId, licenceNo: r.licenceNo }
-        : r.kind === "waiting" ? { s: "waiting" } : { s: "idle" }))
+      ? buyInApp(p.id, pick, c, used?.code ?? null, () => setBuy({ s: "confirming" }))
+      : buyLicence(p.id, pick, c, { email: user.email ?? undefined }, () => setBuy({ s: "confirming" }), used?.code))
+      .then((r) => { void cart.refresh(); setBuy(r.kind === "paid" ? { s: "done", orderId: r.orderId, licenceNo: r.licenceNo }
+        : r.kind === "waiting" ? { s: "waiting" } : { s: "idle" }); })
       .catch((e) => setBuy({ s: "error", message: marketErrorText(e) }));
   };
   const startDownload = (orderId: string) => {
@@ -257,15 +279,15 @@ export default function MarketplacePhoto() {
   const inApp = appStore() !== null || isNativeIOSApp();
   const closedToBuyers = shopReady && !may.buy && (!!user || page.who.buy === "off");
   const couponBox = (
-    <CouponBox key={p.id} photoId={p.id} currency={c} shown={c === "inr" ? price * 100 : price} quote={q} busy={quoting} error={codeErr} guest={!user}
-      onApply={applyCode} onRemove={() => { setQuote(null); setCodeErr(null); }} onTyped={() => setCodeErr(null)} />
+    <CouponBox key={p.id} photoId={p.id} currency={c} shown={base} each={formatPrice(price, c)} withPct={withPct} used={used} busy={quoting} error={codeErr} guest={!user}
+      onApply={applyCode} onRemove={() => { setCoupon(null); setExtra([]); setCodeErr(null); }} onTyped={() => setCodeErr(null)} />
   );
-  const buyArea = closedToBuyers && buy.s !== "done" ? (
+  const buyArea = closedToBuyers && buy.s !== "done" && buy.s !== "many" ? (
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">Buying is closed right now.</p>
   ) : inApp ? (
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground" data-mp-no-app-buy="">Buying photo licences is not available in the app.</p>
   ) : !user ? (
-    <div className="space-y-3">{couponBox}<div className="buyrow"><SignInLink className="bb">Sign in to buy</SignInLink></div></div>
+    <div className="space-y-3">{couponBox}<BuyRow photoId={p.id} licence={pick} guest><SignInLink className="bb">Sign in to buy</SignInLink></BuyRow></div>
   ) : own ? (
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">This is your photo.</p>
   ) : buy.s === "done" ? (
@@ -274,7 +296,12 @@ export default function MarketplacePhoto() {
       <Button size="lg" className="w-full" disabled={dl} onClick={() => startDownload(buy.orderId)}>
         {dl ? <Loader2 className="animate-spin" /> : <Download />} Download the photo
       </Button>
-      <Button asChild variant="secondary" className="w-full"><Link to={PURCHASES_PATH}>My purchases</Link></Button>
+      <Button asChild variant="secondary" className="w-full"><Link to={BOUGHT_PATH}>My purchases</Link></Button>
+    </div>
+  ) : buy.s === "many" ? (
+    <div className="space-y-2">
+      <Alert><AlertDescription>{page.words.thanks} {photosWord(buy.sold)}, each with its own licence number.{buy.back > 0 && ` A photo went off sale while you paid: ${formatMinor(buy.back, c)} goes back to you.`}</AlertDescription></Alert>
+      <Button asChild size="lg" className="w-full"><Link to={BOUGHT_PATH}>Open my purchases</Link></Button>
     </div>
   ) : needsUpdate ? (
     <Alert><AlertDescription>Update the 50mm Retina World app from {isNativeIOSApp() ? "the App Store" : "Google Play"} to buy photos in the app.</AlertDescription></Alert>
@@ -282,14 +309,18 @@ export default function MarketplacePhoto() {
     <div className="space-y-3">
       {/* coupons are not offered in the iPhone app (Apple prices are fixed App Store products) */}
       {!isNativeIOSApp() && couponBox}
-      {tooLow && <p className="text-sm font-semibold" role="status">This coupon makes the price less than ₹1, the least Razorpay takes. Each photo stays {formatPrice(price, c)}.</p>}
-      <div className="buyrow">
-        <button type="button" className="bb" disabled={busy || tooLow} onClick={startBuy}>
+      <MorePhotos code={wants?.code ?? null} missing={wants ? withPct(wants.pct).need - prices.length : 0} each={formatPrice(price, c)} licence={pick} currency={c}
+        picks={others.slice(0, Math.max(3, Math.ceil(((wants ? withPct(wants.pct).need - 1 : added.length) || 1) / 3) * 3))} chosen={added.map((x) => x.id)}
+        onToggle={(x) => setExtra((l) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]))}
+        onCannot={(ids) => { setCannot((l) => [...l, ...ids]); setExtra((l) => l.filter((y) => !ids.includes(y))); }} />
+      <BuyRow photoId={p.id} licence={pick}>
+        <button type="button" className="bb" disabled={busy} onClick={startBuy}>
           {busy && <Loader2 className="animate-spin" size={18} aria-hidden />}
-          {buy.s === "confirming" ? "Confirming your payment…" : `${page.words.buy} · ${priceText}`}
+          {buy.s === "confirming" ? "Confirming your payment…"
+            : <span>{added.length ? `Buy ${photosWord(prices.length)}` : page.words.buy} · {used && <><s>{formatMinor(base, c)}</s>{" "}</>}{priceText}</span>}
         </button>
-      </div>
-      {buy.s === "waiting" && <Alert><AlertDescription>Your payment is still being confirmed. It will appear in <Link to={PURCHASES_PATH} className="text-primary underline">My purchases</Link> within a few minutes. You are never charged twice.</AlertDescription></Alert>}
+      </BuyRow>
+      {buy.s === "waiting" && <Alert><AlertDescription>Your payment is still being confirmed. It will appear in <Link to={BOUGHT_PATH} className="text-primary underline">My purchases</Link> within a few minutes. You are never charged twice.</AlertDescription></Alert>}
       {buy.s === "error" && <Alert variant="destructive"><AlertDescription>{buy.message}</AlertDescription></Alert>}
       <p className="flex gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden />
@@ -308,10 +339,12 @@ export default function MarketplacePhoto() {
     <Button className="h-11 shrink-0 rounded-full px-5" disabled={dl} onClick={() => startDownload(buy.orderId)}>
       {dl ? <Loader2 className="animate-spin" /> : <Download />} Download
     </Button>
+  ) : buy.s === "many" ? (
+    <Button asChild className="h-11 shrink-0 rounded-full px-5"><Link to={BOUGHT_PATH}>My purchases</Link></Button>
   ) : needsUpdate ? (
     <Button className="h-11 shrink-0 rounded-full px-5" onClick={toDock}>Buy</Button>
   ) : (
-    <button type="button" className="bb bar" disabled={busy || tooLow} onClick={startBuy}>
+    <button type="button" className="bb bar" disabled={busy} onClick={startBuy}>
       {busy && <Loader2 className="animate-spin" size={18} aria-hidden />}{buy.s === "confirming" ? "Confirming…" : "Buy"}
     </button>
   );

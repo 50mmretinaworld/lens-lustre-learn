@@ -1,4 +1,5 @@
 /** The photographer's and the buyer's own pages: category and price question (SQL 20261228_8170), "Who can apply to sell", a licence as it was bought. */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -174,7 +175,8 @@ describe("My purchases", () => {
       { ...bought, licence_words: { name: "Web", line: "Websites only.", yes: ["Websites and blogs", "Up to 500 prints"] } },
       { ...bought, id: id(7), title: "Tea stall", licence: "extended", licence_no: "MP-2026-000099", licence_words: null },   // bought before the words were kept
     ];
-    render(<MemoryRouter><MarketplacePurchases /></MemoryRouter>);
+    answers.mp_cart_ids = () => [];
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={["/marketplace/purchases?tab=bought"]}><MarketplacePurchases /></MemoryRouter></QueryClientProvider>);
     const row = within((await screen.findByText("MP-2026-000123")).closest("li")!);
     expect(row.getByText("Web licence")).toBeInTheDocument();
     expect(row.getByText("What this licence allows")).toBeInTheDocument();
