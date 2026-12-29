@@ -192,7 +192,7 @@ const tabGroups = [
     ["transactions", "Transactions", FileText],
     ["orders", "Orders", ClipboardList],
   ] as const },
-  /* Owner 28 Dec 2026: the Photo Marketplace is its own main menu with 17 pages (lib/marketplace/adminMenu.ts). */
+  /* Owner 28 Dec 2026: the Photo Marketplace is its own main menu with 18 pages (lib/marketplace/adminMenu.ts). */
   { label: "Marketplace", items: [
     ["marketplace", "Dashboard", Store],
     ["mp_page", "Shop page", Palette],
