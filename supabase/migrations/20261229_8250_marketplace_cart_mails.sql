@@ -101,15 +101,15 @@ BEGIN
   SELECT * INTO _s FROM public.mp_cart_mail WHERE id;
   _cart := _s.site || '/marketplace/purchases';
   _stop := _s.site || '/marketplace/cart-emails?key=' || _stop_key;
-  FOR _r IN SELECT * FROM jsonb_to_recordset(_rows) AS x(title text, by text, preview text, currency text, was bigint, now bigint) LOOP
+  FOR _r IN SELECT x.title, x."by" AS seller, x.preview, x.currency, x.was, x.now FROM jsonb_to_recordset(_rows) AS x(title text, "by" text, preview text, currency text, was bigint, now bigint) LOOP
     _h := _h || '<tr><td width="88" style="padding:10px 0;border-bottom:1px solid #e4eae6;">'
       || CASE WHEN _r.preview ~ '^market/preview/[0-9a-f-]{36}\.webp$'
               THEN '<img src="' || _s.cdn || _r.preview || '" width="76" height="57" alt="" style="display:block;border-radius:8px;object-fit:cover;"/>' ELSE '' END
       || '</td><td style="padding:10px 12px 10px 0;border-bottom:1px solid #e4eae6;font-size:16px;line-height:1.4;"><b>' || public.mp_html(_r.title) || '</b><br/><span style="color:#55605a;font-size:14px;">'
-      || public.mp_html(_r.by) || '</span></td><td align="right" style="padding:10px 0;border-bottom:1px solid #e4eae6;font-size:16px;line-height:1.4;font-weight:700;white-space:nowrap;">'
+      || public.mp_html(_r.seller) || '</span></td><td align="right" style="padding:10px 0;border-bottom:1px solid #e4eae6;font-size:16px;line-height:1.4;font-weight:700;white-space:nowrap;">'
       || CASE WHEN _r.was IS NOT NULL THEN '<s style="display:block;color:#55605a;font-weight:400;font-size:14px;">' || public.mp_money_text(_r.was, _r.currency) || '</s>' ELSE '' END
       || public.mp_money_text(_r.now, _r.currency) || '</td></tr>';
-    _t := _t || E'\n' || _r.title || ', ' || coalesce(_r.by, '') || ': ' || public.mp_money_text(_r.now, _r.currency)
+    _t := _t || E'\n' || _r.title || ', ' || coalesce(_r.seller, '') || ': ' || public.mp_money_text(_r.now, _r.currency)
       || CASE WHEN _r.was IS NOT NULL THEN ' (before ' || public.mp_money_text(_r.was, _r.currency) || ')' ELSE '' END;
   END LOOP;
   RETURN jsonb_build_object(
