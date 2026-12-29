@@ -50,14 +50,17 @@ export function sampleMySellerRows(): unknown[] {
   return [];
 }
 
-export function sampleMarketAudit() {
+export function sampleMarketHistory() {
   return [
     { id: 6, at: at(0, 8), actor: SELLERS[0].user_id, actor_name: "Ananya Mukherjee", action: "seller_apply", target_user: SELLERS[0].user_id, target_name: "Ananya Mukherjee", detail: {} },
     { id: 5, at: at(1), actor: SELLERS[1].user_id, actor_name: "Rohit Nair", action: "seller_apply", target_user: SELLERS[1].user_id, target_name: "Rohit Nair", detail: {} },
     { id: 4, at: at(4), actor: null, actor_name: "Admin", action: "seller_approve", target_user: SELLERS[2].user_id, target_name: "Meera Iyer", detail: { note: null } },
     { id: 3, at: at(5), actor: null, actor_name: "Admin", action: "seller_reject", target_user: SELLERS[3].user_id, target_name: "Karan Gill", detail: { note: "The name on the bank account is different from the legal name." } },
     { id: 2, at: at(5, 9), actor: null, actor_name: "Admin", action: "settings_update", target_user: null, target_name: null, detail: {} },
-  ];
+  ].map(({ detail, ...r }) => ({
+    ...r, actor_handle: null, target_handle: null, photo_id: null, photo_title: null, photo_there: false, preview_key: null, order_id: null, licence_no: null, code: null, thing: null,
+    note: (detail as { note?: string | null }).note ?? null,
+  }));
 }
 
 // ── step 2 · photos (20261224_8010) ─────────────────────────────────────────────────────────────────────────────

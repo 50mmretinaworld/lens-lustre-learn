@@ -1,0 +1,118 @@
+/*
+ * ADMIN → MARKETPLACE, unit J (29 Dec 2026): Copies and reports, History. Inside .mpa, in the admin's own colours
+ * (marketplace-admin.css), drawn after "Admin: Copies and reports" and "Admin: History".
+ */
+.mpa .mpj-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .mpa .mpj-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mpa .mpj-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+}
+/* search, action, month: the search takes the room */
+.mpa .mpj-find {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.mpa .mpj-find > .mpj-q {
+  flex: 3 1 220px;
+  width: auto;
+  min-width: 0;
+}
+.mpa .mpj-two .mpj-find > .mpj-q {
+  flex-basis: 100%;
+}
+.mpa .mpj-find > select {
+  flex: 1 1 130px;
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+}
+/* one group: a photo on sale and one member */
+.mpa .mpj-gs {
+  display: grid;
+  gap: 22px;
+}
+.mpa .mpj-g {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.mpa .mpj-g + .mpj-g {
+  border-top: 1px solid var(--ln);
+  padding-top: 22px;
+}
+.mpa .mpj-g > small,
+.mpa .mpj-hd small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.mpa .mpj-g small b {
+  color: hsl(var(--foreground));
+}
+.mpa .mpj-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mpa .mpj-hd .gr {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.mpa .mpj-cd {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+.mpa .mpj-cd > div {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  justify-items: start;
+}
+.mpa .mpj-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--in);
+  text-align: center;
+}
+.mpa .mpj-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mpa .mpj-pic small {
+  padding: 8px;
+}
+.mpa .mpj-pic input {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  accent-color: #1594dc;
+}
+.mpa .mpj-open {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

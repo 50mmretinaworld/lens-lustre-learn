@@ -96,6 +96,9 @@
   color: var(--aci);
 }
 .mpa .b.bad {
+  color: #b42318;
+}
+.dark .mpa .b.bad {
   color: #ffa3a3;
 }
 .mpa .ib {
@@ -592,9 +595,11 @@
   white-space: nowrap;
 }
 .mpa .tag.ok {
+  color: #fff;
   background: #17563f;
 }
 .mpa .tag.bad {
+  color: #fff;
   background: #6d2a35;
 }
 .mpa .picks {

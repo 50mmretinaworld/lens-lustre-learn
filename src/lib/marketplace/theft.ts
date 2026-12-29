@@ -1,7 +1,7 @@
 /**
  * Photo Marketplace step 8 — theft flags, reports / takedown and the licence check, in ONE place (SQL 20261224_8070).
  *
- *   admin    admin_mp_theft_flags · admin_mp_theft_decide · admin_mp_reports · admin_mp_report_decide
+ *   admin    admin_mp_copies · admin_mp_copies_decide · admin_mp_reports_list (SQL 20261229_8310) · admin_mp_report_decide
  *   member   mp_report_submit (signed in, 5 a day) · mp_my_reports
  *   anyone   mp_licence_check(licence number, photo) — valid / refunded, never who bought it
  * The theft scan itself runs in the preview job (tools/market-preview/scan.mjs). Nothing here decides anything:
@@ -21,33 +21,39 @@ function fail(error: { message: string } | null): void {
 export type FlagStatus = "open" | "dismissed" | "confirmed";
 export type FlagKind = "post" | "story" | "entry" | "gallery";
 
-export const FLAG_KIND_WORDS: Record<FlagKind, string> = {
-  post: "a post",
-  story: "a story",
-  entry: "a competition entry",
-  gallery: "the gallery",
-};
+/** The word under a found picture. */
+export const FOUND_IN: Record<FlagKind, string> = { post: "Post", story: "Story", entry: "Competition entry", gallery: "Gallery" };
 
-export interface TheftFlag {
+/** One place where the picture was found. `url` null = the picture is gone; `there` = a post that still opens. */
+export interface CopyItem {
   id: string;
-  created_at: string;
-  status: FlagStatus;
+  kind: FlagKind;
+  item_id: string;
+  idx: number;
   distance: number;
-  licensed: boolean;
+  status: FlagStatus;
   note: string | null;
+  created_at: string;
   decided_at: string | null;
+  url: string | null;
+  there: boolean;
+}
+
+/** One photo on sale and one member: every place where that member's copy was found. */
+export interface CopyGroup {
   photo_id: string;
-  photo_title: string;
+  title: string;
   preview_key: string | null;
   photo_status: string;
   seller_id: string;
   seller_name: string | null;
-  kind: FlagKind;
-  item_id: string;
-  idx: number;
+  seller_handle: string | null;
   uploader: string | null;
   uploader_name: string | null;
-  found_url: string | null;
+  uploader_handle: string | null;
+  licensed: boolean;
+  at: string;
+  items: CopyItem[];
 }
 
 /** How alike, in words (0 bits = the same picture; the scan flags up to 10 of 64). */
@@ -57,20 +63,23 @@ export function likeness(distance: number): string {
   return "Very similar";
 }
 
-/** Where the matching post can be opened (other kinds: the uploader's name links to their profile). */
-export function foundPath(f: Pick<TheftFlag, "kind" | "item_id">): string | null {
-  return f.kind === "post" ? postPath(f.item_id) : null;
+/** Where the matching post opens (a story, an entry and the gallery open as a picture). */
+export function foundPath(f: Pick<CopyItem, "kind" | "item_id" | "there">): string | null {
+  return f.kind === "post" && f.there ? postPath(f.item_id) : null;
 }
 
-export async function adminTheftFlags(status: FlagStatus | null): Promise<TheftFlag[]> {
-  const { data, error } = await db.rpc("admin_mp_theft_flags", { _status: status });
+export async function adminCopies(status: FlagStatus | null): Promise<CopyGroup[]> {
+  const { data, error } = await db.rpc("admin_mp_copies", { _status: status });
   fail(error);
-  return ((data ?? []) as TheftFlag[]).map((r) => ({ ...r, distance: Number(r.distance), idx: Number(r.idx) }));
+  return (data ?? []) as CopyGroup[];
 }
 
-export async function decideTheft(id: string, status: "dismissed" | "confirmed", note: string): Promise<void> {
-  const { error } = await db.rpc("admin_mp_theft_decide", { _id: id, _status: status, _note: note });
-  fail(error);
+/** One decision for all the pictures given (the database takes 300 at a time). */
+export async function decideCopies(ids: string[], status: "dismissed" | "confirmed", note: string): Promise<void> {
+  for (let i = 0; i < ids.length; i += 300) {
+    const { error } = await db.rpc("admin_mp_copies_decide", { _ids: ids.slice(i, i + 300), _status: status, _note: note });
+    fail(error);
+  }
 }
 
 export type ReportKind = "stolen_elsewhere" | "not_the_owner" | "licence_misuse" | "other";
@@ -130,12 +139,40 @@ export interface AdminReport {
   decided_at: string | null;
   reporter: string;
   reporter_name: string | null;
+  reporter_handle: string | null;
+  preview_key: string | null;
+  seller_id: string | null;
+  seller_name: string | null;
+  seller_handle: string | null;
 }
 
-export async function adminReports(status: ReportStatus | null): Promise<AdminReport[]> {
-  const { data, error } = await db.rpc("admin_mp_reports", { _status: status });
+export type ReportSort = "old" | "new";
+export interface ReportsPage { total: number; counts: Partial<Record<ReportStatus | "all", number>>; rows: AdminReport[] }
+export const REPORTS_PAGE = 50;
+
+/** `q` = photo title or number, licence number, e-mail or a name. */
+export async function adminReportsList(status: ReportStatus | null, q: string, sort: ReportSort, limit = REPORTS_PAGE): Promise<ReportsPage> {
+  const { data, error } = await db.rpc("admin_mp_reports_list", { _status: status, _q: q || null, _sort: sort, _limit: limit, _offset: 0 });
   fail(error);
-  return (data ?? []) as AdminReport[];
+  const d = (data ?? {}) as Partial<ReportsPage>;
+  return { total: Number(d.total ?? 0), counts: d.counts ?? {}, rows: d.rows ?? [] };
+}
+
+const HOUR = 3_600_000;
+/** 40 min · 26 h · 5 days: hours up to two days, then days. */
+function span(ms: number): string {
+  if (ms < HOUR) return `${Math.max(1, Math.floor(ms / 60_000))} min`;
+  const h = Math.floor(ms / HOUR);
+  return h < 48 ? `${h} h` : `${Math.floor(h / 24)} days`;
+}
+
+export const arrivedWords = (at: string, now: number) => `Arrived ${span(Math.max(0, now - Date.parse(at)))} ago`;
+
+/** The time limit of an open report (IT Rules 2021): 24 hours to look at it, 15 days to decide. null = decided. */
+export function timeLeft(r: Pick<AdminReport, "status" | "created_at">, now: number): { late: boolean; words: string } | null {
+  if (r.status !== "new" && r.status !== "in_review") return null;
+  const left = Date.parse(r.created_at) + (r.status === "new" ? 24 : 15 * 24) * HOUR - now;
+  return left < 0 ? { late: true, words: `${span(-left)} late` } : { late: false, words: `${span(left)} left` };
 }
 
 export async function decideReport(id: string, status: Exclude<ReportStatus, "new">, note: string): Promise<void> {
