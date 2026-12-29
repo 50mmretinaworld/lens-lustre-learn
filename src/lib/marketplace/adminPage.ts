@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Currency } from "./money";
 import { fullFigureWords, fullPage, type FigureWords, type ShopPage } from "./page";
 import type { Figures } from "./shop";
+import { changeList } from "./pageChanges";
 
 const db = supabase as unknown as SupabaseClient;
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
@@ -16,31 +17,57 @@ async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 }
 
 // ── the page and its draft ──
-export interface PageVersion { id: number; at: string; note: string | null; by: string | null }
-export interface AdminPageState { live: ShopPage; doc: ShopPage; rev: number; version: number; publishedAt: string | null; versions: PageVersion[] }
+/** `changed` and `same` come with SQL 20261229_8290 (mp_page_diff); before it they are missing. */
+export interface PageVersion { id: number; at: string; note: string | null; by: string | null; changed?: string[] | null; same?: boolean }
+/** `planAt`: the minute the draft is published by itself (SQL 8290), or null. */
+export interface AdminPageState { live: ShopPage; doc: ShopPage; rev: number; version: number; publishedAt: string | null; versions: PageVersion[]; planAt: string | null; planBy: string | null }
 
 export async function adminPage(): Promise<AdminPageState> {
-  const r = await call<{ live: unknown; draft: unknown; rev: number; version: number; published_at: string | null; versions: PageVersion[] | null }>("admin_mp_page");
-  return { live: fullPage(r.live), doc: fullPage(r.draft ?? r.live), rev: Number(r.rev), version: Number(r.version), publishedAt: r.published_at, versions: r.versions ?? [] };
+  const r = await call<{ live: unknown; draft: unknown; rev: number; version: number; published_at: string | null; versions: PageVersion[] | null; plan_at?: string | null; plan_by?: string | null }>("admin_mp_page");
+  return { live: fullPage(r.live), doc: fullPage(r.draft ?? r.live), rev: Number(r.rev), version: Number(r.version), publishedAt: r.published_at, versions: r.versions ?? [],
+    planAt: r.plan_at ?? null, planBy: r.plan_by ?? null };
 }
 /** null = throw the draft away. Answers the draft's new number; another admin's change in between is refused (MP-PAGE-009). */
 export const savePage = async (doc: ShopPage | null, rev: number) => Number(await call<number>("admin_mp_page_save", { _doc: doc, _rev: rev }));
 export const publishPage = (rev: number) => call<{ rev: number; version: number }>("admin_mp_page_publish", { _rev: rev, _note: null });
 export const pageVersion = async (id: number) => fullPage(await call<unknown>("admin_mp_page_version", { _id: id }));
+/** The draft goes live by itself at `at` (null = cancel the plan). Answers the planned minute. */
+export const planPage = async (at: string | null) => (await call<{ plan_at: string | null }>("admin_mp_page_plan", { _at: at })).plan_at;
 
-/** How many settings differ from the published page (what "3 changes not published" counts). */
+/** How many settings differ from the published page (what "3 changes not published" counts): the rows of "See them". */
 export function countChanges(live: ShopPage, doc: ShopPage): number {
-  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-  let n = 0;
-  for (const k of Object.keys(doc) as (keyof ShopPage)[]) {
-    const a = live[k] as unknown, b = doc[k] as unknown;
-    if (same(a, b)) continue;
-    if (typeof b !== "object" || b === null) { n++; continue; }
-    const keys = new Set([...Object.keys(a as object), ...Object.keys(b)]);
-    for (const x of keys) if (!same((a as Record<string, unknown>)[x], (b as Record<string, unknown>)[x])) n++;
-  }
-  return n;
+  return changeList(live, doc).length;
 }
+
+// ── the words of the buyer e-mail and the photographer messages (SQL 8290) ──
+export const MAIL_KINDS = [
+  ["buyer", "E-mail to the buyer"], ["ready", "Photo is ready"], ["live", "Photo is on sale"], ["rejected", "Photo was not accepted"], ["failed", "Photo could not be used"],
+] as const;
+export type MailKind = (typeof MAIL_KINDS)[number][0];
+export interface MailWords { subject: string; body: string }
+export interface MailState {
+  mails: Partial<Record<MailKind, MailWords>>;
+  /** The subject the buyer gets now when no own subject is saved, and the "After paying" line of the page. */
+  subject: string; thanks: string;
+  sample: { name: string; photo: string; preview: string | null; licence: string };
+}
+export const adminMails = () => call<MailState>("admin_mp_mails");
+export const saveMails = (mails: Partial<Record<MailKind, MailWords>>) => call<MailState>("admin_mp_mails_save", { _mails: mails });
+/** The buyer e-mail to the admin's own address; a photographer message into the admin's own bell. */
+export const testMail = (kind: MailKind, mail: MailWords) => call<null>("admin_mp_mail_test", { _kind: kind, _mail: mail });
+/** The placeholders that each kind understands, as mp_mail_fill / mp_news_words fill them. */
+export const MAIL_MARKS: Record<MailKind, string[]> = { buyer: ["name", "photo", "licence"], ready: ["photo"], live: ["photo"], rejected: ["photo", "reason"], failed: ["photo"] };
+/** The words with the placeholders filled in one pass, as the database does it (a value that holds "{photo}" stays as it is). */
+export function fillWords(text: string, values: Partial<Record<"name" | "photo" | "licence" | "reason", string>>): string {
+  return text.replace(/\{(name|photo|licence|reason)\}/g, (mark, k: keyof typeof values) => (k in values ? values[k] ?? "" : mark));
+}
+/** Our own words of the photographer messages (tg_mp_photos_news, SQL 8200), for the preview when the boxes are empty. */
+export const NEWS_WORDS: Record<Exclude<MailKind, "buyer">, MailWords> = {
+  ready: { subject: "Your photo is ready", body: "“{photo}” has its preview. Our team checks it now, and we tell you the result." },
+  live: { subject: "Your photo is on sale", body: "“{photo}” is now in the Photo Marketplace." },
+  rejected: { subject: "Your photo was not accepted", body: "“{photo}”: {reason}" },
+  failed: { subject: "Your photo could not be used", body: "“{photo}” could not be used. Open Sell your photos to see why, then upload it again." },
+};
 
 /** Rows left empty by the admin are not published (an empty question, rule or word). */
 export function tidy(doc: ShopPage): ShopPage {
