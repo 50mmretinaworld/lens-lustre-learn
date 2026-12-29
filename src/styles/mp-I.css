@@ -9,7 +9,7 @@
   align-items: center;
 }
 .mpa .mpi-tools > .fbox {
-  flex: 1 1 280px;
+  flex: 1 1 360px;
   max-width: none;
 }
 .mpa .mpi-tools > select {
@@ -75,7 +75,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 16px;
+  gap: 0 14px;
 }
 .mpa .mpi-no {
   min-height: 32px;
@@ -84,9 +84,9 @@
   cursor: pointer;
 }
 .mpa .mpi-ln {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+  display: inline-block;
+  padding: 12px 0;
+  line-height: 20px;
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: 500;
@@ -108,6 +108,34 @@
   color: #0b1220;
 }
 
+/* Categories: the name keeps its room; Delete goes to the next line when the row is full */
+.mpa .mpi-cats li,
+.mpa .mpi-colls li {
+  flex-wrap: wrap;
+}
+.mpa .mpi-cats .gr,
+.mpa .mpi-colls .gr {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+.mpa .mpi-cats li > .b.bad {
+  margin-inline-start: auto;
+  color: #b91c1c;
+}
+.dark .mpa .mpi-cats li > .b.bad {
+  color: #ffa3a3;
+}
+/* the shared red button is pale on white: a darker red in the light theme */
+.mpa .mpi-acts .b.bad {
+  color: #b91c1c;
+}
+.dark .mpa .mpi-acts .b.bad {
+  color: #ffa3a3;
+}
+/* the green "Cover" tag keeps light words in both themes, as drawn */
+.mpa .mpi-order .tag.ok {
+  color: #ecfdf5;
+}
 /* Categories: a wrong name is red at once, under its box */
 .mpa input.mpi-bad {
   border-color: #dc2626;
@@ -154,7 +182,7 @@
 /* Collections: the chosen photos in their order */
 .mpa .mpi-order {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   gap: 12px;
   list-style: none;
   margin: 0;

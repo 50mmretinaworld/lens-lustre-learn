@@ -64,7 +64,8 @@ export function PhotosPage() {
 
   useEffect(() => { const t = setTimeout(() => setWord(q.trim()), q ? 300 : 0); return () => clearTimeout(t); }, [q]);
   const ask = useMemo(() => ({ q: word, category, choice, seller: person?.id, from: range?.from, to: range?.to }), [word, category, choice, person, range]);
-  const turn = useRef(0), held = useRef(0);
+  const turn = useRef(0), held = useRef(0), known = useRef(new Set<string>());
+  const [dry, setDry] = useState(false);
   const load = useCallback(async (next = false) => {
     const mine = ++turn.current;
     setMore(next);
@@ -73,6 +74,10 @@ export function PhotosPage() {
       const page = { status: state, sort, ...ask, ...(next ? { offset: held.current, limit: PAGE } : { limit: Math.min(500, Math.max(PAGE, held.current)) }) };
       const [list, c] = await Promise.all([adminPhotos(page), adminPhotoCounts(ask)]);
       if (mine !== turn.current) return;
+      // a next page that brings nothing new stops loading by scroll (the button stays), so it never asks again and again
+      const fresh = list.filter((r) => !known.current.has(r.id));
+      known.current = new Set([...(next ? known.current : []), ...list.map((r) => r.id)]);
+      setDry(next && fresh.length === 0);
       setRows((old) => { const all = next ? [...new Map([...(old ?? []), ...list].map((r) => [r.id, r])).values()] : list; held.current = all.length; return all; });
       setCounts(c); setErr(null);
     } catch (e) { if (mine === turn.current) { setErr(marketErrorText(e)); setRows((r) => r ?? []); } } finally { if (mine === turn.current) setMore(false); }
@@ -112,11 +117,11 @@ export function PhotosPage() {
   const shown = rows?.length ?? 0, here = counts[state] ?? 0;
   useEffect(() => {
     const el = end.current;
-    if (!el || shown >= here || more || typeof IntersectionObserver === "undefined") return;
+    if (!el || shown >= here || more || dry || typeof IntersectionObserver === "undefined") return;
     const o = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) void load(true); }, { rootMargin: "600px 0px" });
     o.observe(el);
     return () => o.disconnect();
-  }, [shown, here, more, load]);
+  }, [shown, here, more, dry, load]);
 
   const chosen = useMemo(() => new Set(sel), [sel]);
   const changed = () => { void load(); if (editing) void adminPhotos({ ids: [editing.id] }).then(([r]) => setEditing((e) => (e && r ? r : e)), () => undefined); };
@@ -230,8 +235,9 @@ export function PhotosPage() {
               <div>
                 <b>{r.title}</b>
                 <small><MemberName userId={r.seller_id} name={r.seller_name ?? "—"} />, {addedOn(r.created_at)}</small>
-                <small>{r.category ? catName.get(r.category) ?? r.category : "No category"}{size && ` · ${size}`}</small>
+                <small>{r.category ? catName.get(r.category) ?? r.category : "No category"}</small>
                 <small>{fromPrices(r)} · <span className="no">{photoNo(r.id)}</span></small>
+                {size && <small>{size}</small>}
                 {r.dup_of && <small className="!text-destructive">The same file is listed as another photo. Check who took it.</small>}
                 {r.status === "failed" && <small>{FAIL_WORDS[r.fail_code ?? ""] ?? r.fail_code}</small>}
                 {r.review_note && <small>Note: {r.review_note}</small>}
