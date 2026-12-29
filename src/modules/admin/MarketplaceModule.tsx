@@ -4,25 +4,30 @@
  * changes after Publish. Every action is checked again by the database.
  */
 import "@/styles/marketplace-admin.css";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Loader2, Undo2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CardDesignPage } from "@/components/admin/marketplace/CardDesignPage";
-import { CategoriesPage, GooglePage, LicencesPage, PAGE_TABS, SearchPage, ShopPagePage, WhoPage, WordsPage, type PageTab } from "@/components/admin/marketplace/DraftPages";
+import { GooglePage, LicencesPage, PAGE_TABS, SearchPage, ShopPagePage, WhoPage, WordsPage, type PageTab } from "@/components/admin/marketplace/DraftPages";
 import { DraftProvider, useDraft } from "@/components/admin/marketplace/draft";
-import { Btn } from "@/components/admin/marketplace/fields";
 import { LivePreview } from "@/components/admin/marketplace/LivePreview";
-import { MoneyPage } from "@/components/admin/marketplace/MoneyPage";
-import { PhotosPage } from "@/components/admin/marketplace/PhotosPage";
-import { SellersPage } from "@/components/admin/marketplace/SellersPage";
-import { HomePage } from "@/components/admin/marketplace/DashboardPage";
-import { CollectionsPage, HistoryPage, OrdersPage } from "@/components/admin/marketplace/ShopDeskPages";
-import { CartMailsPage } from "@/components/admin/marketplace/CartMailsPage";
-import CouponsTab from "@/components/admin/marketplace/CouponsTab";
-import TheftTab from "@/components/admin/marketplace/TheftTab";
+import { PublishBar } from "@/components/admin/marketplace/PublishBar";
 import { isMarketplaceTab, MARKETPLACE_MENU, OLD_TABS, type MarketplaceTab } from "@/lib/marketplace/adminMenu";
 import { cn } from "@/lib/utils";
+
+// each list page is its own file, loaded when it is opened (one file for all was over the size limit, 29 Dec 2026)
+const HomePage = lazy(() => import("@/components/admin/marketplace/DashboardPage").then((m) => ({ default: m.HomePage })));
+const PhotosPage = lazy(() => import("@/components/admin/marketplace/PhotosPage").then((m) => ({ default: m.PhotosPage })));
+const CategoriesPage = lazy(() => import("@/components/admin/marketplace/CategoriesPage").then((m) => ({ default: m.CategoriesPage })));
+const CollectionsPage = lazy(() => import("@/components/admin/marketplace/ShopDeskPages").then((m) => ({ default: m.CollectionsPage })));
+const SellersPage = lazy(() => import("@/components/admin/marketplace/SellersPage").then((m) => ({ default: m.SellersPage })));
+const OrdersPage = lazy(() => import("@/components/admin/marketplace/OrdersTab").then((m) => ({ default: m.OrdersPage })));
+const CouponsTab = lazy(() => import("@/components/admin/marketplace/CouponsTab"));
+const CartMailsPage = lazy(() => import("@/components/admin/marketplace/CartMailsPage").then((m) => ({ default: m.CartMailsPage })));
+const MoneyPage = lazy(() => import("@/components/admin/marketplace/MoneyPage").then((m) => ({ default: m.MoneyPage })));
+const TheftTab = lazy(() => import("@/components/admin/marketplace/TheftTab"));
+const HistoryPage = lazy(() => import("@/components/admin/marketplace/ShopDeskPages").then((m) => ({ default: m.HistoryPage })));
 
 /** The part of the shop shown beside each page. */
 const SEE: Partial<Record<MarketplaceTab, string>> = { mp_card: ".s-fresh", mp_search: ".hero", mp_cats: ".s-cats", mp_colls: ".s-colls", mp_licence: ".s-licence", mp_words: ".s-faq" };
@@ -38,7 +43,6 @@ function Desk({ section }: { section: MarketplaceTab }) {
   const part = params.get("part");
   const tab: PageTab = PAGE_TABS.some(([k]) => k === part) ? (part as PageTab) : "top";
   const setTab = useCallback((t: PageTab) => navigate(t === "top" ? "/admin/mp_page" : `/admin/mp_page?part=${t}`, { replace: true }), [navigate]);
-  const [busy, setBusy] = useState(false);
   const go = useCallback((page: string, to?: string) => navigate(page === "page" && to && to !== "top" ? `/admin/mp_page?part=${to}` : `/admin/mp_${page}`), [navigate]);
 
   // /admin/marketplace?tab=photos (admin front page, bell) opens that page
@@ -57,26 +61,20 @@ function Desk({ section }: { section: MarketplaceTab }) {
     else go("page", what === "hero" ? "top" : what);
   };
   const title = MARKETPLACE_MENU.find((m) => m.tab === section)?.label;
-  const publish = async () => { setBusy(true); try { await d.publish(); } finally { setBusy(false); } };
+  const bar = DRAFT.includes(section) || d.changes > 0 || d.planAt !== null;
 
   return (
-    <div className="mx-auto max-w-[1500px] space-y-5 px-4 md:px-0">
+    <div className={cn("mx-auto max-w-[1500px] space-y-5 px-4 md:px-0", bar && "mpa-has-bar")}>
       <div className="mpa mpa-top">
         <h1>{title}</h1>
         <select className="pagesel" aria-label="Marketplace menu" value={section} onChange={(e) => navigate(`/admin/${e.target.value}`)}>{MARKETPLACE_MENU.map((m) => <option key={m.tab} value={m.tab}>{m.label}</option>)}</select>
-        {(DRAFT.includes(section) || d.changes > 0) && (
-          <div className="pub">
-            <span aria-live="polite">{d.saving ? "Keeping your draft…" : d.changes ? `${d.changes} ${d.changes === 1 ? "change" : "changes"} not published` : "Everything is published"}</span>
-            <Btn disabled={!d.canUndo || busy} onClick={d.undo}><Undo2 size={18} aria-hidden />Undo</Btn>
-            <Btn tone="go" disabled={!d.changes || busy} onClick={() => void publish()}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />}Publish</Btn>
-          </div>
-        )}
       </div>
+      {bar && <PublishBar />}
       {d.error && (
         <Alert variant="destructive"><AlertDescription className="flex flex-wrap items-center gap-3">{d.error}<button type="button" className="underline" onClick={() => void d.reload()}>Open the newest page</button></AlertDescription></Alert>
       )}
       <div className={cn("mpa-cols", !see && "one1")}>
-        <div className="mpa ed">{pages[section]()}</div>
+        <div className="mpa ed"><Suspense fallback={<Loader2 className="mx-auto my-20 h-5 w-5 animate-spin text-muted-foreground" aria-label="Loading" />}>{pages[section]()}</Suspense></div>
         {see && <LivePreview look={see} onOpen={open} />}
       </div>
     </div>

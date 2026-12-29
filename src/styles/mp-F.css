@@ -319,3 +319,10 @@
 .mpa .mpl-ask .wr {
   margin-top: 6px;
 }
+
+/* New coupon: the button is as wide as its words, as drawn */
+.mpa .stackf>.b.go {
+  justify-self: start;
+  align-self: flex-start;
+  width: auto;
+}

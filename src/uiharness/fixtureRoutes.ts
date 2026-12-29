@@ -35,7 +35,7 @@ import {
 import { adminPushSampleOn, sampleAudience, sampleAutomations, sampleBroadcasts, samplePlaces, samplePushCompetitions, sampleSendResult } from "./adminPushSample";
 import { adminJobsSampleOn, sampleJobsOverview, sampleJobsList } from "./adminJobsSample";
 import {
-  marketplaceSampleOn, sampleAdminCollections, sampleCollectionPick, sampleShopCollections, sampleShopSimilar, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
+  marketplaceSampleOn, sampleAdminCollections, sampleCollectionPick, sampleShopCollections, sampleShopSimilar, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketHistory, sampleMarketSettings, sampleMarketplaceFeatureState,
   MARKET_PAGE_RPCS,
   sampleMyPhotos, sampleMySellerRows, sampleMyPhotoStats, sampleMySales, sampleTeamNews,
 } from "./marketplaceSample";
@@ -376,7 +376,9 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   admin_jobs_list: (b) => (adminJobsSampleOn() ? sampleJobsList(b) : []),
   // Photo Marketplace step 1 (screen-admin-marketplace, screen-marketplace-sell). Writes answer as the SQL would.
   admin_mp_sellers: (b) => (marketplaceSampleOn() ? sampleAdminSellers(b) : []),
-  admin_mp_audit: () => (marketplaceSampleOn() ? sampleMarketAudit() : []),
+  admin_mp_history: () => ({ rows: marketplaceSampleOn() ? sampleMarketHistory() : [], more: false, first: null }),
+  admin_mp_copies: () => [],
+  admin_mp_reports_list: () => ({ total: 0, counts: {}, rows: [] }),
   admin_mp_seller_decide: (b) => ({ approve: "approved", reject: "rejected", suspend: "suspended", reinstate: "approved" } as Record<string, string>)[String(b._decision)] ?? "pending",
   admin_mp_settings_update: (b) => ({ ...sampleMarketSettings, ...(b._patch as Record<string, unknown>), updated_at: new Date().toISOString() }),
   mp_seller_apply: () => "pending",

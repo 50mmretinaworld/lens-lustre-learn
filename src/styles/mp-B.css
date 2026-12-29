@@ -566,3 +566,18 @@ html[data-mps="Dark"] .mp-theme .mpb-state,
     transition: none;
   }
 }
+
+/* the shapes stand alone as round buttons, as drawn */
+.mpa .seg:has(>.mpb-shape) {
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.mpa .seg>.mpb-shape {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--ln);
+  border-radius: 99px;
+  font-size: 15px;
+}

@@ -96,6 +96,9 @@
   color: var(--aci);
 }
 .mpa .b.bad {
+  color: #b42318;
+}
+.dark .mpa .b.bad {
   color: #ffa3a3;
 }
 .mpa .ib {
@@ -142,6 +145,7 @@
   border-radius: 14px;
   padding: 18px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-content: start;
 }
@@ -188,6 +192,7 @@
   color: inherit;
 }
 .mpa textarea {
+  field-sizing: content;
   resize: vertical;
   display: block;
 }
@@ -322,6 +327,7 @@
   border: 0;
 }
 .mpa .rows {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
 }
 .mpa .rows li {
@@ -335,6 +341,7 @@
   border: 0;
 }
 .mpa .rows .gr {
+  min-width: 0;
   flex: 1 1 0;
 }
 .mpa .rows small {
@@ -592,9 +599,11 @@
   white-space: nowrap;
 }
 .mpa .tag.ok {
+  color: #fff;
   background: #17563f;
 }
 .mpa .tag.bad {
+  color: #fff;
   background: #6d2a35;
 }
 .mpa .picks {
@@ -1259,4 +1268,28 @@
   background: none;
   color: var(--mps-coupon, var(--mps-ac));
   letter-spacing: 0.04em;
+}
+
+/* ── as in the drawings of 29 Dec 2026: a strip is as wide as its words, with a line round it, the chosen one light on
+      dark and dark on light; the first row under a heading has its line ── */
+.mpa .seg,
+.mpa .tabs:not(.pstabs) {
+  width: fit-content;
+  max-width: 100%;
+  justify-self: start;
+  background: var(--in);
+  border: 1px solid var(--ln);
+}
+.mpa .seg :is(a, button),
+.mpa .tabs:not(.pstabs) :is(a, button) {
+  flex: 0 0 auto;
+  color: hsl(var(--foreground));
+}
+.mpa .seg [aria-pressed=true],
+.mpa .tabs:not(.pstabs) [aria-pressed=true] {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.mpa .p>*+.rows>li:first-child {
+  border-top: 1px solid var(--ln);
 }

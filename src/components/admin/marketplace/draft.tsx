@@ -1,12 +1,15 @@
 /**
  * Admin → Marketplace: the draft of the shop page. Every change is kept in the database as a draft by itself; visitors see
  * it only after Publish. One draft for all pages of the module, so moving between them loses nothing.
+ * The bar above the pages (PublishBar) lists the changes, throws the draft away, plans a publish and refuses to publish
+ * a page with an empty required box (SQL 20261229_8290 checks the same again).
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "@/hooks/core/use-toast";
-import { adminPage, countChanges, publishPage, savePage, tidy, type PageVersion } from "@/lib/marketplace/adminPage";
+import { adminPage, publishPage, planPage, savePage, tidy, type PageVersion } from "@/lib/marketplace/adminPage";
 import { marketErrorText } from "@/lib/marketplace/api";
 import type { ShopPage } from "@/lib/marketplace/page";
+import { changeList, pageProblems, undoOne, type Change } from "@/lib/marketplace/pageChanges";
 
 type Path = string;
 const at = (o: unknown, k: Path): unknown => k.split(".").reduce<unknown>((x, y) => (x as Record<string, unknown> | undefined)?.[y], o);
@@ -22,9 +25,15 @@ interface Draft {
   doc: ShopPage;
   live: ShopPage;
   changes: number;
+  /** What differs from the published page, one row per setting ("See them"). */
+  list: Change[];
+  /** What Publish would refuse now, by name ("Buy button is empty"). */
+  problems: string[];
   /** Is there a step of this visit to take back? */
   canUndo: boolean;
   versions: PageVersion[];
+  /** The minute the draft is published by itself, or null. */
+  planAt: string | null;
   saving: boolean;
   error: string | null;
   get: (path: Path) => unknown;
@@ -32,6 +41,12 @@ interface Draft {
   edit: (change: (doc: ShopPage) => void) => void;
   load: (doc: ShopPage) => void;
   undo: () => void;
+  /** One row of "See them" back to what is published. */
+  undoChange: (path: Path) => void;
+  /** Back to what is published: the saved draft is thrown away (also one kept from an earlier visit). */
+  throwAway: () => Promise<void>;
+  /** Publish by itself at `at` (an ISO time); null cancels the plan. Answers whether it worked. */
+  plan: (at: string | null) => Promise<boolean>;
   publish: () => Promise<void>;
   reload: () => Promise<void>;
 }
@@ -43,9 +58,10 @@ export function useDraft(): Draft {
 }
 
 const WAIT_MS = 700;
+interface State { doc: ShopPage; live: ShopPage; versions: PageVersion[]; planAt: string | null }
 
 export function DraftProvider({ children, loading }: { children: ReactNode; loading: (error: string | null) => ReactNode }) {
-  const [state, setState] = useState<{ doc: ShopPage; live: ShopPage; versions: PageVersion[] } | null>(null);
+  const [state, setState] = useState<State | null>(null);
   const [undoable, setUndoable] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -64,7 +80,7 @@ export function DraftProvider({ children, loading }: { children: ReactNode; load
     try {
       const r = await adminPage();
       rev.current = r.rev; doc.current = r.doc; live.current = r.live; steps.current = []; setUndoable(0);
-      setState({ doc: r.doc, live: r.live, versions: r.versions });
+      setState({ doc: r.doc, live: r.live, versions: r.versions, planAt: r.planAt });
       setError(null);
     } catch (e) { setError(marketErrorText(e)); }
   }, []);
@@ -78,7 +94,7 @@ export function DraftProvider({ children, loading }: { children: ReactNode; load
       dirty.current = false;
       setSaving(true);
       try {
-        rev.current = await savePage(countChanges(live.current, doc.current) ? doc.current : null, rev.current);
+        rev.current = await savePage(changeList(live.current, doc.current).length ? doc.current : null, rev.current);
         setError(null);
       } catch (e) {
         dirty.current = true;
@@ -113,33 +129,60 @@ export function DraftProvider({ children, loading }: { children: ReactNode; load
     return () => { window.removeEventListener("beforeunload", leave); if (dirty.current) void flush().catch(() => undefined); };
   }, [flush]);
 
-  const value = useMemo<Draft | null>(() => state && ({
-    ...state, saving, error, reload,
-    changes: countChanges(state.live, state.doc),
-    canUndo: undoable > 0,
-    get: (p) => at(state.doc, p),
-    set: (p, v) => { step(p); apply(put(doc.current!, p, v)); },
-    edit: (change) => { step(""); const next = structuredClone(doc.current!); change(next); apply(next); },
-    load: (d) => { step(""); apply(d); },
-    // nothing to take back = nothing happens (an older draft, perhaps another admin's, is never thrown away by this)
-    undo: () => { const last = steps.current.pop(); lastPath.current = ""; setUndoable(steps.current.length); if (last) apply(last); },
-    publish: async () => {
-      try {
-        const clean = tidy(doc.current!);
-        if (JSON.stringify(clean) !== JSON.stringify(doc.current)) apply(clean);
-        await flush();
-        if (!countChanges(live.current!, doc.current!)) { toast({ title: "Nothing to publish" }); return; }
-        // in the same line as the saves: what is typed meanwhile is saved after it, with the new number
-        const sent = doc.current!;
-        const job = queue.current.then(async () => { rev.current = Number((await publishPage(rev.current)).rev); live.current = sent; });
+  const value = useMemo<Draft | null>(() => {
+    if (!state) return null;
+    const list = changeList(state.live, state.doc);
+    return {
+      ...state, saving, error, reload, list,
+      changes: list.length,
+      problems: pageProblems(state.doc),
+      canUndo: undoable > 0,
+      get: (p) => at(state.doc, p),
+      set: (p, v) => { step(p); apply(put(doc.current!, p, v)); },
+      edit: (change) => { step(""); const next = structuredClone(doc.current!); change(next); apply(next); },
+      load: (d) => { step(""); apply(d); },
+      // nothing to take back = nothing happens (an older draft, perhaps another admin's, is never thrown away by this)
+      undo: () => { const last = steps.current.pop(); lastPath.current = ""; setUndoable(steps.current.length); if (last) apply(last); },
+      undoChange: (p) => { step(""); apply(undoOne(doc.current!, live.current!, p)); },
+      throwAway: async () => {
+        clearTimeout(timer.current);
+        dirty.current = false;
+        const job = queue.current.then(async () => { rev.current = await savePage(null, rev.current); });
         queue.current = job.catch(() => undefined);
-        await job;
-        if (doc.current === sent) await reload();
-        else { const { versions } = await adminPage(); setState({ doc: doc.current!, live: sent, versions }); }
-        toast({ title: "Published", description: "Everyone sees it now." });
-      } catch (e) { setError(marketErrorText(e)); }
-    },
-  }), [state, saving, error, undoable, reload, step, apply, flush]);
+        try {
+          await job;
+          await reload();
+          toast({ title: "Changes thrown away", description: "The page is as people see it now." });
+        } catch (e) { setError(marketErrorText(e)); }
+      },
+      plan: async (when) => {
+        try {
+          await flush();
+          const planAt = await planPage(when);
+          setState((s) => (s ? { ...s, planAt } : s));
+          return true;
+        } catch (e) { setError(marketErrorText(e)); return false; }
+      },
+      publish: async () => {
+        try {
+          const clean = tidy(doc.current!);
+          if (JSON.stringify(clean) !== JSON.stringify(doc.current)) apply(clean);
+          const bad = pageProblems(doc.current!);
+          if (bad.length) { toast({ variant: "destructive", title: "Publish waits", description: `${bad.join(". ")}.` }); return; }
+          await flush();
+          if (!changeList(live.current!, doc.current!).length) { toast({ title: "Nothing to publish" }); return; }
+          // in the same line as the saves: what is typed meanwhile is saved after it, with the new number
+          const sent = doc.current!;
+          const job = queue.current.then(async () => { rev.current = Number((await publishPage(rev.current)).rev); live.current = sent; });
+          queue.current = job.catch(() => undefined);
+          await job;
+          if (doc.current === sent) await reload();
+          else { const { versions } = await adminPage(); setState({ doc: doc.current!, live: sent, versions, planAt: null }); }
+          toast({ title: "Published", description: "Everyone sees it now." });
+        } catch (e) { setError(marketErrorText(e)); }
+      },
+    };
+  }, [state, saving, error, undoable, reload, step, apply, flush]);
 
   return value ? <Ctx.Provider value={value}>{children}</Ctx.Provider> : <>{loading(error)}</>;
 }

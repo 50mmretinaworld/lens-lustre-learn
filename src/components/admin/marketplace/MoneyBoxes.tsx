@@ -76,6 +76,16 @@ export function settingsWords(s: Record<string, unknown>): string {
   const inr = Number(s.commission_pct), usd = Number(s.commission_pct_usd ?? s.commission_pct);
   return `Commission ${inr === usd ? `${inr}%` : `${inr}% on ₹, ${usd}% on $`}, held ${Number(s.hold_days)} days`;
 }
+const OTHER = { price_steps: "other ₹ prices", price_steps_usd: "other $ prices", coupon_max_pct: "largest coupon", max_original_mb: "largest file", max_photos_per_seller: "photos for each photographer", remove_gps: "GPS switch" } as const;
+/** What else is not as now, so two rows with the same commission can be told apart: ". Also: other ₹ prices, largest coupon 40%". */
+export function otherWords(old: Record<string, unknown>, now: MarketSettings): string {
+  const p = backPatch(old, now) as Record<string, unknown>;
+  const w = (Object.keys(OTHER) as (keyof typeof OTHER)[]).filter((k) => k in p).map((k) => {
+    const v = p[k];
+    return Array.isArray(v) ? OTHER[k] : typeof v === "boolean" ? `${OTHER[k]} ${v ? "on" : "off"}` : `${OTHER[k]} ${v}${k === "coupon_max_pct" ? "%" : k === "max_original_mb" ? " MB" : ""}`;
+  });
+  return w.length ? `. Also: ${w.join(", ")}` : "";
+}
 
 export function SettingsBefore({ saved, onBack }: { saved: MarketSettings; onBack: (s: MarketSettings) => void }) {
   const [rows, setRows] = useState<SavedSettings[] | null>(null);
@@ -101,7 +111,7 @@ export function SettingsBefore({ saved, onBack }: { saved: MarketSettings; onBac
       {!rows ? <Loader2 className="animate-spin" aria-label="Loading" /> : (
         <ul className="rows mpf-set">{rows.map((r, i) => (
           <li key={r.saved_at}>
-            <div className="gr"><b>{settingsWords(r.settings)}</b><small>{i === 0 ? "Now. " : ""}Saved by {by(r)}, {day(r.saved_at)}</small></div>
+            <div className="gr"><b>{settingsWords(r.settings)}</b><small>{i === 0 ? "Now. " : ""}Saved by {by(r)}, {day(r.saved_at)}{i > 0 && otherWords(r.settings, saved)}</small></div>
             {i === 0 ? <Tag tone="ok">In use</Tag> : <Btn disabled={busy !== null} onClick={() => void back(r)}>{busy === r.saved_at && <Loader2 className="animate-spin" size={18} aria-hidden />}Put this back</Btn>}
           </li>
         ))}</ul>

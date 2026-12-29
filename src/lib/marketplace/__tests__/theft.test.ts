@@ -79,7 +79,7 @@ describe("theft helpers", () => {
     expect(likeness(0)).toBe("Same picture");
     expect(likeness(5)).toBe("Almost the same");
     expect(likeness(10)).toBe("Very similar");
-    expect(foundPath({ kind: "post", item_id: ITEM })).toBe(postPath(ITEM));
-    expect(foundPath({ kind: "story", item_id: ITEM })).toBeNull();
+    expect(foundPath({ kind: "post", item_id: ITEM, there: true })).toBe(postPath(ITEM));
+    expect(foundPath({ kind: "story", item_id: ITEM, there: true })).toBeNull();
   });
 });

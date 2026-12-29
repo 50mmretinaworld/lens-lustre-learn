@@ -8,7 +8,7 @@ import "@/styles/marketplace-page.css";
 import { NoticeBar, ShopProvider } from "@/components/marketplace/ShopFrame";
 import { ShopHome, shownCats, useShopCats } from "@/components/marketplace/ShopHome";
 import { ShopSearch } from "@/components/marketplace/ShopSearch";
-import { lookVars, useShopPage } from "@/lib/marketplace/page";
+import { lookVars, useShopPage, type ShopPage } from "@/lib/marketplace/page";
 import { useAuth } from "@/hooks/core/useAuth";
 import { cn } from "@/lib/utils";
 import { useDraft } from "./draft";
@@ -17,8 +17,10 @@ const COMPUTER = 1280, PHONE = 390;
 const nothing = () => undefined;
 const stop = (e: SyntheticEvent) => { e.stopPropagation(); };
 
-export function LivePreview({ look, onOpen }: { look: string; onOpen: (part: string) => void }) {
-  const { doc } = useDraft();
+/** `doc`: show this page instead of the draft (an old version, History → Look). */
+export function LivePreview({ look, onOpen, doc: shown, title = "The page with your changes" }: { look: string; onOpen: (part: string) => void; doc?: ShopPage; title?: string }) {
+  const draft = useDraft();
+  const doc = shown ?? draft.doc;
   const { figureWords } = useShopPage(useAuth().user?.id);
   const [size, setSize] = useState<"Computer" | "Phone">("Computer");
   const frame = useRef<HTMLDivElement>(null);
@@ -67,8 +69,8 @@ export function LivePreview({ look, onOpen }: { look: string; onOpen: (part: str
   };
 
   return (
-    <aside className="mpa-pv" aria-label="The page with your changes">
-      <header className="mpa"><b>The page with your changes</b><div className="seg" role="group" aria-label="Size">{(["Computer", "Phone"] as const).map((v) => <button key={v} type="button" aria-pressed={size === v} onClick={() => setSize(v)}>{v}</button>)}</div></header>
+    <aside className="mpa-pv" aria-label={title}>
+      <header className="mpa"><b>{title}</b><div className="seg" role="group" aria-label="Size">{(["Computer", "Phone"] as const).map((v) => <button key={v} type="button" aria-pressed={size === v} onClick={() => setSize(v)}>{v}</button>)}</div></header>
       <div ref={frame} className={cn("mpa-fr", size === "Phone" && "tel")} tabIndex={0} role="group" aria-label="Preview"
         onPointerDownCapture={(e) => { moved.current = true; stop(e); }} onKeyDownCapture={(e) => { moved.current = true; if (e.key === "Enter" || e.key === " ") openPart(e); }} onSubmitCapture={(e) => { e.preventDefault(); e.stopPropagation(); }}
         onClickCapture={openPart}>

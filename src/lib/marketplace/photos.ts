@@ -197,8 +197,28 @@ export async function removePhoto(id: string): Promise<void> {
 export const photoNo = (id: string) => `#${id.slice(0, 8)}`;
 
 export type AdminSort = "new" | "old" | "price_low" | "price_high" | "sold";
-export interface AdminPhotoQuery { q?: string; category?: string | null; seller?: string | null; choice?: boolean }
-const asked = (o: AdminPhotoQuery) => ({ _q: o.q?.trim() || null, _category: o.category || null, _seller: o.seller || null, _choice: o.choice === true });
+/** `from`/`to`: upload days "YYYY-MM-DD" (India time), both included (SQL 20261229_8300). */
+export interface AdminPhotoQuery { q?: string; category?: string | null; seller?: string | null; choice?: boolean; from?: string | null; to?: string | null }
+// the days go only when chosen, so the page works on a database before 8300 until somebody picks days
+const asked = (o: AdminPhotoQuery) => ({ _q: o.q?.trim() || null, _category: o.category || null, _seller: o.seller || null, _choice: o.choice === true,
+  ...(o.from ? { _from: o.from } : {}), ...(o.to ? { _to: o.to } : {}) });
+
+/** "Choose all": the ids of every photo of the tab that fits the search and filters, not only the loaded ones (5000 at most). */
+export async function adminPhotoIds(o: AdminPhotoQuery & { status: PhotoStatus | "other" }): Promise<string[]> {
+  const { data, error } = await db.rpc("admin_mp_photo_ids", { _status: o.status, ...asked(o) });
+  fail(error);
+  return (data ?? []) as string[];
+}
+
+/** "6000 × 4000 px, 14.2 MB": the size of the photographer's file. */
+export function photoSize(r: { width: number | null; height: number | null; original_bytes: number }): string {
+  const mb = r.original_bytes > 0 ? `${(r.original_bytes / 1_000_000).toFixed(1)} MB` : "";
+  return [r.width && r.height ? `${r.width} × ${r.height} px` : "", mb].filter(Boolean).join(", ");
+}
+
+/** "28 Dec", or "28 Dec 2026" with `year` (India time). */
+export const addedOn = (iso: string, year = false) =>
+  new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "Asia/Kolkata" });
 
 /** How many photos each tab holds for this search ("other" = on the way, failed, removed). */
 export async function adminPhotoCounts(o: AdminPhotoQuery): Promise<Record<string, number>> {
@@ -239,11 +259,11 @@ export async function adminDecidePhoto(id: string, decision: PhotoDecision, note
   return data as PhotoStatus;
 }
 
-/** Which decisions an admin may take from a status (same table as admin_mp_photo_decide). */
+/** Which decisions an admin may take from a status (same table as admin_mp_photo_decide, 8080: a hidden photo is put on sale first). */
 export function photoDecisionsFor(status: PhotoStatus): PhotoDecision[] {
   switch (status) {
     case "review": return ["approve", "reject", "remove"];
-    case "live": case "hidden": return ["reject", "remove"];
+    case "live": return ["reject", "remove"];
     case "rejected": return ["remove"];
     default: return [];
   }

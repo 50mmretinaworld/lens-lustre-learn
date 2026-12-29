@@ -74,7 +74,8 @@ BEGIN
   IF public.mp_card_auto_fill(jsonb_build_array(jsonb_build_object('id', _p2, 'auto', _au), jsonb_build_object('id', _p1, 'auto', _au))) <> 1 THEN
     RAISE EXCEPTION 'PROBE FAIL: Auto is filled where it was there already, or not filled where it was missing';
   END IF;
-  IF public.mp_photo_card_all(_w) < 2 OR (SELECT count(*) FROM public.mp_photos p WHERE p.seller_id = _s AND p.card_view = _w) <> 2 THEN
+  _n := public.mp_photo_card_all(_w);          -- its own statement: a count in the same one does not see the change yet
+  IF _n < 2 OR (SELECT count(*) FROM public.mp_photos p WHERE p.seller_id = _s AND p.card_view = _w) <> 2 THEN
     RAISE EXCEPTION 'PROBE FAIL: Use for all my photos';
   END IF;
   SELECT x.card INTO _j FROM public.mp_my_photos() x WHERE x.id = _p2;

@@ -13,9 +13,10 @@
 import "@/styles/date-box.css";
 import { useState, type CSSProperties } from "react";
 import { format } from "date-fns";
-import { CalendarDays, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { DateIcon } from "@/components/ui/date-icon";
 import { inputBoxCls } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -102,7 +103,7 @@ export function DateBox({ type, value, onChange, min, max, step, id, className, 
     const first = dayText(d) === dayText(today) ? two(Math.min(23, today.getHours() + 1)) : "09";
     put(`${dayText(d)}T${clock ? clock.join(":") : `${first}:00`}`);
   };
-  const Icon = type === "time" ? Clock : CalendarDays;
+  const Icon = type === "time" ? Clock : DateIcon;
   return (
     // modal: inside a dialog two focus traps fought in WebKit and the calendar closed at once (found 4 Nov 2026)
     <Popover modal open={open} onOpenChange={show}>
