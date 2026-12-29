@@ -8,6 +8,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import OptimizedImage from "@/components/OptimizedImage";
+import MemberName from "@/components/MemberName";
 import { Camera, Check, ChevronDown, Images, Search, Upload, UserRound, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -36,14 +37,19 @@ interface Props {
   topics?: string[];
   onTopic: (word: string) => void;
   onPicture: (file: File) => void;
+  /**
+   * On a photographer's or collection page (work 52): while typing, "Search in <name>" comes first and Enter searches there;
+   * "Search in the whole shop" second. `label` is what follows "Search in".
+   */
+  scope?: { label: ReactNode; onSearch: (v: string) => void; onShop: (v: string) => void };
 }
 
-/** One line of the answers while typing. */
-interface Idea { key: string; Icon: typeof Search; word: string; note: string; go: () => void; pic?: string | null; line?: string }
+/** One line of the answers while typing. `label` = the words drawn when they are more than plain text (a name with its badge). */
+interface Idea { key: string; Icon: typeof Search; word: string; note: string; go: () => void; pic?: string | null; face?: boolean; line?: string; label?: ReactNode }
 
 const heading = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, topics = [], onTopic, onPicture }: Props) {
+export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, topics = [], onTopic, onPicture, scope }: Props) {
   const { page: { search: s, who }, may, ready } = useShop();
   const withPicture = s.picture && ready && (may.picture || who.picture === "all");
   const [byPicture, setByPicture] = useState(false);
@@ -60,23 +66,30 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
   useEffect(() => { const t = setTimeout(() => setAsked(w), 180); return () => clearTimeout(t); }, [w]);
   const found = useQuery({ queryKey: ["marketplace", "find", asked], queryFn: () => shopFind(asked), enabled: s.suggest && (num || asked.length > 1), staleTime: 60_000, retry: false, placeholderData: (old) => old }).data;
   const ideas = useMemo((): Idea[] => {
-    if (!s.suggest || (w.length < 2 && !num)) return [];
+    // this photographer's or collection's photos first, then the whole shop; the other answers follow (work 52)
+    const here: Idea[] = scope && w ? [
+      { key: "s:here", Icon: Search, word: `Search in ${typed.trim()}`, label: <>Search in {scope.label}</>, note: "", go: () => scope.onSearch(typed.trim()) },
+      { key: "s:shop", Icon: Search, word: "Search in the whole shop", note: "", go: () => scope.onShop(typed.trim()) },
+    ] : [];
+    if (!s.suggest || (w.length < 2 && !num)) return here;
     // the last answer stays until the next one is here; what no longer fits is left out at once
     const p = (found?.photos ?? []).filter((x) => (num ? x.id.includes(w.slice(1)) : x.title.toLowerCase().includes(w) || x.id.startsWith(w)))
       .map((x) => ({ key: `p:${x.id}`, pic: previewUrl(x.preview_key), Icon: Images, word: x.title, line: `${x.seller_name ?? ""}, ${fromPrices(x)}`, note: photoNo(x.id), go: () => { onType(""); navigate(photoShopPath(x.id)); } }));
-    if (num) return p;
+    if (num) return [...here, ...p];
+    // photographers first, with their picture (work 54; drawing "Shop: Search and front page")
     const u = (found?.people ?? []).filter((x) => (x.name ?? "").toLowerCase().includes(w) || (x.handle ?? "").toLowerCase().startsWith(w.replace(/^@/, "")))
-      .map((x) => ({ key: `u:${x.id}`, Icon: UserRound, word: x.name ?? "", note: photosWord(x.photos), go: () => { onType(""); navigate(sellerShopPath({ seller_handle: x.handle, seller_id: x.id })); } }));
+      .map((x): Idea => ({ key: `u:${x.id}`, Icon: UserRound, pic: x.avatar, face: true, word: x.name ?? "", label: <MemberName userId={x.id} name={x.name} />,
+        line: `Photographer, ${photosWord(x.photos)}`, note: "", go: () => { onType(""); navigate(sellerShopPath({ seller_handle: x.handle, seller_id: x.id })); } }));
     const c = cats.filter((x) => x.name.toLowerCase().includes(w)).slice(0, 3)
       .map((x) => ({ key: `c:${x.id}`, Icon: categoryIcon(iconName(x.icon)), word: x.name, note: "Category", go: () => { onType(""); onCat(x.id); } }));
     const t = tags.filter((x) => x.tag.includes(w)).slice(0, 5)
       .map((x) => ({ key: `t:${x.tag}`, Icon: Search, word: heading(x.tag), note: photosWord(x.photos), go: () => { onType(""); onTopic(x.tag); } }));
-    return [...p, ...u, ...c, ...t];
-  }, [w, num, found, cats, tags, s.suggest, onCat, onTopic, onType, navigate]);
+    return [...here, ...u, ...p, ...c, ...t];
+  }, [w, num, found, cats, tags, s.suggest, onCat, onTopic, onType, navigate, scope, typed]);
   const none = num && s.suggest && asked === w && found !== undefined && !ideas.length;
   const open = focus && (ideas.length > 0 || none);
 
-  const submit = () => { setFocus(false); setAt(-1); if (open && at >= 0 && ideas[at]) ideas[at].go(); else onSearch(typed.trim()); };
+  const submit = () => { setFocus(false); setAt(-1); if (open && at >= 0 && ideas[at]) ideas[at].go(); else (scope?.onSearch ?? onSearch)(typed.trim()); };
   const row = (on: boolean, icon: ReactNode, word: string, note: string, go: () => void, key?: string) => (
     <DropdownMenuItem key={key} className={cn("min-h-11 gap-3", on && "bg-accent font-semibold")} onSelect={go}>
       {icon}<span className="min-w-0 flex-1 truncate">{word}</span>{on ? <Check className="h-4 w-4" aria-hidden /> : <span className="text-xs text-muted-foreground">{note}</span>}
@@ -116,7 +129,7 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
               if (e.key === "ArrowUp") { e.preventDefault(); setAt((i) => (i <= 0 ? ideas.length - 1 : i - 1)); }
               if (e.key === "Escape") setFocus(false);
             }} />
-          {typed && <button type="button" className="cam" aria-label="Clear search" onClick={() => { onType(""); onSearch(""); }}><X size={20} aria-hidden /></button>}
+          {typed && <button type="button" className="cam" aria-label="Clear search" onClick={() => { onType(""); (scope?.onSearch ?? onSearch)(""); }}><X size={20} aria-hidden /></button>}
           {withPicture && <button ref={cam} type="button" className="cam" aria-label="Search with a picture" onClick={() => setByPicture(true)}><Camera size={23} aria-hidden /></button>}
           <button type="submit" className="hit" aria-label="Search"><Search size={23} aria-hidden /></button>
           {open && (
@@ -124,7 +137,7 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
               {ideas.map((x, i) => (
                 <div key={x.key} id={`${list}-${i}`} role="option" aria-selected={at === i} className={at === i ? "now" : undefined}
                   onMouseDown={(e) => { e.preventDefault(); setFocus(false); x.go(); }}>
-                  {x.pic ? <OptimizedImage src={x.pic} alt="" /> : <x.Icon size={18} aria-hidden />}<span><b>{x.word}</b>{x.line && <i>{x.line}</i>}</span><small>{x.note}</small>
+                  {x.pic ? <OptimizedImage src={x.pic} alt="" className={x.face ? "face" : undefined} /> : <x.Icon size={18} aria-hidden />}<span><b>{x.label ?? x.word}</b>{x.line && <i>{x.line}</i>}</span><small>{x.note}</small>
                 </div>
               ))}
               {none && <p>No photo on sale has this number.</p>}

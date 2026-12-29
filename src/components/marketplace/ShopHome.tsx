@@ -19,7 +19,7 @@ import { heroPicture, iconName, photoOfPreview, pictureUrl, type LicenceWords, t
 import { previewUrl } from "@/lib/marketplace/photos";
 import {
   COLLECTIONS_PATH, noSave, sellerShopPath, shopCats, shopCollections, shopPeople, shopPhoto, shopPhotos,
-  type CatCount, type ShopPhoto, useFigures,
+  type CatCount, type ShopPerson, type ShopPhoto, useFigures,
 } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +99,20 @@ export function LicenceBoxes({ lic }: { lic: { std: LicenceWords; ext: LicenceWo
   );
 }
 
+/**
+ * One photographer of "Meet the photographers" (work 79): the picture an admin chose, else the photographer's best photo on
+ * sale; the about text is the one the shop shows (an admin can change or hide it, SQL 8320).
+ */
+function PersonCard({ x }: { x: ShopPerson }) {
+  const src = pictureUrl(x.cover) ?? pictureUrl(x.best);
+  return (
+    <Link to={sellerShopPath({ seller_handle: x.handle, seller_id: x.seller_id })}>
+      {src && <OptimizedImage src={src} alt="" className="cover" />}
+      <b><MemberName userId={x.seller_id} name={x.name} /></b>{x.bio && <small className="line-clamp-2">{x.bio}</small>}<small>{photosWord(x.photos)}</small>
+    </Link>
+  );
+}
+
 /** The photographer's part: its picture, words and side are all set in Admin → Marketplace → Shop page → Sell. */
 function SellBanner({ page, spare }: { page: ShopPage; spare: string | null }) {
   const src = pictureUrl(page.sell.photo) ?? spare;
@@ -154,15 +168,7 @@ export function ShopHome({ search }: { search: ReactNode }) {
       case "people": return (d.people.data?.length ?? 0) > 0 && (
         <Section id={id} title={title}>
           <div className="folk">
-            {d.people.data!.map((x) => {
-              const src = pictureUrl(x.cover);
-              return (
-                <Link key={x.seller_id} to={sellerShopPath({ seller_handle: x.handle, seller_id: x.seller_id })}>
-                  {src && <OptimizedImage src={src} alt="" className="cover" />}
-                  <b><MemberName userId={x.seller_id} name={x.name} /></b>{x.bio && <small className="line-clamp-2">{x.bio}</small>}<small>{photosWord(x.photos)}</small>
-                </Link>
-              );
-            })}
+            {d.people.data!.map((x) => <PersonCard key={x.seller_id} x={x} />)}
           </div>
         </Section>
       );

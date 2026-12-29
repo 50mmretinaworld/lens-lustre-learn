@@ -220,7 +220,7 @@ export function sampleShopPhoto(b: Record<string, unknown>) {
 export function sampleShopSeller(b: Record<string, unknown>) {
   const r = SHOP.find((x) => x.seller_handle === b._handle || x.seller_id === b._handle);
   return r ? [{ seller_id: r.seller_id, seller_name: r.seller_name, seller_handle: r.seller_handle, seller_avatar: null,
-    bio: "Temples, rivers and the people around them. Based in Chennai.", selling_since: at(30),
+    bio: "Temples, rivers and the people around them.", place: "Chennai", selling_since: at(30),
     photo_count: SHOP.filter((x) => x.seller_id === r.seller_id).length }] : [];
 }
 
@@ -256,11 +256,15 @@ export const MARKET_PAGE_RPCS: Record<string, (b: Record<string, unknown>) => un
   }), []),
   mp_shop_people: on((b) => bySeller().slice(0, Number(b._limit ?? 5)).map((rows) => ({
     seller_id: rows[0].seller_id, seller_name: rows[0].seller_name, seller_handle: rows[0].seller_handle, seller_avatar: null,
-    bio: "Temples, rivers and the people around them.", cover: rows[0].preview_key, photos: rows.length,
+    bio: "Temples, rivers and the people around them.", cover: rows[0].preview_key, best: rows[0].preview_key, photos: rows.length,
   })), []),
   mp_shop_top_words: on((b) => ["temple", "monsoon", "tiger", "kolkata"].slice(0, Number(b._limit ?? 6)), []),
   mp_shop_figures: on((b) => ((b._ids as string[] | undefined) ?? []).filter((x) => FIGURES[x]).map((x) => ({ photo_id: x, ...FIGURES[x] })), []),
   mp_search_note: () => null,
+  // 8320: one rate, the spelling help, the admin about text of a shop
+  mp_shop_rate: () => 85,
+  mp_shop_fix: (b) => ({ fix: String(b._q ?? "").toLowerCase().includes("kolkatta") ? "kolkata" : null, close: [] }),
+  admin_mp_seller_about: (b) => b._about ?? null,
   mp_photo_love: (b) => ({ loved: b._on === true }),
   // Admin → Marketplace (lib/marketplace/adminPage.ts): one change waits in the draft
   admin_mp_page: on(() => ({ live: PAGE, draft: DRAFT, rev: 12, version: 3, published_at: at(1),
