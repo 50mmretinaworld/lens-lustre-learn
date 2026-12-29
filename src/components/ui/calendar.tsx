@@ -91,7 +91,9 @@ function Calendar({ className, classNames, showOutsideDays = true, footer, ...pr
     <DayPicker
       showOutsideDays={showOutsideDays}
       footer={footer ?? okFooter}
-      className={cn("p-3 pointer-events-auto rounded-lg border border-border bg-popover mb-2", className)}
+      weekStartsOn={1}
+      formatters={{ formatWeekdayName: (d) => "SMTWTFS"[d.getDay()] }}
+      className={cn("p-3 pointer-events-auto rounded-lg bg-popover", className)}
       classNames={{
         /* ── layout ─────────────────────────────────────────────────────── */
         // `relative` is load-bearing. In v8 the nav lived INSIDE the caption,
@@ -104,21 +106,22 @@ function Calendar({ className, classNames, showOutsideDays = true, footer, ...pr
         month: "space-y-2",
 
         /* v8 `caption`. Holds either the label or the dropdowns. */
-        month_caption: "flex justify-center pt-1 relative items-center h-11",
+        // Owner 29 Dec 2026: month and year at the left, the two arrows at the right, as in the approved drawing.
+        month_caption: "flex relative items-center h-11",
         // Hidden because the month/year dropdowns carry the same information
         // and the nav arrows sit either side of it. Kept in the DOM for
         // screen readers rather than removed.
         caption_label: "text-sm font-semibold text-foreground hidden",
 
         /* v8 `caption_dropdowns`. */
-        dropdowns: "flex items-center gap-2 justify-center",
+        dropdowns: "flex items-center [&_select]:[field-sizing:content]",
         dropdown_root: "relative inline-flex items-center",
         months_dropdown: "relative inline-flex items-center",
         years_dropdown: "relative inline-flex items-center",
         // min-h-11 for the same tap-target reason as the days: on v8 these
         // rendered 26px tall and the sweep reported both of them.
         dropdown:
-          "appearance-none bg-background border border-input rounded-md px-2 min-h-11 text-xs font-medium text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-ring",
+          "appearance-none bg-popover border-0 rounded-md px-2 min-h-11 text-base font-bold text-foreground cursor-pointer hover:bg-accent focus:outline-none focus:ring-1 focus:ring-ring",
 
         /* ── navigation ─────────────────────────────────────────────────── */
         // The whole bar is positioned once, over the caption row, and the two
@@ -155,7 +158,7 @@ function Calendar({ className, classNames, showOutsideDays = true, footer, ...pr
          * it. Delete `pointer-events-none` and that gate goes red — which was
          * mutation-proven, not assumed.
          */
-        nav: "absolute inset-x-0 top-0 z-10 flex h-11 items-center justify-between pointer-events-none",
+        nav: "absolute right-0 top-0 z-10 flex h-11 items-center pointer-events-none",
         // v8 had ONE `nav_button` key plus two position keys. v10 has no shared
         // key at all, so the shared classes are written into both.
         //
@@ -200,7 +203,7 @@ function Calendar({ className, classNames, showOutsideDays = true, footer, ...pr
           "[&>button:hover]:bg-primary [&>button:hover]:text-primary-foreground",
           "[&>button:focus]:bg-primary [&>button:focus]:text-primary-foreground",
         ),
-        today: "[&>button]:bg-accent [&>button]:text-accent-foreground [&>button]:font-semibold",
+        today: "[&>button]:ring-1 [&>button]:ring-inset [&>button]:ring-border [&>button]:font-semibold",
         outside: "[&>button]:text-muted-foreground/40 [&>button]:opacity-100",
         disabled: "[&>button]:text-muted-foreground/30",
         range_start: "rounded-l-md bg-primary/10",

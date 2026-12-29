@@ -15,6 +15,7 @@ import {
   Plus, Pencil, Trash2, Loader2, QrCode, Search, ExternalLink, BadgeCheck, UserX,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DateBox } from "@/components/ui/date-box";
 
 const SITE_URL = SITE_DISPLAY_ORIGIN;
 const verificationUrl = (idNumber: string) =>
@@ -372,8 +373,9 @@ export default function AdminEmployee() {
               </div>
               <div>
                 <label className={labelClass}>Active From</label>
-                <input
+                <DateBox
                   type="date"
+                  aria-label="Active from"
                   className={inputClass}
                   value={form.active_from}
                   onChange={(e) => setForm((f) => ({ ...f, active_from: e.target.value }))}
@@ -381,8 +383,9 @@ export default function AdminEmployee() {
               </div>
               <div>
                 <label className={labelClass}>Expiry</label>
-                <input
+                <DateBox
                   type="date"
+                  aria-label="Expiry"
                   className={inputClass}
                   value={form.expires_on}
                   onChange={(e) => setForm((f) => ({ ...f, expires_on: e.target.value }))}

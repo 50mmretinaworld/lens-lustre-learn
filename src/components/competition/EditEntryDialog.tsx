@@ -27,6 +27,7 @@ import { usePhotoSetV2 } from "@/hooks/core/usePhotoSetV2";
 import { photoSetOption } from "@/lib/photoSetUpload";
 import { toast } from "sonner";
 import { safeRandomUUID } from "@/lib/safeUuid";
+import { DateBox } from "@/components/ui/date-box";
 
 interface EditEntryDialogProps {
   entryId: string;
@@ -404,13 +405,17 @@ function ExifInput({
   return (
     <div className="space-y-1">
       <Label className="text-[10px] text-muted-foreground">{label}</Label>
-      <Input
-        type={type}
-        value={value}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-8 text-xs"
-      />
+      {type === "date" ? (
+        <DateBox boxed type="date" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 text-xs" />
+      ) : (
+        <Input
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-8 text-xs"
+        />
+      )}
     </div>
   );
 }

@@ -27,6 +27,7 @@ import { TemplatesBar } from "./BroadcastExtras";
 import type { PushAudience } from "@/hooks/admin/usePushCentre";
 import { cn } from "@/lib/utils";
 import { chipCls } from "@/components/ui/page-kit";
+import { DateBox } from "@/components/ui/date-box";
 
 const MAX_PHOTOS = 10;
 const BATCH = 500;
@@ -230,7 +231,7 @@ export default function BroadcastComposer({ onBack, onSent }: { onBack: () => vo
                 className={cn(chipCls(when === "now"), "min-h-9 px-3 text-sm")}>Send now</button>
               <button type="button" role="radio" aria-checked={when === "later"} onClick={() => setWhen("later")}
                 className={cn(chipCls(when === "later"), "min-h-9 px-3 text-sm")}>Schedule</button>
-              {when === "later" && <Input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} className="h-9 w-auto" aria-label="Send at" />}
+              {when === "later" && <DateBox boxed type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} className="h-9 w-auto" aria-label="Send at" />}
             </div>
             {laterBad && when === "later" && <p className="text-xs text-destructive">Pick a time in the future.</p>}
             <p className="text-xs text-muted-foreground">It goes out in batches of {BATCH}, a minute apart, so the site stays fast. You can pause, cancel or withdraw it afterwards.</p>

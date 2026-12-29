@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isSearchUnavailableError } from "@/pages/verifyCertificateErrors";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { DateBox } from "@/components/ui/date-box";
 
 interface VerifiedCert {
   id: string;
@@ -268,13 +269,13 @@ const VerifyCertificate = () => {
                   <label htmlFor="verify-date" className="text-[10px] text-muted-foreground mb-1.5 block">
                     Date of Completion
                   </label>
-                  <Input
+                  <DateBox
+                    boxed
                     id="verify-date"
                     type="date"
                     value={issuedDate}
                     onChange={(e) => setIssuedDate(e.target.value)}
                     className="bg-transparent text-sm"
-                    onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
                   />
                 </div>
                 <Button

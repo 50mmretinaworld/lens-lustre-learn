@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useDraft } from "./draft";
 import { pictureUrl, type ShopPage } from "@/lib/marketplace/page";
 import { cn } from "@/lib/utils";
+import { DateBox } from "@/components/ui/date-box";
 
 export function Box({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return <section className="p"><header><h3>{title}</h3>{action}</header>{children}</section>;
@@ -35,7 +36,7 @@ export function Area({ k, label, hint, rows = 2, max = 400 }: F & { rows?: numbe
 }
 export function DateField({ k, label }: F) {
   const d = useDraft();
-  return <Labeled label={label}>{(id) => <input id={id} type="date" value={String(d.get(k) ?? "")} onChange={(e) => d.set(k, e.target.value)} />}</Labeled>;
+  return <Labeled label={label}>{(id) => <DateBox id={id} type="date" value={String(d.get(k) ?? "")} onChange={(e) => d.set(k, e.target.value)} />}</Labeled>;
 }
 export function Range({ k, label, hint, max = 70 }: F & { max?: number }) {
   const d = useDraft();

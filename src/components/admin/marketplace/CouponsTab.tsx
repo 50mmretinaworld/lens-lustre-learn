@@ -12,6 +12,7 @@ import { toast } from "@/hooks/core/use-toast";
 import { getSettings, marketErrorText } from "@/lib/marketplace/api";
 import { adminCoupons, cleanCode, COUPON_RE, endCoupon, saveCoupon, setCoupon, type AdminCoupon } from "@/lib/marketplace/coupons";
 import { Box, Btn, Hint, IconBtn, Labeled, SwitchInput, Tag } from "./fields";
+import { DateBox } from "@/components/ui/date-box";
 
 const day = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -47,7 +48,7 @@ function EditCoupon({ c, onDone, onCancel }: { c: AdminCoupon; onDone: () => voi
     <form className="stackf edc" noValidate onSubmit={(e) => void save(e)} aria-label={`Change ${c.code}`}>
       <Labeled label="Benefit line for buyers">{(id) => <input id={id} value={f.offer} maxLength={80} placeholder="Festival offer" onChange={(e) => setF({ ...f, offer: e.target.value })} />}</Labeled>
       <div className="pair">
-        <Labeled label="Last day">{(id) => <input id={id} type="date" min={inDays(0)} max={inDays(700)} value={f.ends} onChange={(e) => setF({ ...f, ends: e.target.value })} />}</Labeled>
+        <Labeled label="Last day">{(id) => <DateBox id={id} type="date" required min={inDays(0)} max={inDays(700)} value={f.ends} onChange={(e) => setF({ ...f, ends: e.target.value })} />}</Labeled>
         <Labeled label="Uses in total">{(id) => <input id={id} type="number" inputMode="numeric" min={1} value={f.uses} placeholder="No limit" onChange={(e) => setF({ ...f, uses: e.target.value })} />}</Labeled>
       </div>
       <ShowToBuyers on={f.listed} onChange={(listed) => setF({ ...f, listed })} />
@@ -117,7 +118,7 @@ export default function CouponsTab() {
               {(id) => <input id={id} type="number" inputMode="numeric" min={1} max={maxPct} value={pct} onChange={(e) => setPct(e.target.value)} placeholder="15" />}
             </Labeled>
             <Labeled label="Benefit line for buyers (optional)" hint="Shown beside the code on the photo page.">{(id) => <input id={id} value={offer} onChange={(e) => setOffer(e.target.value)} maxLength={80} placeholder="Festival offer" />}</Labeled>
-            <Labeled label="Last day">{(id) => <input id={id} type="date" min={inDays(0)} max={inDays(365)} value={ends} onChange={(e) => setEnds(e.target.value)} />}</Labeled>
+            <Labeled label="Last day">{(id) => <DateBox id={id} type="date" required min={inDays(0)} max={inDays(365)} value={ends} onChange={(e) => setEnds(e.target.value)} />}</Labeled>
             <Labeled label="Uses in total">{(id) => <input id={id} type="number" inputMode="numeric" min={1} value={uses} onChange={(e) => setUses(e.target.value)} placeholder="No limit" />}</Labeled>
             <Labeled label="Note for photographers (optional)">
               {(id) => <input id={id} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Festival offer, shown on the shop banner" />}
