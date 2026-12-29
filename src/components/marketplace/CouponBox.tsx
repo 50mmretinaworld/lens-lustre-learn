@@ -7,7 +7,7 @@ import { useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Tag, X } from "lucide-react";
 import { SignInLink } from "@/components/marketplace/SignIn";
-import { cleanCode, couponSaves, shopCoupons, type Quote, type ShopCoupon } from "@/lib/marketplace/coupons";
+import { cleanCode, shopCoupons } from "@/lib/marketplace/coupons";
 import { formatMinor, type Currency } from "@/lib/marketplace/money";
 
 const until = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -15,9 +15,14 @@ const until = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "num
 interface Props {
   photoId: string;
   currency: Currency;
-  /** The chosen licence's price in the smallest unit. */
+  /** What the buyer pays without a coupon, in the smallest unit (this photo and the added ones). */
   shown: number;
-  quote: Quote | null;
+  /** The price of this photo, as shown. */
+  each: string;
+  /** What is paid with this discount, and how many photos it takes until Razorpay takes the sum (1 = it works now). */
+  withPct: (pct: number) => { due: number; need: number };
+  /** The coupon in use. */
+  used: { code: string; pct: number } | null;
   busy: boolean;
   error: string | null;
   /** A visitor sees the codes; pressing one asks to sign in. */
@@ -27,17 +32,19 @@ interface Props {
   onTyped: () => void;
 }
 
-export function CouponBox({ photoId, currency, shown, quote, busy, error, guest = false, onApply, onRemove, onTyped }: Props) {
+export function CouponBox({ photoId, currency, shown, each, withPct, used, busy, error, guest = false, onApply, onRemove, onTyped }: Props) {
   const [code, setCode] = useState(""), [open, setOpen] = useState(false);
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const list = useQuery({ queryKey: ["marketplace", "coupons", photoId, currency], queryFn: () => shopCoupons(photoId, currency), staleTime: 60_000, retry: false }).data ?? [];
-  const saves = (c: ShopCoupon) => formatMinor(couponSaves(shown, c.pct), currency);
+  const money = (minor: number) => formatMinor(minor, currency);
+  const brief = (pct: number) => { const w = withPct(pct); return w.need > 1 ? `${pct}% off on ${w.need} photos` : `Save ${money(shown - w.due)}`; };
+  const top = list.length > 1 ? list.find((c) => withPct(c.pct).need === 1)?.code : undefined;
 
-  if (quote) {
+  if (used) {
     return (
       <div className="cok" data-mp-coupon-on="">
-        <span className="min-w-0"><b className="ccode">{quote.code}</b><small>{quote.pct}% off. You save {formatMinor(quote.shown_minor - quote.due_minor, currency)}.</small></span>
+        <span className="min-w-0"><b className="ccode">{used.code}</b><small>{used.pct}% off. You save {money(shown - withPct(used.pct).due)}.</small></span>
         <button type="button" className="cx" aria-label="Remove coupon" onClick={() => { setCode(""); onRemove(); }}><X size={18} aria-hidden /></button>
       </div>
     );
@@ -49,9 +56,9 @@ export function CouponBox({ photoId, currency, shown, quote, busy, error, guest 
       <span id={`${id}-t`}>Available for this photo</span>
       <div className="tix" role="group" aria-labelledby={`${id}-t`}>
         {list.slice(0, 6).map((c) => {
-          const inside = <><b className="ccode">{c.code}</b><small>Save {saves(c)}</small></>;
-          return guest ? <SignInLink key={c.code} aria-label={`Sign in to use ${c.code}: save ${saves(c)}`}>{inside}</SignInLink>
-            : <button key={c.code} type="button" disabled={busy} aria-label={`Use ${c.code}: save ${saves(c)}`} onClick={() => { setOpen(false); onApply(c.code); }}>{inside}</button>;
+          const inside = <><b className="ccode">{c.code}</b><small>{brief(c.pct)}</small></>;
+          return guest ? <SignInLink key={c.code} aria-label={`Sign in to use ${c.code}: ${brief(c.pct).replace("Save", "save")}`}>{inside}</SignInLink>
+            : <button key={c.code} type="button" disabled={busy} aria-label={`Use ${c.code}: ${brief(c.pct).replace("Save", "save")}`} onClick={() => { setOpen(false); onApply(c.code); }}>{inside}</button>;
         })}
       </div>
     </div>
@@ -71,13 +78,14 @@ export function CouponBox({ photoId, currency, shown, quote, busy, error, guest 
         </form>
         {open && list.length > 0 && (
           <ul className="cdrop" aria-label="Coupons for this photo">
-            {list.map((c, i) => (
+            {list.map((c) => { const w = withPct(c.pct); return (
               <li key={c.code}>
-                <span className="min-w-0"><b className="ccode">{c.code}</b>{i === 0 && list.length > 1 && <em>Best price</em>}
-                  <small>{c.offer && `${c.offer}. `}{c.pct}% off, <strong>save {saves(c)}</strong>. Until {until(c.ends_at)}.</small></span>
+                <span className="min-w-0"><b className="ccode">{c.code}</b>{c.code === top && <em>Best price</em>}
+                  <small>{w.need > 1 ? <><strong>{c.pct}% off when you buy {w.need} photos.</strong> Each photo stays {each}.</>
+                    : <><strong>Pay {money(w.due)}, save {money(shown - w.due)}.</strong> {c.offer && `${c.offer}. `}Until {until(c.ends_at)}.</>}</small></span>
                 <button type="button" className="capply" disabled={busy} aria-label={`Apply ${c.code}`} onClick={() => { setOpen(false); onApply(c.code); }}>Apply</button>
               </li>
-            ))}
+            ); })}
           </ul>
         )}
       </div>

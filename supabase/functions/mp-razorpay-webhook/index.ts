@@ -70,15 +70,22 @@ Deno.serve(async (req) => {
     }
     if (!/^pay_[A-Za-z0-9]{6,40}$/.test(paymentId)) return reply(200, { ignored: "no payment id" });
 
-    const { data: orderId, error: findErr } = await admin.rpc("mp_order_by_gateway", {
+    // one payment can hold many photos (cart, SQL 20261229_8240): every licence of it ends
+    const { data: found, error: findErr } = await admin.rpc("mp_orders_by_gateway", {
       _payment_id: paymentId, _gateway_order_id: payment.order_id ?? null,
     });
     if (findErr) { console.error("mp-razorpay-webhook find", findErr.message); return reply(500, { error: "lookup failed" }); }
-    if (!orderId) return reply(200, { ignored: "not a marketplace sale" });
+    const orders = (found ?? []) as string[];
+    if (!orders.length) return reply(200, { ignored: "not a marketplace sale" });
 
-    const { data: res, error: revErr } = await admin.rpc("mp_order_reverse", { _order: orderId, _gateway_ref: paymentId, _reason: reason });
-    if (revErr) { console.error("mp-razorpay-webhook reverse", orderId, revErr.message); return reply(500, { error: "reverse failed" }); }
-    return reply(200, { order: orderId, result: res });
+    const results: Record<string, unknown> = {};
+    let failed = false;
+    for (const orderId of orders) {
+      const { data: res, error: revErr } = await admin.rpc("mp_order_reverse", { _order: orderId, _gateway_ref: paymentId, _reason: reason });
+      if (revErr) { console.error("mp-razorpay-webhook reverse", orderId, revErr.message); failed = true; } else results[orderId] = res;
+    }
+    // Razorpay sends the event again after a 500; an order that is reversed already answers "already_refunded"
+    return failed ? reply(500, { error: "reverse failed" }) : reply(200, { orders: results });
   } catch (err) {
     console.error("mp-razorpay-webhook error:", (err as Error)?.message);
     return reply(500, { error: "Internal error" });

@@ -6,7 +6,7 @@
 import "@/styles/marketplace.css";
 import "@/styles/marketplace-page.css";
 import { createContext, useContext, useLayoutEffect, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import PageOutlet from "@/components/PageOutlet";
 import { useAuth } from "@/hooks/core/useAuth";
 import { FIGURE_WORDS, lookVars, noticeShows, safePath, STANDARD, useShopPage, type ShopPage, type ShopPageState } from "@/lib/marketplace/page";
@@ -34,6 +34,11 @@ export default function MarketplaceFrame() {
   const { user } = useAuth();
   const shop = useShopPage(user?.id);
   const { look, notice } = shop.page;
+  const { pathname } = useLocation();
+  const how = useNavigationType();
+
+  // a page that is opened starts at its top; Back keeps the old place (the browser does that)
+  useLayoutEffect(() => { if (how === "PUSH") window.scrollTo(0, 0); }, [pathname, how]);
 
   useLayoutEffect(() => {
     if (!shop.ready) return;
