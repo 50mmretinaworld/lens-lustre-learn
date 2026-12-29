@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { numOrNull, type Currency, type PricePairs } from "./money";
+import { asCardData, type CardData } from "./cardView";
 
 type Rpc = (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 const rpc: Rpc = (fn, a) => (supabase.rpc as unknown as Rpc)(fn, a);
@@ -64,6 +65,8 @@ export interface ShopPhoto extends PricePairs {
   choice: boolean;
   /** Did I love it? How many did, and how often it was sold, never reaches the shop (Owner, 28 Dec 2026; SQL 20261228_8190). */
   loved: boolean;
+  /** How the photo sits in its card (SQL 20261229_8230). The photo's own page always shows the whole photo. */
+  card?: CardData;
 }
 
 export interface ShopPhotoDetail extends ShopPhoto {
@@ -143,7 +146,7 @@ export async function shopPhotos(q: ShopQuery = {}): Promise<{ rows: ShopPhoto[]
   return { rows: raw.map(toShopPhoto), total: raw.length ? n(raw[0].total) : 0 };
 }
 
-const marks = (r: Record<string, unknown>) => ({ loved: Boolean(r.loved), category: (r.category as string | null) ?? null, choice: r.choice === true });
+const marks = (r: Record<string, unknown>) => ({ loved: Boolean(r.loved), category: (r.category as string | null) ?? null, choice: r.choice === true, card: asCardData(r.card) });
 const toShopPhoto = (r: Record<string, unknown>): ShopPhoto =>
   ({ ...(r as unknown as ShopPhoto), ...prices(r), tags: (r.tags as string[]) ?? [], ...marks(r) });
 

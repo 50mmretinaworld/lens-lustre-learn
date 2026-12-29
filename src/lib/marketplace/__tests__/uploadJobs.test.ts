@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { memoryUploadStore } from "@/lib/upload/jobStore";
 import {
-  UploadRefused, __resetMarketUploads, addMarketUpload, cancelMarketUpload, closingStopsUpload, marketUploads, retryMarketUpload,
+  UploadRefused, __resetMarketUploads, addMarketUpload, cancelMarketUpload, closingStopsUpload, marketUploadCard, marketUploadPreview, marketUploads, retryMarketUpload, setMarketUploadCard,
   runMarketUploads, subscribeMarketUploads, type MarketJob, type MarketUploadDeps, type MarketUploadEvent, type NewUpload,
 } from "../uploadJobs";
 
@@ -14,7 +14,7 @@ let events: MarketUploadEvent[] = [];
 function deps(over: Partial<MarketUploadDeps> = {}): MarketUploadDeps {
   return {
     start: vi.fn(async () => "p1"), findStarted: vi.fn(async () => null), look: vi.fn(async () => ({ status: "uploading" as const, fail: null })),
-    confirm: vi.fn(async () => false), send: vi.fn(async () => undefined), setCategory: vi.fn(async () => undefined),
+    confirm: vi.fn(async () => false), send: vi.fn(async () => undefined), setCategory: vi.fn(async () => undefined), setCard: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined), browser: async () => null, online: () => true, now: () => now, ...over,
   };
 }
@@ -144,5 +144,38 @@ describe("where the browser can finish an upload alone", () => {
     b.end(false);
     await settled("arrived");
     expect(d.send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the card view travels with the photo (Card Design)", () => {
+  const view = { mode: "fill" as const, x: 0.2, y: 0.5, z: 1.5, r: 2.5, bg: "blur" as const, k: "own" as const };
+  const auto = { s: { "4/5": [0.3, 0.5, 0.3, 0.5] as [number, number, number, number] }, t: "#334455" };
+  it("the view set in the form goes to the photo as soon as it exists, with Auto and the remembered kind", async () => {
+    const d = deps();
+    await addMarketUpload({ ...NEW, card: { view, auto, usual: true }, preview: new Blob(["x"]) }, d);
+    expect(d.setCard).toHaveBeenCalledWith("p1", { view, auto, usual: true });
+    await settled("arrived");
+    expect(d.setCard).toHaveBeenCalledTimes(1);
+  });
+  it("a view changed while the file goes up is kept on the device and sent; a failed send is tried again when the file arrived", async () => {
+    let finish = () => {};
+    const setCard = vi.fn(async () => undefined);
+    const d = deps({ setCard, send: vi.fn(() => new Promise<void>((r) => { finish = r; })) });
+    const job = await addMarketUpload(NEW, d);
+    expect(setCard).not.toHaveBeenCalled();
+    expect(await marketUploadPreview(job.id)).toBeNull();
+    setCard.mockRejectedValueOnce(new Error("offline"));
+    expect(await setMarketUploadCard(job.id, { view, auto: null }, d)).toBe(true);
+    expect(await marketUploadCard(job.id)).toEqual({ view, auto: null });
+    finish();
+    await settled("arrived");
+    expect(setCard).toHaveBeenCalledTimes(2);
+    expect(setCard).toHaveBeenLastCalledWith("p1", { view, auto: null });
+    expect(await setMarketUploadCard(job.id, { view: null, auto: null }, d)).toBe(false);
+  });
+  it("keeps the small copy for the card in My photos", async () => {
+    const d = deps({ send: vi.fn(() => new Promise<void>(() => undefined)) });
+    const job = await addMarketUpload({ ...NEW, preview: new Blob(["abc"]) }, d);
+    expect((await marketUploadPreview(job.id))?.size).toBe(3);
   });
 });

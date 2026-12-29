@@ -96,17 +96,60 @@ describe("a photographer's photos", () => {
   });
 });
 
-describe("the progress of a new photo", () => {
-  it("shows the step it is at and says the page can be closed", async () => {
+describe("the progress of a new photo (Card Design: My photos as drawn)", () => {
+  it("shows the state on the picture, the steps done and one line of help", async () => {
     answers.mp_my_photos = () => [mine(1, "Kingfisher", { status: "queued" }), mine(2, "Tea stall", { status: "review" }), mine(3, "Ferry")];
     render(<SellerPhotos settings={settings} />);
-    const card = async (title: string) => within((await screen.findByText(title)).closest("li")!);
-    const step = (c: Awaited<ReturnType<typeof card>>) => c.getAllByRole("listitem").find((l) => l.getAttribute("aria-current") === "step");
+    const card = async (title: string) => (await screen.findByText(title)).closest("li")!;
+    const done = (c: HTMLElement) => c.querySelectorAll(".mpb-steps i.f").length;
     const one = await card("Kingfisher"), two = await card("Tea stall"), three = await card("Ferry");
-    expect(step(one)).toHaveTextContent("Making the preview");
-    expect(one.getByText(/You can close this page: we will tell you when it is ready/)).toBeInTheDocument();
-    expect(step(two)).toHaveTextContent("Our team checks it");
-    expect(three.queryByLabelText("Progress")).toBeNull();
+    expect(within(one).getByText("Waiting for preview")).toHaveClass("mpb-state");
+    expect(within(one).getByText("Making the preview. This usually takes 1 to 5 minutes.")).toBeInTheDocument();
+    expect(done(one)).toBe(1);
+    expect(within(two).getByText("Our team checks it. We will tell you the result.")).toBeInTheDocument();
+    expect(done(two)).toBe(2);
+    expect(within(three).getByText("On sale")).toHaveClass("ok");
+    expect(within(three).getByText("Buyers can see it in the shop.")).toBeInTheDocument();
+    expect(done(three)).toBe(3);
+    // Remove stays, as a small button on the picture
+    expect(within(three).getByRole("button", { name: "Remove Ferry" })).toBeInTheDocument();
+  });
+});
+
+describe("the card view (Card Design)", () => {
+  const key = (n: number) => `market/preview/${id(n)}.webp`;
+  it("Change view on a card on sale saves the view without sending the photo to review", async () => {
+    answers.mp_my_photos = () => [mine(1, "Ferry", { preview_key: key(1), preview_w: 1200, preview_h: 800 })];
+    answers.mp_photo_card = () => ({ view: null, auto: null });
+    render(<SellerPhotos settings={settings} />);
+    const card = within((await screen.findByText("Ferry")).closest("li")!);
+    fireEvent.click(card.getByRole("button", { name: "Change view" }));
+    const box = await screen.findByRole("dialog");
+    expect(within(box).getByRole("img", { name: /Card view\. Drag to move the photo/ })).toBeInTheDocument();
+    for (const k of ["Auto", "Left", "Middle", "Right", "Close-up", "Whole photo"]) expect(within(box).getByRole("button", { name: k })).toBeInTheDocument();
+    fireEvent.click(within(box).getByRole("button", { name: "Whole photo" }));
+    fireEvent.click(within(box).getByRole("button", { name: "White" }));
+    fireEvent.click(within(box).getByRole("button", { name: "Save this view" }));
+    await waitFor(() => expect(calls("mp_photo_card")).toHaveLength(1));
+    expect(calls("mp_photo_card")[0]).toMatchObject({ _id: id(1), _view: { mode: "whole", bg: "light", k: "whole" }, _usual: false });
+    expect(calls("mp_photo_update")).toHaveLength(0);
+  }, 15_000); // the first pop-up of the file pays for loading the editor
+  it("keyboard on the picture: arrows move, plus zooms, Undo goes back", async () => {
+    answers.mp_my_photos = () => [mine(1, "Ferry", { preview_key: key(1), preview_w: 1200, preview_h: 800 })];
+    render(<SellerPhotos settings={settings} />);
+    fireEvent.click(within((await screen.findByText("Ferry")).closest("li")!).getByRole("button", { name: "Change view" }));
+    const box = await screen.findByRole("dialog");
+    const zoom = within(box).getByRole("slider", { name: /Zoom/ }) as HTMLInputElement;
+    expect(zoom.value).toBe("100");
+    const pic = within(box).getByRole("img", { name: /Card view/ });
+    fireEvent.keyDown(pic, { key: "+" });
+    expect(zoom.value).toBe("108");
+    fireEvent.keyDown(pic, { key: "ArrowLeft" });
+    expect(within(box).getByRole("button", { name: "Auto" })).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(within(box).getByRole("button", { name: "Undo" }));
+    fireEvent.click(within(box).getByRole("button", { name: "Undo" }));
+    expect(zoom.value).toBe("100");
+    expect(within(box).getByRole("button", { name: "Auto" })).toHaveAttribute("aria-pressed", "true");
   });
 });
 

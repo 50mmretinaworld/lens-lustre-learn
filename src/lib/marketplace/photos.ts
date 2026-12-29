@@ -4,6 +4,7 @@
  *   upload   ./uploadJobs (goes on without the page) → /api/market/upload-start (mp_photo_start) → upload-file
  *            (private bucket, checks size + first bytes → mp_photo_uploaded). The preview job (market-preview.yml) then makes the watermarked preview; the photo waits for review.
  *   seller   mp_my_photos · mp_photo_update · mp_photo_remove
+ *   card     mp_photo_card · mp_photo_card_all · mp_card_auto_fill · mp_my_card · admin_mp_card_missing (SQL 20261229_8230)
  *   admin    admin_mp_photos · admin_mp_photo_decide
  * The database decides everything; these wrappers only type the answers.
  */
@@ -11,6 +12,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { CDN_PREFIX } from "@/lib/env";
 import { numOrNull, type PricePairs } from "./money";
+import { asCardData, asView, type CardAuto, type CardData, type CardView } from "./cardView";
 
 const db = supabase as unknown as SupabaseClient;
 
@@ -42,6 +44,8 @@ export interface MyPhoto extends PhotoDetails {
   /** SQL 20261228_8170 */
   category: string | null;
   price_ask?: PriceAsk | null;
+  /** How the photo sits in its card, and its Auto (SQL 20261229_8230). Empty = Auto, the middle until measured. */
+  card?: CardData;
 }
 
 /** Another price our team asks for; the photographer says yes or no. */
@@ -116,7 +120,46 @@ function toPhoto<T extends MyPhoto>(r: Record<string, unknown>): T {
     preview_h: num(r.preview_h),
     width: num(r.width),
     height: num(r.height),
+    card: asCardData(r.card),
   };
+}
+
+/* ── the card view (SQL 20261229_8230): changed at any time, also on sale, never sent to review again ──────────── */
+
+/** One photo. `view` null = back to Auto. `auto` is kept only when the photo has none yet. `usual`: remember this kind of view (or forget it). */
+export async function saveCard(id: string, view: CardView | null, o: { auto?: CardAuto | null; usual?: boolean } = {}): Promise<CardData> {
+  const { data, error } = await db.rpc("mp_photo_card", { _id: id, _view: view, _auto: o.auto ?? null, _usual: o.usual ?? null });
+  fail(error);
+  return asCardData(data);
+}
+
+/** "Use for all my photos". Answers how many photos changed. */
+export async function saveCardAll(view: CardView, usual?: boolean): Promise<number> {
+  const { data, error } = await db.rpc("mp_photo_card_all", { _view: view, _usual: usual ?? null });
+  fail(error);
+  return Number(data ?? 0);
+}
+
+/** Auto of photos that have none yet: own photos, or any photo for an admin. */
+export async function fillAuto(items: { id: string; auto: CardAuto }[]): Promise<number> {
+  if (!items.length) return 0;
+  const { data, error } = await db.rpc("mp_card_auto_fill", { _items: items.slice(0, 200) });
+  fail(error);
+  return Number(data ?? 0);
+}
+
+/** The kind of view the photographer keeps for the next photos (null = Auto). */
+export async function myUsualView(): Promise<CardView | null> {
+  const { data, error } = await db.rpc("mp_my_card");
+  fail(error);
+  return asView((data as { usual?: unknown } | null)?.usual);
+}
+
+/** Admin → Card Design: photos without Auto yet, photos on sale first. */
+export async function adminCardMissing(limit = 100): Promise<{ id: string; preview_key: string | null; preview_w: number | null; preview_h: number | null }[]> {
+  const { data, error } = await db.rpc("admin_mp_card_missing", { _limit: limit });
+  fail(error);
+  return ((data ?? []) as Record<string, unknown>[]).map((r) => ({ id: r.id as string, preview_key: (r.preview_key as string | null) ?? null, preview_w: num(r.preview_w), preview_h: num(r.preview_h) }));
 }
 
 export async function myPhotos(): Promise<MyPhoto[]> {

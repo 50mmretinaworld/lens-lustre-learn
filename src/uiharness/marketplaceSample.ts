@@ -70,7 +70,7 @@ const photo = (n: number, o: { status: string } & Record<string, unknown>) => ({
 const PHOTOS = [
   photo(1, { status: "live", title: "Brihadeeswarar temple at first light", tags: ["thanjavur", "temple", "architecture"],
     description: "The vimana lit by the first sun, shot from the east courtyard.", price_std: 999, price_ext: 4999, reviewed_at: at(0, 9), created_at: at(3) }),
-  photo(2, { status: "review", title: "Kapaleeshwarar gopuram, Mylapore", tags: ["chennai", "gopuram"], property_release: true }),
+  photo(2, { status: "review", title: "Kapaleeshwarar gopuram, Mylapore", tags: ["chennai", "gopuram"], property_release: true, preview_w: 800, preview_h: 1200 }),
   photo(3, { status: "processing", title: "Meenakshi temple corridor", preview_key: null, preview_w: null, preview_h: null, width: null, height: null, ready_at: null, created_at: at(0, 9) }),
   photo(4, { status: "rejected", title: "Shore temple at dusk", review_note: "The horizon is tilted. Please straighten it and upload again.", reviewed_at: at(0, 8) }),
   photo(5, { status: "failed", title: "Chettinad doorway", fail_code: "too_small", width: 1600, height: 1200, preview_key: null }),
@@ -110,9 +110,9 @@ const SHOP = [
   shopRow(1, "Brihadeeswarar temple at first light", 2, ["thanjavur", "temple", "architecture"], 999, 4999, 1200, 800, 2000, 7500),
   shopRow(2, "Howrah bridge in the monsoon rain, from the Mallick Ghat flower market", 0, ["kolkata", "monsoon", "bridge"], 299, 1499),
   shopRow(3, "Tiger crossing the track, Tadoba", 1, ["wildlife", "tiger"], null, null, 1200, 900, 5000, 60000),
-  shopRow(4, "Chai stall, Darjeeling morning", 0, ["darjeeling", "street"], 199, 999),
+  shopRow(4, "Chai stall, Darjeeling morning", 0, ["darjeeling", "street"], 199, 999, 800, 1200),
   shopRow(5, "Kingfisher on a bamboo stem", 1, ["wildlife", "birds"], 499, 2999, 900, 1200),
-  shopRow(6, "Kumartuli idol makers", 0, ["kolkata", "street", "festival"], 399, 1999),
+  shopRow(6, "Kumartuli idol makers", 0, ["kolkata", "street", "festival"], 399, 1999, 1800, 820),
   shopRow(7, "Backwaters at dusk, Alleppey", 2, ["kerala", "landscape"], 699, 2999),
 ];
 
