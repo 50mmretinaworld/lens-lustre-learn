@@ -95,6 +95,8 @@ describe("every type that actually exists on this platform has a destination", (
     ["image_reaction", POST, "/discover"],
     ["entry_rejected", POST, `/competitions/${POST}`],
     ["course_published", POST, `/courses/${POST}`],
+    ["course_homework_answered", POST, `/courses/${POST}`],
+    ["course_homework_sent", POST, `/admin/courses?open=${POST}&tab=homework`],
     ["certificate_issued", POST, "/certificates"],
     ["badge_awarded", POST, "/premium-members"],
     ["shop_photo_ready", POST, "/marketplace/sell"],

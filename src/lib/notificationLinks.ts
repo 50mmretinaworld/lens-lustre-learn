@@ -119,6 +119,10 @@ export function getNotifLink(notif: NotifLinkInput): string {
       return notif.reference_id ? `/journal/${notif.reference_id}` : "/journal";
     case "course_published":
       return notif.reference_id ? `/courses/${notif.reference_id}` : "/courses";
+    case "course_homework_answered": // SQL 20261229_8370; reference_id = the course
+      return notif.reference_id ? `/courses/${notif.reference_id}` : "/courses";
+    case "course_homework_sent": // to the teacher: the course in Admin, on its Homework tab
+      return notif.reference_id ? `/admin/courses?open=${notif.reference_id}&tab=homework` : "/admin/courses";
     case "post_tag":
       return notif.reference_id ? postPath(notif.reference_id) : "/feed";
     // A reply on a sponsored ad. reference_id is the ad_creatives row, which

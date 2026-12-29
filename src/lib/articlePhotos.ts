@@ -6,7 +6,7 @@ import { generateImagePath, uploadImage } from "@/lib/imageUpload";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 
-export type ArticlePhotoKind = "inline" | "gallery" | "cover";
+export type ArticlePhotoKind = "inline" | "gallery" | "cover" | "course";
 
 export function acceptPhoto(file: File): boolean {
   if (!file.type.startsWith("image/")) { toast({ title: `${file.name} is not a photo`, variant: "destructive" }); return false; }
@@ -20,6 +20,7 @@ export async function uploadArticlePhoto(file: File, kind: ArticlePhotoKind): Pr
     if (!(await scanFileWithToast(file, toast, { allowedTypes: "image" }))) return null;
     const name = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const { webpFile } = await compressImageToFiles(file, name);
+    if (kind === "course") return (await uploadImage({ bucket: "course-images", file: webpFile, path: generateImagePath({ type: "course-cover", ext: "webp" }), type: "course-cover", fileName: `${name}.webp` })).url;
     const type = kind === "cover" ? "journal-cover" : kind === "gallery" ? "journal" : "inline";
     const path = kind === "cover" ? generateImagePath({ type: "journal-cover", ext: "webp" }) : `${kind}/${name}.webp`;
     const { url } = await uploadImage({ bucket: "journal-images", file: webpFile, path, type, fileName: `${name}.webp` });

@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, Link, useNavigate, Navigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { Award, GraduationCap, Loader2, Play } from "lucide-react";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { isPaidCourse } from "@/lib/native/iosReview";
-import { motion } from "framer-motion";
 import PageSEO from "@/components/PageSEO";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/core/useAuth";
@@ -10,14 +11,17 @@ import { useWallet } from "@/hooks/wallet/useWallet";
 import { toast } from "@/hooks/core/use-toast";
 import { formatUSDFixed } from "@/lib/currencyFormat";
 import { useCourseDetail } from "@/hooks/content/useCourses";
-import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
-
-import CourseHero from "@/components/course/CourseHero";
-import CourseCurriculum from "@/components/course/CourseCurriculum";
-import CourseSidebar from "@/components/course/CourseSidebar";
-import CourseDescription from "@/components/course/CourseDescription";
+import { courseErrorText } from "@/lib/courses/api";
+import { priceNow } from "@/lib/courses/course";
+import { textDay } from "@/components/ui/date-box";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import CoursePage from "@/components/course/CoursePage";
+import { lessonDoorOf } from "@/components/course/lessonDoor";
+import UserIdentityBlock from "@/components/UserIdentityBlock";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { getNextUnlockedLessonId } from "@/utils/courseAccess";
 import { useT } from "@/i18n/I18nContext";
 
 const CourseDetail = () => {
@@ -30,11 +34,9 @@ const CourseDetail = () => {
   const { data: courseData, isLoading: loading } = useCourseDetail(slug, user?.id);
 
   const course = courseData?.course || null;
-  const lessons = courseData?.lessons || [];
-  const modules = courseData?.modules || [];
-  const authorName = courseData?.authorName || null;
+  const lessons = useMemo(() => courseData?.lessons ?? [], [courseData]);
+  const completed = useMemo(() => new Set(courseData?.completedLessonIds ?? []), [courseData]);
   const [enrolled, setEnrolled] = useState(false);
-  const [completedLessons, setCompletedLessons] = useState<Set<string>>(new Set());
   const [enrolling, setEnrolling] = useState(false);
   const [hasCertificate, setHasCertificate] = useState(false);
   const [issuingCert, setIssuingCert] = useState(false);
@@ -42,10 +44,13 @@ const CourseDetail = () => {
   useEffect(() => {
     if (courseData) {
       setEnrolled(courseData.enrolled);
-      setCompletedLessons(new Set(courseData.completedLessonIds));
       setHasCertificate(courseData.hasCertificate);
     }
   }, [courseData]);
+
+  const price = course ? priceNow(course) : { now: 0, before: null };
+  const done = lessons.filter((l) => completed.has(l.id)).length;
+  const courseComplete = lessons.length > 0 && done === lessons.length;
 
   const handleEnroll = async () => {
     if (!user) { navigate("/login"); return; }
@@ -54,16 +59,16 @@ const CourseDetail = () => {
     // App Store 3.1.1 / 2.5.19: no paid enrolment in the iPhone app — and, in the iOS build
     // (isNativeIOSApp() folded to true), no wallet-balance code in its app file either.
     if (isNativeIOSApp() && isPaidCourse(course)) return;
-    if (!isNativeIOSApp() && !course.is_free && course.price && course.price > 0) {
-      if (balance < course.price) {
-        toast({ title: t("wal.insufficientBalance"), description: `${t("crs.insufficientDesc")} (${t("csub.required")}: ${formatUSDFixed(course.price)} · ${t("csub.available")}: ${formatUSDFixed(balance)})`, variant: "destructive" });
+    if (!isNativeIOSApp() && price.now > 0) {
+      if (balance < price.now) {
+        toast({ title: t("wal.insufficientBalance"), description: `${t("crs.insufficientDesc")} (${t("csub.required")}: ${formatUSDFixed(price.now)} · ${t("csub.available")}: ${formatUSDFixed(balance)})`, variant: "destructive" });
         return;
       }
     }
 
     setEnrolling(true);
     try {
-      const { data, error } = await supabase.rpc("enroll_in_course", {
+      const { error } = await supabase.rpc("enroll_in_course", {
         _user_id: user.id,
         _course_id: course.id,
       });
@@ -74,18 +79,15 @@ const CourseDetail = () => {
       toast({ title: t("crs.enrolledSuccess") });
       queryClient.invalidateQueries({ queryKey: queryKeys.courseDetail(slug || "") });
       refreshWallet();
-    } catch (err: any) {
-      const msg = err.message || t("crs.enrollFailed");
-      toast({ title: t("crs.enrollFailed"), description: msg, variant: "destructive" });
+    } catch (err) {
+      toast({ title: t("crs.enrollFailed"), description: courseErrorText(err), variant: "destructive" });
     } finally {
       setEnrolling(false);
     }
   };
 
   const handleClaimCertificate = async () => {
-    if (!user || !course || hasCertificate) return;
-    const courseComplete = lessons.length > 0 && completedLessons.size === lessons.length;
-    if (!courseComplete) return;
+    if (!user || !course || hasCertificate || !courseComplete) return;
     setIssuingCert(true);
     const { error } = await supabase.rpc("issue_course_completion_certificate", {
       _course_id: course.id,
@@ -107,7 +109,7 @@ const CourseDetail = () => {
     );
   }
 
-  if (!course) {
+  if (!course || !courseData) {
     return (
       <main className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
         <p className="text-muted-foreground">{t("crs.notFound")}</p>
@@ -121,20 +123,57 @@ const CourseDetail = () => {
   // courseData.enrolled, not the enrolled state: that is set one render later.
   if (isNativeIOSApp() && isPaidCourse(course) && !courseData?.enrolled) return <Navigate to="/courses" replace />;
 
-  const activeLessonId = enrolled && completedLessons.size > 0
-    ? (lessons.find((l) => !completedLessons.has(l.id))?.id || lessons[lessons.length - 1]?.id)
-    : null;
+  const next = enrolled ? getNextUnlockedLessonId(lessons, completed, courseData.rules) ?? lessons[0]?.id ?? null : null;
+  const door = lessonDoorOf({ slug: course.slug, lessons, completed, enrolled, rules: courseData.rules, here: done > 0 ? next : null, t });
+  const until = price.before !== null ? textDay(course.sale_until) : undefined;
+  const percent = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
+
+  const join = (
+    <div className="buy">
+      {!isNativeIOSApp() && <b>{price.now > 0 ? <>{price.before !== null && <><s>{formatUSDFixed(price.before)}</s> </>}{formatUSDFixed(price.now)}</> : t("crs.free")}</b>}
+      {user && !courseData.mayJoin ? (
+        <p>{course.who === "premium" ? t("crs.forPremium", "This course is for Premium members.") : t("crs.forChosen", "This course is for chosen members.")}</p>
+      ) : (
+        <Button size="lg" onClick={() => void handleEnroll()} disabled={enrolling}>
+          {enrolling ? <Loader2 className="animate-spin" aria-hidden /> : <GraduationCap aria-hidden />} {enrolling ? t("crs.enrolling") : t("crs.join", "Join the course")}
+        </Button>
+      )}
+      {!isNativeIOSApp() && price.now > 0 && (
+        <small>
+          {until && `${t("crs.offerUntil", "Offer until")} ${until.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}. `}
+          {user && `${t("crs.walletBalance")} ${formatUSDFixed(balance)}`}
+        </small>
+      )}
+    </div>
+  );
+  const going = (
+    <div className="grid max-w-md gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button size="lg" onClick={() => next && navigate(`/courses/${course.slug}/lessons/${next}`)} disabled={!next}><Play aria-hidden /> {done === 0 ? t("crs.startLearning") : t("crs.continueLearning")}</Button>
+        <span className="text-sm text-muted-foreground">{done} {t("crs.of")} {lessons.length} {t("crs.lessonsCompleted")}</span>
+      </div>
+      <Progress value={percent} className="h-1.5" aria-label="Course progress" />
+    </div>
+  );
+  const certificate = course.certificate && courseComplete && enrolled ? (
+    <div className="grid justify-items-start gap-3">
+      <p className="cert"><GraduationCap size={22} aria-hidden /> {t("crs.courseComplete")}</p>
+      {hasCertificate
+        ? <Button asChild variant="outline"><Link to="/certificates"><Award aria-hidden /> {t("crs.viewCertificate")}</Link></Button>
+        : <Button onClick={() => void handleClaimCertificate()} disabled={issuingCert}><Award aria-hidden /> {issuingCert ? t("crs.issuing") : t("crs.claimCertificate")}</Button>}
+    </div>
+  ) : undefined;
 
   return (
     <main className="min-h-screen bg-background text-foreground">
       <PageSEO
-        title={course.title}
-        description={course.description || undefined}
+        title={course.seo_title || course.title}
+        description={course.seo_text || courseData.page.description || undefined}
         ogImage={course.cover_image_url || undefined}
         jsonLd={{
           type: "Course",
           name: course.title,
-          description: course.description || undefined,
+          description: courseData.page.description || undefined,
           image: course.cover_image_url || undefined,
           difficulty: course.difficulty,
         }}
@@ -147,70 +186,14 @@ const CourseDetail = () => {
         ]} className="mb-3" />
       </div>
 
-      {/* Hero */}
-      <motion.div initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
-        <CourseHero
-          courseId={course.id}
-          title={course.title}
-          description={course.description}
-          category={course.category}
-          difficulty={course.difficulty}
-          lessonCount={lessons.length}
-          isFree={course.is_free}
-          price={course.price}
-          authorId={course.author_id}
-          authorName={authorName}
-          coverImageUrl={course.cover_image_url}
-          adminStudents={course.admin_students ?? 0}
-          adminRating={Number(course.admin_rating) || 0}
-          adminRatingCount={course.admin_rating_count ?? 0}
-        />
-      </motion.div>
-
-      {/* Body grid */}
-      <div className="max-w-7xl mx-auto px-6 py-8 md:py-12">
-        <div className="grid lg:grid-cols-3 gap-6 md:gap-12 lg:gap-16">
-          {/* Main content */}
-          <motion.div
-            initial={{ opacity: 1, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, duration: 0.6 }}
-            className="lg:col-span-2"
-          >
-            <CourseCurriculum
-              modules={modules}
-              completedLessons={completedLessons}
-              enrolled={enrolled}
-              isFree={course.is_free}
-              courseSlug={course.slug}
-              activeLessonId={activeLessonId}
-              allLessons={lessons}
-            />
-
-            <CourseDescription description={course.description} />
-          </motion.div>
-
-          {/* Sidebar */}
-          <motion.div
-            initial={{ opacity: 1, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
-          >
-            <CourseSidebar
-              course={course}
-              lessons={lessons}
-              enrolled={enrolled}
-              enrolling={enrolling}
-              balance={balance}
-              completedLessons={completedLessons}
-              hasCertificate={hasCertificate}
-              issuingCert={issuingCert}
-              onEnroll={handleEnroll}
-              onClaimCertificate={handleClaimCertificate}
-            />
-          </motion.div>
-        </div>
-      </div>
+      <CoursePage
+        course={courseData.page}
+        modules={courseData.modules}
+        door={door}
+        buy={enrolled ? going : join}
+        side={certificate}
+        author={<UserIdentityBlock userId={course.author_id} name={courseData.authorName || "Unknown"} handle={courseData.authorHandle} />}
+      />
     </main>
   );
 };

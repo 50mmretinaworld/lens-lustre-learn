@@ -142,7 +142,10 @@ describe("S6 — every public app page has its own title (Owner 'go seo', 2 Dec 
   it("on-page 8 Dec: a course page names its lessons for robots (body + Course syllabus), from the lessons table", () => {
     const src = read("supabase/functions/seo-route-metadata/index.ts");
     expect(src).toMatch(/from\("lessons"\)\.select\("title, sort_order"\)/);
-    expect(src).toMatch(/What you will learn: \$\{lessons\.join\("; "\)\}/);
+    expect(src).toMatch(/Lessons: \$\{lessons\.join\("; "\)\}/);
+    // the points an admin typed in the course editor, and the title and text for Google
+    expect(src).toMatch(/What you will learn: \$\{learn\.join\("; "\)\}/);
+    expect(src).toMatch(/data\.seo_title \|\| data\.title/);
     expect(src).toMatch(/syllabusSections: lessons\.map/);
   });
 });

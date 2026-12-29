@@ -20,11 +20,18 @@ export const FRAME_TOP_VAR = "--frame-top";
  * by the frame (Layout), so the frame keeps no room for a bar that is not there. STAGING PORT of main's
  * lib/appBar isBottomBarHidden (#1240; main also hides it on a phone chat, which staging does not have).
  */
-const WRITING_PREFIXES = ["/journal/new", "/journal/edit/"];
+const WRITING_PREFIXES = ["/journal/new", "/journal/edit/", "/courses/new", "/courses/edit/"];
 const NO_BOTTOM_BAR_PREFIXES = ["/login", "/signup", "/forgot-password", "/reset-password", "/admin", ...WRITING_PREFIXES];
 /** Full-screen writing pages: they bring their own top bar, so the site's bar, footer and bottom bar stay away. */
 export function isWritingScreen(pathname: string): boolean {
   return WRITING_PREFIXES.some((p) => pathname.startsWith(p));
+}
+/**
+ * Which page the frame is showing. A new address is a new page, except in an editor: its first save turns /new into /edit/<id>
+ * and it must keep what is on the screen. The editors build themselves again when another article or course is opened (useEditorPage).
+ */
+export function framePageKey(pathname: string): string {
+  return isWritingScreen(pathname) ? `writing:${pathname.split("/")[1]}` : pathname;
 }
 export function isBottomBarHidden(pathname: string): boolean {
   return NO_BOTTOM_BAR_PREFIXES.some((p) => pathname.startsWith(p));
