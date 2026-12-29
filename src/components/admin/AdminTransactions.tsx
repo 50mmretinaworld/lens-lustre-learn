@@ -510,7 +510,7 @@ ${filtered.map(t => `<tr>
                     <button
                       onClick={async () => {
                         try {
-                          const { data: result, error: rpcErr } = await supabase.rpc("approve_deposit" as any, {
+                          const { data: result, error: rpcErr } = await supabase.rpc("approve_deposit", {
                             _admin_id: user?.id,
                             _txn_id: txn.id,
                           });
