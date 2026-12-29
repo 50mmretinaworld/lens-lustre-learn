@@ -8,7 +8,8 @@ import "@/styles/marketplace-page.css";
 import { NoticeBar, ShopProvider } from "@/components/marketplace/ShopFrame";
 import { ShopHome, shownCats, useShopCats } from "@/components/marketplace/ShopHome";
 import { ShopSearch } from "@/components/marketplace/ShopSearch";
-import { lookVars } from "@/lib/marketplace/page";
+import { lookVars, useShopPage } from "@/lib/marketplace/page";
+import { useAuth } from "@/hooks/core/useAuth";
 import { cn } from "@/lib/utils";
 import { useDraft } from "./draft";
 
@@ -18,6 +19,7 @@ const stop = (e: SyntheticEvent) => { e.stopPropagation(); };
 
 export function LivePreview({ look, onOpen }: { look: string; onOpen: (part: string) => void }) {
   const { doc } = useDraft();
+  const { figureWords } = useShopPage(useAuth().user?.id);
   const [size, setSize] = useState<"Computer" | "Phone">("Computer");
   const frame = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
@@ -71,7 +73,7 @@ export function LivePreview({ look, onOpen }: { look: string; onOpen: (part: str
         onPointerDownCapture={(e) => { moved.current = true; stop(e); }} onKeyDownCapture={(e) => { moved.current = true; if (e.key === "Enter" || e.key === " ") openPart(e); }} onSubmitCapture={(e) => { e.preventDefault(); e.stopPropagation(); }}
         onClickCapture={openPart}>
         <div className="mp-theme mps" data-mps={doc.look.theme} style={style}>
-          <ShopProvider value={{ open: true, ready: true, page: doc, may }}>
+          <ShopProvider value={{ open: true, ready: true, page: doc, may, figureWords }}>
             <NoticeBar n={{ ...doc.notice, from: "", to: "" }} />
             <ShopHome search={<ShopSearch typed="" onType={nothing} onSearch={nothing} cat={null} onCat={nothing} cats={cats} tags={[]} topics={doc.search.topics} onTopic={nothing} onPicture={nothing} />} />
           </ShopProvider>

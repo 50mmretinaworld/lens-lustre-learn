@@ -5,7 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Currency } from "./money";
-import { fullPage, type ShopPage } from "./page";
+import { fullFigureWords, fullPage, type FigureWords, type ShopPage } from "./page";
 import type { Figures } from "./shop";
 
 const db = supabase as unknown as SupabaseClient;
@@ -72,6 +72,9 @@ export interface FiguresState extends Figures { log: { at: string; by: string | 
 export const photoFigures = (photo: string) => call<FiguresState>("admin_mp_figures", { _photo: photo });
 export const setFigures = (photo: string, f: Figures, salesAreReal: boolean) =>
   call<null>("admin_mp_figures_set", { _photo: photo, _score: f.score, _sold: f.reported_sold, _real: salesAreReal });
+
+/** The words around the figures (the pencil). Live at once for the whole shop. Without words it only reads them. */
+export const figureWords = async (words: Partial<FigureWords> = {}) => fullFigureWords(await call<unknown>("admin_mp_figure_words", { _words: words }));
 
 // ── sales made outside the site ──
 export interface PastSale { id: string; photo_id: string; title: string; preview_key: string | null; buyer: string; sold_on: string; currency: Currency; amount_minor: number; bill_no: string; removed: boolean }

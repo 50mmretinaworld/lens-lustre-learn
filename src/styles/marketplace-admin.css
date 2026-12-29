@@ -1048,3 +1048,210 @@
 .dark .mpa {
   color-scheme: dark;
 }
+
+/* ── search with small pictures, the pencil, button colours, coupon changes (Owner, 29 Dec 2026) ── */
+.mpa .no {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.mpa .tools {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.mpa .tools select {
+  width: auto;
+  max-width: 220px;
+}
+.mpa .tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.mpa .tick input {
+  flex: none;
+}
+.mpa .tick input:not([role="switch"]) {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--ac);
+}
+.mpa .tick small {
+  display: block;
+}
+.mpa .fbox {
+  position: relative;
+  flex: 1 1 340px;
+  max-width: 560px;
+}
+.mpa .fbox input[role="combobox"] {
+  max-width: none;
+  padding-inline: 42px 48px;
+}
+.mpa .fbox > .lens,
+.mpa .fbox > .end {
+  position: absolute;
+  top: 0;
+  height: 44px;
+}
+.mpa .fbox > .lens {
+  left: 13px;
+  color: var(--soft);
+  pointer-events: none;
+}
+.mpa .fbox > .end {
+  right: 13px;
+}
+.mpa .fbox > button.end {
+  right: 0;
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+.mpa .hits {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  z-index: 40;
+  max-height: min(480px, 66vh);
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  background: var(--pan);
+  box-shadow: 0 18px 50px #0006;
+}
+.mpa .hits > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.mpa .hits > div:hover,
+.mpa .hits .now {
+  background: hsl(var(--foreground) / 0.09);
+}
+.mpa .hits > div > img,
+.mpa .hits > div > picture,
+.mpa .hits > div > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 63px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: hsl(var(--foreground) / 0.08);
+}
+.mpa .hits > div > span:not(.tag) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mpa .hits small {
+  display: block;
+}
+.mpa .hits > p {
+  padding: 12px;
+}
+.mpa mark {
+  border-radius: 3px;
+  background: #ffd84d;
+  color: #241c00;
+}
+.mpa .lab {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.mpa .pen {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-block: -8px;
+  border-radius: 9px;
+  color: var(--ac);
+}
+.mpa .pen:hover,
+.mpa .pen[aria-expanded="true"] {
+  background: hsl(var(--foreground) / 0.1);
+}
+.mpa .edw {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: hsl(var(--foreground) / 0.07);
+}
+.mpa .edw .mid {
+  display: grid;
+  gap: 10px;
+}
+.mpa .edw .mid > b {
+  font-size: 18px;
+}
+/* the two figures stand one above the other, so the pencil's boxes have room */
+.mpa .nums .pair:has(.pen) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mpa .rows li.wrap {
+  flex-wrap: wrap;
+}
+.mpa .rows .edc {
+  flex: 1 0 100%;
+}
+.mpa .rows input[type="color"] {
+  flex: none;
+  width: 60px;
+  height: 44px;
+  padding: 4px;
+  border: 1px solid var(--ln);
+  border-radius: 9px;
+  background: var(--in);
+  cursor: pointer;
+}
+.mpa .btnsee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #fff;
+}
+.mpa .btnsee .see {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--mps-rad, 10px);
+  background: var(--mps-ac);
+  color: var(--mps-on);
+  font-weight: 700;
+}
+.mpa .btnsee .buy {
+  background: var(--mps-buy, var(--mps-ac));
+  color: var(--mps-buy-on, var(--mps-on));
+}
+.mpa .btnsee .cart {
+  background: var(--mps-cart, var(--mps-ac));
+  color: var(--mps-cart-on, var(--mps-on));
+}
+.mpa .btnsee .apply {
+  background: var(--mps-apply, #ececef);
+  color: var(--mps-apply-on, #141416);
+}
+.mpa .btnsee .coupon {
+  border: 1.5px dashed var(--mps-coupon, var(--mps-ac));
+  background: none;
+  color: var(--mps-coupon, var(--mps-ac));
+  letter-spacing: 0.04em;
+}

@@ -83,7 +83,7 @@ describe("shop filters and collections", () => {
     answers.mp_shop_figures = () => [{ photo_id: id(1), score: 82, reported_sold: 9 }];
     at(`/marketplace/photo/${id(1)}`);
     expect(await screen.findByText("9 sold, reported by us")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Love this photo. Our score 82" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Love this photo. Score 82" })).toBeInTheDocument();
     expect(screen.getByText(FIGURES_NOTE)).toBeInTheDocument();
   });
   it("the note is the admin's wording; an empty box gives the usual note, never a blank", async () => {
@@ -97,6 +97,33 @@ describe("shop filters and collections", () => {
     answers.mp_shop_page = () => ({ open: true, page: { words: { figuresNote: "   " } }, may: {} });
     at(`/marketplace/photo/${id(1)}`, true);
     expect(await screen.findByText(FIGURES_NOTE)).toBeInTheDocument();
+  });
+  it("shows the figures in the words an admin gave them", async () => {
+    answers.mp_shop_photo = () => [detail];
+    answers.mp_shop_figures = () => [{ photo_id: id(1), score: 82, reported_sold: 9 }];
+    answers.mp_shop_page = () => ({ open: true, page: {}, may: { hearts: true }, figureWords: { lovePre: "", lovePost: "from our team", soldPre: "Team count:", soldPost: "" } });
+    at(`/marketplace/photo/${id(1)}`, true);
+    expect(await screen.findByText("Team count: 9")).toBeInTheDocument();
+    expect(await screen.findByText(FIGURES_NOTE)).toBeInTheDocument();
+  });
+  it("shows the coupons of this photo with what they save, to a visitor too", async () => {
+    answers.mp_shop_photo = () => [detail];
+    answers.mp_shop_coupons = () => [{ code: "SPRING20", pct: 20, offer: "Festival offer", ends_at: "2027-01-20T18:29:59Z" }];
+    at(`/marketplace/photo/${id(1)}`);
+    expect(await screen.findByRole("link", { name: "Sign in to use SPRING20: save ₹39.80" })).toHaveAttribute("href", "/login");
+    expect(last("mp_shop_coupons")).toEqual({ _photo: id(1), _currency: "inr" });
+  });
+  it("typing #0000 in the shop brings the photo with its picture, and opens it", async () => {
+    answers.mp_shop_find = () => ({ photos: [{ id: id(1), title: "Shore", seller_name: "Ananya", preview_key: `market/preview/${id(1)}.webp`, price_std: 199, price_ext: 999, price_std_usd: null, price_ext_usd: null }], people: [] });
+    answers.mp_shop_photo = () => [detail];
+    at("/marketplace");
+    const box = await screen.findByRole("combobox");
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: "#0000" } });
+    const hit = await screen.findByRole("option", { name: /Shore/ });
+    expect(hit.querySelector("img")).not.toBeNull();
+    fireEvent.mouseDown(hit);
+    expect(await screen.findByRole("heading", { level: 1, name: "Shore" })).toBeInTheDocument();
   });
   it("without a figure: the icons only, no number and no note", async () => {
     answers.mp_shop_photo = () => [detail];

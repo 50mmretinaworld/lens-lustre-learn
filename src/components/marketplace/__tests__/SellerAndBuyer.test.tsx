@@ -19,7 +19,7 @@ vi.mock("@/lib/marketplace/photos", async (real) => ({ ...(await real<object>())
 import { ShopProvider } from "@/components/marketplace/ShopFrame";
 import SellerPhotos from "@/components/marketplace/SellerPhotos";
 import type { MarketSettings } from "@/lib/marketplace/api";
-import { STANDARD } from "@/lib/marketplace/page";
+import { FIGURE_WORDS, STANDARD } from "@/lib/marketplace/page";
 import MarketplacePurchases from "@/pages/MarketplacePurchases";
 import MarketplaceSell from "@/pages/MarketplaceSell";
 
@@ -48,7 +48,7 @@ beforeEach(() => {
   URL.revokeObjectURL = () => undefined;
 });
 
-const shop = (sell: boolean) => ({ open: true, ready: true, page: STANDARD, may: { buy: true, sell, hearts: true, picture: true } });
+const shop = (sell: boolean) => ({ open: true, ready: true, page: STANDARD, may: { buy: true, sell, hearts: true, picture: true }, figureWords: FIGURE_WORDS });
 /** A Radix select: open it, pick the option. */
 const choose = (box: HTMLElement, option: RegExp | string) => {
   fireEvent.click(box);

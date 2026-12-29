@@ -1,10 +1,10 @@
 /** Admin → Marketplace: the pages that change the shop page (Shop page, Search, Categories, Licences, Words, Google and AI, Who can see it). */
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
+import { Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { useShopCats } from "@/components/marketplace/ShopHome";
 import { categoryIcon } from "@/lib/categories";
 import { searchedWords } from "@/lib/marketplace/adminPage";
-import { COUNTED, iconName, SECTION_NAMES } from "@/lib/marketplace/page";
+import { COUNTED, iconName, lookVars, SECTION_NAMES, STANDARD, type ButtonKind } from "@/lib/marketplace/page";
 import { useDraft } from "./draft";
 import {
   Adder, Area, Box, Btn, Chips, Choose, DateField, Hint, IconBtn, moveIn, Picture, Range, same, Segment, SwitchInput, Tabs, Text, Toggle, UpDown,
@@ -18,6 +18,31 @@ const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideo
 export const PAGE_TABS = [["top", "Top"], ["look", "Colours"], ["sections", "Sections"], ["cards", "Photos"], ["sell", "Sell"], ["notice", "Notice"]] as const;
 export type PageTab = (typeof PAGE_TABS)[number][0];
 const COLOURS = [["#d9380f", "Vermilion"], ["#c8102e", "Crimson"], ["#1f5eff", "Cobalt"], ["#0b7a4b", "Green"], ["#6b3fd4", "Violet"], ["#141416", "Black"], ["#ffb029", "Gold"]] as const;
+const BUTTONS: [ButtonKind, string, string][] = [["buy", "Buy licence", "Same as all buttons"], ["cart", "+ cart", "Same as all buttons"], ["apply", "Apply", "Quiet grey"], ["coupon", "Coupon codes", "Same as all buttons"]];
+
+/** A colour for each kind of button. Without one it follows "all other buttons" (Apply: grey). */
+function ButtonColours() {
+  const d = useDraft();
+  const { look } = d.doc, vars = lookVars(look) as CSSProperties;
+  return (
+    <Box title="Colour of each button" action={<Btn onClick={() => d.edit((x) => { x.look.buttons = { ...STANDARD.look.buttons }; })}>Back to normal colours</Btn>}>
+      <div className="btnsee" style={vars} aria-hidden>
+        <span className="see buy">Buy licence · ₹99</span><span className="see cart">+ <ShoppingCart size={20} /></span><span className="see apply">Apply</span><span className="see coupon">SPRING20</span>
+      </div>
+      <ul className="rows">{BUTTONS.map(([k, name, none]) => {
+        const own = look.buttons[k];
+        return (
+          <li key={k}>
+            <div className="gr"><b>{name}</b><small>{own || none}</small></div>
+            {own && <Btn aria-label={`${name}: ${none.toLowerCase()}`} onClick={() => d.set(`look.buttons.${k}`, "")}>{none}</Btn>}
+            <input type="color" aria-label={`Colour of ${name}`} value={own || (k === "apply" ? "#ececef" : look.accent)} onChange={(e) => d.set(`look.buttons.${k}`, e.target.value)} />
+          </li>
+        );
+      })}</ul>
+      <Hint>These four are on the page of a photo. A colour the page would hide turns to black or white by itself.</Hint>
+    </Box>
+  );
+}
 const SIZES = same("Small", "Medium", "Large");
 
 export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab) => void }) {
@@ -43,11 +68,12 @@ export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab)
         </>
       )}
       {tab === "look" && (
+        <>
         <Box title="Page">
           <Segment k="look.theme" label="Background" options={same("Light", "Dark")} />
           <div className="f">
-            <span className="lb">Button colour</span>
-            <div className="cols" role="group" aria-label="Button colour">
+            <span className="lb">All other buttons</span>
+            <div className="cols" role="group" aria-label="All other buttons">
               {COLOURS.map(([c, n]) => <button key={c} type="button" aria-pressed={d.doc.look.accent === c} aria-label={n} title={n} style={{ background: c }} onClick={() => d.set("look.accent", c)} />)}
               <input type="color" aria-label="Your own colour" title="Your own colour" value={d.doc.look.accent} onChange={(e) => d.set("look.accent", e.target.value)} />
             </div>
@@ -56,6 +82,8 @@ export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab)
           <Segment k="look.corners" label="Corners" options={same("Square", "Soft", "Round")} />
           <Segment k="look.font" label="Heading letters" options={same("Archivo", "Poppins", "Playfair Display")} />
         </Box>
+        <ButtonColours />
+        </>
       )}
       {tab === "sections" && (
         <Box title="Order of the page">
@@ -79,8 +107,8 @@ export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab)
         <Box title="What a photo shows">
           <Toggle k="card.name" label="Title and photographer" />
           <Toggle k="card.price" label="Price" />
-          <Toggle k="card.hearts" label="Love" hint="The heart, with “Score” and your number when you gave one (Photos, Edit)." />
-          <Toggle k="card.sold" label="Sold" hint="On the photo's own page: “9 sold, reported by us”. Without your number, only the icon of a photo that was really sold." />
+          <Toggle k="card.hearts" label="Love" hint="The heart, with your number and words when you gave one (Photos, Edit)." />
+          <Toggle k="card.sold" label="Sold" hint="On the photo's own page, with your number and words (Photos, Edit). Without your number, only the icon of a photo that was really sold." />
           <Segment k="card.size" label="Photo size" options={SIZES} />
           <Segment k="card.mark" label="Watermark" hint="Seen on the large photo. Light is the mark every preview has." options={same("Light", "Normal", "Strong")} />
         </Box>

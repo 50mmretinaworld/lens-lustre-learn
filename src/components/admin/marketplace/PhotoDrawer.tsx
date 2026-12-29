@@ -1,16 +1,17 @@
 /** Admin → Marketplace → Photos → Edit photo: words, category, topics, marks, our figures, past sales, another price. */
 import OptimizedImage from "@/components/OptimizedImage";
-import { useCallback, useEffect, useId, useState } from "react";
-import { Heart, Loader2, Plus, ShoppingBag } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Check, Copy, Heart, Loader2, Pencil, Plus, ShoppingBag } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import MemberName from "@/components/MemberName";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "@/hooks/core/use-toast";
-import { addPastSale, askPrice, editPhoto, photoFigures, setFigures, type FiguresState, type PhotoPatch } from "@/lib/marketplace/adminPage";
+import { addPastSale, askPrice, editPhoto, figureWords, photoFigures, setFigures, type FiguresState, type PhotoPatch } from "@/lib/marketplace/adminPage";
 import { getSettings, marketErrorText, type MarketSettings } from "@/lib/marketplace/api";
 import { fromPrices, type Currency } from "@/lib/marketplace/money";
-import type { ShopCategory } from "@/lib/marketplace/page";
-import { photoDecisionsFor, previewUrl, type AdminPhotoRow, type PhotoDecision } from "@/lib/marketplace/photos";
+import { FIGURE_WORDS, figureText, SHOP_PAGE_KEY, type FigureWords, type ShopCategory } from "@/lib/marketplace/page";
+import { photoDecisionsFor, photoNo, previewUrl, type AdminPhotoRow, type PhotoDecision } from "@/lib/marketplace/photos";
 import { Link } from "react-router-dom";
 import { figuresNote } from "@/lib/marketplace/shop";
 import { useDraft } from "./draft";
@@ -20,6 +21,50 @@ const whole = (t: string): number | null | "bad" => (t.trim() === "" ? null : /^
 const shown = (v: number | null) => (v === null ? "none" : v.toLocaleString("en-IN"));
 const stamp = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
+/**
+ * One figure: its name with a pencil, the number, and how the shop shows it. The pencil changes the words on the spot, for every
+ * photo of the shop, live at once (Owner, 29 Dec 2026). Not a form of its own: it sits inside the form of the numbers.
+ */
+function FigureBox({ kind, words, onWords, value, onValue }: { kind: "love" | "sold"; words: FigureWords; onWords: (w: FigureWords) => void; value: string; onValue: (v: string) => void }) {
+  const [draft, setDraft] = useState<{ name: string; pre: string; post: string } | null>(null);
+  const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null);
+  const id = useId();
+  const pen = useRef<HTMLButtonElement>(null);
+  const name = words[`${kind}Name`], n = whole(value);
+  const close = () => { setDraft(null); setErr(null); pen.current?.focus(); };
+  const save = async () => {
+    if (!draft || busy) return;
+    setBusy(true); setErr(null);
+    try {
+      onWords(await figureWords({ [`${kind}Name`]: draft.name.trim(), [`${kind}Pre`]: draft.pre.trim(), [`${kind}Post`]: draft.post.trim() }));
+      toast({ title: "Words saved", description: "Every photo in the shop shows them now." });
+      close();
+    } catch (e) { setErr(marketErrorText(e)); } finally { setBusy(false); }
+  };
+  const box = (k: "name" | "pre" | "post", label: string, first = false) => (
+    <div className="f"><label htmlFor={id + k}>{label}</label>
+      <input id={id + k} value={draft![k]} maxLength={60} autoFocus={first} onChange={(e) => setDraft({ ...draft!, [k]: e.target.value })}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void save(); } if (e.key === "Escape") { e.stopPropagation(); close(); } }} /></div>
+  );
+  return (
+    <div className="f">
+      <div className="lab"><label htmlFor={id}>{name}</label>
+        <button ref={pen} type="button" className="pen" aria-expanded={draft !== null} aria-label={`Edit the words of ${name}`} title="Edit these words"
+          onClick={() => (draft ? close() : setDraft({ name, pre: words[`${kind}Pre`], post: words[`${kind}Post`] }))}><Pencil size={18} aria-hidden /></button></div>
+      {draft && (
+        <div className="edw" role="group" aria-label={`Words of ${name}`}>
+          {box("name", "Name here in Admin", true)}
+          <div className="mid">{box("pre", "Before the number")}<b>{n === "bad" || n === null ? 0 : n.toLocaleString("en-IN")}</b>{box("post", "After the number")}</div>
+          {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
+          <div className="flex gap-2"><Btn tone="go" disabled={busy} onClick={() => void save()}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />}Save the words</Btn><Btn onClick={close}>Cancel</Btn></div>
+        </div>
+      )}
+      <input id={id} inputMode="numeric" value={value} onChange={(e) => onValue(e.target.value)} placeholder="No number" />
+      <small>{n === "bad" ? "A whole number, please." : n === null ? "No number: only the icon shows." : <>Shown as “{figureText(words, kind, n)}”.</>}</small>
+    </div>
+  );
+}
+
 /** The two numbers our team gives. They are kept apart from the real hearts and orders, and the shop says whose they are. */
 function FiguresForm({ row, children }: { row: AdminPhotoRow; children?: React.ReactNode }) {
   const [saved, setSaved] = useState<FiguresState | null>(null);
@@ -27,6 +72,10 @@ function FiguresForm({ row, children }: { row: AdminPhotoRow; children?: React.R
   const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const box = useId();
   const { live } = useDraft(); // the note that is published now
+  const client = useQueryClient();
+  const [words, setWords] = useState(FIGURE_WORDS);
+  useEffect(() => { figureWords().then(setWords, () => undefined); }, []);
+  const newWords = (w: FigureWords) => { setWords(w); void client.invalidateQueries({ queryKey: SHOP_PAGE_KEY }); };
   const load = useCallback(async () => {
     try {
       const f = await photoFigures(row.id);
@@ -49,8 +98,8 @@ function FiguresForm({ row, children }: { row: AdminPhotoRow; children?: React.R
       <h3 id={`${box}-h`}>Love and Sold</h3>
       <form className="stackf" noValidate onSubmit={(e) => void save(e)}>
         <div className="pair">
-          <Labeled label="Love: our score" hint={`Shown as “Score ${a === "bad" || a === null ? 82 : a}”.`}>{(id) => <input id={id} inputMode="numeric" value={score} onChange={(e) => setScore(e.target.value)} placeholder="No number" />}</Labeled>
-          <Labeled label="Sold: reported by us" hint={`Shown as “${b === "bad" || b === null ? 9 : b} sold, reported by us”.`}>{(id) => <input id={id} inputMode="numeric" value={sold} onChange={(e) => setSold(e.target.value)} placeholder="No number" />}</Labeled>
+          <FigureBox kind="love" words={words} onWords={newWords} value={score} onValue={setScore} />
+          <FigureBox kind="sold" words={words} onWords={newWords} value={sold} onValue={setSold} />
         </div>
         {newSold && (
           <label className="flex items-start gap-2.5"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={real} onChange={(e) => setReal(e.target.checked)} />
@@ -140,6 +189,18 @@ function PriceAsk({ row, onDone }: { row: AdminPhotoRow; onDone: () => void }) {
   );
 }
 
+/** The photo's number, to copy, and its page in the shop. */
+function PhotoNumber({ row }: { row: AdminPhotoRow }) {
+  const [done, setDone] = useState(false);
+  const copy = () => void navigator.clipboard.writeText(photoNo(row.id)).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }, () => undefined);
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <Btn aria-label={`Copy the photo number ${photoNo(row.id)}`} onClick={copy}><span className="no">{photoNo(row.id)}</span>{done ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}</Btn>
+      {row.status === "live" && <Link to={`/marketplace/photo/${row.id}`} target="_blank" className="inline-flex min-h-11 items-center underline">Open in the shop</Link>}
+    </div>
+  );
+}
+
 const WORD: Record<PhotoDecision, string> = { approve: "Approve", reject: "Turn down", remove: "Remove for good" };
 
 export function PhotoDrawer({ row, cats, onClose, onChanged, onDecide }: { row: AdminPhotoRow; cats: ShopCategory[]; onClose: () => void; onChanged: () => void; onDecide: (d: PhotoDecision) => void }) {
@@ -170,6 +231,7 @@ export function PhotoDrawer({ row, cats, onClose, onChanged, onDecide }: { row: 
         <SheetHeader className="text-left"><SheetTitle>Edit photo</SheetTitle><SheetDescription>By <MemberName userId={row.seller_id} name={row.seller_name ?? "—"} /></SheetDescription></SheetHeader>
         <div className="mpa mt-4 grid gap-4">
           {src && <OptimizedImage src={src} alt="" className="lead" />}
+          <PhotoNumber row={row} />
           <FiguresForm row={row}>{row.status !== "rejected" && <PastSaleForm row={row} onDone={onChanged} />}</FiguresForm>
           <Labeled label="Title">{(x) => <input id={x} value={f.title} maxLength={120} onChange={(e) => setF({ ...f, title: e.target.value })} />}</Labeled>
           <Labeled label="Text about the photo">{(x) => <textarea id={x} rows={3} value={f.description} maxLength={2000} onChange={(e) => setF({ ...f, description: e.target.value })} />}</Labeled>
