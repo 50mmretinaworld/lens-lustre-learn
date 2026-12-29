@@ -103,7 +103,7 @@ export function PhotosPage() {
         <label className="tick"><input type="checkbox" checked={choice} onChange={(e) => setChoice(e.target.checked)} />Editor's choice</label>
         {state !== "other" && list.length > 0 && <Btn onClick={() => setSel(sel.length ? [] : list.slice(0, 200).map((r) => r.id))}>{sel.length ? "Choose none" : `Choose all ${Math.min(200, list.length)}`}</Btn>}
       </div>
-      {person && <div className="chips"><span>By {person.name ?? "—"}<button type="button" aria-label="Show every photographer" onClick={() => setPerson(null)}><X size={15} aria-hidden /></button></span></div>}
+      {person && <div className="chips"><span>By <MemberName userId={person.id} name={person.name ?? "—"} /><button type="button" aria-label="Show every photographer" onClick={() => setPerson(null)}><X size={15} aria-hidden /></button></span></div>}
       {sel.length > 0 && (
         <div className="bulk" role="group" aria-label="Chosen photos">
           <b>{sel.length} chosen</b>
