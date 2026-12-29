@@ -76,6 +76,13 @@
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 44px;
 }
+/* a course without texts: its lessons stand under the title, no empty half page */
+.cpg .cols:has(> div:empty) {
+  grid-template-columns: minmax(0, 720px);
+}
+.cpg .cols > div:empty {
+  display: none;
+}
 .cpg .cols > div {
   display: grid;
   gap: 16px;
