@@ -10,7 +10,6 @@
 import "@/styles/mp-F.css";
 import "@/styles/mp-G.css";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { Copy, Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { DateBox } from "@/components/ui/date-box";
@@ -21,6 +20,7 @@ import { getSettings, marketErrorText } from "@/lib/marketplace/api";
 import { adminCoupons, cleanCode, COUPON_RE, endCoupon, saveCoupon, setCoupon, type AdminCoupon } from "@/lib/marketplace/coupons";
 import { formatMinor } from "@/lib/marketplace/money";
 import { Box, Btn, Hint, IconBtn, Labeled, Picture, SwitchInput, Tag } from "./fields";
+import { useAskedParams } from "./useAskedParams";
 
 const day = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const short = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -129,7 +129,7 @@ export default function CouponsTab() {
   const [formErr, setFormErr] = useState<string | null>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   // ?code=SPRING20 (the search box of the Dashboard) shows that coupon, also when it has ended
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useAskedParams();
   const askedCode = params.get("code");
   const [flash, setFlash] = useState<string | null>(null);
   useEffect(() => {
