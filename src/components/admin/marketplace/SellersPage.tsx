@@ -7,7 +7,7 @@
  */
 import "@/styles/mp-E.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Image as ImageIcon, Loader2, Star } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ import {
 import { Btn, Hint, Picture } from "./fields";
 import { Lit, PeopleFind, RoundFace } from "./PeopleFind";
 import { PicturePicker } from "./PicturePicker";
+import { useAskedParams } from "./useAskedParams";
 
 const DECISION_WORD: Record<SellerDecision, string> = { approve: "Approve", reject: "Turn down", suspend: "Suspend", reinstate: "Take back" };
 const day = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
@@ -228,7 +229,7 @@ export function SellersPage() {
     if (rows.some((r) => r.status === "pending")) setSt((s) => ({ ...s, tab: "pending" }));
   }, [rows, tabSet]);
   // ?person=<id> (the search box of the Dashboard) shows that photographer
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useAskedParams();
   const askedPerson = params.get("person");
   useEffect(() => {
     if (!askedPerson || !rows) return;
