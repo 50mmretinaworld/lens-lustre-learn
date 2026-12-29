@@ -186,6 +186,9 @@
   background: var(--in);
   border: 1px solid var(--ln);
 }
+.mpa .newsp svg {
+  flex: none;
+}
 .mpa .newsp p {
   margin: 2px 0 0;
   color: var(--soft);
