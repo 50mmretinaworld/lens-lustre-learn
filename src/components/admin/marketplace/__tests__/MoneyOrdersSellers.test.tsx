@@ -183,13 +183,16 @@ describe("Photographers", () => {
   });
 
   it("saves an approved photographer's own commission and limit, and the star", async () => {
+    // the page asks once for every status (8260); this photographer is the only one
+    const before = rpc.getMockImplementation()!;
+    rpc.mockImplementation(async (fn: string, a?: Record<string, unknown>) => (fn === "admin_mp_sellers" ? { data: [seller("approved")], error: null } : before(fn, a)));
     render(<MemoryRouter><SellersPage /></MemoryRouter>);
-    fireEvent.click(await screen.findByRole("button", { name: "Approved" }));
+    fireEvent.click(await screen.findByRole("tab", { name: /Approved/ }));
     const row = (await screen.findByText("Name approved")).closest("li")!;
-    expect(row).toHaveTextContent("3 on sale, 2 sold");
+    expect(row).toHaveTextContent("3 on sale2 sold₹0 earned₹0 held");
     fireEvent.change(within(row).getByLabelText(/Commission/), { target: { value: "12.5" } });
     fireEvent.change(within(row).getByLabelText(/Photo limit/), { target: { value: "40" } });
-    fireEvent.click(within(row).getByRole("button", { name: "Save" }));
+    fireEvent.blur(within(row).getByLabelText(/Photo limit/));
     await waitFor(() => expect(calls("admin_mp_seller_set")).toEqual([{ _user: "u-approved", _patch: { own_commission: 12.5, own_limit: 40 } }]));
     fireEvent.click(within(row).getByRole("button", { name: "Show first on the shop page" }));
     await waitFor(() => expect(calls("admin_mp_seller_set").at(-1)).toEqual({ _user: "u-approved", _patch: { star: true } }));
