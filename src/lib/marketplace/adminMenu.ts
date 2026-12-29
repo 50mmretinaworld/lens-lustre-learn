@@ -1,4 +1,4 @@
-/** Admin → Marketplace: the 16 pages of its main menu (Owner, 28 Dec 2026). `tab` is the address: /admin/<tab>. */
+/** Admin → Marketplace: the 17 pages of its main menu (Owner, 28 Dec 2026; Cart emails 29 Dec). `tab` is the address: /admin/<tab>. */
 export const MARKETPLACE_MENU = [
   { tab: "marketplace", label: "Dashboard" },
   { tab: "mp_page", label: "Shop page" },
@@ -9,6 +9,7 @@ export const MARKETPLACE_MENU = [
   { tab: "mp_people", label: "Photographers" },
   { tab: "mp_orders", label: "Orders" },
   { tab: "mp_coupons", label: "Coupons" },
+  { tab: "mp_mails", label: "Cart emails" },
   { tab: "mp_money", label: "Prices and money" },
   { tab: "mp_licence", label: "Licences" },
   { tab: "mp_words", label: "Words and pages" },
