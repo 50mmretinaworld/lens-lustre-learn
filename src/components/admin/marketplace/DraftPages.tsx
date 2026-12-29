@@ -6,10 +6,12 @@ import { categoryIcon } from "@/lib/categories";
 import { searchedWords } from "@/lib/marketplace/adminPage";
 import { COUNTED, iconName, lookVars, SECTION_NAMES, STANDARD, TAX_LINES, type ButtonKind } from "@/lib/marketplace/page";
 import { useDraft } from "./draft";
+import { noticeProblems } from "@/lib/marketplace/pageChanges";
 import {
-  Adder, Area, Box, Btn, Chips, Choose, DateField, Hint, IconBtn, moveIn, Picture, Range, same, Segment, SwitchInput, Tabs, Text, Toggle, UpDown,
+  Adder, Area, Box, Btn, Chips, Choose, DateField, Hint, IconBtn, moveIn, Picture, Range, same, Segment, SwitchInput, Tabs, Tag, Text, Toggle, UpDown,
 } from "./fields";
 import AgreementBox from "./AgreementBox";
+import { MailWords } from "./MailWords";
 import { PictureField, PicturePicker } from "./PicturePicker";
 
 const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
@@ -48,6 +50,7 @@ const SIZES = same("Small", "Medium", "Large");
 export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab) => void }) {
   const d = useDraft();
   const sell = d.doc.sections.findIndex((s) => s.id === "sell");
+  const notice = noticeProblems(d.doc.notice);
   return (
     <>
       <Tabs label="Parts of the page" value={tab} onPick={onTab} options={PAGE_TABS} />
@@ -133,8 +136,12 @@ export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab)
           <Toggle k="notice.on" label="Show the bar" />
           <Area k="notice.text" label="Words" max={160} />
           <Text k="notice.link" label="Button" hint="Leave empty for no button." max={24} />
-          <Text k="notice.to_page" label="The button opens" hint="A page of this site, such as /marketplace/collections" max={200} />
-          <div className="pair"><DateField k="notice.from" label="First day" /><DateField k="notice.to" label="Last day" /></div>
+          <Text k="notice.to_page" label="The button opens" hint="A page of this site, such as /marketplace/collections" max={200} error={notice.to_page} />
+          <div className="pair">
+            <DateField k="notice.from" label="First day" />
+            {/* the date box is the project's one (PR #1619 puts it into DateField); the mistake stands under it */}
+            <div className={notice.to ? "dbad" : undefined}><DateField k="notice.to" label="Last day" />{notice.to && <small className="er" role="alert">{notice.to}</small>}</div>
+          </div>
         </Box>
       )}
     </>
@@ -277,7 +284,7 @@ export function WordsPage() {
         <Text k="words.thanks" label="After paying" />
         <Area k="words.figuresNote" label="Note under Love and Sold" hint="Shown on the photo page under the score and sold figures. If you leave it empty, the usual note shows." max={200} />
       </Box>
-      <Box title="E-mail to the buyer"><Text k="words.mailTitle" label="Subject" /></Box>
+      <MailWords />
       <Box title="Questions">
         {faq.map((_, i) => (
           <div className="qa" key={i}><div><Text k={`words.faq.${i}.0`} label="Question" max={90} /><Area k={`words.faq.${i}.1`} label="Answer" max={600} /></div>
@@ -296,7 +303,7 @@ export function GooglePage() {
   return (
     <>
       <Box title="On Google">
-        <Text k="seo.title" label="Title" hint="Up to 60 letters shows in full." max={70} />
+        <Text k="seo.title" label="Title" count={60} max={120} />
         <Area k="seo.text" label="Text" hint="Up to 155 letters shows in full." rows={3} max={300} />
         <div className="ggl"><small>50mmretina.com › marketplace</small><b>{cutAt(seo.title, 60)}</b><p>{cutAt(seo.text, 155)}</p></div>
       </Box>
@@ -310,19 +317,26 @@ export function GooglePage() {
 }
 
 // ── Who can see it ──
-const WHO = [["off", "Off"], ["selected", "Selected members"], ["all", "All members"]] as const;
+// Two controls, two blocks, each saying when it works (item 74): the switch of the whole shop at once, the parts after Publish.
+const WHO = [["off", "Nobody"], ["selected", "Selected members"], ["all", "Everyone"]] as const;
+const PARTS = [["who.buy", "Buy"], ["who.sell", "Sell"], ["who.hearts", "Love a photo"], ["who.picture", "Search with a picture"]] as const;
 export function WhoPage() {
+  const d = useDraft();
   return (
     <>
-      <div className="[&>div]:max-w-none"><Suspense fallback={null}><AdminVideoFeature feature="marketplace" /></Suspense></div>
-      <Box title="Members">
-        <Segment k="who.buy" label="Buy a licence" options={WHO} />
-        <Segment k="who.sell" label="Apply to sell" options={WHO} />
-        <Segment k="who.hearts" label="Love a photo" options={WHO} />
-        <Segment k="who.picture" label="Search with a picture" options={WHO} />
-        <Hint>Selected members are the ones chosen above. These four change when you press Publish; the switch above works at once.</Hint>
-      </Box>
-      <Box title="Visitors"><Toggle k="who.guest" label="People without an account can see the shop" hint="They sign in to buy." /></Box>
+      <section className="p ins">
+        <header><h3>The whole shop</h3><Tag tone="ok">Works at once</Tag></header>
+        <div className="[&>div]:max-w-none"><Suspense fallback={null}><AdminVideoFeature feature="marketplace" /></Suspense></div>
+      </section>
+      <section className="p ins">
+        <header><h3>Parts of the shop</h3><Tag tone="wn">After Publish</Tag></header>
+        <ul className="rows">{PARTS.map(([k, name]) => (
+          <li key={k}><div className="gr"><span>{name}</span></div>
+            <select aria-label={`Who can use ${name}`} value={String(d.get(k))} onChange={(e) => d.set(k, e.target.value)}>{WHO.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></li>
+        ))}</ul>
+        <Toggle k="who.guest" label="People without an account can see the shop" hint="They sign in to buy." />
+        <Hint>Selected members are the ones in the list of the whole shop above.</Hint>
+      </section>
       <Box title="Android and iPhone apps"><p>The apps show the photos and prices. Buying stays on the website, because of the app store rules.</p></Box>
     </>
   );

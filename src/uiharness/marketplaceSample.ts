@@ -239,6 +239,18 @@ const PAGE = {
   notice: { on: true, text: "New: Wild India, a collection of big cats and birds.", link: "See it", to_page: "/marketplace/collections/wild-india", from: "", to: "" },
 };
 const DRAFT = { ...PAGE, hero: { ...PAGE.hero, line: "Licences for photos by real Indian photographers. Our team checks every photo." } };
+/** ?draft=drawn: the three changes of the drawing s-shop-page (title, an empty Buy button, the button colour) and a wrong notice. */
+const harnessParam = (k: string) => (typeof location === "undefined" ? null : new URLSearchParams(location.search).get(k));
+const drawnDraft = () => (harnessParam("draft") !== "drawn" ? null : {
+  ...PAGE, hero: { ...PAGE.hero, title: "Photos you can license" }, look: { accent: "#0b7a4b" }, words: { buy: "" },
+  notice: { ...PAGE.notice, from: "2027-01-10", to: "2027-01-05", to_page: "https://othersite.com" },
+  seo: { title: "Photo Marketplace: licences for photos by real photographers in India" },
+});
+const MAILS = {
+  mails: harnessParam("draft") === "drawn" ? { buyer: { subject: "Your photo licence from 50mm Retina World", body: "Thank you, {name}. Your photo {photo} is ready. Your licence number is {licence}." } } : {},
+  subject: "Your photo licence from 50mm Retina World", thanks: "Thank you. Your photo is ready to download.",
+  sample: { name: "Mira", photo: SHOP[0].title, preview: SHOP[0].preview_key as string | null, licence: "50MM-2026-000123" },
+};
 
 /** The answers of the reads (each only while the sample is on) and of the writes, as the SQL gives them. Spread into RPCS. */
 const on = <T>(f: (b: Record<string, unknown>) => T, off: unknown) => (b: Record<string, unknown>) => (marketplaceSampleOn() ? f(b) : off);
@@ -267,12 +279,18 @@ export const MARKET_PAGE_RPCS: Record<string, (b: Record<string, unknown>) => un
   admin_mp_seller_about: (b) => b._about ?? null,
   mp_photo_love: (b) => ({ loved: b._on === true }),
   // Admin → Marketplace (lib/marketplace/adminPage.ts): one change waits in the draft
-  admin_mp_page: on(() => ({ live: PAGE, draft: DRAFT, rev: 12, version: 3, published_at: at(1),
-    versions: [{ id: 3, at: at(1), note: null, by: "Admin" }, { id: 2, at: at(3), note: "Monsoon notice", by: "Admin" }, { id: 1, at: at(5), note: null, by: "Admin" }] }),
+  admin_mp_page: on(() => ({ live: PAGE, draft: drawnDraft() ?? DRAFT, rev: 12, version: 3, published_at: at(1), plan_at: harnessParam("plan") ? at(-2, 18) : null, plan_by: null,
+    versions: [{ id: 3, at: at(1), note: null, by: "Admin", same: true, changed: ["hero.title", "look.accent", "sections#2"] },
+      { id: 2, at: at(3), note: "Monsoon notice", by: "Admin", same: false, changed: ["notice.on=false"] }, { id: 1, at: at(5), note: null, by: "Admin", same: false, changed: null }] }),
     { live: {}, draft: null, rev: 1, version: 1, published_at: null, versions: [] }),
   admin_mp_page_save: (b) => Number(b._rev ?? 12) + 1,
   admin_mp_page_publish: (b) => ({ rev: Number(b._rev ?? 12) + 1, version: 4 }),
   admin_mp_page_version: () => PAGE,
+  // SQL 20261229_8290: Publish later, e-mail words
+  admin_mp_page_plan: (b) => ({ plan_at: b._at ?? null }),
+  admin_mp_mails: () => MAILS,
+  admin_mp_mails_save: (b) => ({ ...MAILS, mails: b._mails }),
+  admin_mp_mail_test: () => null,
   // always 14 days, like the SQL (generate_series)
   admin_mp_dashboard: () => {
     const live = marketplaceSampleOn(), n = [0, 1, 0, 2, 1, 0, 0, 3, 1, 0, 2, 0, 1, 1], inr = [0, 999, 0, 1598, 299, 0, 0, 2397, 499, 0, 1398, 0, 699, 199];

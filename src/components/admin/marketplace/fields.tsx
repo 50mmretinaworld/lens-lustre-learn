@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useDraft } from "./draft";
 import { pictureUrl, type ShopPage } from "@/lib/marketplace/page";
+import { requiredOf } from "@/lib/marketplace/pageChanges";
 import { cn } from "@/lib/utils";
 import { DateBox } from "@/components/ui/date-box";
 
@@ -17,18 +18,26 @@ export function IconBtn({ label, ...p }: React.ButtonHTMLAttributes<HTMLButtonEl
   return <button type="button" className="ib" aria-label={label} title={label} {...p} />;
 }
 export const Hint = ({ children }: { children: ReactNode }) => <p className="hint">{children}</p>;
-export const Tag = ({ tone, children }: { tone?: "ok" | "bad"; children: ReactNode }) => <span className={cn("tag", tone)}>{children}</span>;
+export const Tag = ({ tone, children }: { tone?: "ok" | "bad" | "wn"; children: ReactNode }) => <span className={cn("tag", tone)}>{children}</span>;
 
-/** A label, one control and its short help. */
-export function Labeled({ label, hint, children }: { label: string; hint?: ReactNode; children: (id: string) => ReactNode }) {
+/** A label, one control and its short help. `error` stands in red under the box (items 15 72 73); the control reads it. */
+export function Labeled({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: ReactNode; children: (id: string, errorId?: string) => ReactNode }) {
   const id = useId();
-  return <div className="f"><label htmlFor={id}>{label}</label>{children(id)}{hint && <small>{hint}</small>}</div>;
+  return <div className={cn("f", error ? "bad" : undefined)}><label htmlFor={id}>{label}</label>{children(id, error ? `${id}-er` : undefined)}{error ? <small className="er" id={`${id}-er`}>{error}</small> : hint && <small>{hint}</small>}</div>;
 }
 
 interface F { k: string; label: string; hint?: string }
-export function Text({ k, label, hint, max = 80 }: F & { max?: number }) {
+/** A text of the draft. A box that must not be empty (lib/marketplace/pageChanges REQUIRED) says so as soon as it is empty. */
+export function Text({ k, label, hint, max = 80, error, count }: F & { max?: number; error?: string; count?: number }) {
   const d = useDraft();
-  return <Labeled label={label} hint={hint}>{(id) => <input id={id} value={String(d.get(k) ?? "")} maxLength={max} onChange={(e) => d.set(k, e.target.value)} />}</Labeled>;
+  const v = String(d.get(k) ?? ""), need = requiredOf(k);
+  const over = count !== undefined && v.length > count;
+  const bad = error ?? (need && !v.trim() ? need.message : undefined) ?? (over ? `${v.length} of ${count} letters. Google cuts the end.` : undefined);
+  return (
+    <Labeled label={label} hint={count !== undefined ? `${v.length} of ${count} letters.` : hint} error={bad}>{(id, er) => (
+      <input id={id} value={v} maxLength={max} aria-required={need ? true : undefined} aria-invalid={bad ? true : undefined} aria-describedby={er} onChange={(e) => d.set(k, e.target.value)} />
+    )}</Labeled>
+  );
 }
 export function Area({ k, label, hint, rows = 2, max = 400 }: F & { rows?: number; max?: number }) {
   const d = useDraft();
