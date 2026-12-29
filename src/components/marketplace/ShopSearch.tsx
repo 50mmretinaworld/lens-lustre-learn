@@ -14,7 +14,7 @@ import { useShop } from "@/components/marketplace/ShopFrame";
 import { photosWord } from "@/components/marketplace/ShopHome";
 import { categoryIcon } from "@/lib/categories";
 import { iconName, type ShopCategory } from "@/lib/marketplace/page";
-import { PICTURE_TYPES } from "@/lib/marketplace/picture";
+import { PICTURE_MAX_MB, PICTURE_TYPES } from "@/lib/marketplace/picture";
 import { previewUrl } from "@/lib/marketplace/photos";
 import { shopPhotos } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
@@ -150,7 +150,7 @@ function PictureDialog({ open, onOpenChange, onPicture, onClosed }: { onClosed: 
           className={cn("grid justify-items-center gap-1 rounded-[var(--mps-rad,10px)] border-2 border-dashed border-input p-6 text-center font-semibold outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", over && "border-primary bg-primary/5")}>
           <Upload className="h-[26px] w-[26px]" aria-hidden />
           <span>Choose a picture</span>
-          <span className="text-[13px] font-normal text-muted-foreground">JPG, PNG or WebP, up to 25 MB. It stays on your device.</span>
+          <span className="text-[13px] font-normal text-muted-foreground">JPG, PNG or WebP, up to {PICTURE_MAX_MB} MB. It stays on your device.</span>
         </button>
         <input ref={file} type="file" accept={PICTURE_TYPES} className="sr-only" aria-label="Choose a picture" tabIndex={-1}
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onPicture(f); }} />
