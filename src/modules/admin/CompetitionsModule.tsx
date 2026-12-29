@@ -29,6 +29,7 @@ import type { User } from "@supabase/supabase-js";
 import { useT } from "@/i18n/I18nContext";
 import AutoBadge from "@/components/AutoBadge";
 import MemberName from "@/components/MemberName";
+import { DateBox } from "@/components/ui/date-box";
 
 const AdminCompetitionJudges = lazy(() => import("@/components/admin/AdminCompetitionJudges"));
 const AdminCompetitionRounds = lazy(() => import("@/components/admin/AdminCompetitionRounds"));
@@ -186,13 +187,15 @@ const RemainingTime = ({ comp, compact = false }: { comp: { phase: string; ends_
   );
 };
 
+const FIELD_BOX = "w-full bg-transparent border-b border-border focus:border-primary outline-none py-3 text-sm transition-colors duration-500";
 const FormField = ({ label, value, onChange, placeholder, type = "text" }: {
   label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string;
 }) => (
   <div>
     <label className="block text-[10px] text-muted-foreground mb-2">{label}</label>
-    <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-      className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-3 text-sm transition-colors duration-500" />
+    {type === "datetime-local"
+      ? <DateBox type="datetime-local" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={FIELD_BOX} />
+      : <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={FIELD_BOX} />}
   </div>
 );
 

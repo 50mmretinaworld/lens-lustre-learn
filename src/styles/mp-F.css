@@ -175,12 +175,6 @@
 .dark .mpa .mpf-er {
   color: #ff9d92;
 }
-.mpa input.mpf-bad {
-  border-color: #b42318;
-}
-.dark .mpa input.mpf-bad {
-  border-color: #ff9d92;
-}
 /* "Used 14 times", "Show them": words that open something */
 .mpa .mpf-u {
   display: inline;
@@ -307,4 +301,21 @@
 }
 .mpa .mpf-id {
   overflow-wrap: anywhere;
+}
+
+/* what buyers ask about a purchase (unit L) */
+.mpa .rows li.mpl-ask {
+  align-items: flex-start;
+}
+.mpa .mpl-ask .gr {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.mpa .mpl-ask .mpl-say {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mpa .mpl-ask .wr {
+  margin-top: 6px;
 }

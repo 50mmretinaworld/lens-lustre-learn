@@ -3,7 +3,7 @@ import { changeRefusalMessage, windowRefusalDate } from "@/lib/customUrlChangeWi
 import { validateCustomUrlValue } from "@/lib/customUrlRules";
 import { SITE_DISPLAY_HOST } from "@/lib/env";
 import { publicUrl } from "@/lib/publicUrl";
-import { Camera, CheckCircle2, Facebook, Instagram, Globe, Loader2, Save, User, X, AlertCircle, ExternalLink, Twitter, Youtube, CloudOff, Cloud, CalendarIcon } from "lucide-react";
+import { Camera, CheckCircle2, Facebook, Instagram, Globe, Loader2, Save, User, X, AlertCircle, ExternalLink, Twitter, Youtube, CloudOff, Cloud } from "lucide-react";
 import ProfileCompletionBar from "@/components/ProfileCompletionBar";
 import { DEFAULT_PRIVACY, PrivacyChoice, PrivacyIcon, type PrivacyLevel } from "@/components/PrivacyToggle";
 import { COUNTRIES } from "@/lib/profileCompletion";
@@ -20,10 +20,8 @@ import { useUpdateProfile, useUpdateAvatar } from "@/hooks/profile/useProfileMut
 import { scanFileWithToast } from "@/lib/fileSecurityScanner";
 import { createProfileUpdatePost } from "@/lib/profilePostHelper";
 import ImageCropModal from "@/components/admin/ImageCropModal";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
-import { format, differenceInYears } from "date-fns";
+import { format, differenceInYears, endOfMonth } from "date-fns";
 import { UNDER_18_MESSAGE, isOldEnough, newestBirthMonth } from "@/lib/ageRule";
 import { AgeRuleBadge, AgeRuleError } from "@/components/AgeRuleNotice";
 import { normalizeFullName } from "@/lib/nameNormalize";
@@ -36,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-kit";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { DateBox, dayText, textDay } from "@/components/ui/date-box";
 
 /**
  * Photography categories come from `public.categories` now — the single source
@@ -102,7 +101,6 @@ const EditProfile = () => {
   
   const [dateOfBirth, setDateOfBirth] = useState<Date | undefined>(undefined);
   const [dobError, setDobError] = useState("");
-  const [dobOpen, setDobOpen] = useState(false);
   const [dobDayMonthPrivacy, setDobDayMonthPrivacy] = useState<PrivacyLevel>("friends");
   const [dobYearPrivacy, setDobYearPrivacy] = useState<PrivacyLevel>("only_me");
   // Search-engine, active-status and read-receipt switches: Dashboard → Settings
@@ -747,40 +745,10 @@ const EditProfile = () => {
         return (
           <>
             <SettingsField label={<span className="inline-flex flex-wrap items-center gap-x-2">Date of birth <AgeRuleBadge /></span>}>
-              <Popover open={dobOpen} onOpenChange={setDobOpen}>
-                <PopoverTrigger asChild>
-                  <button type="button" className={cn(bigInputCls, "flex items-center justify-between text-left", !dateOfBirth && "text-muted-foreground")}>
-                    <span>
-                      {dateOfBirth ? format(dateOfBirth, "d MMMM yyyy") : "Select your date of birth"}
-                      {dateOfBirth && <span className="ml-1.5 text-sm text-muted-foreground">· {differenceInYears(new Date(), dateOfBirth)} years</span>}
-                    </span>
-                    <CalendarIcon className="h-4 w-4 text-primary" />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 z-[200]" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={dateOfBirth}
-                    onSelect={(d) => {
-                      setDateOfBirth(d);
-                      setDobError(d && !isOldEnough(d) ? UNDER_18_MESSAGE : "");
-                    }}
-                    disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
-                    // react-day-picker v10 renames — see OnboardingModal for the
-                    // full note. `endMonth` is the newest month the age rule allows;
-                    // `disabled` below forbids a future date;
-                    // the dropdown range only decides what can be SCROLLED to.
-                    captionLayout="dropdown"
-                    startMonth={new Date(1940, 0)}
-                    endMonth={newestBirthMonth()}
-                    autoFocus
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                  <div className="flex justify-end px-3 pb-3">
-                    <Button type="button" size="sm" onClick={() => setDobOpen(false)}>OK</Button>
-                  </div>
-                </PopoverContent>
-              </Popover>
+              <DateBox type="date" aria-label="Date of birth" className={bigInputCls} placeholder="Select your date of birth" value={dayText(dateOfBirth)}
+                extra={dateOfBirth ? `· ${differenceInYears(new Date(), dateOfBirth)} years` : undefined} aria-invalid={!!dobError}
+                min="1940-01-01" max={dayText(endOfMonth(newestBirthMonth()))}
+                onChange={(e) => { const d = textDay(e.target.value); setDateOfBirth(d); setDobError(d && !isOldEnough(d) ? UNDER_18_MESSAGE : ""); }} />
               <AgeRuleError message={dobError} />
             </SettingsField>
             <PrivacyChoice label="Who can see your birthday (day and month)" value={dobDayMonthPrivacy} onChange={setDobDayMonthPrivacy} />

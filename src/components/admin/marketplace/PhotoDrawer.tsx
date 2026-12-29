@@ -16,6 +16,7 @@ import { Link } from "react-router-dom";
 import { figuresNote } from "@/lib/marketplace/shop";
 import { useDraft } from "./draft";
 import { Adder, Btn, Chips, Hint, Labeled, SwitchInput } from "./fields";
+import { DateBox } from "@/components/ui/date-box";
 
 const whole = (t: string): number | null | "bad" => (t.trim() === "" ? null : /^\d{1,7}$/.test(t.trim()) && Number(t) <= 1_000_000 ? Number(t) : "bad");
 const shown = (v: number | null) => (v === null ? "none" : v.toLocaleString("en-IN"));
@@ -147,7 +148,7 @@ function PastSaleForm({ row, onDone }: { row: AdminPhotoRow; onDone: () => void 
         <small>For a photo that was really sold outside the site. It is kept in Orders.</small>
         <Labeled label="Buyer">{(id) => <input id={id} value={f.buyer} maxLength={60} onChange={set("buyer")} />}</Labeled>
         <div className="pair">
-          <Labeled label="Date">{(id) => <input id={id} type="date" value={f.soldOn} onChange={set("soldOn")} />}</Labeled>
+          <Labeled label="Date">{(id) => <DateBox id={id} type="date" value={f.soldOn} onChange={(e) => setF({ ...f, soldOn: e.target.value })} />}</Labeled>
           <Labeled label="Currency">{(id) => <select id={id} value={f.currency} onChange={set("currency")}><option value="inr">₹ Rupees</option><option value="usd">$ US dollars</option></select>}</Labeled>
         </div>
         <Labeled label="Amount">{(id) => <input id={id} type="number" min="1" step="0.01" value={f.amount} onChange={set("amount")} />}</Labeled>

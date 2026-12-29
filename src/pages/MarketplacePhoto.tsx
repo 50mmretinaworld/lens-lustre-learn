@@ -41,6 +41,7 @@ import { appStore, buyInApp, inAppReady, storePrice, storeProductId } from "@/li
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { CURRENCY_WORDS, currenciesOf, formatMinor, formatPrice, licencePrice, priceToMinor, type Currency } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
+import { countView } from "@/lib/marketplace/sellPage";
 import { LoveButton } from "@/components/marketplace/LoveButton";
 import {
   defaultCurrency, figuresNote, figureText, fileSize, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos, shopSimilar,
@@ -163,6 +164,11 @@ export default function MarketplacePhoto() {
       .then((r) => setMore(r.rows.filter((x) => x.id !== id).slice(0, 8)))
       .catch(() => setMore([]));
   }, [sellerId, id]);
+
+  // item 23: one view of this photo (once a day from this browser; never the photographer, nor an admin: SQL 8340)
+  useEffect(() => {
+    if (sellerId && sellerId !== user?.id) void countView(id).catch(() => undefined);
+  }, [sellerId, id, user?.id]);
 
   // photos by others with the same tags, colours or shape (extra: a failure only hides the row)
   useEffect(() => {

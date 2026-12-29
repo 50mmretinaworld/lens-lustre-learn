@@ -4,13 +4,13 @@
  */
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { panelCls } from "@/components/ui/page-kit";
 import { toast } from "@/hooks/core/use-toast";
 import { cn } from "@/lib/utils";
 import { ALERT_GROUPS, deskCall, type AlertSettings } from "@/lib/admin/workDesk";
 import { useAlertSettings } from "@/hooks/admin/useAlertSettings";
+import { DateBox } from "@/components/ui/date-box";
 
 export default function AlertSettingsCard() {
   const { data, error, refetch } = useAlertSettings();
@@ -50,8 +50,8 @@ export default function AlertSettingsCard() {
       </div>
       {s.quiet_on && (
         <div className="mt-3 flex flex-wrap items-end gap-3">
-          <label className="text-sm dark:[color-scheme:dark]"><span className="mb-1 block text-muted-foreground">From</span><Input type="time" value={s.quiet_from} onChange={(e) => e.target.value && setS({ ...s, quiet_from: e.target.value })} className="w-32" /></label>
-          <label className="text-sm dark:[color-scheme:dark]"><span className="mb-1 block text-muted-foreground">To</span><Input type="time" value={s.quiet_to} onChange={(e) => e.target.value && setS({ ...s, quiet_to: e.target.value })} className="w-32" /></label>
+          <label className="text-sm"><span className="mb-1 block text-muted-foreground">From</span><DateBox boxed required type="time" value={s.quiet_from} onChange={(e) => setS({ ...s, quiet_from: e.target.value })} className="w-32" /></label>
+          <label className="text-sm"><span className="mb-1 block text-muted-foreground">To</span><DateBox boxed required type="time" value={s.quiet_to} onChange={(e) => setS({ ...s, quiet_to: e.target.value })} className="w-32" /></label>
         </div>
       )}
       <p className="mt-3 text-xs text-muted-foreground">In quiet hours nothing rings. If something came in, you get one message when they end.</p>

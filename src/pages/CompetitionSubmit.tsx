@@ -42,6 +42,7 @@ import { computeImageHash, type ImageHash } from "@/lib/imageHash";
 import { useT } from "@/i18n/I18nContext";
 import { safeRandomUUID } from "@/lib/safeUuid";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
+import { DateBox } from "@/components/ui/date-box";
 
 interface PhotoCard {
   url: string;
@@ -715,6 +716,8 @@ const CompetitionSubmit = () => {
 };
 
 /* ── Small EXIF input field ── */
+const EXIF_BOX = "w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-xs transition-colors duration-500";
+
 function ExifField({
   label, value, onChange, placeholder, type = "text",
 }: {
@@ -727,15 +730,19 @@ function ExifField({
   return (
     <div>
       <label className="block text-[11px] text-muted-foreground mb-1" style={HEAD}>{label}</label>
-      <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        step="any"
-        className="w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-xs transition-colors duration-500"
-        style={BODY}
-      />
+      {type === "date" ? (
+        <DateBox type="date" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={EXIF_BOX} style={BODY} />
+      ) : (
+        <input
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          step="any"
+          className={EXIF_BOX}
+          style={BODY}
+        />
+      )}
     </div>
   );
 }

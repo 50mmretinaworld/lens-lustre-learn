@@ -56,6 +56,8 @@ export interface Dashboard {
   photos: number; photos_oldest: string | null; sellers: number; copies: number; reports: number;
   days: { day: string; n: number; inr: number; usd: number }[];
   best: { id: string; title: string; preview_key: string | null; sold: number }[];
+  /** SQL 20261229_8280; money in paise and cents. */
+  tiles?: { today: number; today_inr: number; today_usd: number; held_inr: number; held_usd: number; next: string | null; refunds: number; failed: number; late: number };
 }
 export const dashboard = () => call<Dashboard>("admin_mp_dashboard");
 export const searchedWords = async () => (await call<{ word: string; times: number; hits: number }[] | null>("admin_mp_searches")) ?? [];

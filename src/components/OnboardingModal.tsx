@@ -3,12 +3,10 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import {
-  Camera, Loader2, Sparkles, CalendarIcon, ImagePlus,
+  Camera, Loader2, Sparkles, ImagePlus,
 } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
+import { endOfMonth, format } from "date-fns";
 import { UNDER_18_MESSAGE, isOldEnough, newestBirthMonth } from "@/lib/ageRule";
 import { AgeRuleError, AgeRuleNotice } from "@/components/AgeRuleNotice";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,6 +22,7 @@ import { useT } from "@/i18n/I18nContext";
 import { useCategories } from "@/hooks/useCategories";
 import { categoryLabelKey, normaliseInterests } from "@/lib/categories";
 import { chipCls } from "@/components/ui/page-kit";
+import { DateBox, dayText, textDay } from "@/components/ui/date-box";
 
 /**
  * The photography categories come from the database now — `public.categories`
@@ -554,44 +553,10 @@ const OnboardingModal = ({ open, userId, profile, onComplete, dismissible = fals
                 Date of Birth <span className="text-destructive">*</span>
               </span>
               <AgeRuleNotice />
-              {/* modal: inside the sign-up dialog two focus traps fought in WebKit and the calendar closed at once (found 4 Nov 2026, tools/uishot/age-check-shots.mjs). */}
-              <Popover modal>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "w-full text-left border-b py-3 text-sm transition-colors duration-500 flex items-center justify-between",
-                      dateOfBirth ? "border-border text-foreground" : "border-border text-muted-foreground",
-                      dobError && "border-destructive",
-                    )}
-                  >
-                    {dateOfBirth ? format(dateOfBirth, "dd MMMM yyyy") : "Select your date of birth"}
-                    <CalendarIcon className="h-4 w-4 text-primary" />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 z-[200]" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={dateOfBirth}
-                    onSelect={(d) => {
-                      setDateOfBirth(d);
-                      if (d) setDobError(isOldEnough(d) ? "" : UNDER_18_MESSAGE);
-                    }}
-                    disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
-                    // react-day-picker v10: `dropdown-buttons` is gone —
-                    // `dropdown` draws BOTH dropdowns and keeps the arrows.
-                    // `fromYear`/`toYear` became `startMonth`/`endMonth` and
-                    // take Dates, not numbers. Kept as January of 1940 and
-                    // December of the newest year a member may claim, so the
-                    // 18-year floor below is still the only age rule.
-                    captionLayout="dropdown"
-                    startMonth={new Date(1940, 0)}
-                    endMonth={newestBirthMonth()}
-                    autoFocus
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                </PopoverContent>
-              </Popover>
+              <DateBox type="date" aria-label="Date of birth" placeholder="Select your date of birth" value={dayText(dateOfBirth)} aria-invalid={!!dobError} required
+                min="1940-01-01" max={dayText(endOfMonth(newestBirthMonth()))}
+                className="w-full border-b border-border py-3 text-sm text-foreground transition-colors duration-500"
+                onChange={(e) => { const d = textDay(e.target.value); setDateOfBirth(d); if (d) setDobError(isOldEnough(d) ? "" : UNDER_18_MESSAGE); }} />
               <AgeRuleError message={dobError} />
             </div>
 

@@ -185,7 +185,7 @@
   border: 1px solid var(--ln);
   background: var(--in);
   font-size: 16px;
-  color: #fff;
+  color: inherit;
 }
 .mpa textarea {
   resize: vertical;

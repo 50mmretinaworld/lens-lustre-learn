@@ -13,6 +13,7 @@ import AutoBadge from "@/components/AutoBadge";
 import { Button } from "@/components/ui/button";
 import { chipCls } from "@/components/ui/page-kit";
 import { cn } from "@/lib/utils";
+import { DateBox } from "@/components/ui/date-box";
 
 interface Props {
   user: User | null;
@@ -611,7 +612,7 @@ const AdminEngagement = ({ user }: Props) => {
                   </div>
                   <div>
                     <label className="text-[11px] text-muted-foreground block mb-1">End Date (optional)</label>
-                    <input type="datetime-local" value={boostForm.ends_at} onChange={e => setBoostForm(f => ({ ...f, ends_at: e.target.value }))}
+                    <DateBox type="datetime-local" aria-label="End date" value={boostForm.ends_at} onChange={e => setBoostForm(f => ({ ...f, ends_at: e.target.value }))}
                       className="w-full px-3 py-2 bg-transparent border border-border rounded-md text-xs focus:border-primary outline-none" />
                   </div>
                 </div>

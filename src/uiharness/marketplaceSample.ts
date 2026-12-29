@@ -83,6 +83,37 @@ export function sampleMyPhotos() {
   return new URLSearchParams(location.search).get("seller") === "approved" ? PHOTOS : [];
 }
 
+/** mp_my_photo_stats (SQL 20261229_8340) — the sample seller's own numbers. */
+export function sampleMyPhotoStats() {
+  if (new URLSearchParams(location.search).get("seller") !== "approved") return [];
+  return [
+    { photo_id: PHOTOS[0].id, views: 412, hearts: 18, sold: 6, earned_inr: 142000, earned_usd: 0, weeks: [20, 40, 35, 70, 90] },
+    { photo_id: PHOTOS[1].id, views: 230, hearts: 9, sold: 2, earned_inr: 64000, earned_usd: 0, weeks: [50, 30, 45, 40, 60] },
+  ];
+}
+
+/** mp_my_team_news (SQL 20261229_8340). */
+export function sampleTeamNews() {
+  if (new URLSearchParams(location.search).get("seller") !== "approved") return [];
+  return [
+    { at: at(-5, 8), kind: "price_asked", photo_id: PHOTOS[1].id, title: "Kapaleeshwarar gopuram, Mylapore", note: "Buyers pay less for this size.", state: "open", ask_id: "00000000-0000-4000-8000-0000000000a1",
+      ask: { asked: [399, 1499, null, null], was: [499, 1999, null, null] } },
+    { at: at(-4, 8), kind: "agreement", photo_id: null, title: "2026-12-v2", note: null, state: "accepted", ask_id: null, ask: null },
+    { at: at(-3, 8), kind: "turned_down", photo_id: PHOTOS[3].id, title: "Shore temple at dusk", note: "The horizon is tilted. Please straighten it and upload again.", state: null, ask_id: null, ask: null },
+  ];
+}
+
+/** mp_my_sales — what the money strip reads (held, the next free day, in the Wallet). */
+export function sampleMySales() {
+  if (new URLSearchParams(location.search).get("seller") !== "approved") return [];
+  const sale = (n: number, minor: number, status: string, hold: string) => ({
+    id: `00000000-0000-4000-8000-00000000009${n}`, photo_id: PHOTOS[0].id, title: "Brihadeeswarar temple at first light", licence: "standard", currency: "inr", channel: "web",
+    shown_minor: minor * 1.2, paid_minor: minor * 1.2, fee_minor: 0, commission_pct: 10, commission_minor: 0, photographer_minor: minor, status,
+    licence_no: `50MM-2026-00000${n}`, paid_at: at(10 - n), hold_until: hold, released_at: status === "released" ? at(20) : null, wallet_usd: null, usd_rate: null,
+  });
+  return [sale(1, 48000, "paid", "2027-01-04T10:00:00Z"), sale(2, 167000, "paid", "2027-01-30T10:00:00Z"), sale(3, 725000, "released", at(20))];
+}
+
 const OTHER = [
   photo(6, { status: "review", title: "Howrah bridge in the monsoon", seller_id: SELLERS[0].user_id, seller_name: "Ananya Mukherjee",
     seller_handle: "ananya.frames", tags: ["kolkata", "monsoon"], price_std: 299, price_ext: 1499, original_bytes: 9_800_000, width: 5472, height: 3648, preview_h: 800 }),
@@ -241,6 +272,8 @@ export const MARKET_PAGE_RPCS: Record<string, (b: Record<string, unknown>) => un
     return {
       photos: live ? 2 : 0, photos_oldest: live ? at(1) : null, sellers: live ? 2 : 0, copies: live ? 1 : 0, reports: 0,
       days: Array.from({ length: 14 }, (_, i) => ({ day: dayOf(13 - i), n: live ? n[i] : 0, inr: live ? inr[i] * 100 : 0, usd: live && i === 7 ? 5000 : 0 })),
+      tiles: live ? { today: 4, today_inr: 219600, today_usd: 0, held_inr: 1842000, held_usd: 0, next: at(-6), refunds: 1, failed: 2, late: 1 }
+        : { today: 0, today_inr: 0, today_usd: 0, held_inr: 0, held_usd: 0, next: null, refunds: 0, failed: 0, late: 0 },
       best: live ? [{ id: SHOP[0].id, title: SHOP[0].title, preview_key: SHOP[0].preview_key, sold: 4 }, { id: SHOP[1].id, title: SHOP[1].title, preview_key: SHOP[1].preview_key, sold: 2 }] : [],
     };
   },

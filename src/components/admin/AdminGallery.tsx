@@ -20,6 +20,7 @@ import { logger } from "@/lib/logger";
 import { Button } from "@/components/ui/button";
 import { chipCls } from "@/components/ui/page-kit";
 import { cn } from "@/lib/utils";
+import { DateBox } from "@/components/ui/date-box";
 
 const FILE = "src/components/admin/AdminGallery.tsx";
 
@@ -655,8 +656,8 @@ const AdminGallery = ({ user }: { user: User | null }) => {
                   <div className="w-28 shrink-0 hidden lg:block">
                     {isEditing ? (
                       <div className="space-y-1">
-                        <input type="datetime-local" value={editForm.active_from} onChange={(e) => setEditForm((f) => ({ ...f, active_from: e.target.value }))} className="bg-transparent border border-border rounded-md text-[11px] px-1 py-0.5 outline-none w-full" />
-                        <input type="datetime-local" value={editForm.active_until} onChange={(e) => setEditForm((f) => ({ ...f, active_until: e.target.value }))} className="bg-transparent border border-border rounded-md text-[11px] px-1 py-0.5 outline-none w-full" />
+                        <DateBox type="datetime-local" aria-label="Shown from" placeholder="From" value={editForm.active_from} onChange={(e) => setEditForm((f) => ({ ...f, active_from: e.target.value }))} className="bg-transparent border border-border rounded-md text-[11px] px-1 py-0.5 outline-none w-full" />
+                        <DateBox type="datetime-local" aria-label="Shown until" placeholder="Until" value={editForm.active_until} onChange={(e) => setEditForm((f) => ({ ...f, active_until: e.target.value }))} className="bg-transparent border border-border rounded-md text-[11px] px-1 py-0.5 outline-none w-full" />
                       </div>
                     ) : (
                       <div className="text-[11px] text-muted-foreground" style={bodyFont}>
