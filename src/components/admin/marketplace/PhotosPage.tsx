@@ -8,7 +8,6 @@
  */
 import OptimizedImage from "@/components/OptimizedImage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { ImageOff, Loader2, Pencil, X } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import MemberName from "@/components/MemberName";
@@ -24,6 +23,7 @@ import { FindBox } from "./FindBox";
 import { PhotoDrawer } from "./PhotoDrawer";
 import { BulkTurnDown, DecideDialog } from "./PhotoDecide";
 import { RangeBox, type Days } from "./RangeBox";
+import { useAskedParams } from "./useAskedParams";
 import "@/styles/mp-F.css";
 import "@/styles/mp-I.css";
 
@@ -45,7 +45,7 @@ interface Done { text: string; undo: { kind: UndoKind; before: PhotoWas[] } | nu
 
 export function PhotosPage() {
   const { live } = useDraft(); // a photo can only be in a category that is published
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useAskedParams();
   const [state, setState] = useState<StateKey>("review");
   const [rows, setRows] = useState<AdminPhotoRow[] | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
