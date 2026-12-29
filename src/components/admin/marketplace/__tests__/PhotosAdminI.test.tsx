@@ -110,6 +110,19 @@ describe("the small rules", () => {
 });
 
 describe("Photos", () => {
+  it("never mixes the photos of two tabs, also when the end of the list is in view while the new tab loads", async () => {
+    vi.stubGlobal("IntersectionObserver", class { constructor(private f: (e: { isIntersecting: boolean }[]) => void) {} observe() { this.f([{ isIntersecting: true }]); } disconnect() { /* nothing to stop */ } });
+    try {
+      answers.admin_mp_photos = (a) => (a._status === "review" ? [photo(9, { status: "review" })] : a._offset ? [] : [photo(1), photo(2)]);
+      answers.admin_mp_photo_counts = () => ({ review: 1, live: 40 });
+      show(<PhotosPage />);
+      expect(await screen.findByText("Photo 9")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /^On sale/ }));
+      expect(await screen.findByText("Photo 1")).toBeInTheDocument();
+      expect(screen.queryByText("Photo 9")).toBeNull();
+      expect(calls("admin_mp_photos").filter((c) => c._status === "live")[0]._offset ?? 0).toBe(0);
+    } finally { vi.unstubAllGlobals(); }
+  });
   it("chooses every photo that fits (not only the loaded ones), changes them in steps and puts them back with Undo", async () => {
     show(<PhotosPage />);
     fireEvent.click(await screen.findByRole("button", { name: /^On sale/ }));

@@ -166,7 +166,7 @@ export function ScopedResults({ collection, seller, title, text, head, scopeName
   );
 }
 
-type Load = { state: "loading" } | { state: "closed" } | { state: "error"; message: string } | { state: "ready"; q: string; rows: ShopPhoto[]; total: number };
+type Load = { state: "loading" } | { state: "closed" } | { state: "error"; message: string } | { state: "ready"; q: string; of: object; rows: ShopPhoto[]; total: number };
 /** A search that found nothing, asked again with the corrected words (work 41). */
 type Fixed = { q: string; fix: string | null; close: string[]; rows: ShopPhoto[]; total: number };
 
@@ -200,7 +200,7 @@ export function Results({ query, title, text, tools, filters, onAll, onWord, onT
     setLoad((l) => (l.state === "ready" ? l : { state: "loading" }));
     setFixed(null);
     shopPhotos({ ...ask, offset: 0 }).then(
-      (r) => { if (mine === turn.current) setLoad({ state: "ready", q: ask.q, ...r }); },
+      (r) => { if (mine === turn.current) setLoad({ state: "ready", q: ask.q, of: ask, ...r }); },
       (e) => { if (mine === turn.current) setLoad(e instanceof ShopClosedError ? { state: "closed" } : { state: "error", message: marketErrorText(e) }); });
   }, [ask]);
 
@@ -229,15 +229,16 @@ export function Results({ query, title, text, tools, filters, onAll, onWord, onT
     noteSearch(ask.q, load.total > 0);
   }, [user, ask.q, load]);
 
-  const canMore = load.state === "ready" && load.rows.length < load.total && load.rows.length < 5000;
+  // the photos of the last search stay until the new ones are here, and more photos are never added to those
+  const canMore = load.state === "ready" && load.of === ask && load.rows.length < load.total && load.rows.length < 5000;
   const showMore = useCallback(async () => {
-    if (load.state !== "ready" || more) return;
+    if (load.state !== "ready" || load.of !== ask || more) return;
     const mine = turn.current;
     setMore(true);
     try {
       const r = await shopPhotos({ ...ask, offset: load.rows.length });
       const seen = new Set(load.rows.map((p) => p.id));
-      if (mine === turn.current) setLoad({ state: "ready", q: load.q, rows: [...load.rows, ...r.rows.filter((p) => !seen.has(p.id))], total: r.total || load.total });
+      if (mine === turn.current) setLoad({ state: "ready", q: load.q, of: ask, rows: [...load.rows, ...r.rows.filter((p) => !seen.has(p.id))], total: r.total || load.total });
     } catch (e) {
       if (mine === turn.current) setLoad({ state: "error", message: marketErrorText(e) });
     } finally { setMore(false); }

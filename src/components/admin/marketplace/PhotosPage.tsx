@@ -66,7 +66,12 @@ export function PhotosPage() {
   const ask = useMemo(() => ({ q: word, category, choice, seller: person?.id, from: range?.from, to: range?.to }), [word, category, choice, person, range]);
   const turn = useRef(0), held = useRef(0), known = useRef(new Set<string>());
   const [dry, setDry] = useState(false);
-  const load = useCallback(async (next = false) => {
+  // which question the open list answers: photos of another tab, search or filter never stay in it, and cannot be pressed
+  const key = JSON.stringify([state, sort, ask]);
+  const [listOf, setListOf] = useState("");
+  const ofRef = useRef("");
+  const load = useCallback(async (more = false) => {
+    const next = more && ofRef.current === key;
     const mine = ++turn.current;
     setMore(next);
     try {
@@ -79,9 +84,9 @@ export function PhotosPage() {
       known.current = new Set([...(next ? known.current : []), ...list.map((r) => r.id)]);
       setDry(next && fresh.length === 0);
       setRows((old) => { const all = next ? [...new Map([...(old ?? []), ...list].map((r) => [r.id, r])).values()] : list; held.current = all.length; return all; });
-      setCounts(c); setErr(null);
+      ofRef.current = key; setListOf(key); setCounts(c); setErr(null);
     } catch (e) { if (mine === turn.current) { setErr(marketErrorText(e)); setRows((r) => r ?? []); } } finally { if (mine === turn.current) setMore(false); }
-  }, [ask, sort, state]);
+  }, [ask, sort, state, key]);
   useEffect(() => { held.current = 0; setSel([]); void load(); }, [load]);
   // the line with Undo goes after half a minute
   useEffect(() => { if (!done) return; const t = setTimeout(() => setDone(null), 30_000); return () => clearTimeout(t); }, [done]);
@@ -114,14 +119,14 @@ export function PhotosPage() {
 
   // more photos as you scroll: the end of the list loads the next page when it comes into view
   const end = useRef<HTMLDivElement>(null);
-  const shown = rows?.length ?? 0, here = counts[state] ?? 0;
+  const shown = rows?.length ?? 0, here = counts[state] ?? 0, stale = listOf !== key;
   useEffect(() => {
     const el = end.current;
-    if (!el || shown >= here || more || dry || typeof IntersectionObserver === "undefined") return;
+    if (!el || stale || shown >= here || more || dry || typeof IntersectionObserver === "undefined") return;
     const o = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) void load(true); }, { rootMargin: "600px 0px" });
     o.observe(el);
     return () => o.disconnect();
-  }, [shown, here, more, dry, load]);
+  }, [stale, shown, here, more, dry, load]);
 
   const chosen = useMemo(() => new Set(sel), [sel]);
   const changed = () => { void load(); if (editing) void adminPhotos({ ids: [editing.id] }).then(([r]) => setEditing((e) => (e && r ? r : e)), () => undefined); };
@@ -131,7 +136,7 @@ export function PhotosPage() {
   const list = rows;
   const elsewhere = STATES.filter(([k]) => k !== state && (counts[k] ?? 0) > 0);
   const filtered = word !== "" || category !== "" || choice || person !== null || range !== null;
-  const canChoose = state !== "other" && here > 0 && list.length > 0;
+  const canChoose = !stale && state !== "other" && here > 0 && list.length > 0;
 
   /** Every photo that fits the tab, search and filters (a database before 8300: the loaded ones). */
   const chooseAll = async () => {
@@ -216,13 +221,13 @@ export function PhotosPage() {
         </div>
       )}
       {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
-      {!list.length && (
+      {!list.length && !stale && (
         <div className="grid gap-3">
           <Hint>{filtered ? "No photo in this tab fits." : "No photos here."}</Hint>
           {filtered && elsewhere.length > 0 && <div className="flex flex-wrap gap-2">{elsewhere.map(([k, t]) => <Btn key={k} onClick={() => setState(k)}>{t}: {counts[k]}</Btn>)}</div>}
         </div>
       )}
-      <div className="shots">
+      <div className={stale ? "shots opacity-50" : "shots"} inert={stale} aria-busy={stale}>
         {list.map((r) => {
           const src = previewUrl(r.preview_key), on = chosen.has(r.id), canEdit = ["review", "live", "hidden", "rejected"].includes(r.status);
           const size = photoSize(r);
@@ -256,7 +261,7 @@ export function PhotosPage() {
         })}
       </div>
       <div ref={end} aria-hidden />
-      {list.length < here && <Btn className="justify-self-center" disabled={more} onClick={() => void load(true)}>{more && <Loader2 size={18} className="animate-spin" aria-hidden />}Show more ({n(here - list.length)} left)</Btn>}
+      {!stale && list.length < here && <Btn className="justify-self-center" disabled={more} onClick={() => void load(true)}>{more && <Loader2 size={18} className="animate-spin" aria-hidden />}Show more ({n(here - list.length)} left)</Btn>}
       {editing && <PhotoDrawer key={editing.id} row={editing} cats={live.cats} onClose={() => setEditing(null)} onChanged={changed} onDecide={(decision) => { setEditing(null); setActing({ row: editing, decision }); }} />}
       {acting && <DecideDialog row={acting.row} decision={acting.decision} onClose={() => setActing(null)} onDone={() => { setActing(null); void load(); }} />}
       {turning && <BulkTurnDown count={sel.length} onClose={() => setTurning(false)}

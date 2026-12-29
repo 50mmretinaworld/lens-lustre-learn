@@ -110,10 +110,10 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.admin_mp_card_missing(200) x WHERE x.id = _p2) THEN RAISE EXCEPTION 'PROBE FAIL: the admin does not see a photo without Auto'; END IF;
   IF public.mp_card_auto_fill(jsonb_build_array(jsonb_build_object('id', _p2, 'auto', _au))) <> 1 THEN RAISE EXCEPTION 'PROBE FAIL: an admin cannot fill Auto'; END IF;
 
-  -- the card shape of the shop page
-  PERFORM public.mp_page_check('{"card": {"shape": "16/9"}}');
+  -- the card shape of the shop page (with the categories of today: 8300 refuses to lose one that photos carry)
+  PERFORM public.mp_page_check(jsonb_build_object('card', jsonb_build_object('shape', '16/9'), 'cats', (SELECT coalesce(g.live -> 'cats', '[]'::jsonb) FROM public.mp_page g WHERE g.id)));
   BEGIN
-    PERFORM public.mp_page_check('{"card": {"shape": "5/4"}}');
+    PERFORM public.mp_page_check(jsonb_build_object('card', jsonb_build_object('shape', '5/4'), 'cats', (SELECT coalesce(g.live -> 'cats', '[]'::jsonb) FROM public.mp_page g WHERE g.id)));
     RAISE EXCEPTION 'PROBE FAIL: an unknown card shape was accepted';
   EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
   RAISE NOTICE 'PROBE PASS: 8230';

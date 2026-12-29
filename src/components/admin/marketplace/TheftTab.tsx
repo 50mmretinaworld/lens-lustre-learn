@@ -145,7 +145,7 @@ function Reports({ confirm }: { confirm: Ask }) {
                 <small className="whitespace-pre-line">{`"${r.details}" ${arrivedWords(r.created_at, now)}`}</small>
                 <small>{KIND[r.kind]}{r.seller_id && <>. On sale by <Person id={r.seller_id} name={r.seller_name} handle={r.seller_handle} /></>}</small>
                 <small>From <Person id={r.reporter} name={r.reporter_name} handle={r.reporter_handle} />{r.contact_email && <>, {r.contact_email}</>}</small>
-                {r.licence_no && <small>Licence <span className="font-mono">{r.licence_no}</span></small>}
+                {r.licence_no && <small>Licence <b>{r.licence_no}</b></small>}
                 {r.where_url && <small className="break-all">Seen at <a href={r.where_url} target="_blank" rel="noopener noreferrer nofollow" className="underline">{r.where_url}</a></small>}
                 {r.admin_note && <small>Note: {r.admin_note}</small>}
               </div>

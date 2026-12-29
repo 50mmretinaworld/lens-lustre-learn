@@ -20,7 +20,8 @@
   text-decoration: underline;
 }
 .mps .mpl-no span {
-  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: 700;
 }
 .mps .mpl-no button {
   display: inline-grid;

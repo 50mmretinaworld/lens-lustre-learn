@@ -182,7 +182,8 @@ export async function decideReport(id: string, status: Exclude<ReportStatus, "ne
 
 export interface LicenceCheck { licence_no: string; licence: Licence; year: number; valid: boolean; photo_title: string }
 
-export const LICENCE_RE = /^50MM-[0-9]{4}-[0-9]{6,}$/;
+/** 50MM-2026-000022-7TUM; numbers given before 25 Dec 2026 have no four letter ending. The same rule as mp_orders.licence_no. */
+export const LICENCE_RE = /^50MM-[0-9]{4}-[0-9]{6,}(-[A-HJ-NP-Z2-9]{4})?$/;
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 /** The photo id inside a marketplace link (or a bare id), or null. */
