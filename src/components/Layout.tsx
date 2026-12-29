@@ -1,6 +1,6 @@
 import { useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import { isBottomBarHidden, isWritingScreen, usePublishFrameTop } from "@/lib/appFrame";
+import { framePageKey, isBottomBarHidden, isWritingScreen, usePublishFrameTop } from "@/lib/appFrame";
 import { isNativeCapacitorApp } from "@/lib/native/authDeepLink";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import GiftCelebrationModal from "@/components/GiftCelebrationModal";
@@ -464,7 +464,7 @@ const LayoutInner = () => {
           ) : null}
           <div className={isSidebarEligibleRoute ? "flex-1 min-w-0 w-full max-w-[590px] mx-auto" : undefined}>
             <AnimatePresence mode="wait">
-              <PageTransition key={pathname}>
+              <PageTransition key={framePageKey(pathname)}>
                 <PageOutlet />
               </PageTransition>
             </AnimatePresence>

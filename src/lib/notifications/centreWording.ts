@@ -43,6 +43,8 @@ const HEADLINES: Record<string, string> = {
   featured_artist: "You're a featured artist",
   journal_published: "New journal story",
   course_published: "New course",
+  course_homework_sent: "Homework to answer",
+  course_homework_answered: "Your homework",
   birthday: "Birthday today",   // a friend's — the detail names them
   first_post_reminder: "Share your first photo",
   video_taken_down: "Video removed",

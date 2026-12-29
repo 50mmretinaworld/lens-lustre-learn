@@ -1,0 +1,287 @@
+/*
+ * THE COURSE PAGE AND ITS LESSONS, for members (drawing approved by the Owner, 29 Dec 2026). The live pages, the preview in
+ * the editor and the private draft link all draw from here. Sizes follow the box (.cpg), not the window: the phone preview
+ * on a computer is laid out like a phone.
+ */
+.cpg {
+  container-type: inline-size;
+  color: hsl(var(--foreground));
+  --soft: hsl(var(--foreground) / 0.72);
+  --ln: hsl(var(--border));
+  --ok: hsl(150 70% 27%);
+}
+.dark .cpg {
+  --ok: hsl(150 60% 58%);
+}
+.cpg .hero {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  max-height: 380px;
+  object-fit: cover;
+  display: block;
+}
+.cpg .hd {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px;
+  display: grid;
+  gap: 14px;
+}
+.cpg h1 {
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.cpg .sum {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--soft);
+  max-width: 60ch;
+}
+.cpg .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--soft);
+}
+.cpg .buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.cpg .buy > b {
+  font-size: 24px;
+  font-weight: 600;
+}
+.cpg .buy s {
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 18px;
+}
+.cpg .buy small {
+  font-size: 13px;
+  color: var(--soft);
+}
+.cpg .cols {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 8px 28px 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 44px;
+}
+.cpg .cols > div {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.cpg .cols h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.cpg .cols h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.cpg .ticks {
+  display: grid;
+  gap: 10px;
+}
+.cpg .ticks li {
+  display: flex;
+  gap: 10px;
+}
+.cpg .ticks svg {
+  flex: none;
+  color: var(--ok);
+  margin-top: 3px;
+}
+.cpg .ll > li {
+  border-bottom: 1px solid var(--ln);
+}
+.cpg .ll :is(a, div) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 6px;
+}
+.cpg .ll a:hover {
+  background: hsl(var(--primary) / 0.08);
+}
+.cpg .ll .here {
+  background: hsl(var(--primary) / 0.1);
+}
+.cpg .ll span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cpg .ll span small {
+  display: block;
+}
+.cpg .ll svg {
+  flex: none;
+  color: var(--soft);
+}
+.cpg .ll .done {
+  color: var(--ok);
+}
+.cpg .ll small {
+  font-size: 13px;
+  color: var(--soft);
+}
+.cpg .ll em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ok);
+}
+.cpg .ll .mins {
+  white-space: nowrap;
+}
+.cpg .cert {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 500;
+}
+.crs-lab {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--c) 45%, hsl(var(--foreground)));
+  background: color-mix(in srgb, var(--c) 18%, hsl(var(--card)));
+}
+
+/* one lesson */
+.cpg .lp {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.cpg .box {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  background: hsl(var(--card));
+}
+.cpg .box h2,
+.cpg .files h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.cpg .quiz {
+  display: grid;
+  gap: 28px;
+}
+.cpg .quiz fieldset {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.cpg .quiz legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.cpg .ans {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.cpg .ans:hover {
+  border-color: var(--soft);
+}
+.cpg .ans:has(input:checked) {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.08);
+}
+.cpg .ans input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: hsl(var(--primary));
+}
+.cpg .verdict {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.cpg .verdict.ok {
+  color: var(--ok);
+}
+.cpg .shots {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+}
+.cpg .shots > * {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: hsl(var(--muted));
+}
+.cpg .shots img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cpg .shots small {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 14px 8px 5px;
+  font-size: 12px;
+  color: #fff;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cpg .files {
+  display: grid;
+  gap: 8px;
+}
+@container (max-width: 700px) {
+  .cpg .cols {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px 18px 40px;
+    gap: 28px;
+  }
+  .cpg .hd,
+  .cpg .lp {
+    padding: 20px 18px;
+  }
+  .cpg h1 {
+    font-size: 26px;
+  }
+  .cpg .hero {
+    aspect-ratio: 4 / 3;
+  }
+  .cpg .sum {
+    font-size: 16px;
+  }
+}

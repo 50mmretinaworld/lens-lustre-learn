@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /**
  * THE ONE RATING ROW — "4.8 ★★★★☆ (2,678)  👥 63,450" (Owner, final: Admin-set like Courses).
  *
- * Courses (CourseHero) and the Magazine (library, issue page) draw it from here, so it can never look different
+ * Courses (CoursePage) and the Magazine (library, issue page) draw it from here, so it can never look different
  * in two places. The numbers are the ones Admin types (Readers / Rating 0–5 / Rating Count, lib/trustNumbers);
  * nothing is counted or voted. Never put these numbers into JSON-LD (no aggregateRating).
  *

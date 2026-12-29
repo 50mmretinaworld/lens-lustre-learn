@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 import { DateBox } from "@/components/ui/date-box";
 
 /** What the date box reads and writes: this device's own time. */
-const toLocal = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-const tomorrowNine = () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); return d; };
+export const toLocal = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+export const tomorrowNine = () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); return d; };
 
 export default function PublishDialog({ checks, saving, publishAt, onNow, onLater, onStop, onClose }: {
   checks: Check[]; saving: boolean; publishAt: string | null; onNow: () => void; onLater: (at: Date) => void; onStop: () => void; onClose: () => void;

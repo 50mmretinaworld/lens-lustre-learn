@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 // STAGING PORT of main's test (#1237 + #1240): staging has no lib/appBar yet, so the rule lives in appFrame, and
 // staging has no phone-chat screen (main hides the bar there too).
-import { inFlowHeight, isBottomBarHidden } from "@/lib/appFrame";
+import { framePageKey, inFlowHeight, isBottomBarHidden } from "@/lib/appFrame";
 
 const css = readFileSync(join(process.cwd(), "src/index.css"), "utf8");
 const layout = readFileSync(join(process.cwd(), "src/components/Layout.tsx"), "utf8");
@@ -58,5 +58,14 @@ describe("the app frame: a page's whole screen = the screen minus the frame", ()
     document.body.appendChild(el);
     expect(inFlowHeight(el)).toBe(0);
     el.remove();
+  });
+});
+
+describe("framePageKey", () => {
+  it("keeps an editor open when its first save gives it an address, and nothing else", () => {
+    expect(framePageKey("/courses/new")).toBe(framePageKey("/courses/edit/1"));
+    expect(framePageKey("/journal/new")).toBe(framePageKey("/journal/edit/1"));
+    expect(framePageKey("/journal/new")).not.toBe(framePageKey("/courses/new"));
+    expect(framePageKey("/courses/a")).not.toBe(framePageKey("/courses/b"));
   });
 });

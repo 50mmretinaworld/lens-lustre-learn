@@ -1,820 +1,313 @@
-import { useEffect, useRef, useState } from "react";
-import { formatUSDFixed } from "@/lib/currencyFormat";
-import DOMPurify from "dompurify";
-import { useNavigate, useParams, Link } from "react-router-dom";
-import {
-  Save, Eye, Plus, Trash2, Upload, X, XCircle,
-  Loader2, Image as ImageIcon, ZoomIn, ZoomOut, Move, RotateCcw,
-} from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { generateImagePath, uploadImage } from "@/lib/imageUpload";
-import { useAuth } from "@/hooks/core/useAuth";
-import { useIsAdmin } from "@/hooks/core/useIsAdmin";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { compressImageToFiles } from "@/lib/imageCompression";
-import { scanFileWithToast } from "@/lib/fileSecurityScanner";
-import { toast } from "@/hooks/core/use-toast";
-import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/lib/queryKeys";
-import EmailRichTextToolbar from "@/components/admin/EmailRichTextToolbar";
+/**
+ * WRITE A COURSE — /courses/new and /courses/edit/:id (admins and content editors). Drawing approved 29 Dec 2026.
+ *
+ * One full-screen page, the same frame as the article editor: the parts of the course on the left, the open part in the
+ * middle, its settings on the right. On a phone the three are one at a time, chosen below. Saving rules: useCourseDraft.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Check, Clock, CloudOff, Copy, ExternalLink, Eye, History, Link2, ListChecks, Loader2, Monitor, MoreVertical, PenLine, Settings2, Smartphone, Undo2 } from "lucide-react";
 import ImageCropModal from "@/components/admin/ImageCropModal";
-import CourseModuleManager from "@/components/admin/CourseModuleManager";
-import CourseTrustSettings from "@/components/admin/CourseTrustSettings";
-import { chipCls } from "@/components/ui/page-kit";
+import { CoursePublish, CourseVersions, type CourseVersion } from "@/components/course/studio/CourseDialogs";
+import CoursePreview from "@/components/course/studio/CoursePreview";
+import { FilesBox, LearnAndNeed, LessonName, OldPicture, QuizBox, VideoBox, WorkBox } from "@/components/course/studio/LessonForm";
+import Outline from "@/components/course/studio/Outline";
+import SettingsPanel from "@/components/course/studio/SettingsPanel";
+import { useCourseDraft } from "@/components/course/studio/useCourseDraft";
+import RichEditor, { type RichEditorHandle } from "@/components/editor/RichEditor";
+import { Centre, clock, GrowingText, useMayWrite, ViewButton } from "@/components/editor/studioParts";
+import { useEditorPage } from "@/components/editor/useEditorPage";
+import CoverBox from "@/components/journal/studio/CoverBox";
+import { versionTime } from "@/components/journal/studio/VersionList";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ToastAction } from "@/components/ui/toast";
+import { toast } from "@/hooks/core/use-toast";
+import { acceptPhoto, uploadArticlePhoto } from "@/lib/articlePhotos";
+import { copyCourse, courseErrorText } from "@/lib/courses/api";
+import { courseChecks, type Lesson } from "@/lib/courses/course";
+import { publicUrl } from "@/lib/publicUrl";
+import { copyAddress } from "@/lib/share/shareActions";
 import { cn } from "@/lib/utils";
+import "@/styles/courses-admin.css";
 
-const labelClass = "block text-[10px]   text-muted-foreground mb-1.5";
-const inputClass = "w-full h-9 border border-input bg-background px-3 text-sm rounded-md focus:ring-1 focus:ring-ring";
+type ViewMode = "write" | "computer" | "phone";
+const inlinePhoto = (f: File) => uploadArticlePhoto(f, "inline");
 
-// ========== Image Viewer with Zoom/Pan ==========
-function ImageViewer({ src, label, onUpload, onRemove, uploading }: {
-  src: string;
-  label: string;
-  onUpload: () => void;
-  onRemove: () => void;
-  uploading: boolean;
-}) {
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const dragStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
-
-  const handleZoomIn = () => setZoom(z => Math.min(z + 0.25, 4));
-  const handleZoomOut = () => setZoom(z => Math.max(z - 0.25, 0.25));
-  const handleReset = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (zoom <= 1) return;
-    e.preventDefault();
-    setDragging(true);
-    dragStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
-  };
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!dragging) return;
-    setPan({
-      x: dragStart.current.panX + (e.clientX - dragStart.current.x),
-      y: dragStart.current.panY + (e.clientY - dragStart.current.y),
-    });
-  };
-  const handleMouseUp = () => setDragging(false);
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const delta = e.deltaY > 0 ? -0.1 : 0.1;
-    setZoom(z => Math.min(4, Math.max(0.25, z + delta)));
-  };
-
-  return (
-    <div className="space-y-2">
-      <label className={labelClass}>{label}</label>
-      {src ? (
-        <div className="border border-border rounded-md overflow-hidden">
-          <div
-            className="relative h-48 bg-muted/20 overflow-hidden select-none"
-            style={{ cursor: zoom > 1 ? (dragging ? "grabbing" : "grab") : "default" }}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
-            onWheel={handleWheel}
-          >
-            <img loading="lazy" decoding="async"
-              src={src}
-              alt={label}
-              className="absolute top-1/2 left-1/2 max-w-none transition-transform duration-100"
-              style={{
-                transform: `translate(-50%, -50%) translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-                maxHeight: "100%",
-                maxWidth: "100%",
-                objectFit: "contain",
-              }}
-              draggable={false}
-            />
-          </div>
-          <div className="flex items-center gap-1 px-2 py-1.5 border-t border-border bg-card/50">
-            <button type="button" onClick={handleZoomOut} className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Zoom Out">
-              <ZoomOut className="h-3.5 w-3.5" />
-            </button>
-            <span className="text-[11px] text-muted-foreground w-10 text-center font-mono">{Math.round(zoom * 100)}%</span>
-            <button type="button" onClick={handleZoomIn} className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Zoom In">
-              <ZoomIn className="h-3.5 w-3.5" />
-            </button>
-            {zoom > 1 && (
-              <span className="text-[10px] text-muted-foreground/50 flex items-center gap-0.5 ml-1">
-                <Move className="h-2.5 w-2.5" /> drag to pan
-              </span>
-            )}
-            <button type="button" onClick={handleReset} className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors ml-auto" title="Reset View">
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
-            <button type="button" onClick={onUpload} disabled={uploading} className="p-1 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" title="Replace Image">
-              <Upload className="h-3.5 w-3.5" />
-            </button>
-            <button type="button" onClick={onRemove} className="p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors" title="Remove Image">
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={onUpload}
-          disabled={uploading}
-          className="w-full h-32 border-2 border-dashed border-border rounded-md flex flex-col items-center justify-center gap-2 text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors"
-        >
-          {uploading ? (
-            <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <ImageIcon className="h-6 w-6" />
-          )}
-          <span className="text-[11px]">
-            {uploading ? "Uploading…" : "Click to upload"}
-          </span>
-        </button>
-      )}
-    </div>
-  );
+export default function CourseEditor() {
+  const { id, key, onMade } = useEditorPage();
+  return <Studio key={key} routeId={id} onMade={onMade} />;
 }
 
-// ========== Live Preview ==========
-function LivePreview({ title, description, coverUrl, category, difficulty, isFree, price, lessons }: {
-  title: string;
-  description: string;
-  coverUrl: string;
-  category: string;
-  difficulty: string;
-  isFree: boolean;
-  price: string;
-  lessons: LessonDraft[];
-}) {
-  return (
-    <div className="border border-border rounded-md overflow-hidden bg-background">
-      <div className="px-3 py-2 border-b border-border bg-card/50">
-        <span className="text-[11px] text-primary">
-          Live Preview
-        </span>
-      </div>
-      <div className="max-h-[600px] overflow-y-auto">
-        {coverUrl && (
-          <div className="relative h-40 overflow-hidden">
-            <img loading="lazy" decoding="async" src={coverUrl} alt="Cover" className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
-          </div>
-        )}
-        <div className="p-5 space-y-4">
-          {/* Meta badges */}
-          <div className="flex flex-wrap gap-2">
-            <span className="text-[11px] text-primary">
-              {category}
-            </span>
-            <span className="text-[11px] text-muted-foreground">
-              · {difficulty}
-            </span>
-            <span className="text-[11px] text-muted-foreground">
-              · {isFree ? "Free" : formatUSDFixed(Number(price))}
-            </span>
-          </div>
-
-          <h2 className="text-2xl font-light tracking-tight leading-tight">
-            {title || "Untitled Course"}
-          </h2>
-
-          {description && (
-            <div
-              className="prose-sm max-w-none text-foreground/85"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(description || '<p class="text-muted-foreground text-xs">Description will appear here…</p>') }}
-            />
-          )}
-
-          {/* Lessons preview */}
-          {lessons.length > 0 && (
-            <div className="space-y-2 pt-2 border-t border-border">
-              <span className="text-[11px] text-primary block">
-                {lessons.length} Lesson{lessons.length !== 1 ? "s" : ""}
-              </span>
-              {lessons.map((l, i) => (
-                <div key={i} className="flex items-start gap-2 py-1.5">
-                  <span className="text-[10px] text-primary font-mono mt-0.5">{String(i + 1).padStart(2, "0")}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium truncate">{l.title || `Lesson ${i + 1}`}</p>
-                    {l.content && (
-                      <div
-                        className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2"
-                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(l.content.slice(0, 200)) }}
-                      />
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-interface LessonDraft {
-  id?: string;
-  title: string;
-  content: string;
-  video_url: string;
-  image_url: string;
-  sort_order: number;
-  module_id: string | null;
-}
-
-interface ModuleOption {
-  id: string;
-  title: string;
-  sort_order: number;
-}
-
-const CourseEditor = () => {
-  const { id } = useParams<{ id: string }>();
-  const isNew = !id || id === "new";
+function Studio({ routeId, onMade }: { routeId: string | undefined; onMade: (id: string) => void }) {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { isAdmin } = useIsAdmin();
-  const queryClient = useQueryClient();
+  const { isAdmin, may } = useMayWrite();
+  const d = useCourseDraft(routeId, may === true, onMade);
+  const { doc, change, changeLesson, edit, status, saveState, save } = d;
+  const editor = useRef<RichEditorHandle>(null);
+  const [at, setAt] = useState("page");
+  /** Goes up when the text on screen is replaced from outside, so the text editor is built again with it. */
+  const [round, setRound] = useState(0);
+  const [view, setView] = useState<ViewMode>("write");
+  const [sheet, setSheet] = useState<"" | "out" | "pan">("");
+  const [publishing, setPublishing] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [takingOff, setTakingOff] = useState(false);
+  const [history, setHistory] = useState(false);
+  const [version, setVersion] = useState<CourseVersion | null>(null);
+  const [crop, setCrop] = useState<string | null>(null);
+  const [coverBusy, setCoverBusy] = useState(false);
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("General");
-  const [difficulty, setDifficulty] = useState("Beginner");
-  const [price, setPrice] = useState("0");
-  const [isFree, setIsFree] = useState(true);
-  const [coverUrl, setCoverUrl] = useState("");
-  const [status, setStatus] = useState<"draft" | "published">("draft");
-  const [lessons, setLessons] = useState<LessonDraft[]>([]);
-  const [modules, setModules] = useState<ModuleOption[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [canAccess, setCanAccess] = useState(false);
-  const [checkingAccess, setCheckingAccess] = useState(true);
-  const [courseId, setCourseId] = useState<string | null>(id === "new" ? null : id || null);
-  const [showPreview, setShowPreview] = useState(true);
-  const [adminStudents, setAdminStudents] = useState(0);
-  const [adminRating, setAdminRating] = useState(0);
-  const [adminRatingCount, setAdminRatingCount] = useState(0);
-  const [reviewsEnabled, setReviewsEnabled] = useState(false);
+  const course = doc.course, live = status === "published", home = isAdmin ? "/admin/courses" : "/courses";
+  const inModule = doc.modules.find((m) => m.lessons.some((l) => l.id === at));
+  const lesson = inModule?.lessons.find((l) => l.id === at) ?? null, part = lesson?.id ?? "page";
+  const checks = useMemo(() => courseChecks(doc), [doc]);
+  const waiting = !live && d.publishAt !== null, saving = saveState === "saving", named = !!course.title.trim();
 
-  // Rich text editor for description
-  const descEditorRef = useRef<HTMLDivElement>(null);
-  const [descEditorMode, setDescEditorMode] = useState<"visual" | "html">("visual");
-
-  // Lesson editor tracking
-  const [activeLessonEditor, setActiveLessonEditor] = useState<number | null>(null);
-  const lessonEditorRef = useRef<HTMLDivElement>(null);
-  const [lessonEditorMode, setLessonEditorMode] = useState<"visual" | "html">("visual");
-
-  // Image upload
-  const coverInputRef = useRef<HTMLInputElement>(null);
-  const lessonImageInputRef = useRef<HTMLInputElement>(null);
-  const [uploadingCover, setUploadingCover] = useState(false);
-  const [uploadingLessonImage, setUploadingLessonImage] = useState<number | null>(null);
-
-  // Crop modal
-  const [cropSrc, setCropSrc] = useState<string | null>(null);
-  const [cropTarget, setCropTarget] = useState<{ type: "cover" } | { type: "lesson"; index: number }>({ type: "cover" });
+  const setText = useCallback((html: string) => { if (part === "page") change({ about: html }); else changeLesson(part, { content: html }); }, [part, change, changeLesson]);
+  const setLesson = useCallback((p: Partial<Lesson>) => changeLesson(part, p), [part, changeLesson]);
+  /** The editor reports text a moment late; take what is on screen before a save, a preview or another part. */
+  const flush = useCallback(() => {
+    const html = editor.current?.takeEdit();
+    if (html !== null && html !== undefined) setText(html);
+  }, [setText]);
+  const saveNow = useCallback(async () => {
+    flush();
+    if (live) setPublishing(true);
+    else if (await save()) toast({ title: "Draft saved" });
+  }, [flush, live, save]);
+  const open = useCallback((to: string) => { flush(); setAt(to); setSheet(""); }, [flush]);
+  const rebuild = () => { setAt("page"); setRound((n) => n + 1); };
 
   useEffect(() => {
-    const check = async () => {
-      if (!user) { setCheckingAccess(false); return; }
-      if (isAdmin) { setCanAccess(true); setCheckingAccess(false); return; }
-      const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "content_editor").maybeSingle();
-      setCanAccess(!!data);
-      setCheckingAccess(false);
-    };
-    check();
-  }, [user, isAdmin]);
+    if (may !== true) return;
+    const onKey = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); void saveNow(); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [saveNow, may]);
 
-  useEffect(() => {
-    if (isNew || !user) return;
-    const load = async () => {
-      const { data: course } = await supabase.from("courses").select("*").eq("id", id).maybeSingle();
-      if (course) {
-        setTitle(course.title);
-        setDescription(course.description || "");
-        setCategory(course.category);
-        setDifficulty(course.difficulty);
-        setPrice(String(course.price || 0));
-        setIsFree(course.is_free);
-        setCoverUrl(course.cover_image_url || "");
-        setStatus(course.status as any);
-        setCourseId(course.id);
-        setAdminStudents((course as any).admin_students ?? 0);
-        setAdminRating(Number((course as any).admin_rating) || 0);
-        setAdminRatingCount((course as any).admin_rating_count ?? 0);
-        setReviewsEnabled((course as any).reviews_enabled ?? false);
-      }
-      const [{ data: lessonData }, { data: moduleData }] = await Promise.all([
-        supabase.rpc("get_course_lessons_for_editor", { _course_id: id! }),
-        supabase.from("course_modules").select("id, title, sort_order").eq("course_id", id!).order("sort_order"),
-      ]);
-      if (moduleData) setModules(moduleData);
-      if (lessonData) {
-        setLessons(lessonData.map((l) => ({
-          id: l.id,
-          title: l.title,
-          content: l.content,
-          video_url: l.video_url || "",
-          image_url: l.image_url || "",
-          sort_order: l.sort_order,
-          module_id: l.module_id || null,
-        })));
-      }
-    };
-    load();
-  }, [id, isNew, user]);
-
-  // Sync description editor
-  useEffect(() => {
-    if (descEditorMode === "visual" && descEditorRef.current) {
-      descEditorRef.current.innerHTML = DOMPurify.sanitize(description);
-    }
-  }, [descEditorMode]);
-
-  // Sync lesson editor
-  useEffect(() => {
-    if (activeLessonEditor !== null && lessonEditorMode === "visual" && lessonEditorRef.current) {
-      lessonEditorRef.current.innerHTML = DOMPurify.sanitize(lessons[activeLessonEditor]?.content || "");
-    }
-  }, [activeLessonEditor, lessonEditorMode]);
-
-  if (checkingAccess) return <main className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground text-sm">Loading…</p></main>;
-  if (!canAccess) return (
-    <main className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
-      <p className="text-muted-foreground">You don't have permission to create courses.</p>
-      <Link to="/courses" className="text-primary text-sm underline">Back to Courses</Link>
-    </main>
-  );
-
-  const generateSlug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) + "-" + Date.now().toString(36);
-
-  // ========== Image Upload ==========
-  const handleFileSelect = (file: File, target: { type: "cover" } | { type: "lesson"; index: number }) => {
-    if (!file.type.startsWith("image/")) { toast({ title: "Only images allowed", variant: "destructive" }); return; }
-    if (file.size > 50 * 1024 * 1024) { toast({ title: "Max 50MB", variant: "destructive" }); return; }
-    const objectUrl = URL.createObjectURL(file);
-    setCropSrc(objectUrl);
-    setCropTarget(target);
+  const closeCrop = () => { if (crop) URL.revokeObjectURL(crop); setCrop(null); };
+  const storeCover = async (f: File) => {
+    closeCrop();
+    setCoverBusy(true);
+    const url = await uploadArticlePhoto(f, "course");
+    if (url) change({ cover_image_url: url, cover_focus: "" });
+    setCoverBusy(false);
   };
 
-  const handleCropComplete = async (croppedFile: File) => {
-    setCropSrc(null);
-    const isLesson = cropTarget.type === "lesson";
-    const lessonIdx = isLesson ? (cropTarget as any).index : -1;
-
-    if (isLesson) setUploadingLessonImage(lessonIdx); else setUploadingCover(true);
-
+  const openOnSite = () => window.open(`/courses/${d.address()}`, "_blank", "noopener");
+  const leave = async () => {
+    flush();
+    if (!d.isUnsaved()) return navigate(home);
+    if (status === "draft" && named && (await save())) return navigate(home);
+    setLeaving(true);
+  };
+  const publish = async (tell: boolean) => {
+    flush();
+    const was = live, ok = was ? await save() : await d.publish(tell);
+    setPublishing(false);
+    if (ok) toast({ title: was ? "The course is updated" : "The course is on the site", action: <ToastAction altText="Open the course" onClick={openOnSite}>Open</ToastAction> });
+  };
+  const publishLater = async (when: Date | null, tell = false) => {
+    flush();
+    const ok = await d.schedule(when, tell);
+    setPublishing(false);
+    if (ok) toast(when ? { title: `Goes live ${versionTime(when.toISOString())}`, description: "You can keep writing until then." } : { title: "The timer is stopped", description: "The course stays a draft." });
+  };
+  const takeOff = async () => { flush(); if (await save("draft")) toast({ title: "The course is off the site", description: "Members who joined it keep it." }); };
+  const copyDraftLink = async () => {
+    flush();
+    const token = d.previewToken ?? (await d.shareDraft(true));
+    if (!token) return;
+    await copyAddress(publicUrl(`/courses/draft/${token}`));
+    toast({ title: "Private link copied", description: "Anyone who has it can read this draft until you publish or close the link." });
+  };
+  const closeDraftLink = async () => { flush(); await d.shareDraft(false); toast({ title: "The private link no longer works" }); };
+  const makeCopy = async () => {
+    flush();
+    const id = d.courseId();
+    if (!id) return;
+    if (d.isUnsaved()) {
+      if (live) d.keepCopy(); // the copy is made of what is on the site; what was typed here is offered again
+      else if (!(await save())) return;
+    }
     try {
-      const safe = await scanFileWithToast(croppedFile, toast, { allowedTypes: "image" });
-      if (!safe) {
-        if (isLesson) setUploadingLessonImage(null); else setUploadingCover(false);
-        return;
-      }
-      const baseName = `course-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      const { webpFile } = await compressImageToFiles(croppedFile, baseName);
-      const path = generateImagePath({ type: "course-cover", ext: "webp" });
-      const result = await uploadImage({ bucket: "course-images", file: webpFile, path, type: "course-cover", fileName: `${baseName}.webp` });
-
-      if (isLesson) {
-        updateLesson(lessonIdx, "image_url", result.url);
-      } else {
-        setCoverUrl(result.url);
-      }
-      toast({ title: "Image uploaded" });
-    } catch {
-      toast({ title: "Upload failed", variant: "destructive" });
-    }
-    if (isLesson) setUploadingLessonImage(null); else setUploadingCover(false);
+      const next = await copyCourse(id);
+      toast({ title: "This is the copy", description: "It is a draft." });
+      navigate(`/courses/edit/${next}`);
+    } catch (e) { toast({ title: "No copy was made", description: courseErrorText(e), variant: "destructive" }); }
   };
-
-  const handleCropCancel = () => {
-    if (cropSrc) URL.revokeObjectURL(cropSrc);
-    setCropSrc(null);
+  const bringBack = () => {
+    if (!version) return;
+    // the address of the course stays what it is
+    edit((now) => ({ ...version.doc, course: { ...version.doc.course, slug: now.course.slug } }));
+    rebuild();
+    setVersion(null);
+    setHistory(false);
+    toast({ title: "The earlier version is back", description: live ? "Press Update to put it on the site." : undefined });
   };
+  const show = (v: ViewMode) => { flush(); setView(v); setSheet(""); };
 
-  const handleDescEditorInput = () => {
-    if (descEditorRef.current) {
-      setDescription(descEditorRef.current.innerHTML);
-    }
-  };
+  if (may === null || (may && d.phase === "loading")) return <Centre><Loader2 className="h-6 w-6 animate-spin" aria-label="Loading" /></Centre>;
+  if (!may) return <Centre><p>You don't have permission to edit courses.</p><Link to="/courses" className="text-sm text-primary underline">Back to Courses</Link></Centre>;
+  if (d.phase === "missing") return <Centre><p>This course was not found.</p><Link to={home} className="text-sm text-primary underline">Back to courses</Link></Centre>;
+  if (d.phase === "error") return <Centre><p>The course could not be loaded.</p><Button type="button" variant="outline" onClick={() => window.location.reload()}>Try again</Button></Centre>;
 
-  const handleLessonEditorInput = () => {
-    if (lessonEditorRef.current && activeLessonEditor !== null) {
-      updateLesson(activeLessonEditor, "content", lessonEditorRef.current.innerHTML);
-    }
-  };
-
-  const addLesson = (moduleId: string | null = null) => {
-    setLessons((prev) => [...prev, { title: "", content: "", video_url: "", image_url: "", sort_order: prev.length, module_id: moduleId }]);
-  };
-
-  // Refresh modules list (called by CourseModuleManager after changes)
-  const refreshModules = async () => {
-    if (!courseId) return;
-    const { data } = await supabase.from("course_modules").select("id, title, sort_order").eq("course_id", courseId).order("sort_order");
-    if (data) setModules(data);
-  };
-
-  const updateLesson = (index: number, field: keyof LessonDraft, value: string | number) => {
-    setLessons((prev) => prev.map((l, i) => i === index ? { ...l, [field]: value } : l));
-  };
-
-  const removeLesson = (index: number) => {
-    if (activeLessonEditor === index) setActiveLessonEditor(null);
-    setLessons((prev) => prev.filter((_, i) => i !== index).map((l, i) => ({ ...l, sort_order: i })));
-  };
-
-  const handleSave = async (publishStatus: "draft" | "published") => {
-    if (!title.trim()) { toast({ title: "Title is required", variant: "destructive" }); return; }
-    if (!user) return;
-
-    setSaving(true);
-    const coursePayload = {
-      title: title.trim().slice(0, 200),
-      slug: isNew ? generateSlug(title) : undefined,
-      description: description.trim() || null,
-      cover_image_url: coverUrl || null,
-      category,
-      difficulty,
-      price: parseFloat(price) || 0,
-      is_free: isFree,
-      status: publishStatus,
-      published_at: publishStatus === "published" ? new Date().toISOString() : null,
-      author_id: user.id,
-      admin_students: adminStudents,
-      admin_rating: adminRating,
-      admin_rating_count: adminRatingCount,
-      reviews_enabled: reviewsEnabled,
-    } as any;
-
-    let savedCourseId = courseId;
-    if (isNew) {
-      const { data, error } = await supabase.from("courses").insert(coursePayload).select("id").single();
-      if (error) { toast({ title: "Save failed", description: error.message, variant: "destructive" }); setSaving(false); return; }
-      savedCourseId = data.id;
-      setCourseId(data.id);
-    } else {
-      // BUG-064: never rewrite author_id on edit (an admin editing another
-      // author's course would otherwise steal authorship). Set it on insert only.
-      const { slug: _, author_id: __, ...updatePayload } = coursePayload;
-      const { error } = await supabase.from("courses").update(updatePayload).eq("id", courseId!);
-      if (error) { toast({ title: "Save failed", description: error.message, variant: "destructive" }); setSaving(false); return; }
-    }
-
-    for (const [i, lesson] of lessons.entries()) {
-      const lessonPayload = {
-        course_id: savedCourseId!,
-        title: lesson.title.trim() || `Lesson ${i + 1}`,
-        content: lesson.content,
-        video_url: lesson.video_url || null,
-        image_url: lesson.image_url || null,
-        sort_order: i,
-        module_id: lesson.module_id || null,
-      };
-      if (lesson.id) {
-        await supabase.from("lessons").update(lessonPayload).eq("id", lesson.id);
-      } else {
-        const { data } = await supabase.from("lessons").insert(lessonPayload).select("id").single();
-        if (data) lesson.id = data.id;
-      }
-    }
-
-    toast({ title: publishStatus === "published" ? "Course published!" : "Draft saved" });
-    queryClient.invalidateQueries({ queryKey: queryKeys.courses() });
-    queryClient.invalidateQueries({ queryKey: ["course-detail"] });
-    queryClient.invalidateQueries({ queryKey: ["course-stats"] });
-    navigate("/courses");
-    setSaving(false);
-  };
+  const saveText = saving ? "Saving"
+    : saveState === "error" ? "Not saved"
+    : saveState === "dirty" ? (live ? "Changes not live yet" : status === "archived" ? "Changes not saved" : named ? "Saving soon" : "Add a name to save")
+    : waiting && d.publishAt ? `Goes live ${versionTime(d.publishAt)}`
+    : d.savedAt ? `Saved ${clock(d.savedAt)}` : "Nothing saved yet";
+  /** The phone header has room for two or three words. */
+  const saveShort = saving ? "Saving"
+    : saveState === "error" ? "Not saved"
+    : saveState === "dirty" ? (live ? "Not live yet" : named ? "Not saved yet" : "Add a name")
+    : waiting ? "Timer set" : d.savedAt ? "Saved" : "Empty";
+  const writing = view === "write" && !version, moduleName = inModule?.title.trim() || "Module";
+  const before = lesson ? (
+    <>
+      <LessonName module={moduleName} lesson={lesson} change={setLesson} />
+      {lesson.kind === "video" && <VideoBox key={lesson.id} lesson={lesson} change={setLesson} />}
+      {lesson.image_url && <OldPicture url={lesson.image_url} onRemove={() => setLesson({ image_url: "" })} />}
+    </>
+  ) : (
+    <>
+      <CoverBox url={course.cover_image_url} focus={course.cover_focus} onFocus={(cover_focus) => change({ cover_focus })} busy={coverBusy} onPick={(f) => { if (acceptPhoto(f)) setCrop(URL.createObjectURL(f)); }} onRemove={() => change({ cover_image_url: "", cover_focus: "" })} />
+      <GrowingText value={course.title} onChange={(title) => change({ title })} maxLength={200} placeholder="Name of the course" aria-label="Name of the course" className="big mb-4" />
+      <GrowingText value={course.description} onChange={(description) => change({ description })} maxLength={500} placeholder="Say in one line what people can do after it" aria-label="Summary" className="sum mb-8" />
+    </>
+  );
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      {/* Hidden file inputs */}
-      <input ref={coverInputRef} type="file" accept="image/*" className="hidden"
-        onChange={e => { const f = e.target.files?.[0]; if (f) handleFileSelect(f, { type: "cover" }); e.target.value = ""; }} />
-      <input ref={lessonImageInputRef} type="file" accept="image/*" className="hidden"
-        onChange={e => {
-          const f = e.target.files?.[0];
-          if (f && activeLessonEditor !== null) handleFileSelect(f, { type: "lesson", index: activeLessonEditor });
-          e.target.value = "";
-        }} />
-
-      {/* Top bar */}
-      <div className="bg-card border-b border-border sticky top-[var(--safe-top)] z-40">
-        <div className="container mx-auto py-2 md:py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowPreview(!showPreview)}
-              className={chipCls(showPreview)}
-            >
-              <Eye className="h-3 w-3 inline mr-1" /> Preview
-            </button>
-            <Button variant="outline" size="sm" onClick={() => handleSave("draft")} disabled={saving} className="text-xs">
-              <Save className="h-3.5 w-3.5 mr-1.5" /> Save Draft
-            </Button>
-            <Button size="sm" onClick={() => handleSave("published")} disabled={saving} className="text-xs bg-primary text-primary-foreground">
-              {saving && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
-              Publish
-            </Button>
-          </div>
+    <main className={cn("crs flex h-[calc(100dvh-var(--banner-h,0px)-var(--safe-top))] flex-col overflow-hidden bg-background text-foreground", writing && sheet && `sheet-${sheet}`)} data-testid="course-studio">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-2 sm:px-4">
+        <Button type="button" variant="ghost" size="icon" onClick={() => void leave()} aria-label="Back to courses" title="Back to courses"><ArrowLeft /></Button>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{course.title.trim() || "New course"}</p>
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
+            <span className={cn("h-2 w-2 shrink-0 rounded-full", live ? "bg-green-600" : status === "archived" ? "bg-muted-foreground" : waiting ? "bg-primary" : "bg-amber-500")} />
+            <span className="hidden shrink-0 sm:inline">{live ? "Published" : status === "archived" ? "Archived" : "Draft"}</span>
+            {saving ? <Loader2 className="h-3 w-3 shrink-0 animate-spin" /> : saveState === "error" ? <CloudOff className="h-3 w-3 shrink-0 text-destructive" /> : saveState !== "dirty" && d.savedAt ? (waiting ? <Clock className="h-3 w-3 shrink-0" /> : <Check className="h-3 w-3 shrink-0" />) : null}
+            <span className={cn("truncate", saveState === "error" && "text-destructive")}><span className="sm:hidden">{saveShort}</span><span className="hidden sm:inline">{saveText}</span></span>
+          </p>
         </div>
-      </div>
+        <div className="hidden rounded-lg bg-muted p-1 md:flex" role="group" aria-label="View">
+          <ViewButton icon={PenLine} label="Write" on={view === "write"} onClick={() => show("write")} />
+          <ViewButton icon={Monitor} label="Computer" on={view === "computer"} onClick={() => show("computer")} />
+          <ViewButton icon={Smartphone} label="Phone" on={view === "phone"} onClick={() => show("phone")} />
+        </div>
+        <Button type="button" variant="ghost" size="icon" className="md:hidden" onClick={() => show(view === "write" ? "phone" : "write")} aria-label={view === "write" ? "Preview" : "Back to writing"}>{view === "write" ? <Eye /> : <PenLine />}</Button>
+        <Button type="button" size="sm" className="h-9" disabled={live && (saving || !d.unsaved)} onClick={() => { flush(); setPublishing(true); }}>{saving && live && <Loader2 className="animate-spin" />} {live ? "Update" : waiting ? "Timer" : "Publish"}</Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon" aria-label="More"><MoreVertical /></Button></DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            {!live && <DropdownMenuItem disabled={!named} onSelect={() => void saveNow()}><Check className="mr-2 h-4 w-4" /> Save now</DropdownMenuItem>}
+            <DropdownMenuItem disabled={!d.courseId()} onSelect={() => { flush(); setHistory(true); }}><History className="mr-2 h-4 w-4" /> Earlier versions</DropdownMenuItem>
+            {status === "draft" && <DropdownMenuItem disabled={!named} onSelect={() => void copyDraftLink()}><Link2 className="mr-2 h-4 w-4" /> Copy private link</DropdownMenuItem>}
+            {status === "draft" && d.previewToken && <DropdownMenuItem onSelect={() => void closeDraftLink()}><span className="mr-2 w-4" /> Close private link</DropdownMenuItem>}
+            {isAdmin && <DropdownMenuItem disabled={!d.courseId()} onSelect={() => void makeCopy()}><Copy className="mr-2 h-4 w-4" /> Make a copy</DropdownMenuItem>}
+            {live && <DropdownMenuItem onSelect={openOnSite}><ExternalLink className="mr-2 h-4 w-4" /> Open on the site</DropdownMenuItem>}
+            {live && <DropdownMenuSeparator />}
+            {live && <DropdownMenuItem onSelect={() => setTakingOff(true)}><Undo2 className="mr-2 h-4 w-4" /> Take off the site</DropdownMenuItem>}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </header>
 
-      <div className="container mx-auto py-3 md:py-16">
-        <div className={`grid ${showPreview ? "lg:grid-cols-2" : ""} gap-8`}>
-          {/* ===== Editor Column ===== */}
-          <div className="space-y-6">
-            {/* Cover Image */}
-            <ImageViewer
-              src={coverUrl}
-              label="Cover Image"
-              onUpload={() => coverInputRef.current?.click()}
-              onRemove={() => setCoverUrl("")}
-              uploading={uploadingCover}
+      {d.error && <p role="alert" className="shrink-0 bg-destructive/10 px-4 py-2 text-center text-sm text-destructive">{d.error} Your work is kept on this device.</p>}
+      {d.copy && (
+        <Notice text={`This device has a version from ${versionTime(new Date(d.copy.at).toISOString())} that was not saved to the site.`}>
+          <Button type="button" size="sm" className="h-8" onClick={() => { if (d.restoreCopy()) rebuild(); }}>Bring it back</Button>
+          <Button type="button" size="sm" variant="ghost" className="h-8" onClick={d.dropCopy}>Discard</Button>
+        </Notice>
+      )}
+      {d.clash && (
+        <Notice alert text={`This course was changed somewhere else at ${clock(new Date(d.clash))}. Nothing more is saved from here until you choose.`}>
+          <Button type="button" size="sm" className="h-8" onClick={() => void d.takeTheirs().then((x) => { if (x) rebuild(); })}>Open the newer one</Button>
+          <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => { flush(); void d.keepMine(); }}>Keep mine</Button>
+        </Notice>
+      )}
+      {version && (
+        <Notice text={`Version from ${versionTime(version.at)}`}>
+          <Button type="button" size="sm" className="h-8" onClick={bringBack}>Bring it back</Button>
+          <Button type="button" size="sm" variant="ghost" className="h-8" onClick={() => setVersion(null)}>Back to today's version</Button>
+        </Notice>
+      )}
+
+      <div className="relative flex min-h-0 flex-1">
+        {writing && <Outline doc={doc} at={part} onOpen={open} edit={edit} />}
+        {version && <CoursePreview doc={version.doc} lesson={null} device={view === "phone" ? "phone" : "computer"} />}
+        {!version && view !== "write" && <CoursePreview doc={doc} lesson={lesson} device={view} onLesson={setAt} />}
+        <div className={cn("mid flex min-w-0 flex-1 flex-col", !writing && "hidden")}>
+          {lesson && (lesson.kind === "quiz" || lesson.kind === "work") ? (
+            <div className="min-h-0 flex-1 overflow-y-auto" key={lesson.id}>
+              <div className="paper">
+                <LessonName module={moduleName} lesson={lesson} change={setLesson} />
+                {lesson.kind === "quiz"
+                  ? <QuizBox quiz={lesson.quiz} passMark={course.pass_mark} change={setLesson} onPass={(pass_mark) => change({ pass_mark })} />
+                  : <WorkBox lesson={lesson} change={setLesson} />}
+              </div>
+            </div>
+          ) : (
+            <RichEditor
+              key={`${part}-${round}`} ref={editor} initialHtml={lesson ? lesson.content : course.about} onChange={setText} uploadImage={inlinePhoto} before={before}
+              ariaLabel={lesson ? "Text of the lesson" : "Text about the course"}
+              placeholder={`Write ${lesson ? "the lesson" : "about the course"}. Type / to add a photo, heading, video or table.`}
+              after={lesson
+                ? (
+                  <FilesBox files={lesson.files} onRemove={(path) => setLesson({ files: lesson.files.filter((f) => f.path !== path) })}
+                    onAdd={(f) => edit((x) => ({ ...x, modules: x.modules.map((m) => ({ ...m, lessons: m.lessons.map((l) => (l.id === lesson.id ? { ...l, files: [...l.files, f] } : l)) })) }))} />
+                )
+                : <LearnAndNeed course={course} change={change} />}
             />
-
-            {/* Title */}
-            <div>
-              <label className={labelClass}>Title *</label>
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Course title…" className="text-2xl font-light bg-transparent border-none px-0 focus-visible:ring-0" maxLength={200} />
-            </div>
-
-            {/* Description - Rich Text Editor */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className={labelClass}>Description</label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (descEditorMode === "visual" && descEditorRef.current) {
-                      setDescription(descEditorRef.current.innerHTML);
-                    }
-                    setDescEditorMode(descEditorMode === "visual" ? "html" : "visual");
-                  }}
-                  className={chipCls(descEditorMode === "html")}
-                >
-                  {descEditorMode === "visual" ? "HTML" : "Visual"}
-                </button>
-              </div>
-              {descEditorMode === "visual" ? (
-                <div>
-                  <EmailRichTextToolbar editorRef={descEditorRef} onInput={handleDescEditorInput} />
-                  <div
-                    ref={descEditorRef}
-                    contentEditable
-                    suppressContentEditableWarning
-                    onInput={handleDescEditorInput}
-                    className="min-h-[150px] border border-border border-t-0 rounded-b-sm bg-background px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring prose-sm max-w-none"
-                  />
-                </div>
-              ) : (
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows={8}
-                  className="w-full border border-input bg-background px-3 py-2 text-sm rounded-md focus:ring-1 focus:ring-ring font-mono"
-                  placeholder="<p>Write your HTML content here...</p>"
-                />
-              )}
-            </div>
-
-            {/* Meta */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div>
-                <label className={labelClass}>Category</label>
-                <input value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass} />
-              </div>
-              <div>
-                <label className={labelClass}>Difficulty</label>
-                <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)} className="w-full bg-transparent border-b border-border py-2 text-sm outline-none">
-                  <option value="Beginner">Beginner</option>
-                  <option value="Intermediate">Intermediate</option>
-                  <option value="Advanced">Advanced</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelClass}>Pricing</label>
-                <select value={isFree ? "free" : "paid"} onChange={(e) => setIsFree(e.target.value === "free")} className="w-full bg-transparent border-b border-border py-2 text-sm outline-none">
-                  <option value="free">Free</option>
-                  <option value="paid">Paid</option>
-                </select>
-              </div>
-              {!isFree && (
-                <div>
-                  <label className={labelClass}>Price ($)</label>
-                  <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} className={inputClass} />
-                </div>
-              )}
-            </div>
-
-            {/* Trust Settings */}
-            <CourseTrustSettings
-              adminStudents={adminStudents}
-              adminRating={adminRating}
-              adminRatingCount={adminRatingCount}
-              reviewsEnabled={reviewsEnabled}
-              onAdminStudentsChange={setAdminStudents}
-              onAdminRatingChange={setAdminRating}
-              onAdminRatingCountChange={setAdminRatingCount}
-              onReviewsEnabledChange={setReviewsEnabled}
-            />
-
-            {/* Modules */}
-            {courseId && <CourseModuleManager courseId={courseId} onModulesChange={refreshModules} />}
-
-            {/* Lessons grouped by module */}
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <label className="text-[10px] text-muted-foreground">Lessons ({lessons.length})</label>
-                <button onClick={() => addLesson(null)} className="inline-flex items-center gap-1.5 text-xs text-primary hover:opacity-80 transition-opacity">
-                  <Plus className="h-3.5 w-3.5" /> Add Lesson
-                </button>
-              </div>
-
-              {/* Render lessons grouped by module */}
-              {(() => {
-                const groups: { moduleId: string | null; moduleTitle: string; lessons: { lesson: LessonDraft; globalIndex: number }[] }[] = [];
-                const moduleOrder = [...modules].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-
-                for (const mod of moduleOrder) {
-                  groups.push({ moduleId: mod.id, moduleTitle: mod.title, lessons: [] });
-                }
-                groups.push({ moduleId: null, moduleTitle: "General (Unassigned)", lessons: [] });
-
-                lessons.forEach((lesson, i) => {
-                  const group = groups.find((g) => g.moduleId === lesson.module_id) || groups[groups.length - 1];
-                  group.lessons.push({ lesson, globalIndex: i });
-                });
-
-                const visibleGroups = groups.filter((g) => g.lessons.length > 0 || (g.moduleId === null && modules.length === 0));
-
-                return visibleGroups.map((group) => (
-                  <div key={group.moduleId || "general"} className="rounded-xl border border-border bg-background/60 p-4 space-y-3">
-                    {/* Module header */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className={`text-sm font-medium ${group.moduleId === null ? "text-xs   text-muted-foreground" : ""}`}>
-                          {group.moduleTitle}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {group.lessons.length} lesson{group.lessons.length !== 1 ? "s" : ""}
-                        </span>
-                      </div>
-                      <button
-                        onClick={() => addLesson(group.moduleId)}
-                        className="text-xs text-primary hover:opacity-80 transition-opacity inline-flex items-center gap-1"
-                      >
-                        <Plus className="h-3 w-3" /> Add Lesson
-                      </button>
-                    </div>
-
-                    {/* Lesson rows */}
-                    <div className="space-y-2">
-                      {group.lessons.map(({ lesson, globalIndex: i }) => (
-                        <div key={i} className="rounded-md border border-border bg-background hover:bg-muted/30 transition-colors overflow-hidden">
-                          {/* Compact lesson header row */}
-                          <div className="flex items-center gap-3 p-3">
-                            <span className="text-xs text-muted-foreground font-mono w-6 text-center shrink-0">{String(i + 1).padStart(2, "0")}</span>
-                            <Input
-                              value={lesson.title}
-                              onChange={(e) => updateLesson(i, "title", e.target.value)}
-                              placeholder="Lesson title"
-                              className="bg-transparent flex-1 border-none shadow-none focus-visible:ring-0 h-8 text-sm"
-                              maxLength={200}
-                            />
-                            {modules.length > 0 && (
-                              <select
-                                value={lesson.module_id || ""}
-                                onChange={(e) => updateLesson(i, "module_id", e.target.value || null as any)}
-                                className="h-8 border border-input bg-background px-2 text-xs rounded-md focus:ring-1 focus:ring-ring min-w-[120px]"
-                              >
-                                <option value="">General</option>
-                                {modules.map((m) => (
-                                  <option key={m.id} value={m.id}>{m.title}</option>
-                                ))}
-                              </select>
-                            )}
-                            <button
-                              onClick={() => {
-                                if (activeLessonEditor === i) {
-                                  setActiveLessonEditor(null);
-                                } else {
-                                  setActiveLessonEditor(i);
-                                  setLessonEditorMode("visual");
-                                }
-                              }}
-                              className={cn(chipCls(activeLessonEditor === i), "shrink-0")}
-                            >
-                              {activeLessonEditor === i ? "Collapse" : "Expand"}
-                            </button>
-                            <button onClick={() => removeLesson(i)} className="p-1 text-muted-foreground hover:text-destructive transition-colors shrink-0">
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-
-                          {/* Expanded editor panel */}
-                          {activeLessonEditor === i && (
-                            <div className="border-t border-border p-4 space-y-4 bg-muted/10">
-                              {/* Lesson Image */}
-                              <ImageViewer
-                                src={lesson.image_url}
-                                label="Lesson Image"
-                                onUpload={() => { setActiveLessonEditor(i); lessonImageInputRef.current?.click(); }}
-                                onRemove={() => updateLesson(i, "image_url", "")}
-                                uploading={uploadingLessonImage === i}
-                              />
-
-                              {/* Rich Text Editor */}
-                              <div className="space-y-2">
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    onClick={() => setLessonEditorMode("visual")}
-                                    className={`text-[11px]   px-2 py-0.5 rounded-md transition-colors ${lessonEditorMode === "visual" ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
-                                  >
-                                    Visual
-                                  </button>
-                                  <button
-                                    onClick={() => setLessonEditorMode("html")}
-                                    className={`text-[11px]   px-2 py-0.5 rounded-md transition-colors ${lessonEditorMode === "html" ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
-                                  >
-                                    HTML
-                                  </button>
-                                </div>
-                                {lessonEditorMode === "visual" ? (
-                                  <>
-                                    <EmailRichTextToolbar editorRef={lessonEditorRef} onInput={handleLessonEditorInput} />
-                                    <div
-                                      ref={lessonEditorRef}
-                                      contentEditable
-                                      onInput={handleLessonEditorInput}
-                                      className="min-h-[180px] border border-border rounded-md p-3 text-sm bg-background prose prose-sm max-w-none focus:outline-none focus:ring-1 focus:ring-ring"
-                                    />
-                                  </>
-                                ) : (
-                                  <textarea
-                                    value={lesson.content}
-                                    onChange={(e) => updateLesson(i, "content", e.target.value)}
-                                    className="w-full min-h-[180px] border border-border rounded-md p-3 text-xs font-mono bg-muted/30 focus:outline-none focus:ring-1 focus:ring-ring"
-                                  />
-                                )}
-                              </div>
-
-                              {/* Video URL */}
-                              <div>
-                                <label className="text-[11px] text-muted-foreground block mb-1">Video URL</label>
-                                <Input value={lesson.video_url} onChange={(e) => updateLesson(i, "video_url", e.target.value)} placeholder="https://youtube.com/embed/..." className="bg-transparent text-xs" />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ));
-              })()}
-
-              {lessons.length === 0 && (
-                <div className="rounded-xl border-2 border-dashed border-border p-10 text-center">
-                  <p className="text-xs text-muted-foreground mb-3">No lessons yet. Add your first lesson to get started.</p>
-                  <button onClick={() => addLesson(null)} className="inline-flex items-center gap-1.5 text-xs text-primary">
-                    <Plus className="h-3.5 w-3.5" /> Add Lesson
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* ===== Preview Column ===== */}
-          {showPreview && (
-            <div className="sticky top-24 self-start">
-              <LivePreview
-                title={title}
-                description={description}
-                coverUrl={coverUrl}
-                category={category}
-                difficulty={difficulty}
-                isFree={isFree}
-                price={price}
-                lessons={lessons}
-              />
-            </div>
           )}
         </div>
+        {history ? (
+          <aside aria-label="Earlier versions" className="absolute inset-y-0 right-0 z-30 flex w-full max-w-[340px] shrink-0 flex-col border-l border-border bg-card lg:static">
+            <div className="flex h-[49px] shrink-0 items-center justify-between border-b border-border px-4"><h2 className="text-sm font-semibold">Earlier versions</h2><Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => { setHistory(false); setVersion(null); }}>Close</Button></div>
+            <div className="min-h-0 flex-1 overflow-y-auto"><CourseVersions courseId={d.courseId() as string} openId={version?.id ?? null} onOpen={setVersion} /></div>
+          </aside>
+        ) : writing && <SettingsPanel doc={doc} lesson={lesson} checks={checks} address={d.address()} live={d.everLive} canSearch={isAdmin} change={change} changeLesson={setLesson} edit={edit} />}
       </div>
 
-      {/* Crop Modal */}
-      {cropSrc && (
-        <ImageCropModal
-          imageSrc={cropSrc}
-          onCropComplete={handleCropComplete}
-          onCancel={handleCropCancel}
-        />
+      {writing && (
+        <nav className="dock" aria-label="Parts of the page">
+          {([["out", ListChecks, "Lessons"], ["", PenLine, "Write"], ["pan", Settings2, "Settings"]] as const).map(([k, Icon, w]) => (
+            <button key={w} type="button" aria-pressed={sheet === k} onClick={() => { flush(); setSheet(k); }}><Icon size={20} aria-hidden /> {w}</button>
+          ))}
+        </nav>
       )}
+
+      {publishing && (
+        <CoursePublish checks={checks} saving={saving} live={live} first={!d.everLive} publishAt={d.publishAt} tellAll={d.willTell()}
+          onNow={(t) => void publish(t)} onLater={(when, t) => void publishLater(when, t)} onStop={() => void publishLater(null)} onClose={() => setPublishing(false)} />
+      )}
+      <Ask open={leaving} onOpenChange={setLeaving} title={live ? "Leave without updating?" : "Leave without saving?"} no="Stay" yes="Leave" onYes={() => { d.keepCopy(); navigate(home); }}
+        text="Your changes are not on the site. A copy stays on this device and is offered when you open this page again." />
+      <Ask open={takingOff} onOpenChange={setTakingOff} title="Take this course off the site?" no="Cancel" yes="Take off" onYes={() => void takeOff()}
+        text="It becomes a draft and nobody new can join. Members who joined it keep it." />
+      {crop && <ImageCropModal imageSrc={crop} onCropComplete={(f) => void storeCover(f)} onCancel={closeCrop} />}
     </main>
   );
-};
+}
 
-export default CourseEditor;
+function Notice({ text, alert, children }: { text: string; alert?: boolean; children: ReactNode }) {
+  return (
+    <div role={alert ? "alert" : undefined} className={cn("flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-sm", alert ? "bg-destructive/10" : "bg-primary/10")}>
+      <span>{text}</span><span className="flex gap-2">{children}</span>
+    </div>
+  );
+}
+
+function Ask({ open, onOpenChange, title, text, no, yes, onYes }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; text: string; no: string; yes: string; onYes: () => void }) {
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader><AlertDialogTitle>{title}</AlertDialogTitle><AlertDialogDescription>{text}</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogFooter><AlertDialogCancel>{no}</AlertDialogCancel><AlertDialogAction onClick={onYes}>{yes}</AlertDialogAction></AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

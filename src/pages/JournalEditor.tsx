@@ -4,11 +4,13 @@
  * One full-screen page: the article in the middle, looking as it will be published; tags, gallery, Google and checks on
  * the right. The text itself is the shared rich editor (components/editor/RichEditor). Saving rules: useArticleDraft.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, Clock, CloudOff, ExternalLink, Eye, History, Link2, Loader2, Maximize2, Minimize2, Monitor, MoreVertical, PanelRight, PenLine, Smartphone, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Check, Clock, CloudOff, ExternalLink, Eye, History, Link2, Loader2, Maximize2, Minimize2, Monitor, MoreVertical, PanelRight, PenLine, Smartphone } from "lucide-react";
 import ImageCropModal from "@/components/admin/ImageCropModal";
 import RichEditor, { type RichEditorHandle } from "@/components/editor/RichEditor";
+import { Centre, clock, GrowingText, useMayWrite, ViewButton } from "@/components/editor/studioParts";
+import { useEditorPage } from "@/components/editor/useEditorPage";
 import ArticlePreview from "@/components/journal/studio/ArticlePreview";
 import CoverBox from "@/components/journal/studio/CoverBox";
 import DetailsPanel from "@/components/journal/studio/DetailsPanel";
@@ -22,10 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { useAuth } from "@/hooks/core/useAuth";
-import { useIsAdmin } from "@/hooks/core/useIsAdmin";
 import { toast } from "@/hooks/core/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 import { acceptPhoto, uploadArticlePhoto } from "@/lib/articlePhotos";
 import { textStats } from "@/lib/articleHtml";
 import { publicUrl } from "@/lib/publicUrl";
@@ -34,54 +33,15 @@ import { cn } from "@/lib/utils";
 
 type ViewMode = "write" | "computer" | "phone";
 
-/** Admins and content editors may write. `may` is null while we do not know yet. */
-function useMayWrite() {
-  const { user, loading } = useAuth();
-  const { isAdmin, loading: adminLoading } = useIsAdmin();
-  const [editor, setEditor] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (loading || adminLoading || !user || isAdmin) return;
-    let live = true;
-    void supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "content_editor").maybeSingle()
-      .then(({ data }) => { if (live) setEditor(!!data); });
-    return () => { live = false; };
-  }, [user, loading, isAdmin, adminLoading]);
-  return { user, isAdmin, may: isAdmin ? true : loading || adminLoading ? null : user ? editor : false };
-}
-
-/** A field that is as tall as its text, on every browser. */
-function GrowingText({ value, onChange, className, ...rest }: { value: string; onChange: (v: string) => void } & Omit<ComponentProps<"textarea">, "value" | "onChange">) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const fit = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = "0px";
-    el.style.height = `${el.scrollHeight}px`;
-  }, []);
-  useLayoutEffect(fit, [value, fit]);
-  useEffect(() => { window.addEventListener("resize", fit); return () => window.removeEventListener("resize", fit); }, [fit]);
-  return <textarea ref={ref} rows={1} value={value} onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))} className={cn("block w-full resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted-foreground/60", className)} {...rest} />;
-}
-
-function ViewButton({ icon: Icon, label, on, onClick }: { icon: LucideIcon; label: string; on: boolean; onClick: () => void }) {
-  return (
-    <button type="button" aria-pressed={on} aria-label={label} title={label} onClick={onClick}
-      className={cn("inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors", on ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-      <Icon className="h-4 w-4" /> <span className="hidden xl:inline">{label}</span>
-    </button>
-  );
-}
-
-const clock = (d: Date) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-const Centre = ({ children }: { children: ReactNode }) => (
-  <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-muted-foreground">{children}</main>
-);
-
 export default function JournalEditor() {
-  const { id } = useParams<{ id: string }>();
+  const { id, key, onMade } = useEditorPage();
+  return <Studio key={key} routeId={id} onMade={onMade} />;
+}
+
+function Studio({ routeId, onMade }: { routeId: string | undefined; onMade: (id: string) => void }) {
   const navigate = useNavigate();
   const { user, isAdmin, may } = useMayWrite();
-  const d = useArticleDraft(id, user?.id, may === true);
+  const d = useArticleDraft(routeId, user?.id, may === true, onMade);
   const { fields, change, edit, status, saveState, save } = d;
   const editor = useRef<RichEditorHandle>(null);
   const [view, setView] = useState<ViewMode>("write");

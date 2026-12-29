@@ -129,7 +129,8 @@ describe("the dialog behaves like a dialog", () => {
      */
     expect(src).toMatch(/addEventListener\(\s*["']popstate["']/);
     expect(src).toMatch(/history\.pushState\(/);
-    expect(src).toMatch(/onPop\s*=\s*\(\)\s*=>\s*\{[^}]*onCancel\(\)/);
+    expect(src).toMatch(/onPop\s*=\s*\([^)]*\)\s*=>\s*\{[^}]*cancel\.current\(\)/);
+    expect(src).toMatch(/cancel\.current = onCancel/);
   });
 
   it("answers a two-finger pinch", () => {

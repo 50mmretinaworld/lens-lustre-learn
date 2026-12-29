@@ -65,6 +65,8 @@ const NOTIF_ICON: Record<string, typeof Heart> = {
   new_competition: Trophy,
   journal_published: Newspaper,
   course_published: BookOpen,
+  course_homework_sent: BookOpen,
+  course_homework_answered: BookOpen,
   featured_artist: Star,
   post_tag: Tag,
   // Added 2026-08-11. Activity on a photo you are TAGGED in. Same icons as the
@@ -105,6 +107,8 @@ const NOTIF_CATEGORY: Record<string, string> = {
   potd_featured: "Featured",
   journal_published: "Journal",
   course_published: "Courses",
+  course_homework_sent: "Courses",
+  course_homework_answered: "Courses",
   featured_artist: "Featured",
   post_tag: "Photo Tags",
   // Their own category rather than "Reactions"/"Comments": these are about
