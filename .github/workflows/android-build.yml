@@ -1014,6 +1014,9 @@ jobs:
       # card with Google Play's in-app review box (@capawesome/capacitor-app-review 8.1.0, #1491; five yellow stars
       # #1495; admin switch review_card, Off), push colour in the Android shade, style batches 3-7, name always
       # "50mm Retina World" (#1495). Auto-run 48218250278 (vc1190) was still 1.2.67 = throwaway. iOS stays on 1.8.
+      # 2026-12-30: bumped 1.2.71 -> 1.2.72 (Owner, 29 Dec night: "once all okay then build app too Android"). New in this one:
+      # the new Courses pages, lessons, quiz, homework and members desk (#1639), Marketplace works of 29 Dec (#1629, #1632,
+      # #1634), the feed error screen on first open (#1609), article editor (#1600). Android only.
       # 2026-12-27: bumped 1.2.70 -> 1.2.71 (Owner: "yes, build Android 1.2.71 and tell me"). 1.2.70 is on Google Play
       # (Owner uploaded it 27 Dec). New in this one: Report a member, the admin work desk (numbers, one Reports desk,
       # alerts) (#1582), Settings heading "Delete Account" (#1584). Android only.
@@ -1039,8 +1042,8 @@ jobs:
             exit 1
           fi
           # Version history + the versionCode rules: the comment block ABOVE this step. Kept out of this script on purpose: GitHub refuses a run step over 21,000 characters (1.2.59 run 45679260559, 25 Nov).
-          sed -i 's/versionName "1.0"/versionName "1.2.71"/' android/app/build.gradle
-          echo "versionCode=${VC} versionName=1.2.71 (1.2.70 handed to the Owner 26 Dec)"
+          sed -i 's/versionName "1.0"/versionName "1.2.72"/' android/app/build.gradle
+          echo "versionCode=${VC} versionName=1.2.72 (1.2.71 handed to the Owner 27 Dec)"
           grep -E "versionCode|versionName" android/app/build.gradle
           cat android/variables.gradle
           # S11: prove both edits landed — exactly one versionCode, the derived
