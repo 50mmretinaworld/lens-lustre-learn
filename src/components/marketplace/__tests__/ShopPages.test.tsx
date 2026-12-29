@@ -114,6 +114,16 @@ describe("the photo page", () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^https://[^/]+/marketplace/photo/${id(1)}$`))));
     expect(await within(menu).findByRole("button", { name: "Link copied" })).toBeInTheDocument();
   });
+  it("the Share menu stays while a press begins outside it, and closes with the click", async () => {
+    at(`/marketplace/photo/${id(1)}`);
+    fireEvent.click(await screen.findByRole("button", { name: "Share" }));
+    const full = screen.getByRole("button", { name: "Read the full licence" });
+    fireEvent.pointerDown(full);
+    expect(screen.getByRole("group", { name: "Share this photo" })).toBeInTheDocument();
+    fireEvent.click(full);
+    expect(screen.queryByRole("group", { name: "Share this photo" })).toBeNull();
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
   it("shows the photo number with a Copy button", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });

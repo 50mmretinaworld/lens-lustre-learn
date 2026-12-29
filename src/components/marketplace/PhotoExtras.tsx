@@ -87,11 +87,12 @@ export function ShareButton({ id, title }: { id: string; title: string }) {
   useEffect(() => {
     if (!open) return;
     menu.current?.scrollIntoView?.({ block: "nearest" }); // on a phone the menu can open under the Buy bar
-    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    // "click", not "pointerdown": closing moves what stands below, and a press that began there (Buy) would be lost
+    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("pointerdown", away);
+    document.addEventListener("click", away);
     document.addEventListener("keydown", key);
-    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", key); };
+    return () => { document.removeEventListener("click", away); document.removeEventListener("keydown", key); };
   }, [open]);
   return (
     <div className="mpk-share" ref={box}>
