@@ -594,7 +594,7 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
           <h2 id="mp-mine-h" className="mpm-box-h">My photos</h2>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="tabular-nums"><strong className="font-semibold text-foreground">{used}</strong> of {limit}</span>
-            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" aria-hidden>
+            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-foreground/15" aria-hidden>
               <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (used / Math.max(1, limit)) * 100)}%` }} />
             </span>
           </div>

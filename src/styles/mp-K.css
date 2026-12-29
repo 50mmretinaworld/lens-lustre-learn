@@ -360,3 +360,24 @@
     padding: 0 10px;
   }
 }
+/* a photographer or collection: the category buttons, Filters and the order in one row (works 12, 53) */
+.mps .mpk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.mps .mpk-row .cats2 {
+  margin-bottom: 0;
+  max-width: 100%;
+}
+.mps .mpk-row .cats2 button {
+  border-radius: 999px;
+}
+.mps .mpk-row .sorts {
+  flex: 1 1 auto;
+}
+.mps .mpk-row .sorts select {
+  margin-inline-start: auto;
+}
