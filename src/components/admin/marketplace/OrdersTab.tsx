@@ -134,7 +134,10 @@ export default function OrdersTab({ query = "", past = [], onRemovePast }: { que
   }, [filter]);
   useEffect(() => { void load(); }, [load]);
   // The small picture of each photo. Without it the row still works.
-  useEffect(() => { adminPhotos(null).then((l) => setPreviews(new Map(l.map((p) => [p.id, p.preview_key]))), () => undefined); }, []);
+  useEffect(() => {
+    if (!rows) return;
+    adminPhotos({ ids: [...new Set(rows.flatMap((o) => (o.photo_id ? [o.photo_id] : [])))] }).then((l) => setPreviews(new Map(l.map((p) => [p.id, p.preview_key]))), () => undefined);
+  }, [rows]);
 
   const list = rows?.filter((o) => !query || [o.licence_no, o.id, o.title, o.buyer_name, o.seller_name].join(" ").toLowerCase().includes(query));
   const pastShown = filter === "all" ? past : [];

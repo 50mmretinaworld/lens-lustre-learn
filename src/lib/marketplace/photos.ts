@@ -150,8 +150,38 @@ export async function removePhoto(id: string): Promise<void> {
   fail(error);
 }
 
-export async function adminPhotos(status: PhotoStatus | null): Promise<AdminPhotoRow[]> {
-  const { data, error } = await db.rpc("admin_mp_photos", { _status: status });
+/** The number of a photo, as printed in its watermark. */
+export const photoNo = (id: string) => `#${id.slice(0, 8)}`;
+
+export type AdminSort = "new" | "old" | "price_low" | "price_high" | "sold";
+export interface AdminPhotoQuery { q?: string; category?: string | null; seller?: string | null; choice?: boolean }
+const asked = (o: AdminPhotoQuery) => ({ _q: o.q?.trim() || null, _category: o.category || null, _seller: o.seller || null, _choice: o.choice === true });
+
+/** How many photos each tab holds for this search ("other" = on the way, failed, removed). */
+export async function adminPhotoCounts(o: AdminPhotoQuery): Promise<Record<string, number>> {
+  const { data, error } = await db.rpc("admin_mp_photo_counts", asked(o));
+  fail(error);
+  return (data ?? {}) as Record<string, number>;
+}
+
+export interface AdminFound {
+  photos: (PricePairs & { id: string; title: string; seller_name: string | null; status: PhotoStatus; preview_key: string | null })[];
+  people: { id: string; name: string | null; handle: string | null; avatar: string | null; status: string }[];
+  orders: { id: string; title: string; status: string; licence_no: string | null; created_at: string; buyer_name: string | null }[];
+  coupons: { id: string; code: string; pct: number; open: boolean }[];
+}
+/** What fits while an admin types: photos of every state (number, title, photographer), photographers, orders, coupons. */
+export async function adminFind(q: string): Promise<AdminFound> {
+  const { data, error } = await db.rpc("admin_mp_find", { _q: q });
+  fail(error);
+  return { photos: [], people: [], orders: [], coupons: [], ...((data ?? {}) as Partial<AdminFound>) };
+}
+
+/** One page of photos in a state, or exactly the photos `ids` (any state). */
+export async function adminPhotos(o: AdminPhotoQuery & { status?: PhotoStatus | "other" | null; sort?: AdminSort; limit?: number; offset?: number; ids?: string[] }): Promise<AdminPhotoRow[]> {
+  if (o.ids && !o.ids.length) return [];
+  const { data, error } = await db.rpc("admin_mp_photos", o.ids ? { _ids: o.ids.slice(0, 500) }
+    : { _status: o.status ?? null, ...asked(o), _sort: o.sort ?? "new", _limit: o.limit ?? 60, _offset: o.offset ?? 0 });
   fail(error);
   return ((data ?? []) as Record<string, unknown>[]).map((r) => ({ ...toPhoto<AdminPhotoRow>(r), original_bytes: Number(r.original_bytes), category: (r.category as string | null) ?? null,
     choice: r.choice === true, pin: r.pin === true, price_asked: r.price_asked === true,

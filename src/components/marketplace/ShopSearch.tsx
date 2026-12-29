@@ -1,12 +1,14 @@
 /**
  * Photo Marketplace — the big search (design approved by the Owner, 28 Dec 2026): a category box, the words, and search
- * by picture. While typing, matching categories and topics are offered. Its words and parts are set in Admin →
+ * by picture. While typing, photos (by the number in the watermark, or the title) come with a small picture, then
+ * photographers, categories and topics. Its words and parts are set in Admin →
  * Marketplace → Search. Suggested topics are the tags really used by photos on sale, so none leads to an empty page.
  */
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import OptimizedImage from "@/components/OptimizedImage";
-import { Camera, Check, ChevronDown, Images, Search, Upload, X } from "lucide-react";
+import { Camera, Check, ChevronDown, Images, Search, Upload, UserRound, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MP_THEME } from "@/components/marketplace/ShopParts";
@@ -16,7 +18,9 @@ import { categoryIcon } from "@/lib/categories";
 import { iconName, type ShopCategory } from "@/lib/marketplace/page";
 import { PICTURE_MAX_MB, PICTURE_TYPES } from "@/lib/marketplace/picture";
 import { previewUrl } from "@/lib/marketplace/photos";
-import { shopPhotos } from "@/lib/marketplace/shop";
+import { fromPrices } from "@/lib/marketplace/money";
+import { photoNo } from "@/lib/marketplace/photos";
+import { photoShopPath, sellerShopPath, shopFind, shopPhotos } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -34,6 +38,9 @@ interface Props {
   onPicture: (file: File) => void;
 }
 
+/** One line of the answers while typing. */
+interface Idea { key: string; Icon: typeof Search; word: string; note: string; go: () => void; pic?: string | null; line?: string }
+
 const heading = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, topics = [], onTopic, onPicture }: Props) {
@@ -47,16 +54,27 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
   const chosen = cats.find((c) => c.id === cat);
   const ChosenIcon = chosen ? categoryIcon(iconName(chosen.icon)) : Images;
 
-  const ideas = useMemo(() => {
-    const w = typed.trim().toLowerCase();
-    if (!s.suggest || w.length < 2) return [];
+  const navigate = useNavigate();
+  const w = typed.trim().toLowerCase(), num = /^#[0-9a-f]/.test(w);
+  const [asked, setAsked] = useState("");
+  useEffect(() => { const t = setTimeout(() => setAsked(w), 180); return () => clearTimeout(t); }, [w]);
+  const found = useQuery({ queryKey: ["marketplace", "find", asked], queryFn: () => shopFind(asked), enabled: s.suggest && (num || asked.length > 1), staleTime: 60_000, retry: false, placeholderData: (old) => old }).data;
+  const ideas = useMemo((): Idea[] => {
+    if (!s.suggest || (w.length < 2 && !num)) return [];
+    // the last answer stays until the next one is here; what no longer fits is left out at once
+    const p = (found?.photos ?? []).filter((x) => (num ? x.id.includes(w.slice(1)) : x.title.toLowerCase().includes(w) || x.id.startsWith(w)))
+      .map((x) => ({ key: `p:${x.id}`, pic: previewUrl(x.preview_key), Icon: Images, word: x.title, line: `${x.seller_name ?? ""}, ${fromPrices(x)}`, note: photoNo(x.id), go: () => { onType(""); navigate(photoShopPath(x.id)); } }));
+    if (num) return p;
+    const u = (found?.people ?? []).filter((x) => (x.name ?? "").toLowerCase().includes(w) || (x.handle ?? "").toLowerCase().startsWith(w.replace(/^@/, "")))
+      .map((x) => ({ key: `u:${x.id}`, Icon: UserRound, word: x.name ?? "", note: photosWord(x.photos), go: () => { onType(""); navigate(sellerShopPath({ seller_handle: x.handle, seller_id: x.id })); } }));
     const c = cats.filter((x) => x.name.toLowerCase().includes(w)).slice(0, 3)
       .map((x) => ({ key: `c:${x.id}`, Icon: categoryIcon(iconName(x.icon)), word: x.name, note: "Category", go: () => { onType(""); onCat(x.id); } }));
     const t = tags.filter((x) => x.tag.includes(w)).slice(0, 5)
       .map((x) => ({ key: `t:${x.tag}`, Icon: Search, word: heading(x.tag), note: photosWord(x.photos), go: () => { onType(""); onTopic(x.tag); } }));
-    return [...c, ...t];
-  }, [typed, cats, tags, s.suggest, onCat, onTopic, onType]);
-  const open = focus && ideas.length > 0;
+    return [...p, ...u, ...c, ...t];
+  }, [w, num, found, cats, tags, s.suggest, onCat, onTopic, onType, navigate]);
+  const none = num && s.suggest && asked === w && found !== undefined && !ideas.length;
+  const open = focus && (ideas.length > 0 || none);
 
   const submit = () => { setFocus(false); setAt(-1); if (open && at >= 0 && ideas[at]) ideas[at].go(); else onSearch(typed.trim()); };
   const row = (on: boolean, icon: ReactNode, word: string, note: string, go: () => void, key?: string) => (
@@ -93,7 +111,7 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
             onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)}
             onChange={(e) => { onType(e.target.value); setAt(-1); setFocus(true); }}
             onKeyDown={(e) => {
-              if (!open) return;
+              if (!open || !ideas.length) return;
               if (e.key === "ArrowDown") { e.preventDefault(); setAt((i) => (i + 1) % ideas.length); }
               if (e.key === "ArrowUp") { e.preventDefault(); setAt((i) => (i <= 0 ? ideas.length - 1 : i - 1)); }
               if (e.key === "Escape") setFocus(false);
@@ -106,9 +124,10 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
               {ideas.map((x, i) => (
                 <div key={x.key} id={`${list}-${i}`} role="option" aria-selected={at === i} className={at === i ? "now" : undefined}
                   onMouseDown={(e) => { e.preventDefault(); setFocus(false); x.go(); }}>
-                  <x.Icon size={18} aria-hidden /><b>{x.word}</b><small>{x.note}</small>
+                  {x.pic ? <OptimizedImage src={x.pic} alt="" /> : <x.Icon size={18} aria-hidden />}<span><b>{x.word}</b>{x.line && <i>{x.line}</i>}</span><small>{x.note}</small>
                 </div>
               ))}
+              {none && <p>No photo on sale has this number.</p>}
             </div>
           )}
         </div>

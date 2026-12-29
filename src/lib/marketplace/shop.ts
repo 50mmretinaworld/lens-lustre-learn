@@ -157,10 +157,10 @@ export function shortCount(v: number): string {
 
 /**
  * Figures that OUR TEAM gives a photo (SQL 20261228_8180), never counted hearts or orders. They are always printed with
- * words that say so: "Score 82", "9 sold, reported by us", and the note on the photo page (figuresNote: the admin's wording, never blank).
+ * words (the admin's, or the usual "Score 82", "9 sold, reported by us") and the note on the photo page (figuresNote: the admin's wording, never blank).
  */
 export interface Figures { score: number | null; reported_sold: number | null }
-export { FIGURES_NOTE, figuresNote } from "./page";
+export { FIGURES_NOTE, figuresNote, figureText } from "./page";
 
 export async function shopFigures(ids: string[]): Promise<Record<string, Figures>> {
   if (!ids.length) return {};
@@ -263,8 +263,18 @@ export async function shopTopWords(limit = 7): Promise<string[]> {
   return (data as string[] | null) ?? [];
 }
 
+/** What fits while somebody types: photos on sale (by number "#27df", title) and photographers (SQL 20261229_8220). */
+export interface FoundPhoto extends PricePairs { id: string; title: string; seller_name: string | null; preview_key: string | null }
+export interface FoundPerson { id: string; name: string | null; handle: string | null; avatar: string | null; photos: number }
+export async function shopFind(q: string): Promise<{ photos: FoundPhoto[]; people: FoundPerson[] }> {
+  const { data, error } = await rpc("mp_shop_find", { _q: q });
+  fail(error);
+  const d = (data ?? {}) as { photos?: Record<string, unknown>[]; people?: FoundPerson[] };
+  return { photos: (d.photos ?? []).map((r) => ({ ...(r as unknown as FoundPhoto), ...prices(r) })), people: d.people ?? [] };
+}
+
 /** Counts a finished search for Admin → Marketplace → Search. The word only, never who; a failure changes nothing. */
-export const noteSearch = (q: string, found: boolean) => void rpc("mp_search_note", { _q: q, _found: found }).then(() => undefined, () => undefined);
+export const noteSearch = (q: string, found: boolean) => void (/^#[0-9a-f]/i.test(q.trim()) ? Promise.resolve() : rpc("mp_search_note", { _q: q, _found: found })).then(() => undefined, () => undefined);
 
 /** The shop address of a photographer: their name-URL when they have one, else their id. */
 export function sellerShopPath(s: { seller_handle: string | null; seller_id: string }): string {

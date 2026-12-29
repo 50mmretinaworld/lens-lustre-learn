@@ -18,13 +18,30 @@ export interface ShopSection { id: SectionId; title: string; on: boolean; count:
 export interface ShopCategory { id: string; name: string; icon: string; photo: string; on: boolean }
 export interface LicenceWords { name: string; line: string; yes: string[] }
 
+/** Buttons with a colour of their own (Owner, 29 Dec 2026; SQL 20261229_8220). "" = Buy: the colour of all buttons; Apply: quiet grey. */
+export type ButtonKind = "buy" | "cart" | "apply" | "coupon";
+
+/**
+ * The words around the Love and Sold figures, changed with the pencil in Admin → Photos. Live at once for the whole shop, not
+ * part of the draft. `…Name` = the label in Admin; `…Pre` / `…Post` = before and after the number in the shop.
+ */
+export interface FigureWords { loveName: string; lovePre: string; lovePost: string; soldName: string; soldPre: string; soldPost: string }
+export const FIGURE_WORDS: FigureWords = { loveName: "Love: our score", lovePre: "Score", lovePost: "", soldName: "Sold: reported by us", soldPre: "", soldPost: "sold, reported by us" };
+export function fullFigureWords(saved: unknown): FigureWords {
+  const w = fill(FIGURE_WORDS, saved);
+  return { ...w, loveName: w.loveName.trim() || FIGURE_WORDS.loveName, soldName: w.soldName.trim() || FIGURE_WORDS.soldName };
+}
+/** "Score 82", "9 sold, reported by us" in the admin's own words. */
+export const figureText = (w: FigureWords, kind: "love" | "sold", n: number) =>
+  [kind === "love" ? w.lovePre : w.soldPre, n.toLocaleString("en-IN"), kind === "love" ? w.lovePost : w.soldPost].map((x) => x.trim()).filter(Boolean).join(" ");
+
 /** The usual note under the figures our team gives a photo. Admin → Marketplace → Words and pages can change the wording. */
 export const FIGURES_NOTE = "Score and sold figures are given by 50mm Retina World. They are not counted from this site.";
 
 export interface ShopPage {
   hero: { photo: string; change: "same" | "day" | "visit"; title: string; line: string; dark: number; place: "left" | "centre"; size: "Small" | "Medium" | "Large"; credit: boolean };
   sell: { photo: string; dark: number; side: "left" | "right" };
-  look: { theme: "Light" | "Dark"; accent: string; corners: "Square" | "Soft" | "Round"; font: "Archivo" | "Poppins" | "Playfair Display" };
+  look: { theme: "Light" | "Dark"; accent: string; buttons: Record<ButtonKind, string>; corners: "Square" | "Soft" | "Round"; font: "Archivo" | "Poppins" | "Playfair Display" };
   notice: { on: boolean; text: string; link: string; to_page: string; from: string; to: string };
   sections: ShopSection[];
   /** `hearts` = the heart button, `sold` = the Sold icon on a photo that was really sold. No number is shown with either (Owner, 28 Dec 2026). */
@@ -58,7 +75,7 @@ export const FIRST_CATEGORIES: ShopCategory[] = ([
 export const STANDARD: ShopPage = {
   hero: { photo: "", change: "same", title: "Photo Marketplace", line: "Licences for photos by real photographers. Our team checks every photo.", dark: 35, place: "centre", size: "Large", credit: true },
   sell: { photo: "", dark: 0, side: "left" },
-  look: { theme: "Light", accent: "#d9380f", corners: "Soft", font: "Archivo" },
+  look: { theme: "Light", accent: "#d9380f", buttons: { buy: "", cart: "#ea580c", apply: "", coupon: "#c2410c" }, corners: "Soft", font: "Archivo" },
   notice: { on: false, text: "", link: "", to_page: "", from: "", to: "" },
   sections: [
     { id: "cats", title: "Choose by category", on: true, count: 8 }, { id: "choice", title: "Editor's choice", on: true, count: 5 },
@@ -140,9 +157,9 @@ export function hsl(hex: string): string {
 
 const PAGE_BG = { Light: "#ffffff", Dark: "#121214" } as const;
 /** A button must stand out from the page: a colour too close to the background turns to the page's own ink. */
-export function buttonColour(look: ShopPage["look"]): string {
+export function buttonColour(look: Pick<ShopPage["look"], "theme" | "accent">, colour = look.accent): string {
   const bg = PAGE_BG[look.theme];
-  return contrast(luminance(look.accent), luminance(bg)) < 1.6 ? (look.theme === "Dark" ? "#f6f6f7" : DARK_INK) : look.accent;
+  return contrast(luminance(colour), luminance(bg)) < 1.6 ? (look.theme === "Dark" ? "#f6f6f7" : DARK_INK) : colour;
 }
 
 const FONT: Record<ShopPage["look"]["font"], string> = {
@@ -152,8 +169,13 @@ const RADIUS: Record<ShopPage["look"]["corners"], string> = { Square: "0px", Sof
 
 /** The look as CSS variables; marketplace.css reads them on every marketplace screen. */
 export function lookVars(look: ShopPage["look"]): Record<string, string> {
-  const btn = buttonColour(look);
-  return { "--mps-ac": btn, "--mps-on": inkOn(btn), "--mps-ac-hsl": hsl(btn), "--mps-on-hsl": hsl(inkOn(btn)), "--mps-rad": RADIUS[look.corners], "--mps-head": FONT[look.font] };
+  const btn = buttonColour(look), own: Record<string, string> = {};
+  for (const [k, v] of Object.entries(look.buttons)) {
+    if (!v) continue;
+    const c = buttonColour(look, v);
+    own[`--mps-${k}`] = c; own[`--mps-${k}-on`] = contrast(luminance(c), 1) >= 3 ? LIGHT_INK : DARK_INK; // bold words and icons: white as long as it reads
+  }
+  return { ...own, "--mps-ac": btn, "--mps-on": inkOn(btn), "--mps-ac-hsl": hsl(btn), "--mps-on-hsl": hsl(inkOn(btn)), "--mps-rad": RADIUS[look.corners], "--mps-head": FONT[look.font] };
 }
 
 // ── small rules used by the shop and the admin preview ──────────────────────────────────────────────────────────
@@ -203,14 +225,14 @@ export function justify(ratios: number[], width: number, height: number, gap = 1
 
 // ── reading it ──────────────────────────────────────────────────────────────────────────────────────────────────
 export interface ShopMay { buy: boolean; sell: boolean; hearts: boolean; picture: boolean }
-export interface ShopPageState { open: boolean; page: ShopPage; may: ShopMay }
+export interface ShopPageState { open: boolean; page: ShopPage; may: ShopMay; figureWords: FigureWords }
 const NOTHING: ShopMay = { buy: false, sell: false, hearts: false, picture: false };
 
 export async function readShopPage(): Promise<ShopPageState> {
   const { data, error } = await db.rpc("mp_shop_page");
   if (error) throw error;
-  const d = (data ?? {}) as { open?: boolean; page?: unknown; may?: Partial<ShopMay> };
-  return { open: d.open === true, page: fullPage(d.page), may: { ...NOTHING, ...d.may } };
+  const d = (data ?? {}) as { open?: boolean; page?: unknown; may?: Partial<ShopMay>; figureWords?: unknown };
+  return { open: d.open === true, page: fullPage(d.page), may: { ...NOTHING, ...d.may }, figureWords: fullFigureWords(d.figureWords) };
 }
 
 export const SHOP_PAGE_KEY = ["marketplace", "page"] as const;
@@ -218,5 +240,5 @@ export const SHOP_PAGE_KEY = ["marketplace", "page"] as const;
 /** The page every marketplace screen is drawn from. Until it is there, the standard page is used and nothing is allowed. */
 export function useShopPage(userId?: string | null): ShopPageState & { ready: boolean } {
   const q = useQuery({ queryKey: [...SHOP_PAGE_KEY, userId ?? "guest"], queryFn: readShopPage, staleTime: 60_000, retry: 1 });
-  return q.data ? { ...q.data, ready: true } : { open: true, page: STANDARD, may: NOTHING, ready: q.isError };
+  return q.data ? { ...q.data, ready: true } : { open: true, page: STANDARD, may: NOTHING, figureWords: FIGURE_WORDS, ready: q.isError };
 }
