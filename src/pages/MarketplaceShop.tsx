@@ -158,7 +158,7 @@ function PictureResult({ pic, onClose }: { pic: Pic; onClose: () => void }) {
           <OptimizedImage src={pic.url} alt="Your picture" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
           <div>
             <h1>{pic.state === "busy" ? "Looking for your picture…" : pic.state === "error" ? "Search with a picture did not work" : pic.same ? "We found your picture" : none ? page.words.none : "Photos like your picture"}</h1>
-            <p>{pic.state === "error" ? pic.message : pic.state === "ready" && pic.same ? "The same photo is first, then photos that look like it." : pic.state === "ready" && !none ? "Matched by colours and shape." : ""}</p>
+            <p>{pic.state === "error" ? pic.message : pic.state === "ready" && pic.same ? "The same photo is first, then photos that look like it." : pic.state === "ready" && !none ? "The closest photos on sale come first, by colours and shape." : ""}</p>
           </div>
         </div>
         <Button variant="secondary" size="icon" aria-label="Close picture search" className="h-11 w-11 shrink-0" onClick={onClose}><X /></Button>

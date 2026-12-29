@@ -10,7 +10,8 @@ import type { ShopColour, ShopShape } from "./shop";
 export interface PictureClues { phash: string; colours: ShopColour[]; shape: ShopShape }
 
 export const PICTURE_TYPES = "image/jpeg,image/png,image/webp";
-export const PICTURE_MAX = 25 * 1024 * 1024;
+/** The picture stays on the device, so a photographer can use the full original (the shop itself takes up to 100 MB). */
+export const PICTURE_MAX_MB = 100;
 
 const HUES: [number, ShopColour][] = [[14, "red"], [42, "orange"], [68, "yellow"], [165, "green"], [198, "teal"], [255, "blue"], [290, "purple"], [345, "pink"], [361, "red"]];
 
@@ -54,7 +55,7 @@ export function shapeOf(w: number, h: number): ShopShape {
 /** Measures a picture. Throws a plain sentence when it cannot be read. */
 export async function readPicture(file: File): Promise<PictureClues> {
   if (!PICTURE_TYPES.split(",").includes(file.type)) throw new Error("Choose a JPG, PNG or WebP picture.");
-  if (file.size > PICTURE_MAX) throw new Error("This picture is larger than 25 MB. Choose a smaller one.");
+  if (file.size > PICTURE_MAX_MB * 1024 * 1024) throw new Error(`This picture is larger than ${PICTURE_MAX_MB} MB. Choose a smaller one.`);
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((ok, no) => {
