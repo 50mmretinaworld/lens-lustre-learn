@@ -1,16 +1,14 @@
 /**
  * Photo Marketplace step 2 — the seller's photos and the admin review queue, in ONE place (20261224_8010).
  *
- *   upload   /api/market/upload-start (Pages Function → mp_photo_start, signs ONE PUT) → PUT the file straight to
- *            the private bucket → /api/market/upload-done (checks size + first bytes → mp_photo_uploaded).
- *            The preview job (market-preview.yml) then makes the watermarked preview; the photo waits for review.
+ *   upload   ./uploadJobs (goes on without the page) → /api/market/upload-start (mp_photo_start) → upload-file
+ *            (private bucket, checks size + first bytes → mp_photo_uploaded). The preview job (market-preview.yml) then makes the watermarked preview; the photo waits for review.
  *   seller   mp_my_photos · mp_photo_update · mp_photo_remove
  *   admin    admin_mp_photos · admin_mp_photo_decide
  * The database decides everything; these wrappers only type the answers.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { SITE_API, siteFetch } from "@/lib/net/siteApi";
 import { CDN_PREFIX } from "@/lib/env";
 import { numOrNull, type PricePairs } from "./money";
 
@@ -181,57 +179,4 @@ export function photoDecisionsFor(status: PhotoStatus): PhotoDecision[] {
 /** Split "street, dusk , Kolkata" into clean tags (the database does the same again). */
 export function parseTags(text: string): string[] {
   return [...new Set(text.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 20);
-}
-
-async function bearer(): Promise<string> {
-  const { data } = await supabase.auth.getSession();
-  const t = data.session?.access_token;
-  if (!t) throw new Error("Please sign in again.");
-  return t;
-}
-
-async function readError(res: Response): Promise<Error> {
-  let msg = `Something went wrong (${res.status}).`;
-  try {
-    const b = (await res.json()) as { message?: string };
-    if (b?.message) msg = b.message;
-  } catch { /* keep the plain message */ }
-  return new Error(msg);
-}
-
-/** PUT with progress (fetch has none for uploads). */
-function putWithProgress(url: string, headers: Record<string, string>, file: File, onProgress: (pct: number) => void): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", url);
-    for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
-    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`The upload was refused (${xhr.status}). Please try again.`)));
-    xhr.onerror = () => reject(new Error("The connection dropped during the upload. Please try again."));
-    xhr.send(file);
-  });
-}
-
-/** The whole upload: start → PUT → done. Returns the photo id; the photo then waits for its preview. */
-export async function uploadPhoto(file: File, d: PhotoDetails & { rights_confirmed: boolean }, onProgress: (pct: number) => void): Promise<string> {
-  const jwt = await bearer();
-  const start = await siteFetch(SITE_API.marketUploadStart, {
-    method: "POST",
-    headers: { authorization: `Bearer ${jwt}`, "content-type": "application/json" },
-    body: JSON.stringify({ ...d, mime: file.type, bytes: file.size }),
-  });
-  if (!start.ok) throw await readError(start);
-  const s = (await start.json()) as { photo_id: string; url: string; headers: Record<string, string> };
-  await putWithProgress(s.url, s.headers, file, onProgress);
-  for (let i = 0; i < 5; i++) {
-    const done = await siteFetch(SITE_API.marketUploadDone, {
-      method: "POST",
-      headers: { authorization: `Bearer ${jwt}`, "content-type": "application/json" },
-      body: JSON.stringify({ photo_id: s.photo_id }),
-    });
-    if (done.ok) return s.photo_id;
-    if (done.status !== 409) throw await readError(done);
-    await new Promise((r) => setTimeout(r, 1500));
-  }
-  throw new Error("The upload finished but could not be confirmed. Please refresh in a minute.");
 }

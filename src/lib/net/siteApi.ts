@@ -40,6 +40,7 @@ export const SITE_API = {
   mediaPhotoToken: "/api/media/photo-token",
   mediaCleanCopy: "/api/media/clean-copy",
   marketUploadStart: "/api/market/upload-start",
+  marketUploadFile: "/api/market/upload-file",
   marketUploadDone: "/api/market/upload-done",
   marketDownload: "/api/market/download",
   siteSettings: "/config/site-settings",

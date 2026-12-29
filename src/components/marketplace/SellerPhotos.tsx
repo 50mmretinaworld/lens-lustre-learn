@@ -3,12 +3,12 @@
  * edit details (a rejected photo goes back to review), remove. Shown on /marketplace/sell once approved.
  *
  * Every rule is in the database again (mp_photo_start / _update / _remove, 20261224_8010); the checks here only
- * save a wasted upload. The original goes straight to the private bucket; the watermarked preview is made on the
+ * save a wasted upload. The upload itself goes on without this page (lib/marketplace/uploadJobs); the watermarked preview is made on the
  * server at once after the upload (market-preview.yml), then an admin reviews it.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
-import { Check, ImageOff, ImagePlus, Loader2, Pencil, Trash2, Upload, X } from "lucide-react";
+import { Check, ImageOff, ImagePlus, Loader2, Pencil, RotateCw, Trash2, Upload, X } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
@@ -28,12 +28,17 @@ import { useShop } from "@/components/marketplace/ShopFrame";
 import { MP_THEME, StateDot } from "@/components/marketplace/ShopParts";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/core/use-toast";
+import { useAuth } from "@/hooks/core/useAuth";
 import { CURRENCIES, CURRENCY_SIGN, currenciesOf, formatPrice, licencePrice, type Currency } from "@/lib/marketplace/money";
 import { marketErrorText, type MarketSettings } from "@/lib/marketplace/api";
 import {
-  ACCEPTED_TYPES, FAIL_WORDS, STATUS_WORDS, answerPrice, myPhotos, parseTags, previewUrl, removePhoto, setCategory, updatePhoto, uploadPhoto,
+  ACCEPTED_TYPES, FAIL_WORDS, STATUS_WORDS, answerPrice, myPhotos, parseTags, previewUrl, removePhoto, setCategory, updatePhoto,
   type MyPhoto, type PhotoDetails, type PhotoStatus,
 } from "@/lib/marketplace/photos";
+import { marketUploadDeps } from "@/lib/marketplace/uploadDeps";
+import {
+  UploadRefused, addMarketUpload, cancelMarketUpload, marketUploads, retryMarketUpload, subscribeMarketUploads, type UploadView,
+} from "@/lib/marketplace/uploadJobs";
 
 const BUSY: PhotoStatus[] = ["uploading", "queued", "processing"];
 const EDITABLE: PhotoStatus[] = ["review", "rejected", "live"];
@@ -156,7 +161,8 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
   const [d, setD] = useState({ ...EMPTY, tagText: "" });
   const [category, setCat] = useState("");
   const [rights, setRights] = useState(false);
-  const [pct, setPct] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { user } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
   const [thumb, setThumb] = useState<string | null>(null);
@@ -188,23 +194,21 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
     const bad = checkDetails(details);
     if (bad) { setError(bad); return; }
     if (!rights) { setError("Tick the box to confirm you took this photo and own its copyright."); return; }
-    setPct(0);
+    if (!user) { setError("Please sign in again."); return; }
+    setBusy(true);
     try {
-      const id = await uploadPhoto(file, { ...details, rights_confirmed: true }, setPct);
-      // the photo is in; a category that did not arrive can still be picked under Edit
-      if (category) await setCategory(id, category).catch(() => undefined);
-      toast({ title: "Photo uploaded", description: "You can close this page. We will tell you when it is ready." });
+      await addMarketUpload({ userId: user.id, file, details, category }, marketUploadDeps);
+      toast({ title: "Your photo is uploading", description: "You can open other pages or add the next photo." });
       setFile(null); setD({ ...EMPTY, tagText: "" }); setCat(""); setRights(false);
       if (fileRef.current) fileRef.current.value = "";
       onUploaded();
     } catch (err) {
-      setError(marketErrorText(err));
+      setError(err instanceof UploadRefused ? marketErrorText(err) : "The upload could not start on this device. Please try again.");
     } finally {
-      setPct(null);
+      setBusy(false);
     }
   };
 
-  const busy = pct !== null;
   const reset = () => { setFile(null); setError(null); if (fileRef.current) fileRef.current.value = ""; };
   return (
     <form onSubmit={(e) => void submit(e)} noValidate>
@@ -255,7 +259,6 @@ function UploadForm({ settings, onUploaded }: { settings: MarketSettings; onUplo
               <Checkbox id="mp-rights" checked={rights} onCheckedChange={(v) => setRights(v === true)} className="mt-0.5 h-5 w-5" />
               <Label htmlFor="mp-rights" className="text-sm font-normal leading-snug">I took this photo myself and I own its copyright. I understand that selling someone else's photo is against the law and my account will be closed.</Label>
             </div>
-            {busy && <div className="space-y-1"><Progress value={pct ?? 0} aria-label="Upload progress" /><p className="text-sm text-muted-foreground">Uploading {pct}%. Keep this page open until it is uploaded.</p></div>}
             {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
             <Button type="submit" disabled={busy} className="h-12 w-full rounded-full text-base sm:w-auto sm:px-8">{busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload photo</Button>
           </div>
@@ -355,7 +358,46 @@ function PhotoProgress({ status }: { status: PhotoStatus }) {
   );
 }
 
-function PhotoCard({ p, onEdit, onRemove, onAnswered }: { p: MyPhoto; onEdit: () => void; onRemove: () => void; onAnswered: () => void }) {
+/** The file itself on its way. The words say what the photographer may do: close the site, or only this page. */
+function UploadProgress({ u }: { u: UploadView }) {
+  const failed = u.job.step === "failed";
+  const words = failed ? marketErrorText(u.job.lastError ?? "") || "The upload stopped."
+    : u.by === "browser" ? "You can close the site. Your browser finishes the upload."
+      : u.by === "page" ? "You can open other pages of this site. If you close the site, the upload goes on when you open it again."
+        : u.by === "other" ? "Uploading in another window of this site."
+          : navigator.onLine ? "The upload goes on by itself in a moment." : "No internet. The upload goes on by itself when you are back online.";
+  return (
+    <div className="space-y-2 rounded-xl bg-muted p-3 text-sm">
+      {!failed && (u.by === "page" || u.by === "browser") && (
+        <>
+          <Progress value={u.pct} aria-label="Upload progress" className="h-1.5" />
+          <p className="font-semibold tabular-nums">Uploading {u.pct}%</p>
+        </>
+      )}
+      <p className={failed ? "text-destructive" : "text-muted-foreground"} role={failed ? "alert" : undefined}>{words}</p>
+      {failed && <Button size="sm" onClick={() => void retryMarketUpload(u.job.id, marketUploadDeps)}><RotateCw /> Try again</Button>}
+    </div>
+  );
+}
+
+/** A photo that waits on this device: the shop has not made its card yet (no internet when Upload was pressed). */
+function WaitingCard({ u, onRemove }: { u: UploadView; onRemove: () => void }) {
+  return (
+    <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="mp-stage relative flex aspect-[4/3] items-center justify-center">
+        <Upload className="h-6 w-6 text-white/70" aria-hidden />
+        <StateDot tone={u.job.step === "failed" ? "bad" : "plain"} className="absolute left-2 top-2 shadow-sm">{u.job.step === "failed" ? "Not uploaded" : STATUS_WORDS.uploading}</StateDot>
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-3.5">
+        <p className="line-clamp-2 font-semibold leading-snug" title={u.job.details.title}>{u.job.details.title}</p>
+        <UploadProgress u={u} />
+        <div className="mt-auto pt-1"><Button variant="ghost" className="h-10 rounded-full px-4 text-muted-foreground" onClick={onRemove}><Trash2 /> Remove</Button></div>
+      </div>
+    </li>
+  );
+}
+
+function PhotoCard({ p, up, onEdit, onRemove, onAnswered }: { p: MyPhoto; up?: UploadView; onEdit: () => void; onRemove: () => void; onAnswered: () => void }) {
   const src = previewUrl(p.preview_key);
   const note = p.status === "failed" ? FAIL_WORDS[p.fail_code ?? ""] ?? "This photo could not be used." : p.status === "rejected" ? p.review_note : null;
   return (
@@ -377,6 +419,7 @@ function PhotoCard({ p, onEdit, onRemove, onAnswered }: { p: MyPhoto; onEdit: ()
           </div>
         ))}
         {p.width && p.height && <p className="text-xs text-muted-foreground">{p.width} × {p.height} px</p>}
+        {p.status === "uploading" && up && <UploadProgress u={up} />}
         {(p.status === "queued" || p.status === "processing" || p.status === "review") && <PhotoProgress status={p.status} />}
         {note && <p className="text-sm text-destructive">{p.status === "rejected" ? `Reason: ${note}` : note}</p>}
         {p.price_ask && <PriceQuestion ask={p.price_ask} onDone={onAnswered} />}
@@ -395,19 +438,33 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<MyPhoto | null>(null);
   const [removing, setRemoving] = useState<MyPhoto | null>(null);
+  const [uploads, setUploads] = useState<UploadView[]>([]);
+  const userId = useAuth().user?.id ?? null;
 
   const refresh = useCallback(async () => {
     try { setPhotos(await myPhotos()); setError(null); } catch (e) { setError(marketErrorText(e)); }
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  // photos still on their way from this device (they go on without this page: MarketUploadBridge)
+  useEffect(() => {
+    if (!userId) { setUploads([]); return; }
+    let on = true;
+    const read = () => void marketUploads(userId).then((u) => { if (on) setUploads(u); });
+    read();
+    const off = subscribeMarketUploads((e) => { read(); if (e.type !== "changed") void refresh(); });
+    return () => { on = false; off(); };
+  }, [userId, refresh]);
+  const upOf = useMemo(() => new Map(uploads.flatMap((u) => (u.job.photoId ? [[u.job.photoId, u] as const] : []))), [uploads]);
+  const waitingHere = uploads.filter((u) => !u.job.photoId);
   // while a photo waits for its preview, look again every 20 seconds
   const waiting = photos?.some((p) => BUSY.includes(p.status)) ?? false;
   useVisibilityInterval(() => void refresh(), waiting ? 20000 : null, { runOnVisible: true });
 
   const remove = async () => {
     if (!removing) return;
-    try { await removePhoto(removing.id); toast({ title: "Photo removed" }); await refresh(); }
+    const up = upOf.get(removing.id);
+    try { if (up) await cancelMarketUpload(up.job.id, marketUploadDeps); await removePhoto(removing.id); toast({ title: "Photo removed" }); await refresh(); }
     catch (e) { toast({ title: "Could not remove", description: marketErrorText(e), variant: "destructive" }); }
     finally { setRemoving(null); }
   };
@@ -433,10 +490,11 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
             {[0, 1].map((i) => <Skeleton key={i} className="aspect-[4/3] w-full rounded-2xl motion-reduce:animate-none" />)}
           </div>
         )}
-        {photos?.length === 0 && <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No photos yet. Upload your first one above.</p>}
-        {photos && photos.length > 0 && (
+        {photos?.length === 0 && !waitingHere.length && <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No photos yet. Upload your first one above.</p>}
+        {photos && photos.length + waitingHere.length > 0 && (
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {photos.map((p) => <PhotoCard key={p.id} p={p} onEdit={() => setEditing(p)} onRemove={() => setRemoving(p)} onAnswered={() => void refresh()} />)}
+            {waitingHere.map((u) => <WaitingCard key={u.job.id} u={u} onRemove={() => void cancelMarketUpload(u.job.id, marketUploadDeps)} />)}
+            {photos.map((p) => <PhotoCard key={p.id} p={p} up={upOf.get(p.id)} onEdit={() => setEditing(p)} onRemove={() => setRemoving(p)} onAnswered={() => void refresh()} />)}
           </ul>
         )}
       </section>
