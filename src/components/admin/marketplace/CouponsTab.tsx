@@ -226,7 +226,7 @@ export default function CouponsTab() {
           {shown.length > 0 && (
             <ul className="rows mpf-cps">{shown.map((c) => {
               const over = isOver(c);
-              const later = !over && new Date(c.starts_at).getTime() > now;
+              const later = !over && new Date(c.starts_at).getTime() > now + 120_000; // a computer clock a little behind ours is not "later"
               const used = `Used ${c.uses}${c.max_uses ? ` of ${c.max_uses}` : ""} ${c.uses === 1 && !c.max_uses ? "time" : "times"}`;
               return (
                 <li key={c.id} id={`cp-${c.id}`} className={flash === c.id ? "wrap mpg-at" : "wrap"}>

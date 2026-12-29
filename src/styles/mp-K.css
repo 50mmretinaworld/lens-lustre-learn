@@ -100,12 +100,9 @@
 }
 
 /* ── 51 · Share beside the heart ── */
-/* the menu hangs from the whole row (left edge of the column), so it never runs off a narrow screen */
-.mps .marks:has(.mpk-share) {
-  position: relative;
-}
+/* the box opens in place, under the row, as drawn */
 .mps .mpk-share {
-  position: static;
+  display: contents;
 }
 .mps .mpk-share .sh {
   display: inline-flex;
@@ -122,20 +119,15 @@
   filter: brightness(0.95);
 }
 .mps .mpk-share .ins {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 8;
+  order: 9;
+  flex: 1 0 100%;
   display: grid;
   gap: 10px;
-  width: max-content;
-  max-width: min(340px, 86vw);
+  min-width: 0;
   scroll-margin-bottom: calc(110px + var(--safe-bottom, 0px)); /* clear of the Buy bar and the footer on phones */
   padding: 14px;
-  border: 1px solid var(--line);
   border-radius: var(--rad);
-  background: var(--bg);
-  box-shadow: 0 14px 40px #0003;
+  background: var(--fill);
 }
 .mps .mpk-share .ins>div {
   display: flex;
@@ -147,7 +139,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 11px;
   border-radius: var(--rad);
   background: var(--fill);
   font-size: 14px;
@@ -336,10 +328,17 @@
   background: var(--fill);
   font-weight: 500;
 }
+/* three new photos fill the row */
 .mps .mpk-new {
-  justify-self: stretch;
+  justify-self: center;
+  width: min(100%, 880px);
   margin-top: 26px;
   text-align: start;
+}
+@container (min-width:701px) {
+  .mps .mpk-new .mpc-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr))!important;
+  }
 }
 .mps .mpk-new>b {
   display: block;
@@ -347,16 +346,61 @@
   font-size: 17px;
 }
 
+/* a photographer or collection: the category buttons, Filters and the order in one row (works 12, 53) */
+.mps .mpk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.mps .mpk-row .cats2 {
+  margin-bottom: 0;
+  max-width: 100%;
+}
+.mps .mpk-row .cats2 button {
+  border-radius: 999px;
+}
+.mps .mpk-row .sorts {
+  flex: 1 1 auto;
+}
+.mps .mpk-row .sorts select {
+  margin-inline-start: auto;
+}
+/* the quiet buttons as drawn: white with a line */
+.mps .mpk-head .kb:not(.go),
+.mps .mpk-share .sh,
+.mps .mpk-share .ins :is(a, button),
+.mps .mpk-no button,
+.mps .mpk-row .sorts button:not(.now) {
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+/* suggestions: a line between them, as drawn */
+.mps .find .ideas [role=option] + [role=option] {
+  border-top: 1px solid var(--line);
+}
 @container (max-width:700px) {
   .mps .mpk-head {
     padding: 22px 16px 18px;
     gap: 14px;
   }
+  .mps .mpk-head .gr {
+    flex: 1 1 0;
+  }
   .mps .mpk-head .acts {
     flex: 1 0 100%;
   }
-  .mps .mpk-head .kb {
-    flex: 1;
-    padding: 0 10px;
+  .mps .mpk-row .sorts {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .mps .mpk-row .sorts select {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    padding-inline: 12px 4px;
   }
 }

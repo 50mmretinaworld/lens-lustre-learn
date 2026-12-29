@@ -24,12 +24,13 @@
   width: auto;
   aspect-ratio: auto;
 }
-/* the card's own box, centred and covering, so a tile a little off the shape still has no empty strip */
+/* the card's own box, centred and covering, so a tile a little off the shape still has no empty strip.
+ * 2px wider than the tile: at a width with a fraction (a third of a row) the tile's dark ground showed as a hairline */
 .mpc-pic {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: max(100cqw, calc(100cqh * var(--r)));
+  width: calc(max(100cqw, 100cqh * var(--r)) + 2px);
   aspect-ratio: var(--r);
   translate: -50% -50%;
   overflow: hidden;
@@ -346,6 +347,18 @@
   font-size: 14px;
   color: var(--mpcs-soft);
   margin: 0;
+}
+/* inside the Sell page: the six views keep their names on one line, as drawn */
+@container mpcs (min-width:821px) and (max-width:1040px) {
+  .mpc-sw {
+    grid-template-columns: minmax(0, .66fr) minmax(0, 1fr);
+    padding: 28px;
+    gap: 28px;
+  }
+  .mpc-studio .mpc-quick button {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
 }
 @container mpcs (max-width:820px) {
   .mpc-sw {

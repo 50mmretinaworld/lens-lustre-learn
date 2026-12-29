@@ -73,13 +73,13 @@ export function ShopStrip({ back = "Marketplace", onBack, scope, typed: given = 
 // ── the tools of every list of photos (the results page, a photographer, a collection) ───────────────────────────
 export interface ToolState { shape: ShopShape | null; colour: ShopColour | null; sort: ShopSort }
 
-/** Wide / Tall, Filters and the order, on the right of the heading. */
-export function ResultTools({ shape, colour, sort, open, onOpen, set }: ToolState & { open: boolean; onOpen: () => void; set: (k: "shape" | "sort", v: string | null) => void }) {
+/** Wide / Tall, Filters and the order, on the right of the heading. `oneRow`: a photographer or collection, beside the category buttons (works 12, 53). */
+export function ResultTools({ shape, colour, sort, open, onOpen, set, oneRow }: ToolState & { open: boolean; onOpen: () => void; set: (k: "shape" | "sort", v: string | null) => void; oneRow?: boolean }) {
   const chosen = (shape ? 1 : 0) + (colour ? 1 : 0);
   return (
     <div className="sorts">
-      {SHAPES.map(([k, w]) => <button key={w} type="button" aria-pressed={shape === k} className={shape === k ? "now" : undefined} onClick={() => set("shape", k)}>{w}</button>)}
-      <button type="button" aria-label={chosen ? `Filters, ${chosen} chosen` : "Filters"} aria-expanded={open} className={cn("inline-flex items-center gap-2", colour && "now")} onClick={onOpen}><SlidersHorizontal size={17} aria-hidden />Filters</button>
+      {!oneRow && SHAPES.map(([k, w]) => <button key={w} type="button" aria-pressed={shape === k} className={shape === k ? "now" : undefined} onClick={() => set("shape", k)}>{w}</button>)}
+      <button type="button" aria-label={chosen ? `Filters${oneRow ? ": colour, shape" : ""}, ${chosen} chosen` : undefined} aria-expanded={open} className={cn("inline-flex items-center gap-2", (colour || (oneRow && shape)) && "now")} onClick={onOpen}><SlidersHorizontal size={17} aria-hidden />{oneRow ? "Filters: colour, shape" : "Filters"}</button>
       <select aria-label="Order" value={sort} onChange={(e) => set("sort", e.target.value === "new" ? null : e.target.value)}>
         {SORTS.map((s) => <option key={s} value={s}>{SORT_WORDS[s]}</option>)}
       </select>
@@ -88,21 +88,27 @@ export function ResultTools({ shape, colour, sort, open, onOpen, set }: ToolStat
 }
 
 /** Under the heading: the filter panel (sheet on phones), the category buttons and the chosen filters. */
-export function ResultFilters({ shape, colour, open, onOpenChange, total, set, onClear, cats, cat, allOn, onAll, onCat }: {
+export function ResultFilters({ shape, colour, open, onOpenChange, total, set, onClear, cats, cat, allOn, onAll, onCat, tools }: {
   shape: ShopShape | null; colour: ShopColour | null; open: boolean; onOpenChange: (o: boolean) => void; total: number | null;
   set: (k: "shape" | "colour", v: string | null) => void; onClear: () => void;
   cats: ShopCategory[]; cat: string | null; allOn: boolean; onAll: () => void; onCat: (id: string) => void;
+  /** Filters and order in the same row (a photographer or collection). */
+  tools?: ReactNode;
 }) {
   const isMobile = useIsMobile();
   const pick = { shape, colour, onShape: (s: string | null) => set("shape", s), onColour: (c: string | null) => set("colour", c) };
+  const row = (
+    <div className="cats2" role="group" aria-label="Categories">
+      <button type="button" aria-pressed={allOn} className={allOn ? "now" : undefined} onClick={onAll}>{tools ? "All" : "All photos"}</button>
+      {cats.map((c) => <button key={c.id} type="button" aria-pressed={cat === c.id} className={cat === c.id ? "now" : undefined} onClick={() => onCat(c.id)}>{c.name}</button>)}
+    </div>
+  );
   return (
     <>
+      {tools && <div className="mpk-row">{row}{tools}</div>}
       {open && !isMobile && <FilterPanel id="mp-filters" {...pick} />}
       {isMobile && <FilterSheet open={open} onOpenChange={onOpenChange} count={total} onClear={onClear} {...pick} />}
-      <div className="cats2" role="group" aria-label="Categories">
-        <button type="button" aria-pressed={allOn} className={allOn ? "now" : undefined} onClick={onAll}>All photos</button>
-        {cats.map((c) => <button key={c.id} type="button" aria-pressed={cat === c.id} className={cat === c.id ? "now" : undefined} onClick={() => onCat(c.id)}>{c.name}</button>)}
-      </div>
+      {!tools && row}
       <ChosenFilters {...pick} onClear={onClear} />
     </>
   );
@@ -150,9 +156,10 @@ export function ScopedResults({ collection, seller, title, text, head, scopeName
       <Results query={{ q, tag: null, cat, sort, shape, colour, collection, seller }} title={q ? `“${q}”` : title} text={q ? null : text} bare={!!head}
         onAll={() => change((p) => { for (const k of ["q", "cat", "shape", "colour"]) p.delete(k); }, true)}
         onWord={(w) => step("q", w)} onTopic={(w) => step("q", w)}
-        tools={<ResultTools shape={shape} colour={colour} sort={sort} open={open} onOpen={() => setOpen((o) => !o)} set={set} />}
+        tools={null}
         filters={(total) => (
           <ResultFilters shape={shape} colour={colour} open={open} onOpenChange={setOpen} total={total} set={set} onClear={clear}
+            tools={<ResultTools oneRow shape={shape} colour={colour} sort={sort} open={open} onOpen={() => setOpen((o) => !o)} set={set} />}
             cats={cats} cat={cat} allOn={!cat && !q} onAll={() => change((p) => { p.delete("cat"); p.delete("q"); }, true)} onCat={(c) => step("cat", c)} />
         )} />
     </main>
@@ -252,7 +259,7 @@ export function Results({ query, title, text, tools, filters, onAll, onWord, onT
   const said = ask.q.trim() ? `${page.words.none.replace(/[.\s]+$/, "")} for “${ask.q.trim()}”.` : page.words.none;
   return (
     <section className="sec res" aria-labelledby="mps-res">
-      <header>
+      <header className={bare && !ask.q.trim() ? "sr-only" : undefined}>
         {bare ? <p className="mpk-count" aria-live="polite" id="mps-res">{ask.q.trim() ? `“${ask.q.trim()}”: ` : ""}{count}</p>
           : <div><h1 id="mps-res">{title}</h1><p aria-live="polite">{text ? `${text.replace(/[.\s]+$/, "")}. ` : ""}{count}</p></div>}
         {tools}

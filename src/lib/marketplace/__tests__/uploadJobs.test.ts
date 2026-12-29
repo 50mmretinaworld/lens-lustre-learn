@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { memoryUploadStore } from "@/lib/upload/jobStore";
 import {
-  UploadRefused, __resetMarketUploads, addMarketUpload, cancelMarketUpload, closingStopsUpload, marketUploadCard, marketUploadPreview, marketUploads, retryMarketUpload, setMarketUploadCard,
+  UploadRefused, __resetMarketUploads, addMarketUpload, addMarketUploads, cancelMarketUpload, closingStopsUpload, marketUploadCard, marketUploadPreview, marketUploads, retryMarketUpload, setMarketUploadCard,
   runMarketUploads, subscribeMarketUploads, type MarketJob, type MarketUploadDeps, type MarketUploadEvent, type NewUpload,
 } from "../uploadJobs";
 
@@ -40,6 +40,30 @@ describe("a photo for sale goes up without its page", () => {
     await settled("arrived");
     expect(await marketUploads("u1")).toEqual([]);
     expect(closingStopsUpload()).toBe(false);
+  });
+
+  it("many photos: all are kept before the first is made, so leaving at once loses none; the next visit makes no photo twice", async () => {
+    const disk = memoryUploadStore<MarketJob>();
+    __resetMarketUploads(disk);
+    const gone = deps({ start: vi.fn(() => new Promise<string>(() => {})) });           // the page is closed before any answer
+    void addMarketUploads(["One", "Two", "Three", "Four", "Five"].map((title) => ({ ...NEW, details: { title } as NewUpload["details"] })), gone);
+    await vi.waitFor(() => expect(gone.start).toHaveBeenCalledTimes(3));
+    expect((await disk.allJobs()).map((j) => j.details.title).sort()).toEqual(["Five", "Four", "One", "Three", "Two"]);
+
+    __resetMarketUploads(disk);                                                          // the next visit
+    let n = 0;
+    const back = deps({ start: vi.fn(async () => `new${++n}`), findStarted: vi.fn(async (j: MarketJob) => (j.details.title === "Two" ? "two" : null)) });
+    await runMarketUploads("u1", back);
+    expect(back.findStarted).toHaveBeenCalledTimes(3);                                   // asked for One, Two and Three before
+    expect(back.start).toHaveBeenCalledTimes(4);
+    expect(back.send).toHaveBeenCalledTimes(5);
+    expect(await marketUploads("u1")).toEqual([]);
+  });
+
+  it("many photos: one refused by the server comes back with its reason, the others go up", async () => {
+    const d = deps({ start: vi.fn(async (j: MarketJob) => { if (j.details.title === "Bad") throw new UploadRefused("MP-PHOTO-005: photo limit reached"); return j.details.title; }) });
+    const r = await addMarketUploads(["Good", "Bad"].map((title) => ({ ...NEW, details: { title } as NewUpload["details"] })), d);
+    expect(r.map((x) => ("error" in x ? (x.error as Error).message : x.job.photoId))).toEqual(["Good", "MP-PHOTO-005: photo limit reached"]);
   });
 
   it("gives the details back when the server refuses them, and keeps nothing", async () => {
