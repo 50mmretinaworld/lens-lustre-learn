@@ -191,7 +191,7 @@ BEGIN
   IF NOT FOUND THEN RETURN 'none'; END IF;
   IF _uid IS NOT NULL AND (c.author_id = _uid OR public.has_role(_uid, 'admin'::public.app_role)) THEN RETURN 'yes'; END IF;
   SELECT e.enrolled_at INTO _since FROM public.course_enrollments e WHERE e.user_id = _uid AND e.course_id = c.id;
-  IF c.status <> 'published' AND NOT (c.status = 'archived' AND _since IS NOT NULL) THEN RETURN 'none'; END IF;
+  IF c.status <> 'published' AND _since IS NULL THEN RETURN 'none'; END IF;                 -- off the site: enrolled members keep it
   IF c.free_sample THEN RETURN 'yes'; END IF;
   IF _since IS NULL THEN
     -- as before: the text of a free course for everyone is not a secret
@@ -387,6 +387,11 @@ GRANT EXECUTE ON FUNCTION public.course_preview(uuid) TO anon, authenticated;   
 
 -- ══ 4 · joining, lessons, quiz, homework, certificate ═══════════════════════════════════════════════════════════
 DROP POLICY IF EXISTS "Users can enroll themselves" ON public.course_enrollments;
+-- A course taken off the site stays readable for the members who joined it.
+CREATE POLICY "Members keep the courses they joined" ON public.courses FOR SELECT TO authenticated
+  USING (EXISTS (SELECT 1 FROM public.course_enrollments e WHERE e.course_id = courses.id AND e.user_id = (SELECT auth.uid())));
+CREATE POLICY "Members keep the lessons of courses they joined" ON public.lessons FOR SELECT TO authenticated
+  USING (EXISTS (SELECT 1 FROM public.course_enrollments e WHERE e.course_id = lessons.course_id AND e.user_id = (SELECT auth.uid())));
 
 CREATE OR REPLACE FUNCTION public.enroll_in_course(_user_id uuid, _course_id uuid)
  RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'

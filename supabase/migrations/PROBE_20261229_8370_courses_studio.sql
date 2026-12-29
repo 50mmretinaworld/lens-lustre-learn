@@ -83,6 +83,18 @@ BEGIN
   IF _s IS NULL OR _s::timestamptz < now() + interval '23 hours' THEN RAISE EXCEPTION 'PROBE FAIL: drip %', _s; END IF;
   UPDATE public.courses SET drip = 'none' WHERE id = _c;
 
+  -- off the site: the member who joined keeps it, a stranger does not
+  UPDATE public.courses SET status = 'draft' WHERE id = _c;
+  SET LOCAL ROLE authenticated;
+  IF public.course_lesson(_q) -> 'closed' IS NOT NULL OR public.course_lesson(_q) IS NULL OR (SELECT count(*) FROM public.courses WHERE id = _c) <> 1
+     OR (SELECT count(*) FROM public.lessons WHERE course_id = _c) <> 3 THEN RAISE EXCEPTION 'PROBE FAIL: a member lost the course they joined'; END IF;
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', _o, 'role', 'authenticated')::text, true);
+  IF public.course_lesson(_q) IS NOT NULL OR (SELECT count(*) FROM public.courses WHERE id = _c) <> 0 OR (SELECT count(*) FROM public.lessons WHERE course_id = _c) <> 0
+     THEN RAISE EXCEPTION 'PROBE FAIL: a stranger reads a course that is off the site'; END IF;
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', _m, 'role', 'authenticated')::text, true);
+  UPDATE public.courses SET status = 'published' WHERE id = _c;
+
   -- quiz
   _d := public.course_lesson(_q);
   IF _d -> 'quiz' -> 0 ? 'ok' OR jsonb_array_length(_d -> 'quiz') <> 2 THEN RAISE EXCEPTION 'PROBE FAIL: quiz answers %', _d -> 'quiz'; END IF;
