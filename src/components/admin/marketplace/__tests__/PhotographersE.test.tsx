@@ -135,9 +135,9 @@ describe("Photographers: the row and the Approve box", () => {
     fireEvent.click(tab(/Approved/));
     const row = screen.getByText("Asha Rao", { selector: "li b *" }).closest("li")!;
     expect(within(row).getByRole("link", { name: "12 on sale" })).toHaveAttribute("href", "/admin/mp_photos?seller=a1&who=Asha%20Rao&state=live");
-    expect(within(row).getByRole("link", { name: "31 sold" })).toHaveAttribute("href", "/admin/mp_orders?seller=a1&dates=all");
-    expect(within(row).getByRole("link", { name: "₹9,400 earned" })).toHaveAttribute("href", "/admin/mp_orders?seller=a1&dates=all&tab=paid");
-    expect(within(row).getByRole("link", { name: "₹2,150 held" })).toHaveAttribute("href", "/admin/mp_orders?seller=a1&dates=all&tab=paid&held=1");
+    expect(within(row).getByRole("link", { name: "31 sold" })).toHaveAttribute("href", "/admin/mp_orders?seller=a1&who=Asha%20Rao&dates=all");
+    expect(within(row).getByRole("link", { name: "₹9,400 earned" })).toHaveAttribute("href", "/admin/mp_orders?seller=a1&who=Asha%20Rao&dates=all&tab=paid");
+    expect(within(row).getByRole("link", { name: "₹2,150 held" })).toHaveAttribute("href", "/admin/mp_orders?seller=a1&who=Asha%20Rao&dates=all&tab=paid&held=1");
   });
 
   it("warns about the same legal name and Compare shows both (checklist 65)", async () => {

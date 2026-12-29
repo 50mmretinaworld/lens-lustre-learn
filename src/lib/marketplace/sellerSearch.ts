@@ -301,9 +301,9 @@ export function moneyText(inr: number, usd: number): string {
 
 /** Where a count of the row leads: Photos or Orders, for this photographer only (checklist 32). */
 export function countLinks(r: AdminSellerRow) {
-  const id = `seller=${encodeURIComponent(r.user_id)}`;
+  const id = `seller=${encodeURIComponent(r.user_id)}&who=${encodeURIComponent(r.full_name ?? "")}`;
   return {
-    live: `/admin/mp_photos?${id}&who=${encodeURIComponent(r.full_name ?? "")}&state=live`,
+    live: `/admin/mp_photos?${id}&state=live`,
     sold: `/admin/mp_orders?${id}&dates=all`,
     earned: `/admin/mp_orders?${id}&dates=all&tab=paid`,
     held: `/admin/mp_orders?${id}&dates=all&tab=paid&held=1`,
