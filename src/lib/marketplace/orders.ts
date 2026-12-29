@@ -49,6 +49,8 @@ export interface Purchase {
   can_download: boolean;
   /** The licence name and rules shown when it was bought (SQL 20261228_8170); null = bought before that. */
   licence_words: { name: string; line: string; yes: string[] } | null;
+  /** My open requests about this purchase, with their time (SQL 20261229_8330). */
+  asks?: Partial<Record<AskKind, string>> | null;
 }
 
 export interface Sale {
@@ -130,6 +132,19 @@ export async function myPurchases(): Promise<Purchase[]> {
   const { data, error } = await db.rpc("mp_my_purchases");
   fail(error);
   return ((data ?? []) as Record<string, unknown>[]).map((r) => numbers<Purchase>(r));
+}
+
+/* ── help with a purchase, more downloads (SQL 20261229_8330) ── */
+
+export type AskKind = "download" | "file" | "refund" | "more";
+export const ASK_WORDS: Record<AskKind, string> = {
+  download: "Download does not work", file: "Wrong file", refund: "I want my money back", more: "More downloads",
+};
+
+/** The buyer asks our team about one purchase. One open request of a kind per purchase. */
+export async function askHelp(orderId: string, kind: AskKind, words = ""): Promise<void> {
+  const { error } = await db.rpc("mp_order_help", { _order: orderId, _kind: kind, _words: words.trim() || null });
+  fail(error);
 }
 
 export async function mySales(): Promise<Sale[]> {

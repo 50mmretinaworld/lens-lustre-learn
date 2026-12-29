@@ -10,7 +10,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { csvMoney, toCsv } from "./csv";
 import type { Currency } from "./money";
-import { invoke, type AdminOrder } from "./orders";
+import { invoke, type AdminOrder, type AskKind } from "./orders";
 
 const db = supabase as unknown as SupabaseClient;
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
@@ -94,6 +94,25 @@ export function ordersCsv(rows: AdminOrderRow[]): string {
       o.currency.toUpperCase(), csvMoney(o.shown_minor), o.coupon_code ? `${o.coupon_code} (${o.discount_pct}%)` : "", csvMoney(o.paid_minor), csvMoney(o.fee_minor),
       csvMoney(o.tax_minor), csvMoney(o.commission_minor), csvMoney(o.photographer_minor), STATE_CSV[o.status] ?? o.status, day(o.refunded_at), o.gateway_payment_id, o.gateway_order_id]),
   );
+}
+
+/* ── what buyers ask about a purchase (SQL 20261229_8330) ── */
+
+export interface OrderAsk {
+  id: string; order_id: string; kind: AskKind; words: string | null; created_at: string; done_at: string | null; answer: string | null; gave: number | null;
+  title: string; licence: "standard" | "extended"; licence_no: string | null; currency: Currency; paid_minor: number; order_status: string; preview_key: string | null;
+  buyer_id: string | null; buyer_name: string | null; downloads: number; download_limit: number;
+}
+export async function orderAsks(done = false): Promise<OrderAsk[]> {
+  const { data, error } = await db.rpc("admin_mp_order_asks", { _done: done });
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as OrderAsk[]).map((a) => ({ ...a, paid_minor: Number(a.paid_minor) }));
+}
+/** The answer goes to the buyer by e-mail; `more` gives that many downloads. true = the e-mail went out. */
+export async function answerAsk(id: string, answer: string, more = 0): Promise<boolean> {
+  const { data, error } = await db.rpc("admin_mp_order_ask_answer", { _id: id, _answer: answer.trim() || null, _more: more });
+  if (error) throw new Error(error.message);
+  return data === true;
 }
 
 export interface MoneyBack { status: "refunded" | "already_refunded"; refund_id?: string; amount_minor?: number; currency?: Currency }

@@ -6,6 +6,7 @@
  * the four totals of the range. A row opens with a click: its time line, "Send the link again" (the mail queue,
  * admin_mp_order_mail), "Receipt" (lib/marketplace/receipt) and "Give the money back", which returns THIS order's
  * money through Razorpay on the server (Edge Function mp-refund) after a box that shows the amount and the buyer.
+ * "Buyers ask for help" (AsksBox, SQL 20261229_8330) stands above the list while somebody waits for an answer.
  * "Download for the accountant" saves the orders with money of the range as a CSV.
  */
 import "@/styles/mp-F.css";
@@ -30,6 +31,7 @@ import { marketErrorText } from "@/lib/marketplace/api";
 import { downloadCsv } from "@/lib/marketplace/csv";
 import { formatMinor, type Currency } from "@/lib/marketplace/money";
 import { openReceipt } from "@/lib/marketplace/receipt";
+import { AsksBox } from "./AsksBox";
 import { Box, Btn, Hint, IconBtn, Picture, Tabs, Tag } from "./fields";
 import { RangeBox, type Days } from "./RangeBox";
 
@@ -77,7 +79,7 @@ function OneOrder({ o, onMail, onRefund }: { o: AdminOrderRow; onMail: () => voi
   const m = (x: number | null) => formatMinor(x ?? 0, o.currency);
   const live = o.status === "paid" || o.status === "released";
   const [busy, setBusy] = useState(false);
-  const receipt = async () => { setBusy(true); try { await openReceipt(o.id, o); } catch (e) { toast({ title: marketErrorText(e), variant: "destructive" }); } finally { setBusy(false); } };
+  const receipt = async () => { setBusy(true); try { await openReceipt(o.id); } catch (e) { toast({ title: marketErrorText(e), variant: "destructive" }); } finally { setBusy(false); } };
   return (
     <div className="mpf-one" onClick={(e) => e.stopPropagation()}>
       <ol className="mpf-st">{orderSteps(o).map(([t, on]) => <li key={t} className={on ? "on" : undefined}>{t}</li>)}</ol>
@@ -245,6 +247,7 @@ export function OrdersPage() {
       </div>
       <Tabs<OrdersTab> label="Order state" value={tab} onPick={(t) => { setTab(t); setPage(0); setOpen(null); }} options={tabs} />
       {err && <Bad>{err}</Bad>}
+      <AsksBox onOpen={(id) => { setTyped(id); setRange(null); setTab("all"); setPage(0); setOpen(id); }} />
       <Box title="Orders, newest first">
         {!data ? <Loader2 className="animate-spin" aria-label="Loading orders" />
           : !data.rows.length ? <Hint>No orders.</Hint>

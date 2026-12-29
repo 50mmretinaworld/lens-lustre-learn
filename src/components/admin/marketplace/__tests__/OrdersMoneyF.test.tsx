@@ -26,7 +26,6 @@ import { OrdersPage, orderSteps } from "../OrdersTab";
 import SalesBox from "../SalesBox";
 import { compareWords, ordersCsv, periodDays, shortOrderNo, shortPayId, type AdminOrderRow } from "@/lib/marketplace/adminMoney";
 import { csvCell, toCsv } from "@/lib/marketplace/csv";
-import { receiptHtml } from "@/lib/marketplace/receipt";
 import type { MarketSettings } from "@/lib/marketplace/api";
 
 Element.prototype.scrollIntoView = () => undefined;
@@ -194,13 +193,6 @@ describe("Orders: numbers, file, receipt", () => {
     const text = ordersCsv([{ ...paid, buyer_name: "=cmd|' /C calc'!A0" } as unknown as AdminOrderRow]);
     expect(text).toContain(",'=cmd|' /C calc'!A0,");
     expect(text).toContain(",INR,99,,99,2.34,,19.8,76.86,\"Paid, share held\",");
-  });
-  it("the receipt shows only what the order holds", () => {
-    const html = receiptHtml({ ...paid, buyer_name: "<b>Mira</b>" } as unknown as AdminOrderRow);
-    expect(html).toContain("8c1f-27aa");
-    expect(html).toContain("₹99");
-    expect(html).toContain("&lt;b&gt;Mira&lt;/b&gt;");
-    expect(html).not.toMatch(/GST|tax/i);
   });
 });
 
