@@ -105,6 +105,9 @@ export function getNotifLink(notif: NotifLinkInput): string {
     case "shop_photo_failed":
     case "shop_price_ask": // the photographer answers yes or no there (SQL 20261228_8170); no selling in the iPhone app
       return isNativeIOSApp() ? "/dashboard" : "/marketplace/sell";
+    case "shop_photo_sold": // the sale and its money are in the Wallet (SQL 20261229_8360)
+    case "shop_photo_paid":
+      return isNativeIOSApp() ? "/dashboard" : "/wallet";
     case "badge_awarded":
       return "/premium-members"; // PREMIUM_MEMBERS_PATH (not imported: this file stays light for the push handler)
     case "certificate_issued":
