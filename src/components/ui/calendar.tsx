@@ -204,7 +204,7 @@ function Calendar({ className, classNames, showOutsideDays = true, footer, ...pr
           "[&>button:focus]:bg-primary [&>button:focus]:text-primary-foreground",
         ),
         today: "[&>button]:ring-1 [&>button]:ring-inset [&>button]:ring-border [&>button]:font-semibold",
-        outside: "[&>button]:text-muted-foreground/40 [&>button]:opacity-100",
+        outside: "[&>button]:text-muted-foreground [&>button]:opacity-100",
         disabled: "[&>button]:text-muted-foreground/30",
         range_start: "rounded-l-md bg-primary/10",
         range_middle: "bg-accent [&>button]:bg-transparent [&>button]:text-accent-foreground",
