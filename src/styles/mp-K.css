@@ -100,12 +100,9 @@
 }
 
 /* ── 51 · Share beside the heart ── */
-/* the menu hangs from the whole row (left edge of the column), so it never runs off a narrow screen */
-.mps .marks:has(.mpk-share) {
-  position: relative;
-}
+/* the box opens in place, under the row, as drawn */
 .mps .mpk-share {
-  position: static;
+  display: contents;
 }
 .mps .mpk-share .sh {
   display: inline-flex;
@@ -122,20 +119,15 @@
   filter: brightness(0.95);
 }
 .mps .mpk-share .ins {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 8;
+  order: 9;
+  flex: 1 0 100%;
   display: grid;
   gap: 10px;
-  width: max-content;
-  max-width: min(340px, 86vw);
+  min-width: 0;
   scroll-margin-bottom: calc(110px + var(--safe-bottom, 0px)); /* clear of the Buy bar and the footer on phones */
   padding: 14px;
-  border: 1px solid var(--line);
   border-radius: var(--rad);
-  background: var(--bg);
-  box-shadow: 0 14px 40px #0003;
+  background: var(--fill);
 }
 .mps .mpk-share .ins>div {
   display: flex;
@@ -147,7 +139,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 11px;
   border-radius: var(--rad);
   background: var(--fill);
   font-size: 14px;
@@ -383,6 +375,10 @@
 .mps .mpk-row .sorts button:not(.now) {
   background: var(--bg);
   border: 1px solid var(--line);
+}
+/* suggestions: a line between them, as drawn */
+.mps .find .ideas [role=option] + [role=option] {
+  border-top: 1px solid var(--line);
 }
 @container (max-width:700px) {
   .mps .mpk-head {
