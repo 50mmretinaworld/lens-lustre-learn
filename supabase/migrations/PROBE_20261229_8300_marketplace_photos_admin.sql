@@ -83,7 +83,7 @@ BEGIN
     PERFORM public.admin_mp_photos_bulk(ARRAY[_p3], '{"reject": "  "}');
     RAISE EXCEPTION 'PROBE FAIL: turned down without a reason';
   EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
-  _j := public.admin_mp_photos_bulk(ARRAY[_p3, _p2], '{"reject": "Probe reason"}');
+  _j := public.admin_mp_photos_bulk(ARRAY[_p3, gen_random_uuid()], '{"reject": "Probe reason"}');   -- the second is no photo at all
   IF (_j ->> 'done')::int <> 1 OR jsonb_array_length(_j -> 'failed') <> 1 OR (SELECT status FROM public.mp_photos WHERE id = _p3) <> 'rejected'
      OR (SELECT review_note FROM public.mp_photos WHERE id = _p3) <> 'Probe reason' OR (SELECT status FROM public.mp_photos WHERE id = _p2) <> 'hidden' THEN
     RAISE EXCEPTION 'PROBE FAIL: bulk turn down %', _j;
