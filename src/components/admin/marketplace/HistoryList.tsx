@@ -12,7 +12,7 @@ import { shortOrderNo } from "@/lib/marketplace/adminMoney";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { downloadCsv, toCsv } from "@/lib/marketplace/csv";
 import {
-  ACTION_GROUPS, actionLabel, history, historyAll, itemLink, itemText, monthsSince, monthWord, plainSentence, sentence, type HistoryAsk, type HistoryRow,
+  ACTION_GROUPS, actionLabel, doneBy, history, historyAll, itemLink, itemText, monthsSince, monthWord, plainSentence, sentence, type HistoryAsk, type HistoryRow,
 } from "@/lib/marketplace/history";
 import { photoNo } from "@/lib/marketplace/photos";
 import { Box, Btn, Hint, Picture } from "./fields";
@@ -21,14 +21,14 @@ const stamp = (s: string) => new Date(s).toLocaleString("en-GB", { day: "numeric
   ...(new Date(s).getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
 
 function Line({ r }: { r: HistoryRow }) {
-  const link = itemLink(r);
+  const link = itemLink(r), by = doneBy(r);
   const hasPhoto = r.photo_id != null || r.photo_title != null;
   return (
     <li>
       {hasPhoto && <span className="cov">{r.preview_key ? <Picture value={r.preview_key} /> : <ImageOff size={20} aria-hidden />}</span>}
       <div className="gr">
         <span>
-          {r.actor || r.actor_name ? <MemberName userId={r.actor} name={r.actor_name ?? "Deleted account"} className="font-medium" /> : "The system"}{" "}
+          {by ? <MemberName userId={by.id} name={by.name} className="font-medium" /> : "The system"}{" "}
           {sentence(r).map((p, i) => ("text" in p ? <span key={i}>{p.text}</span>
             : "item" in p ? (link ? <Link key={i} to={link} className="underline">{p.item}</Link> : <b key={i}>{p.item}</b>)
               : <MemberName key={i} userId={r.target_user} name={r.target_name ?? "a deleted account"} className="font-medium" />))}
@@ -78,7 +78,7 @@ export function HistoryList() {
     try {
       const all = await historyAll(ask);
       const text = toCsv(["When", "Who", "@name", "Action", "What was done", "Photo", "Photo number", "Order", "Licence number", "Other person", "Other @name", "Note"],
-        all.map((r) => [stamp(r.at), r.actor_name ?? "The system", r.actor_handle ?? "", actionLabel(r.action), plainSentence(r), r.photo_title ?? itemText(r) ?? "",
+        all.map((r) => [stamp(r.at), doneBy(r)?.name ?? "The system", (doneBy(r) && r.actor_handle) ?? "", actionLabel(r.action), plainSentence(r), r.photo_title ?? itemText(r) ?? "",
           r.photo_id ? photoNo(r.photo_id) : "", r.order_id ? shortOrderNo(r.order_id) : "", r.licence_no ?? "", r.target_name ?? "", r.target_handle ?? "", r.note ?? ""]));
       await downloadCsv(`marketplace-history${ask.month ? `-${ask.month}` : ""}.csv`, text);
     } catch (e) { toast({ title: marketErrorText(e), variant: "destructive" }); } finally { setBusy(null); }

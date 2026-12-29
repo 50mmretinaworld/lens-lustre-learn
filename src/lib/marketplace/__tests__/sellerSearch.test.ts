@@ -155,6 +155,7 @@ describe("the Wallet bank name (checklist 31)", () => {
 describe("money of a photographer (checklist 32)", () => {
   it("₹ and $ from paise and cents", () => {
     expect(moneyText(940000, 0)).toBe("₹9,400");
+    expect(moneyText(88, 0)).toBe("₹0.88");
     expect(moneyText(0, 1250)).toBe("$12.50");
     expect(moneyText(215000, 700)).toBe("₹2,150 + $7");
     expect(moneyText(0, 0)).toBe("₹0");

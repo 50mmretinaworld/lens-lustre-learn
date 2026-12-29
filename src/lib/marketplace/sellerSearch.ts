@@ -10,6 +10,7 @@
  *   bank name   the Wallet bank account holder against the legal name (checklist 31)
  */
 import type { AdminSellerRow, SellerStatus } from "./api";
+import { formatMinor } from "./money";
 
 export type TabKey = SellerStatus | "all";
 export const TABS: readonly (readonly [TabKey, string])[] = [["pending", "Waiting"], ["approved", "Approved"], ["rejected", "Turned down"], ["suspended", "Suspended"], ["all", "All"]];
@@ -291,11 +292,9 @@ export function sameName(legal: string | null, bank: string | null): "same" | "d
 }
 
 // ── money of one photographer (checklist 32) ──
-const rupees = (p: number) => `₹${Math.round(p / 100).toLocaleString("en-IN")}`;
-const dollars = (c: number) => `$${(c / 100).toLocaleString("en-US", { maximumFractionDigits: c % 100 ? 2 : 0, minimumFractionDigits: c % 100 ? 2 : 0 })}`;
-/** "₹9,400" · "$12" · "₹9,400 + $12" · "₹0". */
+/** "₹9,400" · "₹0.88" · "$12" · "₹9,400 + $12" · "₹0". Paise are never rounded away. */
 export function moneyText(inr: number, usd: number): string {
-  const parts = [inr ? rupees(inr) : "", usd ? dollars(usd) : ""].filter(Boolean);
+  const parts = [inr ? formatMinor(inr, "inr") : "", usd ? formatMinor(usd, "usd") : ""].filter(Boolean);
   return parts.length ? parts.join(" + ") : "₹0";
 }
 
