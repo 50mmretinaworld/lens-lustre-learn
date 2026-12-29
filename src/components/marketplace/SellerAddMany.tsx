@@ -177,7 +177,7 @@ export function SellerAddMany({ files, steps, progressFor, onSaveAll, onDone, on
       </div>
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" disabled={busy} onClick={() => void submit()} className="h-12 rounded-full px-8 text-base">
+        <Button type="button" disabled={busy} onClick={() => void submit()} className="h-12 rounded-[10px] px-6 text-base">
           {busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload {n} {n === 1 ? "photo" : "photos"}
         </Button>
         {!busy && <Button type="button" variant="ghost" className="h-12 rounded-full text-muted-foreground" onClick={onCancel}><X /> Remove these files</Button>}

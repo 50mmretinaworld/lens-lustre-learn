@@ -347,6 +347,18 @@
   color: var(--mpcs-soft);
   margin: 0;
 }
+/* inside the Sell page: the six views keep their names on one line, as drawn */
+@container mpcs (min-width:821px) and (max-width:1040px) {
+  .mpc-sw {
+    grid-template-columns: minmax(0, .66fr) minmax(0, 1fr);
+    padding: 28px;
+    gap: 28px;
+  }
+  .mpc-studio .mpc-quick button {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+}
 @container mpcs (max-width:820px) {
   .mpc-sw {
     grid-template-columns: minmax(0, 1fr);

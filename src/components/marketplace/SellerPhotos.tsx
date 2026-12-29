@@ -313,7 +313,7 @@ function UploadForm({ settings, uploads, room, onUploaded, onCards }: { settings
               <Label htmlFor="mp-rights" className="text-sm font-normal leading-snug">I took this photo myself and I own its copyright. I understand that selling someone else's photo is against the law and my account will be closed.</Label>
             </div>
             {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-            <Button type="submit" disabled={busy} className="h-12 w-full rounded-full text-base sm:w-auto sm:px-8">{busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload photo</Button>
+            <Button type="submit" disabled={busy} className="h-12 w-full rounded-[10px] text-base sm:w-auto sm:px-6">{busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload photo</Button>
           </div>
         )}
         {!file && error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
