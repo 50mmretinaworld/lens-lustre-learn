@@ -171,7 +171,7 @@ export default function CollectionsTab() {
         {!rows && <Loader2 className="animate-spin" aria-label="Loading collections" />}
         {rows?.length === 0 && <Hint>No collections yet.</Hint>}
         {rows && rows.length > 0 && (
-          <ul className="rows">{rows.map((c, i) => {
+          <ul className="rows mpi-colls">{rows.map((c, i) => {
             const on = c.photos.filter((p) => p.on_sale).length;
             const cover = c.photos.find((p) => p.on_sale) ?? c.photos[0];
             return (
@@ -227,7 +227,7 @@ export default function CollectionsTab() {
                 )}
               </div>
               {formErr && <Bad>{formErr}</Bad>}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mpi-acts">
                 <button type="submit" className="b go" disabled={busy}>{busy && <Loader2 className="animate-spin" aria-hidden />}Save collection</button>
                 <Btn onClick={() => openBox(null)} disabled={busy}>Cancel</Btn>
                 {editing && (

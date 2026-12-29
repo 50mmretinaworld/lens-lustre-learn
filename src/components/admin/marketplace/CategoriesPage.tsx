@@ -58,7 +58,7 @@ export function CategoriesPage() {
     <>
       <Box title="Categories">
         <Toggle k="hideEmpty" label="Hide empty categories by itself" />
-        <ul className="rows">
+        <ul className="rows mpi-cats">
           {cats.map((c, i) => {
             const live = onSale.get(c.id) ?? 0, total = all ? all[c.id] ?? 0 : live, Icon = categoryIcon(iconName(c.icon));
             const empty = all ? total === 0 : false;

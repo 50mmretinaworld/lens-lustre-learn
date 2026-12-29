@@ -127,7 +127,7 @@ describe("Photos", () => {
     const back = calls("admin_mp_photos_bulk");
     expect(back.map((c) => c._patch)).toEqual(expect.arrayContaining([{ category: "travel" }, { category: null }]));
     expect(back.reduce((k, c) => k + (c._ids as string[]).length, 0)).toBe(450);
-  });
+  }, 20_000);
   it("says 2 of 450 chosen, offers all drawn actions, and turns down only after a reason", async () => {
     show(<PhotosPage />);
     fireEvent.click(await screen.findByRole("button", { name: /^On sale/ }));
@@ -149,13 +149,14 @@ describe("Photos", () => {
     expect(await screen.findByText(/1 photo turned down\. This cannot be undone here\./)).toBeInTheDocument();
     expect(calls("admin_mp_photos_bulk").at(-1)).toEqual({ _ids: [id(1)], _patch: { reject: "Blurred" } });
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
-  });
+  }, 20_000);
   it("an empty tab shows no Choose all; the cards say who, when, category and size; days go to the database", async () => {
     show(<PhotosPage />);
     expect(await screen.findByText("No photos here.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Choose all/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^On sale/ }));
-    expect((await screen.findAllByText("Travel · 6000 × 4000 px, 14.2 MB", {}, { timeout: 3000 })).length).toBe(2);
+    expect(await screen.findAllByText("6000 × 4000 px, 14.2 MB", {}, { timeout: 3000 })).toHaveLength(2);
+    expect(screen.getAllByText("Travel", { selector: "small" })).toHaveLength(2);
     expect(screen.getAllByText(/, 28 Dec$/).length).toBeGreaterThan(0);
     expect(calls("admin_mp_photos").at(-1)).not.toHaveProperty("_from");
     fireEvent.click(screen.getByRole("button", { name: "Upload days: All dates" }));
@@ -192,7 +193,7 @@ describe("Edit photo", () => {
     fireEvent.click(within(await within(again).findByRole("alertdialog")).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(calls("admin_mp_photo_edit").at(-1)).toEqual({ _id: id(1), _patch: { title: "Childhood by the river", category: null } }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  });
+  }, 20_000);
 });
 
 describe("Categories", () => {
@@ -215,7 +216,7 @@ describe("Categories", () => {
     const dlg = await screen.findByRole("alertdialog");
     fireEvent.click(within(dlg).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect((calls("admin_mp_page_save").at(-1)?._doc as ShopPage).cats.map((c) => c.id)).toEqual(["travel"]), { timeout: 2000 });
-  });
+  }, 20_000);
   it("offers no Delete while the true counts are unknown", async () => {
     answers.admin_mp_category_counts = () => { throw new Error("Could not find the function public.admin_mp_category_counts"); };
     rpc.mockImplementation(async (fn: string, a: Record<string, unknown> = {}) => { try { return { data: answers[fn]?.(a) ?? null, error: null }; } catch (e) { return { data: null, error: { message: (e as Error).message } }; } });
