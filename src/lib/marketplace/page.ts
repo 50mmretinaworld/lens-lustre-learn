@@ -173,7 +173,7 @@ export function lookVars(look: ShopPage["look"]): Record<string, string> {
   for (const [k, v] of Object.entries(look.buttons)) {
     if (!v) continue;
     const c = buttonColour(look, v);
-    own[`--mps-${k}`] = c; own[`--mps-${k}-on`] = inkOn(c);
+    own[`--mps-${k}`] = c; own[`--mps-${k}-on`] = contrast(luminance(c), 1) >= 3 ? LIGHT_INK : DARK_INK; // bold words and icons: white as long as it reads
   }
   return { ...own, "--mps-ac": btn, "--mps-on": inkOn(btn), "--mps-ac-hsl": hsl(btn), "--mps-on-hsl": hsl(inkOn(btn)), "--mps-rad": RADIUS[look.corners], "--mps-head": FONT[look.font] };
 }

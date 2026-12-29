@@ -1191,9 +1191,14 @@
 }
 .mpa .edw .mid {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.6fr);
+  gap: 8px;
+  align-items: end;
 }
 .mpa .edw .mid > b {
+  display: grid;
+  place-items: center;
+  height: 44px;
   font-size: 18px;
 }
 /* the two figures stand one above the other, so the pencil's boxes have room */
