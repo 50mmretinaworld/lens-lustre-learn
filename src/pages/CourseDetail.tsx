@@ -31,7 +31,7 @@ const CourseDetail = () => {
   const { balance, refresh: refreshWallet } = useWallet();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: courseData, isLoading: loading } = useCourseDetail(slug, user?.id);
+  const { data: courseData, isPending: loading } = useCourseDetail(slug);
 
   const course = courseData?.course || null;
   const lessons = useMemo(() => courseData?.lessons ?? [], [courseData]);

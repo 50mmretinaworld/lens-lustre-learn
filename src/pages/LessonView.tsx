@@ -31,7 +31,7 @@ const LessonView = () => {
   const [sheet, setSheet] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const { data: courseData, isLoading: courseLoading } = useCourseDetail(slug, user?.id);
+  const { data: courseData, isPending: courseLoading } = useCourseDetail(slug);
   const lessonKey = useMemo(() => ["lesson-content", lessonId, user?.id ?? "visitor"], [lessonId, user?.id]);
   const { data: lesson, isLoading: lessonLoading } = useQuery({ queryKey: lessonKey, queryFn: () => openLesson(lessonId as string), enabled: !!lessonId && !authLoading });
 
