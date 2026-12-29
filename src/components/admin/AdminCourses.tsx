@@ -30,7 +30,7 @@ import { lessonsText } from "@/lib/courses/course";
 import { formatUSDFixed } from "@/lib/currencyFormat";
 import { publicUrl } from "@/lib/publicUrl";
 import { queryKeys } from "@/lib/queryKeys";
-import { copyAddress } from "@/lib/share/shareActions";
+import { copyAddress, copyPrivateLink } from "@/lib/share/shareActions";
 import { cn } from "@/lib/utils";
 import "@/styles/courses-admin.css";
 
@@ -113,8 +113,8 @@ export default function AdminCourses() {
   const copyLink = async (c: AdminCourse) => {
     try {
       const live = c.status === "published", path = live ? `/courses/${c.slug}` : `/courses/draft/${c.preview_token ?? (await shareCourseDraft(c.id, true))}`;
-      await copyAddress(publicUrl(path));
-      toast({ title: live ? "Link copied" : "Private link copied", description: live ? undefined : "Anyone who has it can read this draft until you publish it." });
+      if (live) { await copyAddress(publicUrl(path)); toast({ title: "Link copied" }); }
+      else toast(await copyPrivateLink(publicUrl(path), "you publish it"));
       if (!live) fresh();
     } catch (e) { toast({ title: "No link was made", description: courseErrorText(e), variant: "destructive" }); }
   };

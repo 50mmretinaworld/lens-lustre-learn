@@ -30,7 +30,7 @@ import { acceptPhoto, uploadArticlePhoto } from "@/lib/articlePhotos";
 import { copyCourse, courseErrorText } from "@/lib/courses/api";
 import { courseChecks, type Lesson } from "@/lib/courses/course";
 import { publicUrl } from "@/lib/publicUrl";
-import { copyAddress } from "@/lib/share/shareActions";
+import { copyPrivateLink } from "@/lib/share/shareActions";
 import { cn } from "@/lib/utils";
 import "@/styles/courses-admin.css";
 
@@ -122,8 +122,7 @@ function Studio({ routeId, onMade }: { routeId: string | undefined; onMade: (id:
     flush();
     const token = d.previewToken ?? (await d.shareDraft(true));
     if (!token) return;
-    await copyAddress(publicUrl(`/courses/draft/${token}`));
-    toast({ title: "Private link copied", description: "Anyone who has it can read this draft until you publish or close the link." });
+    toast(await copyPrivateLink(publicUrl(`/courses/draft/${token}`), "you publish or close the link"));
   };
   const closeDraftLink = async () => { flush(); await d.shareDraft(false); toast({ title: "The private link no longer works" }); };
   const makeCopy = async () => {

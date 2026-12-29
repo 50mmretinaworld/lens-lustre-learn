@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { profilesPublic } from "@/lib/profilesPublic";
 import { queryKeys } from "@/lib/queryKeys";
+import { useAuth } from "@/hooks/core/useAuth";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { isPaidCourse } from "@/lib/native/iosReview";
 import type { Database } from "@/integrations/supabase/types";
@@ -100,8 +101,11 @@ export const useCourses = () => {
   });
 };
 
-export const useCourseDetail = (slug: string | undefined, userId: string | undefined) => {
+/** One course as THIS person sees it: asked once the login is known, and kept per person — else a member who opens the address straight away is told to join a course they are in. */
+export const useCourseDetail = (slug: string | undefined) => {
   const queryClient = useQueryClient();
+  const { user, loading: authLoading } = useAuth();
+  const userId = user?.id;
 
   useEffect(() => {
     if (!slug) return;
@@ -122,7 +126,7 @@ export const useCourseDetail = (slug: string | undefined, userId: string | undef
   }, [slug, queryClient]);
 
   return useQuery({
-    queryKey: queryKeys.courseDetail(slug || ""),
+    queryKey: [...queryKeys.courseDetail(slug || ""), userId ?? "visitor"],
     queryFn: async () => {
       // Try by slug first, then fallback to ID (certificates store course UUID as reference_id)
       let courseData: CourseRow | null = null;
@@ -207,6 +211,6 @@ export const useCourseDetail = (slug: string | undefined, userId: string | undef
         hasCertificate,
       };
     },
-    enabled: !!slug,
+    enabled: !!slug && !authLoading,
   });
 };
