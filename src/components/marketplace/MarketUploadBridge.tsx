@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "@/hooks/core/use-toast";
 import { useAuth } from "@/hooks/core/useAuth";
-import { marketErrorText } from "@/lib/marketplace/errorText";
+import { marketErrorText } from "@/lib/marketplace/api";
 import { marketUploadDeps } from "@/lib/marketplace/uploadDeps";
 import { closingStopsUpload, marketUploads, runMarketUploads, subscribeMarketUploads } from "@/lib/marketplace/uploadJobs";
 import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";

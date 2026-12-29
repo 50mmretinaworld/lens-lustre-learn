@@ -128,6 +128,7 @@ const Index = lazyRetry(() => import("./pages/Index"), "Index");
 // VID-1: carries the member's video uploads to the end. Lazy: not in the entry bundle (P13).
 const VideoUploadBridge = lazyRetry(() => import("./components/video/VideoUploadBridge"), "VideoUploadBridge");
 const PhotoUploadBridge = lazyRetry(() => import("./components/upload/PhotoUploadBridge"), "PhotoUploadBridge");
+const MarketUploadBridge = lazyRetry(() => import("./components/marketplace/MarketUploadBridge"), "MarketUploadBridge");
 const CropTest = lazyRetry(() => import("./pages/CropTest"), "CropTest");
 // App links: in-app only, loaded lazily so the web entry bundle does not grow.
 const AppLinkGate = lazy(() => import("@/components/AppLinkGate"));
@@ -421,6 +422,8 @@ const App = () => {
           <OutboxBridge />
           <Suspense fallback={null}><VideoUploadBridge /></Suspense>
           <Suspense fallback={null}><PhotoUploadBridge /></Suspense>
+          {/* Photos for sale go on uploading on every page of the site (Owner, 29 Dec 2026). */}
+          <Suspense fallback={null}><MarketUploadBridge /></Suspense>
           <PushNotificationsGate />
           {isNativeCapacitorApp() && <Suspense fallback={null}><AppLinkGate /></Suspense>}
           {/* Website AND apps (item 20, 29 Nov): it was apps-only, so the website could never show it. */}

@@ -5,6 +5,7 @@ import sharp from "sharp";
 import exifr from "exifr";
 import { handleUploadStart } from "../../../../functions/api/market/upload-start";
 import { handleUploadDone } from "../../../../functions/api/market/upload-done";
+import { handleUploadFile } from "../../../../functions/api/market/upload-file";
 import { handlePreviewClaim } from "../../../../functions/api/market/preview/claim";
 import { handlePreviewDone } from "../../../../functions/api/market/preview/done";
 import { handlePreviewPlan, PLAN_MAX_BYTES } from "../../../../functions/api/market/preview/plan";
@@ -161,6 +162,32 @@ describe("upload-done", () => {
     expect(res.status).toBe(422);
     expect(s.deletes).toEqual([KEY]);
     expect((s.bodies.mp_photo_uploaded as Record<string, unknown>)._fail_code).toBe("not_an_image");
+  });
+});
+
+describe("upload-file (the upload that needs no page, Owner 29 Dec 2026)", () => {
+  const info = { mp_photo_upload_info: [{ original_key: KEY, original_mime: "image/jpeg", original_bytes: 5_000_000 }], mp_photo_uploaded: "queued" };
+  const put = (type = "image/jpeg", bytes = 5_000_000, photo = P) => new Request(`https://site.example/api/market/upload-file?photo=${photo}`, {
+    method: "POST", headers: { authorization: "Bearer jwt", "content-type": type, "content-length": String(bytes) }, body: JPEG,
+  });
+  it("stores the file under the key from the database and confirms it in the same request", async () => {
+    const s = setup(info);
+    const res = await handleUploadFile(put(), s.env, s.fetchImpl);
+    expect(await res.json()).toEqual({ photo_id: P, status: "queued" });
+    expect(s.puts).toEqual([KEY]);
+    expect(s.calls).toContain("mp_photo_uploaded");
+  });
+  it("refuses another type, another size and a bad id before a byte is stored", async () => {
+    const s = setup(info);
+    expect((await handleUploadFile(put("image/png"), s.env, s.fetchImpl)).status).toBe(415);
+    expect((await handleUploadFile(put("image/jpeg", 12), s.env, s.fetchImpl)).status).toBe(400);
+    expect((await handleUploadFile(put("image/jpeg", 5_000_000, "x"), s.env, s.fetchImpl)).status).toBe(400);
+    expect(s.puts).toEqual([]);
+  });
+  it("stores nothing for a photo that is not this member's", async () => {
+    const s = setup({ mp_photo_upload_info: [] });
+    expect((await handleUploadFile(put(), s.env, s.fetchImpl)).status).toBeGreaterThanOrEqual(400);
+    expect(s.puts).toEqual([]);
   });
 });
 
