@@ -167,7 +167,7 @@ describe("shop filters and collections", () => {
 
 describe("Admin → Marketplace → Collections", () => {
   it("makes one: the first photo ticked is the cover, and a new one starts hidden", async () => {
-    render(<CollectionsTab />);
+    render(<MemoryRouter><CollectionsTab /></MemoryRouter>);
     fireEvent.click(await screen.findByRole("button", { name: "New collection" }));
     const grid = await screen.findByRole("group", { name: "Photos to choose" });
     fireEvent.click(screen.getByRole("button", { name: "Save collection" }));
@@ -181,11 +181,11 @@ describe("Admin → Marketplace → Collections", () => {
     await waitFor(() => expect(last("admin_mp_collection_save")).toEqual({ _id: null, _name: "Sea Days", _blurb: null, _photos: [id(2), id(1)], _shown: false }));
   });
   it("edits one, keeps a photo that is off sale for now, and asks before deleting", async () => {
-    render(<CollectionsTab />);
+    render(<MemoryRouter><CollectionsTab /></MemoryRouter>);
     expect(await screen.findByText("1 photo, 1 not on sale now")).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Show Blue Hours" })).not.toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "Edit Blue Hours" }));
-    expect(await screen.findByRole("heading", { name: "Edit Blue Hours" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Edit: Blue Hours" })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Short text"), { target: { value: "Calm sea" } });
     fireEvent.click(screen.getByRole("button", { name: "Save collection" }));
     await waitFor(() => expect(last("admin_mp_collection_save")).toEqual({ _id: id(7), _name: "Blue Hours", _blurb: "Calm sea", _photos: [id(1), id(3)], _shown: false }));
@@ -196,7 +196,7 @@ describe("Admin → Marketplace → Collections", () => {
     await waitFor(() => expect(last("admin_mp_collection_delete")).toEqual({ _id: id(7) }));
   });
   it("shows or hides one from the switch in its row, at once", async () => {
-    render(<CollectionsTab />);
+    render(<MemoryRouter><CollectionsTab /></MemoryRouter>);
     fireEvent.click(await screen.findByRole("switch", { name: "Show Blue Hours" }));
     await waitFor(() => expect(last("admin_mp_collection_save")).toEqual({ _id: id(7), _name: "Blue Hours", _blurb: null, _photos: [id(1), id(3)], _shown: true }));
     expect(screen.getByRole("switch", { name: "Show Blue Hours" })).toBeChecked();

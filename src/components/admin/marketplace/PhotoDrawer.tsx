@@ -1,19 +1,26 @@
-/** Admin → Marketplace → Photos → Edit photo: words, category, topics, marks, our figures, past sales, another price. */
+/**
+ * Admin → Marketplace → Photos → Edit photo: words, category, topics, marks, our figures, past sales, another price.
+ * Unit I (drawing "Admin: Photos and Edit photo"): number with copy, "Open in the shop", "Open <photographer>", pixels,
+ * MB and the day it was added at the top; "No category" can be chosen again; Escape, the cross and a click outside ask
+ * "Save your changes?" when something is not saved.
+ */
 import OptimizedImage from "@/components/OptimizedImage";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Heart, Loader2, Pencil, Plus, ShoppingBag } from "lucide-react";
+import { Heart, Loader2, Pencil, Plus, ShoppingBag } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import MemberName from "@/components/MemberName";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "@/hooks/core/use-toast";
-import { addPastSale, askPrice, editPhoto, figureWords, photoFigures, setFigures, type FiguresState, type PhotoPatch } from "@/lib/marketplace/adminPage";
+import { addPastSale, askPrice, editPhoto, figureWords, photoFigures, setFigures, type FiguresState } from "@/lib/marketplace/adminPage";
 import { getSettings, marketErrorText, type MarketSettings } from "@/lib/marketplace/api";
 import { fromPrices, type Currency } from "@/lib/marketplace/money";
 import { FIGURE_WORDS, figureText, SHOP_PAGE_KEY, type FigureWords, type ShopCategory } from "@/lib/marketplace/page";
-import { photoDecisionsFor, photoNo, previewUrl, type AdminPhotoRow, type PhotoDecision } from "@/lib/marketplace/photos";
+import { addedOn, photoDecisionsFor, photoNo, photoSize, previewUrl, type AdminPhotoRow, type PhotoDecision } from "@/lib/marketplace/photos";
 import { Link } from "react-router-dom";
-import { figuresNote } from "@/lib/marketplace/shop";
+import { figuresNote, photoShopPath } from "@/lib/marketplace/shop";
+import { changedWords, photoForm, photoPatch, type PhotoForm } from "@/lib/marketplace/photoForm";
+import "@/styles/mp-I.css";
 import { useDraft } from "./draft";
 import { Adder, Btn, Chips, Hint, Labeled, SwitchInput } from "./fields";
 import { DateBox } from "@/components/ui/date-box";
@@ -190,14 +197,19 @@ function PriceAsk({ row, onDone }: { row: AdminPhotoRow; onDone: () => void }) {
   );
 }
 
-/** The photo's number, to copy, and its page in the shop. */
-function PhotoNumber({ row }: { row: AdminPhotoRow }) {
+/** The photo's number with copy, its page in the shop, its photographer, and the file: pixels, MB, the day it was added. */
+function PhotoHead({ row }: { row: AdminPhotoRow }) {
   const [done, setDone] = useState(false);
-  const copy = () => void navigator.clipboard.writeText(photoNo(row.id)).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }, () => undefined);
+  const no = photoNo(row.id), size = photoSize(row);
+  const copy = () => void navigator.clipboard.writeText(no).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }, () => undefined);
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <Btn aria-label={`Copy the photo number ${photoNo(row.id)}`} onClick={copy}><span className="no">{photoNo(row.id)}</span>{done ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}</Btn>
-      {row.status === "live" && <Link to={`/marketplace/photo/${row.id}`} target="_blank" className="inline-flex min-h-11 items-center underline">Open in the shop</Link>}
+    <div className="grid gap-1">
+      <div className="mpi-head">
+        <button type="button" className="tag mpi-no" aria-label={`Copy the photo number ${no}`} onClick={copy}><span className="no">{no}</span>, {done ? "copied" : "copy"}</button>
+        {row.status === "live" && <Link to={photoShopPath(row.id)} target="_blank" className="mpi-ln">Open in the shop</Link>}
+        <Link to={`/admin/mp_people?person=${encodeURIComponent(row.seller_id)}`} target="_blank" className="mpi-ln">Open <MemberName userId={row.seller_id} name={row.seller_name ?? "the photographer"} /></Link>
+      </div>
+      <small>{size ? `${size}, ` : ""}added {addedOn(row.created_at, true)}</small>
     </div>
   );
 }
@@ -205,40 +217,35 @@ function PhotoNumber({ row }: { row: AdminPhotoRow }) {
 const WORD: Record<PhotoDecision, string> = { approve: "Approve", reject: "Turn down", remove: "Remove for good" };
 
 export function PhotoDrawer({ row, cats, onClose, onChanged, onDecide }: { row: AdminPhotoRow; cats: ShopCategory[]; onClose: () => void; onChanged: () => void; onDecide: (d: PhotoDecision) => void }) {
-  const [f, setF] = useState({ title: row.title, description: row.description ?? "", category: row.category ?? "", tags: row.tags, choice: row.choice, pin: row.pin, hidden: row.status === "hidden" });
+  const [f, setF] = useState<PhotoForm>(() => photoForm(row));
   const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
   const src = previewUrl(row.preview_key);
   const id = useId();
+  const patch = photoPatch(row, f), dirty = Object.keys(patch).length > 0;
   const save = async () => {
-    const patch: PhotoPatch = {};
-    if (f.title.trim() !== row.title) patch.title = f.title;
-    if (f.description.trim() !== (row.description ?? "")) patch.description = f.description;
-    if (f.category && f.category !== row.category) patch.category = f.category;
-    if (f.tags.join("\n") !== row.tags.join("\n")) patch.tags = f.tags;
-    if (f.choice !== row.choice) patch.choice = f.choice;
-    if (f.pin !== row.pin) patch.pin = f.pin;
-    if (f.hidden !== (row.status === "hidden")) patch.hidden = f.hidden;
-    if (!Object.keys(patch).length) { onClose(); return; }
+    if (!dirty) { onClose(); return; }
     setBusy(true); setErr(null);
     try { await editPhoto(row.id, patch); toast({ title: "Photo saved" }); onChanged(); onClose(); }
-    catch (e) { setErr(marketErrorText(e)); } finally { setBusy(false); }
+    catch (e) { setErr(marketErrorText(e)); setAsking(false); } finally { setBusy(false); }
   };
+  // Escape, the cross and a click outside: ask first when something typed is not saved (item 14)
+  const leave = () => { if (dirty) setAsking(true); else onClose(); };
   const toggle = (k: "choice" | "pin", label: string, hint: string) => (
     <div className="sw"><div><label htmlFor={`${id}${k}`}>{label}</label><small>{hint}</small></div><SwitchInput id={`${id}${k}`} checked={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} /></div>
   );
   return (
-    <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
+    <Sheet open onOpenChange={(o) => { if (!o) leave(); }}>
       <SheetContent className="w-full overflow-y-auto bg-card sm:max-w-[440px]">
-        <SheetHeader className="text-left"><SheetTitle>Edit photo</SheetTitle><SheetDescription>By <MemberName userId={row.seller_id} name={row.seller_name ?? "—"} /></SheetDescription></SheetHeader>
+        <SheetHeader className="text-left"><SheetTitle>Edit photo</SheetTitle><SheetDescription className="sr-only">By <MemberName userId={row.seller_id} name={row.seller_name ?? "—"} /></SheetDescription></SheetHeader>
         <div className="mpa mt-4 grid gap-4">
           {src && <OptimizedImage src={src} alt="" className="lead" />}
-          <PhotoNumber row={row} />
-          <FiguresForm row={row}>{row.status !== "rejected" && <PastSaleForm row={row} onDone={onChanged} />}</FiguresForm>
+          <PhotoHead row={row} />
           <Labeled label="Title">{(x) => <input id={x} value={f.title} maxLength={120} onChange={(e) => setF({ ...f, title: e.target.value })} />}</Labeled>
-          <Labeled label="Text about the photo">{(x) => <textarea id={x} rows={3} value={f.description} maxLength={2000} onChange={(e) => setF({ ...f, description: e.target.value })} />}</Labeled>
-          <Labeled label="Category">{(x) => (
-            <select id={x} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{!f.category && <option value="">No category</option>}{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+          <Labeled label="Category" hint="You can take the category off again.">{(x) => (
+            <select id={x} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">No category</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
           )}</Labeled>
+          <Labeled label="Text about the photo">{(x) => <textarea id={x} rows={3} value={f.description} maxLength={2000} onChange={(e) => setF({ ...f, description: e.target.value })} />}</Labeled>
           <div className="f"><span className="lb">Topics</span><Chips items={f.tags} onRemove={(i) => setF({ ...f, tags: f.tags.filter((_, j) => j !== i) })} />
             <Adder label="A new topic" onAdd={(t) => { const w = t.toLowerCase(); if (f.tags.includes(w)) return "It is there already."; if (f.tags.length >= 20) return "20 topics at most."; setF({ ...f, tags: [...f.tags, w] }); }} /></div>
           {toggle("choice", "Editor's choice", "A badge, and a place in that section.")}
@@ -249,10 +256,22 @@ export function PhotoDrawer({ row, cats, onClose, onChanged, onDecide }: { row: 
           )}
           {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
           <Btn tone="go" disabled={busy} onClick={() => void save()}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />}Save the photo</Btn>
+          <FiguresForm row={row}>{row.status !== "rejected" && <PastSaleForm row={row} onDone={onChanged} />}</FiguresForm>
           <dl><div><dt>Price</dt><dd>{fromPrices(row)}</dd></div></dl>
           <Hint>The photographer sets the price.</Hint>
           {row.status !== "rejected" && <PriceAsk row={row} onDone={onChanged} />}
           {photoDecisionsFor(row.status).map((d) => <Btn key={d} tone={d === "approve" ? "go" : "bad"} onClick={() => onDecide(d)}>{WORD[d]}</Btn>)}
+          {asking && (
+            <div className="mpi-ask" role="alertdialog" aria-labelledby={`${id}ask`} aria-describedby={`${id}what`}>
+              <b id={`${id}ask`}>Save your changes?</b>
+              <small id={`${id}what`}>{changedWords(patch)}</small>
+              <div className="flex flex-wrap gap-2">
+                <Btn tone="go" autoFocus disabled={busy} onClick={() => void save()}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />}Save</Btn>
+                <Btn disabled={busy} onClick={onClose}>Do not save</Btn>
+                <Btn disabled={busy} onClick={() => setAsking(false)}>Keep editing</Btn>
+              </div>
+            </div>
+          )}
         </div>
       </SheetContent>
     </Sheet>

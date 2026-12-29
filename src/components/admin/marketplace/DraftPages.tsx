@@ -1,16 +1,14 @@
 /** Admin → Marketplace: the pages that change the shop page (Shop page, Search, Categories, Licences, Words, Google and AI, Who can see it). */
-import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
+import { lazy, Suspense, type CSSProperties } from "react";
 import { Plus, ShoppingCart, Trash2 } from "lucide-react";
-import { useShopCats } from "@/components/marketplace/ShopHome";
-import { categoryIcon } from "@/lib/categories";
-import { searchedWords } from "@/lib/marketplace/adminPage";
-import { COUNTED, iconName, lookVars, SECTION_NAMES, STANDARD, type ButtonKind } from "@/lib/marketplace/page";
+import { COUNTED, lookVars, SECTION_NAMES, STANDARD, type ButtonKind } from "@/lib/marketplace/page";
 import { useDraft } from "./draft";
 import {
   Adder, Area, Box, Btn, Chips, Choose, DateField, Hint, IconBtn, moveIn, Picture, Range, same, Segment, SwitchInput, Tabs, Text, Toggle, UpDown,
 } from "./fields";
 import AgreementBox from "./AgreementBox";
-import { PictureField, PicturePicker } from "./PicturePicker";
+import { PictureField } from "./PicturePicker";
+import { SearchReportBox } from "./SearchReport";
 
 const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
 
@@ -145,8 +143,6 @@ export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab)
 export function SearchPage() {
   const d = useDraft();
   const s = d.doc.search;
-  const [missed, setMissed] = useState<{ word: string; times: number }[] | null>(null);
-  useEffect(() => { searchedWords().then((r) => setMissed(r.filter((x) => Number(x.hits) === 0).slice(0, 20)), () => setMissed([])); }, []);
   const add = (key: "topics" | "blocked") => (w: string) => {
     if (s[key].some((x) => x.toLowerCase() === w.toLowerCase())) return "It is there already.";
     if (s[key].length >= 40) return "40 words at most.";
@@ -167,15 +163,7 @@ export function SearchPage() {
         <Adder label="A new topic" onAdd={add("topics")} />
         <Toggle k="search.auto" label="Choose topics by themselves" hint="Uses the words people search most." />
       </Box>
-      <Box title="Searched, but nothing found">
-        {missed?.length === 0 && <Hint>Nothing in the last 30 days.</Hint>}
-        <ul className="rows">
-          {missed?.map((m) => (
-            <li key={m.word}><div className="gr"><b>{m.word}</b><small>{m.times === 1 ? "Once" : `${m.times} times`}</small></div>
-              <Btn onClick={() => d.set("search.same", [...s.same, [m.word, ""]])}>Same as…</Btn></li>
-          ))}
-        </ul>
-      </Box>
+      <SearchReportBox />
       <Box title="Words that mean the same">
         <ul className="rows">
           {s.same.map(([a, b], i) => (
@@ -192,44 +180,8 @@ export function SearchPage() {
   );
 }
 
-// ── Categories ──
-const slug = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
-export function CategoriesPage() {
-  const d = useDraft();
-  const counts = new Map((useShopCats() ?? []).map((c) => [c.category, c.photos]));
-  const [pick, setPick] = useState<number | null>(null);
-  const cats = d.doc.cats;
-  const add = (name: string) => {
-    const id = slug(name) || `c-${cats.length + 1}`;
-    if (cats.some((c) => c.id === id || c.name.toLowerCase() === name.toLowerCase())) return "This category is there already.";
-    if (cats.length >= 60) return "60 categories at most.";
-    d.edit((x) => { x.cats.push({ id, name: name.slice(0, 40), icon: "camera", photo: "", on: true }); });
-  };
-  return (
-    <>
-      <Box title="Categories">
-        <Toggle k="hideEmpty" label="Hide empty categories by itself" />
-        <ul className="rows">
-          {cats.map((c, i) => {
-            const n = counts.get(c.id) ?? 0, Icon = categoryIcon(iconName(c.icon));
-            return (
-              <li key={c.id} className={c.on ? undefined : "off"}>
-                <UpDown i={i} n={cats.length} name={c.name} onMove={(to) => d.edit(moveIn("cats", i, to))} />
-                <button type="button" className="cov" aria-label={`Change the cover of ${c.name}`} onClick={() => setPick(i)}>{c.photo ? <Picture value={c.photo} /> : <Icon size={20} aria-hidden />}</button>
-                <div className="gr"><input aria-label="Name" value={c.name} maxLength={40} onChange={(e) => d.set(`cats.${i}.name`, e.target.value)} />
-                  <small>{n ? (n === 1 ? "1 photo" : `${n} photos`) : d.doc.hideEmpty ? "Empty, hidden" : "Empty"}</small></div>
-                <SwitchInput aria-label={`Show ${c.name}`} checked={c.on} onChange={(e) => d.set(`cats.${i}.on`, e.target.checked)} />
-              </li>
-            );
-          })}
-        </ul>
-        <Adder label="Name of a new category" onAdd={add} />
-      </Box>
-      <Hint>Names and order here change the Marketplace only. The Feed keeps its own.</Hint>
-      {pick !== null && <PicturePicker value={cats[pick]?.photo ?? ""} onPick={(v) => d.set(`cats.${pick}.photo`, v)} onClose={() => setPick(null)} />}
-    </>
-  );
-}
+// ── Categories: its own file (unit I) ──
+export { CategoriesPage } from "./CategoriesPage";
 
 // ── Licences ──
 export function LicencesPage() {
