@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SITE_DISPLAY_HOST } from "@/lib/env";
 import { licenceAddress, licenceLines, receiptRows, type OrderPaper } from "@/lib/marketplace/receipt";
 
 const o: OrderPaper = {
@@ -29,7 +30,7 @@ describe("receipt and licence paper", () => {
     const l = licenceLines(o);
     expect(l.title).toBe("Extended licence");
     expect(l.facts).toBe("No. 50MM-2026-000123. Buyer: Mira Paul. Photo by Neil Basu, #27df5dbc.");
-    expect(l.check).toBe("Check it at 50mmretina.com/licence/50MM-2026-000123-27df5dbc");
-    expect(licenceAddress({ ...o, photo_id: null })).toBe("50mmretina.com/licence/50MM-2026-000123-8c1f27aa");
+    expect(l.check).toBe(`Check it at ${SITE_DISPLAY_HOST}/licence/50MM-2026-000123-27df5dbc`);
+    expect(licenceAddress({ ...o, photo_id: null })).toBe(`${SITE_DISPLAY_HOST}/licence/50MM-2026-000123-8c1f27aa`);
   });
 });

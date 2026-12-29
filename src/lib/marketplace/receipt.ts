@@ -8,6 +8,7 @@
  * The receipt shows only what the order holds. Its tax line is the one an admin wrote for the shop (words.tax); none is
  * made up. The GST Razorpay charged is inside its fee, which is our cost, so it is not on the buyer's receipt.
  */
+import { SITE_DISPLAY_HOST, SITE_HOST, SITE_ORIGIN } from "@/lib/env";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { saveBlob } from "@/lib/saveFile";
@@ -44,7 +45,7 @@ export const paperDay = (s: string) => new Date(s).toLocaleDateString("en-IN", {
 const orderNo = (id: string) => `${id.slice(0, 4)}-${id.slice(4, 8)}`;
 export const licenceName = (o: Pick<OrderPaper, "licence" | "licence_words">) => o.licence_words?.name || (o.licence === "standard" ? "Standard" : "Extended");
 /** Where the licence can be checked. The photo number is part of it, so nobody can read through the licence numbers. */
-export const licenceAddress = (o: Pick<OrderPaper, "id" | "photo_id" | "licence_no">) => `50mmretina.com/licence/${o.licence_no}-${(o.photo_id ?? o.id).slice(0, 8)}`;
+export const licenceAddress = (o: Pick<OrderPaper, "id" | "photo_id" | "licence_no">) => `${SITE_DISPLAY_HOST}/licence/${o.licence_no}-${(o.photo_id ?? o.id).slice(0, 8)}`;
 
 /** The lines of the receipt, in order. */
 export function receiptRows(o: OrderPaper): [string, string][] {
@@ -163,7 +164,7 @@ function receiptPdf(o: OrderPaper): Promise<Blob> {
     y = Math.max(a, b) + 20;
   }
   rule();
-  write(c, "www.50mmretina.com", PAD, H - PAD - 30, wide, 26, { color: SOFT });
+  write(c, SITE_HOST, PAD, H - PAD - 30, wide, 26, { color: SOFT });
   return pdf(el);
 }
 
@@ -184,7 +185,7 @@ async function licencePdf(o: OrderPaper): Promise<Blob> {
   y = write(c, t.date, PAD, y, wide, 30) + 8;
   const at = y;
   y = write(c, t.check, PAD, y, wide, 30, { color: BLUE });
-  const link = { url: `https://www.${licenceAddress(o)}`, y: at, h: y - at };
+  const link = { url: `${SITE_ORIGIN}${licenceAddress(o).slice(SITE_DISPLAY_HOST.length)}`, y: at, h: y - at };
   y += 36;
   if (t.line) y = write(c, t.line, PAD, y, wide, 30, { bold: true }) + 12;
   for (const l of t.allows) {
