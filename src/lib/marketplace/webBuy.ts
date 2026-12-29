@@ -13,12 +13,14 @@ import { supabase } from "@/integrations/supabase/client";
 import type { BasketItem } from "./cart";
 import type { Currency, Licence } from "./money";
 import { invoke, type BuyResult } from "./orders";
+import { noteSearchSale } from "./searchTrail";
 
 /** Asks the server until it has read the captured payment from Razorpay (a few seconds at most). */
 export async function confirmOrder(orderId: string, tries = 6): Promise<BuyResult> {
   for (let i = 0; i < tries; i++) {
     const r = await invoke<{ status: string; licence_no?: string | null }>("mp-confirm", { order_id: orderId });
     if (r.status === "paid" || r.status === "released" || r.status === "refunded") {
+      noteSearchSale(orderId);
       return { kind: "paid", orderId, licenceNo: r.licence_no ?? null };
     }
     await new Promise((res) => setTimeout(res, 2000));
@@ -51,7 +53,7 @@ export type ManyResult = { kind: "paid"; sold: number; back: number } | { kind: 
 async function confirmMany(checkoutId: string, tries = 6): Promise<ManyResult> {
   for (let i = 0; i < tries; i++) {
     const r = await invoke<{ status: string; sold?: number; back_minor?: number }>("mp-confirm", { checkout_id: checkoutId });
-    if (r.status === "paid") return { kind: "paid", sold: Number(r.sold ?? 0), back: Number(r.back_minor ?? 0) };
+    if (r.status === "paid") { noteSearchSale(checkoutId); return { kind: "paid", sold: Number(r.sold ?? 0), back: Number(r.back_minor ?? 0) }; }
     if (i + 1 < tries) await new Promise((res) => setTimeout(res, 2000));
   }
   return { kind: "waiting" };

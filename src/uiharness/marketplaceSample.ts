@@ -303,8 +303,16 @@ export const MARKET_PAGE_RPCS: Record<string, (b: Record<string, unknown>) => un
     };
   },
   admin_mp_searches: on(() => [{ word: "temple", times: 41, hits: 41 }, { word: "monsoon", times: 23, hits: 23 }, { word: "camel", times: 7, hits: 0 }], []),
+  // unit I (SQL 20261229_8300)
+  admin_mp_search_report: on((b) => ({ since: dayOf(80),
+    top: [{ word: "temple", times: 41, before: b._days == null ? null : 32, sales: 3 }, { word: "monsoon", times: 23, before: b._days == null ? null : 25, sales: 1 }],
+    nothing: [{ word: "camel", times: 7 }] }), { since: null, top: [], nothing: [] }),
+  admin_mp_category_counts: on(() => ({ street: 1, travel: 1 }), {}),
+  admin_mp_collection_stats: () => ({}),
+  admin_mp_photo_ids: on(() => SHOP.map((p) => p.id), []),
+  mp_search_sold: () => 0,
   admin_mp_photo_edit: () => null,
-  admin_mp_photos_bulk: (b) => ({ done: ((b._ids as unknown[] | undefined) ?? []).length, failed: [] }),
+  admin_mp_photos_bulk: (b) => ({ done: ((b._ids as unknown[] | undefined) ?? []).length, failed: [], before: [] }),
   admin_mp_price_ask: () => "00000000-0000-4000-8000-0000000000e1",
   admin_mp_figures: on((b) => ({ ...(FIGURES[String(b._photo)] ?? { score: null, reported_sold: null }), log: [] }), { score: null, reported_sold: null, log: [] }),
   admin_mp_figures_set: () => null,

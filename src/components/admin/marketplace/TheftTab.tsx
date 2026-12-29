@@ -13,6 +13,7 @@ import "@/styles/mp-J.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ImageOff, Loader2, RefreshCw } from "lucide-react";
+import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "@/hooks/core/use-toast";
@@ -112,7 +113,7 @@ function Reports({ confirm }: { confirm: Ask }) {
   const [now, setNow] = useState(() => Date.now());
   const turn = useRef(0);
   useEffect(() => { const t = setTimeout(() => setAsked(q.trim()), 300); return () => clearTimeout(t); }, [q]);
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(t); }, []);
+  useVisibilityInterval(() => setNow(Date.now()), 60_000, { runOnVisible: true });
   const load = useCallback(async (limit = REPORTS_PAGE) => {
     const mine = ++turn.current;
     setError(null);

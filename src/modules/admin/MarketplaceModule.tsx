@@ -9,7 +9,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CardDesignPage } from "@/components/admin/marketplace/CardDesignPage";
-import { CategoriesPage, GooglePage, LicencesPage, PAGE_TABS, SearchPage, ShopPagePage, WhoPage, WordsPage, type PageTab } from "@/components/admin/marketplace/DraftPages";
+import { GooglePage, LicencesPage, PAGE_TABS, SearchPage, ShopPagePage, WhoPage, WordsPage, type PageTab } from "@/components/admin/marketplace/DraftPages";
 import { DraftProvider, useDraft } from "@/components/admin/marketplace/draft";
 import { LivePreview } from "@/components/admin/marketplace/LivePreview";
 import { PublishBar } from "@/components/admin/marketplace/PublishBar";
@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 // each list page is its own file, loaded when it is opened (one file for all was over the size limit, 29 Dec 2026)
 const HomePage = lazy(() => import("@/components/admin/marketplace/DashboardPage").then((m) => ({ default: m.HomePage })));
 const PhotosPage = lazy(() => import("@/components/admin/marketplace/PhotosPage").then((m) => ({ default: m.PhotosPage })));
+const CategoriesPage = lazy(() => import("@/components/admin/marketplace/CategoriesPage").then((m) => ({ default: m.CategoriesPage })));
 const CollectionsPage = lazy(() => import("@/components/admin/marketplace/ShopDeskPages").then((m) => ({ default: m.CollectionsPage })));
 const SellersPage = lazy(() => import("@/components/admin/marketplace/SellersPage").then((m) => ({ default: m.SellersPage })));
 const OrdersPage = lazy(() => import("@/components/admin/marketplace/OrdersTab").then((m) => ({ default: m.OrdersPage })));

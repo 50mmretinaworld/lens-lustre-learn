@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { numOrNull, type Currency, type PricePairs } from "./money";
 import { asCardData, type CardData } from "./cardView";
+import { rememberSearch } from "./searchTrail";
 
 type Rpc = (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 const rpc: Rpc = (fn, a) => (supabase.rpc as unknown as Rpc)(fn, a);
@@ -315,7 +316,7 @@ export async function shopFind(q: string): Promise<{ photos: FoundPhoto[]; peopl
 }
 
 /** Counts a finished search for Admin → Marketplace → Search. The word only, never who; a failure changes nothing. */
-export const noteSearch = (q: string, found: boolean) => void (/^#[0-9a-f]/i.test(q.trim()) ? Promise.resolve() : rpc("mp_search_note", { _q: q, _found: found })).then(() => undefined, () => undefined);
+export const noteSearch = (q: string, found: boolean) => { rememberSearch(q, found); void (/^#[0-9a-f]/i.test(q.trim()) ? Promise.resolve() : rpc("mp_search_note", { _q: q, _found: found })).then(() => undefined, () => undefined); };
 
 /** The shop address of a photographer: their name-URL when they have one, else their id. */
 export function sellerShopPath(s: { seller_handle: string | null; seller_id: string }): string {

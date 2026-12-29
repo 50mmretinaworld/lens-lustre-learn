@@ -89,11 +89,91 @@ export interface Dashboard {
 export const dashboard = () => call<Dashboard>("admin_mp_dashboard");
 export const searchedWords = async () => (await call<{ word: string; times: number; hits: number }[] | null>("admin_mp_searches")) ?? [];
 
+/** Admin → Search (SQL 20261229_8300). `before`: the same number of days before (null for all time); `sales`: paid after the search. */
+export interface SearchReport {
+  since: string | null;
+  top: { word: string; times: number; before: number | null; sales: number | null }[];
+  nothing: { word: string; times: number }[];
+  /** The database is older than 8300: the last 30 days only, no trend and no sales. */
+  old?: boolean;
+}
+export type SearchPeriod = 7 | 30 | null;
+export async function searchReport(days: SearchPeriod): Promise<SearchReport> {
+  try {
+    const r = await call<SearchReport>("admin_mp_search_report", { _days: days });
+    const n = (v: unknown) => (v == null ? null : Number(v));
+    return { since: r?.since ?? null, top: (r?.top ?? []).map((t) => ({ word: t.word, times: Number(t.times), before: n(t.before), sales: n(t.sales) })),
+      nothing: (r?.nothing ?? []).map((t) => ({ word: t.word, times: Number(t.times) })) };
+  } catch (e) {
+    if (!/admin_mp_search_report/.test(e instanceof Error ? e.message : String(e))) throw e;
+    const w = await searchedWords();
+    return { since: null, old: true,
+      top: w.filter((x) => Number(x.hits) > 0).sort((a, b) => Number(b.times) - Number(a.times)).slice(0, 20).map((x) => ({ word: x.word, times: Number(x.times), before: null, sales: null })),
+      nothing: w.filter((x) => Number(x.hits) === 0).slice(0, 20).map((x) => ({ word: x.word, times: Number(x.times) })) };
+  }
+}
+/** "up 30%", "down 5%", "same as before", "new" (nothing the time before). */
+export function trendWords(times: number, before: number): string {
+  if (before <= 0) return "new";
+  const pct = Math.round(((times - before) / before) * 100);
+  return pct === 0 ? "same as before" : pct > 0 ? `up ${pct}%` : `down ${-pct}%`;
+}
+
 // ── photos ──
-export interface PhotoPatch { title?: string; description?: string; tags?: string[]; category?: string; choice?: boolean; pin?: boolean; hidden?: boolean }
+export interface PhotoPatch { title?: string; description?: string; tags?: string[]; category?: string | null; choice?: boolean; pin?: boolean; hidden?: boolean }
 export const editPhoto = (id: string, patch: PhotoPatch) => call<null>("admin_mp_photo_edit", { _id: id, _patch: patch });
-export const editPhotos = (ids: string[], patch: PhotoPatch | { approve: true }) =>
-  call<{ done: number; failed: { id: string; why: string }[] }>("admin_mp_photos_bulk", { _ids: ids, _patch: patch });
+
+/** A photo as it was before a bulk change (SQL 8300); a database before 8300 answers none. */
+export interface PhotoWas { id: string; category: string | null; choice: boolean; pin: boolean; status: string }
+export type BulkPatch = PhotoPatch | { approve: true } | { reject: string };
+export interface BulkResult { done: number; failed: { id: string; why: string }[]; before: PhotoWas[] }
+/** admin_mp_photos_bulk takes 200 photos at most: many more go in steps of 200, one after another. */
+export const BULK_STEP = 200;
+export async function editPhotos(ids: string[], patch: BulkPatch, onStep?: (done: number, all: number) => void): Promise<BulkResult> {
+  const out: BulkResult = { done: 0, failed: [], before: [] };
+  for (let i = 0; i < ids.length; i += BULK_STEP) {
+    const part = ids.slice(i, i + BULK_STEP);
+    try {
+      const r = await call<{ done: number; failed?: { id: string; why: string }[]; before?: PhotoWas[] }>("admin_mp_photos_bulk", { _ids: part, _patch: patch });
+      out.done += Number(r?.done ?? 0); out.failed.push(...(r?.failed ?? [])); out.before.push(...(r?.before ?? []));
+    } catch (e) {
+      // the rest is not sent: what is done stays done (and can be put back), the rest is marked
+      const why = e instanceof Error ? e.message : String(e);
+      out.failed.push(...ids.slice(i).map((id) => ({ id, why })));
+      break;
+    }
+    onStep?.(Math.min(ids.length, i + BULK_STEP), ids.length);
+  }
+  return out;
+}
+export type UndoKind = "category" | "choice" | "pin" | "hidden";
+/** The bulk calls that put photos back as they were: photos with the same earlier value go together. */
+export function undoSteps(kind: UndoKind, before: PhotoWas[]): { ids: string[]; patch: PhotoPatch }[] {
+  const groups = new Map<string, { ids: string[]; patch: PhotoPatch }>();
+  for (const b of before) {
+    const patch: PhotoPatch | null = kind === "category" ? { category: b.category ?? null } : kind === "choice" ? { choice: b.choice } : kind === "pin" ? { pin: b.pin }
+      : b.status === "live" || b.status === "hidden" ? { hidden: b.status === "hidden" } : null;
+    if (!patch) continue;
+    const k = JSON.stringify(patch);
+    const g = groups.get(k) ?? { ids: [], patch };
+    g.ids.push(b.id);
+    groups.set(k, g);
+  }
+  return [...groups.values()];
+}
+
+/** The true number of photos of each category, every state but removed (SQL 8300). null = the database cannot say yet. */
+export async function categoryCounts(): Promise<Record<string, number> | null> {
+  try { return (await call<Record<string, number> | null>("admin_mp_category_counts")) ?? {}; } catch { return null; }
+}
+/** A category name needs a letter (the database checks the same: an English letter or a letter of another script). */
+export const nameHasLetter = (name: string) => /\p{L}/u.test(name);
+/** What is wrong with a category name, in the words drawn; null = good. */
+export function categoryNameProblem(name: string): string | null {
+  if (!name.trim()) return "Give it a name.";
+  if (!nameHasLetter(name)) return "A name needs letters.";
+  return null;
+}
 export const askPrice = (photo: string, p: { std: number | null; ext: number | null; stdUsd: number | null; extUsd: number | null }, note: string) =>
   call<string>("admin_mp_price_ask", { _photo: photo, _std: p.std, _ext: p.ext, _std_usd: p.stdUsd, _ext_usd: p.extUsd, _note: note.trim() || null });
 
@@ -117,3 +197,10 @@ export const mailBuyer = (order: string) => call<boolean>("admin_mp_order_mail",
 export interface SellerTerms { star?: boolean; cover?: string; own_commission?: number | null; own_limit?: number | null }
 export const setSeller = (user: string, patch: SellerTerms) => call<null>("admin_mp_seller_set", { _user: user, _patch: patch });
 export const orderCollections = (ids: string[]) => call<null>("admin_mp_collections_order", { _ids: ids });
+/** Views (the page views of its photos; null before SQL 8340) and licences sold of each collection (SQL 8300). {} when it cannot say. */
+export async function collectionStats(): Promise<Record<string, { views: number | null; sold: number }>> {
+  try {
+    const r = (await call<Record<string, { views: number | null; sold: number }> | null>("admin_mp_collection_stats")) ?? {};
+    return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, { views: v?.views == null ? null : Number(v.views), sold: Number(v?.sold ?? 0) }]));
+  } catch { return {}; }
+}
