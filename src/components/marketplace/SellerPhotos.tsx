@@ -563,6 +563,7 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
   const used = photos?.filter((p) => p.status !== "failed").length ?? 0;
   const viewUp = viewing?.jobId ? uploads.find((u) => u.job.id === viewing.jobId) : undefined;
   const counts = useMemo(() => tabCounts(photos ?? []), [photos]);
+  const onSale = useMemo(() => new Set((photos ?? []).filter((p) => p.status === "live").map((p) => p.id)), [photos]);
   const shown = useMemo(() => pickPhotos(photos ?? [], { q, tab, sort, stats }), [photos, q, tab, sort, stats]);
   const picked = (photos ?? []).filter((p) => chosen.has(p.id));
   const tickOf = (id: string) => ({
@@ -650,7 +651,7 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
         {!!photos?.length && <p className="text-sm text-muted-foreground">Only the photographer sees these numbers of their own photos.</p>}
       </section>
 
-      <SellerTeamNews news={news} error={newsError} onAnswered={() => void refresh()} />
+      <SellerTeamNews news={news} error={newsError} onSale={onSale} onAnswered={() => void refresh()} />
 
       {batch === "price" && <BatchPriceDialog photos={picked} steps={stepsOf(settings)} onClose={() => setBatch(null)} onDone={(r) => afterBatch(r)} />}
       {batch === "tags" && <BatchTagsDialog photos={picked} onClose={() => setBatch(null)} onDone={(r) => afterBatch(r)} />}

@@ -39,9 +39,10 @@ export function countChanges(live: ShopPage, doc: ShopPage): number {
   return changeList(live, doc).length;
 }
 
-// ── the words of the buyer e-mail and the photographer messages (SQL 8290) ──
+// ── the words of the buyer e-mail and the photographer messages (SQL 8290, 8360) ──
 export const MAIL_KINDS = [
   ["buyer", "E-mail to the buyer"], ["ready", "Photo is ready"], ["live", "Photo is on sale"], ["rejected", "Photo was not accepted"], ["failed", "Photo could not be used"],
+  ["sold", "Photo is sold"], ["paid", "Money is in the Wallet"],
 ] as const;
 export type MailKind = (typeof MAIL_KINDS)[number][0];
 export interface MailWords { subject: string; body: string }
@@ -55,18 +56,21 @@ export const adminMails = () => call<MailState>("admin_mp_mails");
 export const saveMails = (mails: Partial<Record<MailKind, MailWords>>) => call<MailState>("admin_mp_mails_save", { _mails: mails });
 /** The buyer e-mail to the admin's own address; a photographer message into the admin's own bell. */
 export const testMail = (kind: MailKind, mail: MailWords) => call<null>("admin_mp_mail_test", { _kind: kind, _mail: mail });
-/** The placeholders that each kind understands, as mp_mail_fill / mp_news_words fill them. */
-export const MAIL_MARKS: Record<MailKind, string[]> = { buyer: ["name", "photo", "licence"], ready: ["photo"], live: ["photo"], rejected: ["photo", "reason"], failed: ["photo"] };
+/** The placeholders that each kind understands, as mp_mail_fill / mp_news_words / mp_sale_words fill them. */
+export const MAIL_MARKS: Record<MailKind, string[]> = { buyer: ["name", "photo", "licence"], ready: ["photo"], live: ["photo"], rejected: ["photo", "reason"], failed: ["photo"],
+  sold: ["photo", "amount", "day"], paid: ["photo", "amount"] };
 /** The words with the placeholders filled in one pass, as the database does it (a value that holds "{photo}" stays as it is). */
-export function fillWords(text: string, values: Partial<Record<"name" | "photo" | "licence" | "reason", string>>): string {
-  return text.replace(/\{(name|photo|licence|reason)\}/g, (mark, k: keyof typeof values) => (k in values ? values[k] ?? "" : mark));
+export function fillWords(text: string, values: Partial<Record<"name" | "photo" | "licence" | "reason" | "amount" | "day", string>>): string {
+  return text.replace(/\{(name|photo|licence|reason|amount|day)\}/g, (mark, k: keyof typeof values) => (k in values ? values[k] ?? "" : mark));
 }
-/** Our own words of the photographer messages (tg_mp_photos_news, SQL 8200), for the preview when the boxes are empty. */
+/** Our own words of the photographer messages (tg_mp_photos_news, SQL 8200; mp_sale_words, SQL 8360), for the preview when the boxes are empty. */
 export const NEWS_WORDS: Record<Exclude<MailKind, "buyer">, MailWords> = {
   ready: { subject: "Your photo is ready", body: "“{photo}” has its preview. Our team checks it now, and we tell you the result." },
   live: { subject: "Your photo is on sale", body: "“{photo}” is now in the Photo Marketplace." },
   rejected: { subject: "Your photo was not accepted", body: "“{photo}”: {reason}" },
   failed: { subject: "Your photo could not be used", body: "“{photo}” could not be used. Open Sell your photos to see why, then upload it again." },
+  sold: { subject: "Your photo is sold", body: "“{photo}”, Standard licence. {amount} is yours, held until {day}." },
+  paid: { subject: "Money is in your Wallet", body: "{amount} for “{photo}”." },
 };
 
 /** Rows left empty by the admin are not published (an empty question, rule or word). */

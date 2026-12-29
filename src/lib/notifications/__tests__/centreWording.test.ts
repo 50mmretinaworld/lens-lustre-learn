@@ -17,8 +17,8 @@ describe("centre wording (N7): no member type is left with server text only", ()
     expect(missing).toEqual([]);
   });
 
-  it("the four results of a photo for sale have their own headline (SQL 20261228_8200)", () => {
-    for (const t of ["shop_photo_ready", "shop_photo_live", "shop_photo_rejected", "shop_photo_failed"]) {
+  it("the messages about a photo for sale have their own headline (SQL 20261228_8200, 20261229_8360)", () => {
+    for (const t of ["shop_photo_ready", "shop_photo_live", "shop_photo_rejected", "shop_photo_failed", "shop_photo_sold", "shop_photo_paid"]) {
       expect(centreHeadline(t)?.fallback.length ?? 99, t).toBeLessThanOrEqual(32);
     }
   });

@@ -64,6 +64,9 @@ describe("messages from the team (item 44)", () => {
   it("turned down with the reason, the agreement", () => {
     expect(newsWords(news({ kind: "turned_down", title: "Old boat", at: "2026-12-27T08:00:00Z", note: "The horizon is not straight." })))
       .toEqual({ head: "Old boat: turned down", line: "27 Dec. The horizon is not straight." });
+    const out = news({ kind: "hidden", title: "Old boat", at: "2026-12-27T08:00:00Z", note: null });
+    expect(newsWords(out).line).toBe("27 Dec.");
+    expect(newsWords(out, true)).toEqual({ head: "Old boat: taken out of the shop", line: "27 Dec. It is on sale now." });
     expect(newsWords(news({ kind: "agreement", title: "2026-12-v2", at: "2026-12-28T08:00:00Z", state: "accepted" })))
       .toEqual({ head: "The agreement changed", line: "28 Dec. You accepted it." });
   });

@@ -122,6 +122,10 @@ export const ACTION_GROUPS: { group: Group; actions: [string, string][] }[] = GR
 /** An action the table does not know yet: its own name in words. */
 export const actionLabel = (action: string) => ACTIONS[action]?.[0] ?? action.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
+/** Who did it, or null for the site itself. The preview job signs in with an account of its own; only it can write "photo_ready". */
+export const doneBy = (r: HistoryRow): { id: string | null; name: string } | null =>
+  r.action === "photo_ready" || (!r.actor && !r.actor_name) ? null : { id: r.actor, name: r.actor_name ?? "Deleted account" };
+
 /** "Childhood #27df5dbc", the code of a coupon or the name of a collection; null = nothing to name. */
 export function itemText(r: HistoryRow): string | null {
   if (r.action.startsWith("coupon_")) return r.code;
