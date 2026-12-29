@@ -17,6 +17,8 @@ const db = supabase as unknown as SupabaseClient;
 
 /** The buyer's page: every licence they bought, with downloads. */
 export const PURCHASES_PATH = "/marketplace/purchases";
+/** The page opens with the cart; this is its other part. */
+export const BOUGHT_PATH = `${PURCHASES_PATH}?tab=bought`;
 
 export type OrderStatus ="created" | "expired" | "paid" | "released" | "refunded";
 

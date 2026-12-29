@@ -109,7 +109,7 @@ const VALID_ROUTES = new Set([
   "users", "account_reviews", "messages", "applications", "referrals", "engagement", "employee",
   "comments", "keyword_blocklist", "reports", "post_reports",
   "wallet", "gifts", "transactions", "orders",
-  "marketplace", "mp_page", "mp_search", "mp_cats", "mp_photos", "mp_colls", "mp_people", "mp_orders", "mp_coupons", "mp_money", "mp_licence", "mp_words", "mp_copies", "mp_seo", "mp_who", "mp_history",
+  "marketplace", "mp_page", "mp_search", "mp_cats", "mp_photos", "mp_colls", "mp_people", "mp_orders", "mp_coupons", "mp_mails", "mp_money", "mp_licence", "mp_words", "mp_copies", "mp_seo", "mp_who", "mp_history",
   "seo", "advertisements", "features", "push_notification", "performance", "announcements", "newsletter_faq", "analytics",
   "video_posts", "video_ads", "video_music_check", "video_conversion", "personal_feed", "feed_order", "app_footer", "app_review", "upload_resume",
   "new_photos", "competition_fullsize", "mention_groups", "mention_all_blocked",
@@ -192,7 +192,7 @@ const tabGroups = [
     ["transactions", "Transactions", FileText],
     ["orders", "Orders", ClipboardList],
   ] as const },
-  /* Owner 28 Dec 2026: the Photo Marketplace is its own main menu with 16 pages (lib/marketplace/adminMenu.ts). */
+  /* Owner 28 Dec 2026: the Photo Marketplace is its own main menu with 17 pages (lib/marketplace/adminMenu.ts). */
   { label: "Marketplace", items: [
     ["marketplace", "Dashboard", Store],
     ["mp_page", "Shop page", Palette],
@@ -203,6 +203,7 @@ const tabGroups = [
     ["mp_people", "Photographers", Users],
     ["mp_orders", "Orders", Receipt],
     ["mp_coupons", "Coupons", TicketPercent],
+    ["mp_mails", "Cart emails", Mail],
     ["mp_money", "Prices and money", Wallet],
     ["mp_licence", "Licences", Scale],
     ["mp_words", "Words and pages", Type],

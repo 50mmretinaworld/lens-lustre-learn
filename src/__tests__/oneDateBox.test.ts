@@ -22,7 +22,7 @@ describe("one date box", () => {
   it("no browser date or time box is left", () => {
     expect(all.filter(([, t]) => nativeBoxes(t).length).map(([f]) => f)).toEqual([]);
   });
-  it("only the date box opens the calendar", () => {
-    expect(all.filter(([, t]) => t.includes('from "@/components/ui/calendar"')).map(([f]) => f)).toEqual(["src/components/ui/date-box.tsx"]);
+  it("only the date box, and the from-to box of Admin Orders, open the calendar", () => {
+    expect(all.filter(([, t]) => t.includes('from "@/components/ui/calendar"')).map(([f]) => f)).toEqual(["src/components/admin/marketplace/RangeBox.tsx", "src/components/ui/date-box.tsx"]);
   });
 });

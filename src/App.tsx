@@ -173,6 +173,7 @@ const MarketplaceCollections = lazyRetry(() => import("./pages/MarketplaceCollec
 const MarketplaceSeller = lazyRetry(() => import("./pages/MarketplaceSeller"), "MarketplaceSeller");
 // Photo Marketplace step 4 (20261224_8040): a buyer's licences and downloads (guards its own sign-in, like /wallet).
 const MarketplacePurchases = lazyRetry(() => import("./pages/MarketplacePurchases"), "MarketplacePurchases");
+const MarketplaceCartEmails = lazyRetry(() => import("./pages/MarketplaceCartEmails"), "MarketplaceCartEmails");
 const MarketplaceReport = lazyRetry(() => import("./pages/MarketplaceReport"), "MarketplaceReport");
 const JudgePanel = lazyRetry(() => import(/* webpackChunkName: "judge-panel", vite: { chunkName: "judge-panel" } */ "./pages/JudgePanel"), "JudgePanel");
 const Wallet = lazyRetry(() => import("./pages/Wallet"), "Wallet");
@@ -515,6 +516,7 @@ const App = () => {
                     can be shared and so a reply notification has somewhere to open. */}
                 <Route path="/ad/:creativeId" element={<AdDetail />} />
                 <Route path="/unsubscribe" element={<Unsubscribe />} />
+                <Route path="/marketplace/cart-emails" element={<MarketplaceCartEmails />} />
                 <Route path="/cookie-policy" element={<CookiePolicy />} />
                 <Route path="/community-guidelines" element={<CommunityGuidelines />} />
                 <Route path="/terms-of-use" element={<CommunityGuidelines />} />

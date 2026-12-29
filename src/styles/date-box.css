@@ -32,12 +32,10 @@
 .datebox[aria-invalid="true"] > svg {
   color: hsl(var(--destructive));
 }
-.dark .datebox[aria-invalid="true"],
-.mpa .datebox[aria-invalid="true"] {
+.dark .datebox[aria-invalid="true"] {
   border-color: #ff8a80;
 }
-.dark .datebox[aria-invalid="true"] > svg,
-.mpa .datebox[aria-invalid="true"] > svg {
+.dark .datebox[aria-invalid="true"] > svg {
   color: #ff8a80;
 }
 .datebox:disabled {
@@ -53,7 +51,7 @@
   border: 1px solid var(--ln);
   background: var(--in);
   font-size: 16px;
-  color: #fff;
+  color: inherit;
 }
 .dateclock {
   display: flex;

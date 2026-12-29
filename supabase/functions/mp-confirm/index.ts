@@ -8,9 +8,12 @@
  * means Razorpay has no captured payment (or no fee) yet — the page asks again.
  *
  * Answer: { status: paid|released|refunded|waiting, licence_no? }
+ *
+ * Many photos in one payment: POST { checkout_id } → cart.ts.
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getSecureHeaders } from "../_shared/secureHeaders.ts";
+import { confirmCheckout } from "./cart.ts";
 import { feeInOrderCurrency, razorpay, razorpayConfig, type RzpBody } from "../_shared/razorpay.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -31,10 +34,12 @@ Deno.serve(async (req) => {
     if (claimsErr || !uid) return reply(401, { error: "MP-ORDER-001: sign in to buy" });
 
     const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const checkoutId = String(body.checkout_id ?? "");
+    if (UUID.test(checkoutId)) return reply(...await confirmCheckout(admin, checkoutId, uid));
     const orderId = String(body.order_id ?? "");
     if (!UUID.test(orderId)) return reply(400, { error: "MP-PAY-007: order not found" });
 
-    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: rows, error: readErr } = await admin.rpc("mp_order_gateway", { _order: orderId, _buyer: uid });
     if (readErr) return reply(500, { error: readErr.message });
     const o = (rows as Array<{ status: string; licence_no: string | null; gateway_order_id: string | null; currency: string }> | null)?.[0];
