@@ -6,12 +6,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import MemberName from "@/components/MemberName";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import { toast } from "@/hooks/core/use-toast";
-import { dashboard, pageVersion, pastSales, removePastSale, type Dashboard, type PastSale } from "@/lib/marketplace/adminPage";
+import { dashboard, pastSales, removePastSale, type Dashboard, type PastSale } from "@/lib/marketplace/adminPage";
 import { adminAudit, AUDIT_WORDS, marketErrorText, type AuditRow } from "@/lib/marketplace/api";
 import { formatMinor } from "@/lib/marketplace/money";
 import CollectionsTab from "./CollectionsTab";
-import { useDraft } from "./draft";
-import { Box, Btn, Hint, Picture, Tag } from "./fields";
+import { Box, Hint, Picture, Tag } from "./fields";
+import { PageVersions } from "./PageVersions";
 import OrdersTab from "./OrdersTab";
 
 const stamp = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -89,22 +89,13 @@ export function OrdersPage() {
 
 // ── History ──
 export function HistoryPage() {
-  const d = useDraft();
   const [rows, setRows] = useState<AuditRow[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { adminAudit(200).then(setRows, (e) => { setErr(marketErrorText(e)); setRows([]); }); }, []);
-  const back = async (id: number) => {
-    try { d.load(await pageVersion(id)); toast({ title: "Put back", description: "Publish it to show it to people." }); } catch (e) { setErr(marketErrorText(e)); }
-  };
   return (
     <>
       {err && <Bad>{err}</Bad>}
-      <Box title="Versions of the shop page">
-        {!d.versions.length && <Hint>The page has not been published from here yet.</Hint>}
-        <ul className="rows">{d.versions.map((v, i) => (
-          <li key={v.id}><div className="gr"><b>{stamp(v.at)}{i === 0 ? ", shown now" : ""}</b><small>{v.by ?? "50mm Retina World"}{v.note ? `, ${v.note}` : ""}</small></div>{i > 0 && <Btn onClick={() => void back(v.id)}>Put this back</Btn>}</li>
-        ))}</ul>
-      </Box>
+      <PageVersions onError={setErr} />
       <Box title="What was done">
         {!rows ? <Wait /> : !rows.length ? <Hint>Nothing yet.</Hint> : (
           <ul className="rows">{rows.map((r) => (
