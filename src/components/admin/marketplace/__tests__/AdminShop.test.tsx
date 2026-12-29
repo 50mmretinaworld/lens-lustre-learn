@@ -13,6 +13,7 @@ vi.mock("@/components/MemberName", () => ({ default: ({ name }: { name: string }
 import { STANDARD, type ShopPage } from "@/lib/marketplace/page";
 import { DraftProvider, useDraft } from "../draft";
 import { PhotosPage } from "../PhotosPage";
+import { CardDesignPage } from "../CardDesignPage";
 
 const photo = {
   id: "27df5dbc-0000-4000-8000-000000000001", title: "Boats at dawn", description: "Varanasi", tags: ["river"], category: null, status: "live", seller_id: "s1", seller_name: "Asha Rao", seller_handle: "asha",
@@ -118,6 +119,30 @@ describe("the draft", () => {
     expect(after._doc.hero).toMatchObject({ title: "New words", line: "Typed meanwhile" });
     expect(screen.getByText("line Typed meanwhile")).toBeInTheDocument();
     expect(screen.getByText("changes 1")).toBeInTheDocument();             // the title is published, the line not yet
+  });
+});
+
+describe("Card Design (Owner approved 29 Dec 2026)", () => {
+  it("offers the seven shapes, Tall 4:5 first, writes the pick into the draft, and gives Auto to photos without it", async () => {
+    rpc.mockImplementation(async (fn: string) => {
+      if (fn === "admin_mp_page") return { data: { live: STANDARD, draft: null, rev: 4, version: 1, published_at: null, versions: [] }, error: null };
+      if (fn === "admin_mp_page_save") return { data: 5, error: null };
+      if (fn === "admin_mp_card_missing") return { data: [], error: null };
+      return { data: null, error: null };
+    });
+    show(<><CardDesignPage /><Probe /></>);
+    const group = await screen.findByRole("group", { name: "Card shape" });
+    const shapes = within(group).getAllByRole("button");
+    expect(shapes.map((b) => b.textContent)).toEqual(["Tall 4:5", "Square", "Wide 4:3", "Tall 3:4", "Tall 2:3", "Photo 3:2", "Cinema 16:9"]);
+    expect(shapes[0]).toHaveAttribute("aria-pressed", "true");
+    expect(shapes[2]).toHaveStyle({ "--r": "4/3" });
+    fireEvent.click(shapes[2]);
+    expect(shapes[2]).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("changes 1")).toBeInTheDocument();
+    await waitFor(() => expect(calls("admin_mp_page_save")).toHaveLength(1), { timeout: 3000 });
+    expect(calls("admin_mp_page_save")[0]._doc.card.shape).toBe("4/3");
+    expect(calls("admin_mp_card_missing")).toEqual([{ _limit: 100 }]);
+    expect(screen.getByText("What happens to each photo")).toBeInTheDocument();
   });
 });
 
