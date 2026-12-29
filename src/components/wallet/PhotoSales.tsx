@@ -31,7 +31,7 @@ export function OnTheWay({ sales }: { sales: Sale[] }) {
 const TAG = { held: "border-yellow-500/40 text-yellow-700 dark:text-yellow-400 bg-yellow-500/5", sent: "border-primary/40 text-primary bg-primary/5", back: "border-destructive/40 text-destructive bg-destructive/5" };
 
 export function SaleLine({ sale, picture }: { sale: Sale; picture?: string | null }) {
-  const st = saleState(sale);
+  const st = saleState(sale), part = formatMinor(sale.photographer_minor, sale.currency);
   return (
     <div className="flex items-center gap-2 px-4 py-3 hover:bg-muted/30 transition-colors sm:gap-3">
       {picture ? <OptimizedImage src={picture} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover sm:w-12" />
@@ -47,7 +47,7 @@ export function SaleLine({ sale, picture }: { sale: Sale; picture?: string | nul
           <span className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] ${TAG[st.kind]}`}>{st.kind === "held" && <Clock className="h-3 w-3" aria-hidden />}{st.words}</span>
         </div>
       </div>
-      <p className={`shrink-0 text-right text-sm font-semibold tabular-nums ${st.kind === "back" ? "text-muted-foreground line-through" : "text-primary"}`}>+{formatMinor(sale.photographer_minor, sale.currency)}</p>
+      <p className={`shrink-0 text-right text-sm font-semibold tabular-nums ${st.kind === "back" ? "text-muted-foreground line-through" : "text-primary"}`}>+{part}</p>
     </div>
   );
 }
