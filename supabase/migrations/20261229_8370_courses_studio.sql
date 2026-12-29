@@ -558,6 +558,15 @@ END $fn$;
 REVOKE ALL ON FUNCTION public.course_quiz_answer(uuid, integer[]), public.course_homework_send(uuid, text[], text), public.course_homework_answer(uuid, boolean, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.course_quiz_answer(uuid, integer[]), public.course_homework_send(uuid, text[], text), public.course_homework_answer(uuid, boolean, text) TO authenticated;
 
+-- What the course page needs to know about the person looking at it: may join, and which homework was sent (its newest state).
+CREATE FUNCTION public.course_mine(_course_id uuid) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $fn$
+  SELECT jsonb_build_object('may_join', public.course_may_join(_course_id), 'homework', (SELECT coalesce(jsonb_object_agg(h.lesson_id, h.status), '{}')
+    FROM (SELECT DISTINCT ON (w.lesson_id) w.lesson_id, w.status FROM public.course_homework w WHERE w.course_id = _course_id AND w.user_id = (SELECT auth.uid())
+           ORDER BY w.lesson_id, w.created_at DESC) h))
+$fn$;
+REVOKE ALL ON FUNCTION public.course_mine(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.course_mine(uuid) TO authenticated;
+
 -- A quiz is finished by passing it, homework by the teacher's yes. Nobody ticks these off by hand.
 CREATE FUNCTION public.tg_lesson_progress_rule() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $fn$
 DECLARE _kind text := (SELECT l.kind FROM public.lessons l WHERE l.id = NEW.lesson_id);

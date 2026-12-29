@@ -110,7 +110,7 @@ CREATE POLICY "Users can enroll themselves" ON public.course_enrollments FOR INS
 DROP FUNCTION public.course_publish_due(jsonb), public.admin_course_labels(jsonb), public.admin_course_desk(uuid), public.admin_course_copy(uuid), public.admin_courses_change(jsonb),
   public.admin_courses(), public.course_homework_unsent(text), public.course_homework_visible(text), public.course_file_visible(text), public.tg_certificate_course_rule(),
   public.tg_lesson_progress_rule(), public.course_homework_answer(uuid, boolean, text), public.course_homework_send(uuid, text[], text), public.course_quiz_answer(uuid, integer[]),
-  public.course_member_lesson(uuid, text), public.course_lesson(uuid), public.course_preview(uuid), public.course_quiz_open(jsonb), public.course_share_draft(uuid, boolean),
+  public.course_mine(uuid), public.course_member_lesson(uuid, text), public.course_lesson(uuid), public.course_preview(uuid), public.course_quiz_open(jsonb), public.course_share_draft(uuid, boolean),
   public.course_version_list(uuid), public.course_save(uuid, timestamptz, jsonb, text, timestamptz, boolean), public.course_for_editor(uuid), public.course_write(uuid, jsonb, boolean),
   public.course_not_ready(uuid), public.course_doc(uuid), public.course_lesson_access(uuid, uuid), public.course_may_join(uuid), public.course_price_now(boolean, numeric, numeric, date),
   public.course_admin_only(), public.course_may_edit(uuid);

@@ -100,6 +100,7 @@ BEGIN
   INSERT INTO storage.objects (bucket_id, name) VALUES ('course-homework', _m || '/a.webp'), ('course-homework', _o || '/b.webp');
   _x := public.course_homework_send(_w, ARRAY[_m || '/a.webp'], 'hello');
   IF NOT public.course_homework_visible(_m || '/a.webp') OR public.course_homework_visible(_o || '/b.webp') THEN RAISE EXCEPTION 'PROBE FAIL: homework photo rule'; END IF;
+  IF public.course_mine(_c) <> jsonb_build_object('may_join', true, 'homework', jsonb_build_object(_w, 'waiting')) THEN RAISE EXCEPTION 'PROBE FAIL: mine %', public.course_mine(_c); END IF;
   BEGIN PERFORM public.course_homework_answer(_x, true); RAISE EXCEPTION 'PROBE FAIL: a member accepts homework'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN PERFORM public.issue_course_completion_certificate(_c); RAISE EXCEPTION 'PROBE FAIL: certificate too early';
   EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'PROBE%' THEN RAISE; END IF; END;
