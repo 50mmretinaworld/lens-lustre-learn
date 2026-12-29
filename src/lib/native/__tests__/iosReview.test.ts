@@ -34,6 +34,12 @@ describe("toYouTubeNoCookie", () => {
     expect(toYouTubeNoCookie("https://youtu.be/abc123")).toBe("https://www.youtube-nocookie.com/embed/abc123");
     expect(toYouTubeNoCookie("https://youtu.be/abc123?t=5")).toBe("https://www.youtube-nocookie.com/embed/abc123?t=5");
   });
+  it("turns every link a person can paste into the player", () => {
+    for (const u of ["https://www.youtube.com/watch?v=aqz-KE-bpKQ", "https://www.youtube.com/watch?app=desktop&v=aqz-KE-bpKQ&t=9s", "https://m.youtube.com/watch?v=aqz-KE-bpKQ", "https://youtube.com/shorts/aqz-KE-bpKQ?feature=share", "https://www.youtube.com/live/aqz-KE-bpKQ", "youtu.be/aqz-KE-bpKQ"]) {
+      expect(toYouTubeNoCookie(u)).toBe("https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ");
+    }
+    expect(toYouTubeNoCookie("https://evil.com/watch?v=aqz-KE-bpKQ")).toBe("https://evil.com/watch?v=aqz-KE-bpKQ");
+  });
   it("leaves every other URL alone", () => {
     for (const u of ["https://player.vimeo.com/video/1", "https://www.youtube-nocookie.com/embed/x", "https://evil.com/youtube.com/embed/x"]) {
       expect(toYouTubeNoCookie(u)).toBe(u);

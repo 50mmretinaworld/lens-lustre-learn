@@ -43,7 +43,7 @@ export function isPaidCourse(course: { is_free?: boolean | null; price?: number 
 /**
  * Lesson videos play from YouTube's privacy-enhanced domain on every platform:
  * youtube.com/embed/<id> and youtu.be/<id> become
- * https://www.youtube-nocookie.com/embed/<id> (query string kept). Anything
+ * https://www.youtube-nocookie.com/embed/<id> (query string kept), and so do the other links people paste. Anything
  * else is returned unchanged.
  */
 export function toYouTubeNoCookie(url: string): string {
@@ -51,6 +51,9 @@ export function toYouTubeNoCookie(url: string): string {
   if (embed) return `https://www.youtube-nocookie.com/embed/${embed[1]}${embed[2] ?? ""}`;
   const short = /^(?:https?:)?\/\/youtu\.be\/([^?#/]+)([?#].*)?$/i.exec(url.trim());
   if (short) return `https://www.youtube-nocookie.com/embed/${short[1]}${short[2] ?? ""}`;
+  // The link from the address bar (watch?v=), a Short, a live video, or a link without https: YouTube shows none of them in a frame.
+  const page = /^(?:(?:https?:)?\/\/)?(?:(?:[a-z]+\.)?youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{6,20})/i.exec(url.trim());
+  if (page) return `https://www.youtube-nocookie.com/embed/${page[1]}`;
   return url;
 }
 
