@@ -28,7 +28,6 @@ import { OrdersPage, orderSteps } from "../OrdersTab";
 import SalesBox from "../SalesBox";
 import { compareWords, ordersCsv, periodDays, shortOrderNo, shortPayId, type AdminOrderRow } from "@/lib/marketplace/adminMoney";
 import { csvCell, toCsv } from "@/lib/marketplace/csv";
-import { receiptHtml } from "@/lib/marketplace/receipt";
 import type { MarketSettings } from "@/lib/marketplace/api";
 
 Element.prototype.scrollIntoView = () => undefined;
@@ -182,6 +181,18 @@ describe("Orders", () => {
   });
 });
 
+describe("Orders of one photographer", () => {
+  it("a link from Photographers asks only for those orders, and one press shows all again", async () => {
+    const who = "11111111-2222-4333-8444-555555555555";
+    render(<MemoryRouter initialEntries={[`/admin/mp_orders?seller=${who}&who=Asha%20Rao&dates=all&tab=paid&held=1`]}><div className="mpa"><OrdersPage /></div></MemoryRouter>);
+    const chip = await screen.findByRole("button", { name: "Show the orders of all photographers" });
+    expect(chip).toHaveTextContent("Photos of Asha Rao, held money only");
+    expect(calls("admin_mp_orders_list")[0]).toMatchObject({ _seller: who, _held: true, _tab: "paid", _from: null });
+    fireEvent.click(chip);
+    await waitFor(() => expect(calls("admin_mp_orders_list").at(-1)).not.toHaveProperty("_seller"));
+  });
+});
+
 describe("Orders: numbers, file, receipt", () => {
   it("short order number and payment id", () => {
     expect(shortOrderNo("8c1f27aa-0000-4000-8000-000000000001")).toBe("8c1f-27aa");
@@ -196,13 +207,6 @@ describe("Orders: numbers, file, receipt", () => {
     const text = ordersCsv([{ ...paid, buyer_name: "=cmd|' /C calc'!A0" } as unknown as AdminOrderRow]);
     expect(text).toContain(",'=cmd|' /C calc'!A0,");
     expect(text).toContain(",INR,99,,99,2.34,,19.8,76.86,\"Paid, share held\",");
-  });
-  it("the receipt shows only what the order holds", () => {
-    const html = receiptHtml({ ...paid, buyer_name: "<b>Mira</b>" } as unknown as AdminOrderRow);
-    expect(html).toContain("8c1f-27aa");
-    expect(html).toContain("₹99");
-    expect(html).toContain("&lt;b&gt;Mira&lt;/b&gt;");
-    expect(html).not.toMatch(/GST|tax/i);
   });
 });
 

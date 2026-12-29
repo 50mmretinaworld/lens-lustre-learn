@@ -174,6 +174,7 @@ const MarketplaceSeller = lazyRetry(() => import("./pages/MarketplaceSeller"), "
 // Photo Marketplace step 4 (20261224_8040): a buyer's licences and downloads (guards its own sign-in, like /wallet).
 const MarketplacePurchases = lazyRetry(() => import("./pages/MarketplacePurchases"), "MarketplacePurchases");
 const MarketplaceCartEmails = lazyRetry(() => import("./pages/MarketplaceCartEmails"), "MarketplaceCartEmails");
+const LicenceCheck = lazyRetry(() => import("./pages/LicenceCheck"), "LicenceCheck");
 const MarketplaceReport = lazyRetry(() => import("./pages/MarketplaceReport"), "MarketplaceReport");
 const JudgePanel = lazyRetry(() => import(/* webpackChunkName: "judge-panel", vite: { chunkName: "judge-panel" } */ "./pages/JudgePanel"), "JudgePanel");
 const Wallet = lazyRetry(() => import("./pages/Wallet"), "Wallet");
@@ -515,6 +516,8 @@ const App = () => {
                 {/* A sponsored ad on a page of its own. Added 2026-08-11 so an ad
                     can be shared and so a reply notification has somewhere to open. */}
                 <Route path="/ad/:creativeId" element={<AdDetail />} />
+                {/* The link printed on a photo licence (SQL 20261229_8330): anyone with the paper can check it. */}
+                <Route path="/licence/:code" element={<LicenceCheck />} />
                 <Route path="/unsubscribe" element={<Unsubscribe />} />
                 <Route path="/marketplace/cart-emails" element={<MarketplaceCartEmails />} />
                 <Route path="/cookie-policy" element={<CookiePolicy />} />

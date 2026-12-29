@@ -302,3 +302,20 @@
 .mpa .mpf-id {
   overflow-wrap: anywhere;
 }
+
+/* what buyers ask about a purchase (unit L) */
+.mpa .rows li.mpl-ask {
+  align-items: flex-start;
+}
+.mpa .mpl-ask .gr {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.mpa .mpl-ask .mpl-say {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mpa .mpl-ask .wr {
+  margin-top: 6px;
+}

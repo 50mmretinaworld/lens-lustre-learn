@@ -178,11 +178,38 @@ describe("My purchases", () => {
     answers.mp_cart_ids = () => [];
     render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={["/marketplace/purchases?tab=bought"]}><MarketplacePurchases /></MemoryRouter></QueryClientProvider>);
     const row = within((await screen.findByText("MP-2026-000123")).closest("li")!);
-    expect(row.getByText("Web licence")).toBeInTheDocument();
+    expect(row.getByText(/, Web$/)).toBeInTheDocument();
+    for (const b of ["Download", "Receipt (PDF)", "Licence (PDF)", "Help"]) expect(row.getByRole("button", { name: b })).toBeEnabled();
     expect(row.getByText("What this licence allows")).toBeInTheDocument();
     expect(row.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Websites and blogs", "Up to 500 prints"]);
     const older = within(screen.getByText("MP-2026-000099").closest("li")!);
-    expect(older.getByText("Extended licence")).toBeInTheDocument();
+    expect(older.getByText(/, Extended$/)).toBeInTheDocument();
     expect(older.queryByText("What this licence allows")).toBeNull();
+  });
+
+  it("asks for help and for more downloads", async () => {
+    const bought = { photo_id: id(1), licence: "standard", currency: "inr", paid_minor: 9900, status: "paid", download_limit: 5, paid_at: "2026-12-28T10:00:00Z", preview_key: null,
+      seller_id: id(8), seller_name: "Ananya", seller_handle: null, licence_words: null };
+    let asked = false;
+    answers.mp_my_purchases = () => [
+      { ...bought, id: id(6), title: "Childhood", licence_no: "50MM-2026-000001", downloads: 2, can_download: true, asks: { file: "2026-12-29T10:00:00Z" } },
+      { ...bought, id: id(7), title: "Kingfisher dive", licence_no: "50MM-2026-000002", downloads: 5, can_download: false, asks: asked ? { more: "2026-12-29T10:00:00Z" } : null },
+    ];
+    answers.mp_cart_ids = () => [];
+    answers.mp_order_help = () => { asked = true; return id(9); };
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={["/marketplace/purchases?tab=bought"]}><MarketplacePurchases /></MemoryRouter></QueryClientProvider>);
+    const used = within((await screen.findByText("50MM-2026-000002")).closest("li")!);
+    expect(used.getByText("All 5 downloads are used.")).toBeInTheDocument();
+    expect(used.queryByRole("button", { name: "Download" })).toBeNull();
+    fireEvent.click(used.getByRole("button", { name: "Ask for more downloads" }));
+    await waitFor(() => expect(calls("mp_order_help").at(-1)).toEqual({ _order: id(7), _kind: "more", _words: null }));
+    expect(await screen.findByRole("button", { name: "Asked for more" })).toBeDisabled();
+
+    fireEvent.click(within(screen.getByText("50MM-2026-000001").closest("li")!).getByRole("button", { name: "Help" }));
+    const box = within(await screen.findByRole("dialog"));
+    expect(box.getByRole("button", { name: "Wrong file" })).toBeDisabled();                       // asked before
+    fireEvent.change(box.getByLabelText("Tell us more"), { target: { value: " The file stops at 40%. " } });
+    fireEvent.click(box.getByRole("button", { name: "Send to the team" }));
+    await waitFor(() => expect(calls("mp_order_help").at(-1)).toEqual({ _order: id(6), _kind: "download", _words: "The file stops at 40%." }));
   });
 });
