@@ -76,3 +76,32 @@
 .dark .mpa .todo strong {
   color: #ffcf5a;
 }
+
+/* Waiting for you, as drawn: plain lines, the number in the colour of the text; the arrow shows on the pointer */
+.mpa .p>.todo {
+  min-height: 52px;
+  margin-top: 0;
+  padding: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--ln);
+  background: none;
+}
+.mpa .p>.todo strong,
+.dark .mpa .p>.todo strong {
+  font-size: 20px;
+  color: inherit;
+}
+.mpa .p>.todo span {
+  font-weight: 400;
+}
+.mpa .p:has(>.todo) {
+  gap: 0;
+}
+.mpa .p:has(>.todo)>header,
+.mpa .p:has(>.todo)>.todo+small {
+  margin-block: 0 10px;
+}
+.mpa .mpg-tl > .er small,
+.dark .mpa .mpg-tl > .er small {
+  color: var(--soft);
+}

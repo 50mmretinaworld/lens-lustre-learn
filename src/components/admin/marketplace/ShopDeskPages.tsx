@@ -1,4 +1,4 @@
-/** Admin → Marketplace: Collections (order), Orders (its own file, OrdersTab) and History. */
+/** Admin → Marketplace: Collections and History. */
 import "@/styles/mp-J.css";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -10,9 +10,6 @@ import { PageVersions } from "./PageVersions";
 export function CollectionsPage() {
   return <CollectionsTab />;
 }
-
-// ── Orders: its own file (search, days, totals, pages, one order, money back) ──
-export { OrdersPage } from "./OrdersTab";
 
 // ── History: what was done, and beside it the versions of the shop page ──
 export function HistoryPage() {

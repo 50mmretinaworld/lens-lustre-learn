@@ -3,7 +3,7 @@
  * pressed. Days are "YYYY-MM-DD" in India time. null = all dates. Used by Admin → Orders (SQL 20261229_8270).
  */
 import { useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { DateIcon } from "@/components/ui/date-icon";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -36,7 +36,7 @@ export function RangeBox({ value, onChange, label, quick }: { value: Days | null
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setPicking(undefined); }}>
       <PopoverTrigger asChild>
-        <button type="button" className="mpf-dt" aria-label={`${label}: ${daysWords(value)}`}><span>{daysWords(value)}</span><CalendarDays size={18} aria-hidden /></button>
+        <button type="button" className="mpf-dt" aria-label={`${label}: ${daysWords(value)}`}><span>{daysWords(value)}</span><DateIcon size={18} aria-hidden /></button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar mode="range" selected={shown} onSelect={pick} defaultMonth={shown?.from} numberOfMonths={1} />

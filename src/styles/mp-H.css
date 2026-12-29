@@ -252,3 +252,14 @@
 .mpa select {
   color: hsl(var(--foreground));
 }
+
+/* the drawn blue of the bar (dark admin), on a phone too */
+.dark .mpa.pubb {
+  --pubb-bg: #1d4560;
+  border-color: transparent;
+}
+@media (max-width: 600px) {
+  .dark .mpa.pubb .pf {
+    background: #1d4560;
+  }
+}
