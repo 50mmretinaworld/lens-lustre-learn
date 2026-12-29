@@ -14,7 +14,7 @@ import { categoryIcon } from "@/lib/categories";
 import { categoryCounts, categoryNameProblem as nameProblem } from "@/lib/marketplace/adminPage";
 import { iconName } from "@/lib/marketplace/page";
 import { useDraft } from "./draft";
-import { Adder, Box, Btn, Hint, moveIn, Picture, SwitchInput, Toggle, UpDown } from "./fields";
+import { Adder, Box, Btn, DragHandle, Hint, moveIn, Picture, Toggle } from "./fields";
 import { PicturePicker } from "./PicturePicker";
 import "@/styles/mp-I.css";
 
@@ -65,10 +65,10 @@ export function CategoriesPage() {
             const words = total ? `${photosWord(total)}${!live && d.doc.hideEmpty ? ", none on sale: hidden" : ""}` : d.doc.hideEmpty ? "No photos, hidden" : "No photos";
             return (
               <li key={c.id} className={c.on ? undefined : "off"}>
-                <UpDown i={i} n={cats.length} name={c.name} onMove={(to) => d.edit(moveIn("cats", i, to))} />
+                <DragHandle i={i} n={cats.length} name={c.name} onMove={(to) => d.edit(moveIn("cats", i, to))} />
                 <button type="button" className="cov" aria-label={`Change the cover of ${c.name}`} onClick={() => setPick(i)}>{c.photo ? <Picture value={c.photo} /> : <Icon size={20} aria-hidden />}</button>
                 <div className="gr"><CatName name={c.name} onName={(v) => d.set(`cats.${i}.name`, v)} /><small>{words}</small></div>
-                <SwitchInput aria-label={`Show ${c.name}`} checked={c.on} onChange={(e) => d.set(`cats.${i}.on`, e.target.checked)} />
+                <Btn aria-label={`${c.on ? "Hide" : "Show"} ${c.name}`} onClick={() => d.set(`cats.${i}.on`, !c.on)}>{c.on ? "Hide" : "Show"}</Btn>
                 {empty && (
                   <Btn tone="bad" aria-label={`Delete ${c.name}`} onClick={() => confirm({
                     title: `Delete ${c.name}?`, description: "It has no photos. It leaves the shop when you press Publish.", confirmLabel: "Delete",

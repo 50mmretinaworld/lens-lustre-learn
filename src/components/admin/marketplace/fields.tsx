@@ -1,7 +1,7 @@
 /** Admin → Marketplace: the small pieces its pages are made of. A field knows its place in the draft ("hero.title"). */
 import OptimizedImage from "@/components/OptimizedImage";
-import { useId, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, Menu, Plus, X } from "lucide-react";
 import { useDraft } from "./draft";
 import { pictureUrl, type ShopPage } from "@/lib/marketplace/page";
 import { requiredOf } from "@/lib/marketplace/pageChanges";
@@ -115,6 +115,20 @@ export function UpDown({ i, n, name, onMove }: { i: number; n: number; name: str
       <IconBtn label={`Move ${name} up`} disabled={i === 0} onClick={() => onMove(i - 1)}><ArrowUp size={18} aria-hidden /></IconBtn>
       <IconBtn label={`Move ${name} down`} disabled={i === n - 1} onClick={() => onMove(i + 1)}><ArrowDown size={18} aria-hidden /></IconBtn>
     </span>
+  );
+}
+/** The handle of a row in a list: drag it (mouse or finger) to the new place, or press the arrow keys on it. */
+export function DragHandle({ i, n, name, onMove }: { i: number; n: number; name: string; onMove: (to: number) => void }) {
+  const to = useRef<number | null>(null);
+  const rowsOf = (e: PointerEvent<HTMLButtonElement>) => Array.from(e.currentTarget.closest("ul")?.children ?? []);
+  const mark = (e: PointerEvent<HTMLButtonElement>, t: number | null) => rowsOf(e).forEach((r, k) => { r.classList.toggle("over", k === t && k !== i); r.classList.toggle("drag", t !== null && k === i); });
+  const end = (e: PointerEvent<HTMLButtonElement>, keep: boolean) => { const t = to.current; to.current = null; mark(e, null); if (keep && t !== null && t !== i) onMove(t); };
+  return (
+    <button type="button" className="ib hdl" aria-label={`Move ${name}: drag, or use the arrow keys`}
+      onPointerDown={(e) => { if (e.button !== 0) return; e.currentTarget.setPointerCapture(e.pointerId); to.current = i; mark(e, i); }}
+      onPointerMove={(e) => { if (to.current === null) return; const at = rowsOf(e).findIndex((r) => e.clientY < r.getBoundingClientRect().bottom); to.current = at < 0 ? n - 1 : at; mark(e, to.current); }}
+      onPointerUp={(e) => end(e, true)} onPointerCancel={(e) => end(e, false)}
+      onKeyDown={(e) => { const t = e.key === "ArrowUp" ? i - 1 : e.key === "ArrowDown" ? i + 1 : -1; if (t < 0 || t >= n) return; e.preventDefault(); onMove(t); }}><Menu size={18} aria-hidden /></button>
   );
 }
 export function moved<T>(list: T[], from: number, to: number): T[] {
