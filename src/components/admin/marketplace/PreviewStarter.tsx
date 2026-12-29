@@ -1,5 +1,6 @@
 /**
- * Admin → Marketplace → Settings: "Preview starter" (Owner 26 Dec 2026, SQL 20261226_8100).
+ * Admin → System → Integrations: "Preview starter" (Owner 26 Dec 2026, SQL 20261226_8100). It was on Marketplace →
+ * Prices and money until 29 Dec 2026 (checklist item 70: a technical key does not belong on the money page).
  * The database starts the GitHub job that makes the watermarked previews. It needs one GitHub key that may only create
  * deployments. The key is written here and kept in the database vault; no screen ever gets it back.
  */

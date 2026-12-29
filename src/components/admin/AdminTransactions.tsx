@@ -2,12 +2,10 @@ import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cachedFetchProfilesByIds } from "@/lib/profileBatch";
 import { toast } from "@/hooks/core/use-toast";
-import { Download, Search, Calendar, FileText, Table2, Globe, Loader2, ArrowDownLeft, ArrowUpRight, Filter, CheckCircle, XCircle } from "lucide-react";
+import { Download, Search, FileText, Table2, Globe, Loader2, ArrowDownLeft, ArrowUpRight, Filter, CheckCircle, XCircle } from "lucide-react";
 import jsPDF from "jspdf";
 import { formatUSDFixed } from "@/lib/currencyFormat";
 import { format } from "date-fns";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarUI } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import type { User } from "@supabase/supabase-js";
 import type { Json } from "@/integrations/supabase/types";
@@ -15,6 +13,7 @@ import { useT } from "@/i18n/I18nContext";
 import { saveBlob } from "@/lib/saveFile";
 import { Button } from "@/components/ui/button";
 import { chipCls } from "@/components/ui/page-kit";
+import { DateBox, dayText, textDay } from "@/components/ui/date-box";
 
 interface Transaction {
   id: string;
@@ -340,33 +339,13 @@ ${filtered.map(t => `<tr>
           {/* Date From */}
           <div>
             <span className="text-[10px] text-muted-foreground block mb-1">{t("at.from")}</span>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className={cn("gap-2 text-xs font-normal", dateFrom ? "text-foreground" : "text-muted-foreground")}>
-                  <Calendar className="h-3 w-3" />
-                  {dateFrom ? format(dateFrom, "PP") : "Start date"}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <CalendarUI mode="single" selected={dateFrom} onSelect={setDateFrom} autoFocus className={cn("p-3 pointer-events-auto")} />
-              </PopoverContent>
-            </Popover>
+            <DateBox type="date" aria-label={t("at.from")} placeholder="Start date" value={dayText(dateFrom)} onChange={(e) => setDateFrom(textDay(e.target.value))} className="h-9 rounded-md border border-input px-3 text-xs" />
           </div>
 
           {/* Date To */}
           <div>
             <span className="text-[10px] text-muted-foreground block mb-1">{t("at.to")}</span>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className={cn("gap-2 text-xs font-normal", dateTo ? "text-foreground" : "text-muted-foreground")}>
-                  <Calendar className="h-3 w-3" />
-                  {dateTo ? format(dateTo, "PP") : "End date"}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <CalendarUI mode="single" selected={dateTo} onSelect={setDateTo} autoFocus className={cn("p-3 pointer-events-auto")} />
-              </PopoverContent>
-            </Popover>
+            <DateBox type="date" aria-label={t("at.to")} placeholder="End date" value={dayText(dateTo)} onChange={(e) => setDateTo(textDay(e.target.value))} className="h-9 rounded-md border border-input px-3 text-xs" />
           </div>
 
           {/* Quick presets */}

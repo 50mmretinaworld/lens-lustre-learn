@@ -1,0 +1,321 @@
+/*
+ * ADMIN → MARKETPLACE, unit F (29 Dec 2026): Orders, Coupons, Prices and money, the Sales box. Inside .mpa, in the
+ * admin's own colours (marketplace-admin.css), drawn after "Admin: Orders / Coupons / Prices and money / Dashboard".
+ */
+.mpa .mpf {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.mpa .mpf .wr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+}
+/* search, days, download: one row, the search takes the room */
+.mpa .mpf-q {
+  flex: 1 1 240px;
+  width: auto !important;
+}
+.mpa .mpf-dt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 190px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--ln);
+  background: var(--in);
+  font-size: 15px;
+}
+/* the four totals */
+.mpa .mpf-tl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.mpa .mpf-tl > div {
+  background: var(--pan);
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.mpa .mpf-tl strong {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+}
+/* one order in the list */
+.mpa .rows li.mpf-row {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  cursor: pointer;
+}
+.mpa .mpf-row > .gr {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.mpa .mpf-pic {
+  flex: none;
+  width: 62px;
+  height: 46px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: hsl(var(--foreground) / 0.08);
+}
+.mpa .mpf-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mpa .mpf-ti {
+  display: block;
+  padding: 0;
+  text-align: start;
+}
+.mpa .mpf-ti:hover b {
+  text-decoration: underline;
+}
+.mpa .mpf-ids {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
+}
+.mpa .mpf-ids > span {
+  display: inline-flex;
+  align-items: center;
+}
+.mpa .mpf-cp {
+  width: 30px;
+  height: 30px;
+  margin-inline-start: 2px;
+}
+.mpa .mpf-amt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+.mpa .mpf-amt b {
+  white-space: nowrap;
+}
+/* the opened order */
+.mpa .mpf-one {
+  flex: 1 0 100%;
+  display: grid;
+  gap: 12px;
+  background: var(--in);
+  border-radius: 10px;
+  padding: 14px;
+  cursor: default;
+}
+.mpa .mpf-st {
+  display: grid;
+  gap: 8px;
+}
+.mpa .mpf-st li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+}
+.mpa .mpf-st li::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--ac);
+}
+.mpa .mpf-st li.on::before {
+  background: var(--ac);
+}
+.mpa .mpf-dl {
+  display: grid;
+  gap: 2px;
+}
+.mpa .mpf-dl small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  overflow-wrap: anywhere;
+}
+.mpa .mpf-pg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.mpa .mpf-pg span {
+  color: var(--soft);
+  font-size: 14px;
+}
+/* tags with white words on their colour, in the dark and the light theme */
+.mpa :is(.mpf, .mpf-cps, .mpf-set) .tag:is(.ok, .bad, .wn) {
+  color: #fff;
+}
+.mpa .mpf .tag.wn {
+  background: #7a5200;
+}
+/* words under a date box that cannot be taken */
+.mpa .mpf-er {
+  color: #b42318;
+  font-weight: 600;
+}
+.dark .mpa .mpf-er {
+  color: #ff9d92;
+}
+/* "Used 14 times", "Show them": words that open something */
+.mpa .mpf-u {
+  display: inline;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: inherit;
+  font: inherit;
+}
+.mpa .mpf-cps .gr {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.mpa .mpf-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1 0 100%;
+}
+.mpa .mpf-ins {
+  flex: 1 0 100%;
+  background: var(--in);
+  border-radius: 10px;
+  padding: 12px;
+}
+.mpa .mpf-ins .rows li {
+  cursor: default;
+}
+/* money by month: the four drawn columns; the other figures on a line under each month */
+.mpa .mpf-tw {
+  overflow-x: auto;
+}
+.mpa .mpf-mt td,
+.mpa .mpf-mt th {
+  white-space: nowrap;
+}
+.mpa .mpf-mt tr.mpf-more td {
+  border-top: 0;
+  padding-top: 0;
+  white-space: normal;
+}
+.mpa .mpf-start {
+  justify-self: start;
+}
+/* the Sales box */
+.mpa .mpf-sales {
+  gap: 12px;
+}
+.mpa .mpf-big {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+}
+.mpa .mpf-big b {
+  font-size: 28px;
+  line-height: 1.2;
+}
+.mpa .mpf-big .tag {
+  align-self: center;
+}
+.mpa .mpf-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: 92px;
+}
+.mpa .mpf-bars button {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  border-radius: 3px 3px 0 0;
+}
+.mpa .mpf-bars button:hover,
+.mpa .mpf-bars button:focus-visible {
+  background: hsl(var(--foreground) / 0.08);
+}
+.mpa .mpf-bars i {
+  display: block;
+  width: 100%;
+  background: var(--ac);
+  border-radius: 3px 3px 0 0;
+}
+@media (max-width: 600px) {
+  .mpa .mpf-dt {
+    flex: 1 1 100%;
+  }
+  .mpa .mpf .wr > .b {
+    flex: 1 1 100%;
+  }
+  .mpa .mpf-tl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mpa .mpf-tl strong {
+    font-size: 20px;
+  }
+  .mpa .mpf-bars {
+    gap: 2px;
+  }
+  /* money by month: the four columns share the phone width; a ₹ and $ pair goes on two lines */
+  .mpa .mpf-mt {
+    table-layout: fixed;
+  }
+  .mpa .mpf-mt td,
+  .mpa .mpf-mt th {
+    white-space: normal;
+    padding-inline: 4px;
+  }
+  .mpa .mpf-mt th {
+    font-size: 13px;
+  }
+  .mpa .mpf-mt th:nth-child(1),
+  .mpa .mpf-mt th:nth-child(3) {
+    width: 22%;
+  }
+  .mpa .mpf-mt th:nth-child(2) {
+    width: 24%;
+  }
+  .mpa .mpf-mt th:nth-child(4) {
+    width: 32%;
+  }
+}
+.mpa .mpf-id {
+  overflow-wrap: anywhere;
+}
+
+/* what buyers ask about a purchase (unit L) */
+.mpa .rows li.mpl-ask {
+  align-items: flex-start;
+}
+.mpa .mpl-ask .gr {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.mpa .mpl-ask .mpl-say {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mpa .mpl-ask .wr {
+  margin-top: 6px;
+}

@@ -5,10 +5,10 @@ import { CheckList } from "@/components/journal/studio/DetailsPanel";
 import type { Check } from "@/components/journal/studio/checks";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { DateBox } from "@/components/ui/date-box";
 
-/** What <input type="datetime-local"> reads and writes: this device's own time. */
+/** What the date box reads and writes: this device's own time. */
 const toLocal = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 const tomorrowNine = () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); return d; };
 
@@ -34,7 +34,7 @@ export default function PublishDialog({ checks, saving, publishAt, onNow, onLate
         </div>
         {later && (
           <div className="space-y-1.5">
-            <Input type="datetime-local" step={300} value={time} min={toLocal(new Date())} onChange={(e) => setTime(e.target.value)} aria-label="Date and time" aria-invalid={past} className="dark:[color-scheme:dark]" />
+            <DateBox boxed required type="datetime-local" step={300} value={time} min={toLocal(new Date())} onChange={(e) => setTime(e.target.value)} aria-label="Date and time" aria-invalid={past} />
             <p className={cn("text-xs", past ? "text-destructive" : "text-muted-foreground")}>{past ? "Choose a time that is still to come." : "Your own local time, to within five minutes. You can keep writing until then."}</p>
           </div>
         )}

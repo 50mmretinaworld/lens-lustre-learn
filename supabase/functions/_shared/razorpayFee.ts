@@ -17,6 +17,9 @@ export interface RzpBody {
   base_amount?: number;
   base_currency?: string;
   amount_refunded?: number;
+  /** Our own notes on a payment or refund (mp-refund writes notes.mp_order = the order id, SQL 20261229_8270). */
+  notes?: Record<string, string | undefined>;
+  payment_id?: string;
   items?: RzpBody[];
   error?: { description?: string };
 }

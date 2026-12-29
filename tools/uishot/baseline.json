@@ -15,14 +15,14 @@
       "options": null
     },
     {
-      "path": "select.appearance-none.bg-background",
+      "path": "select.appearance-none.bg-popover",
       "w": 77,
       "h": 44,
       "reachable": true,
       "options": 12
     },
     {
-      "path": "select.appearance-none.bg-background",
+      "path": "select.appearance-none.bg-popover",
       "w": 45,
       "h": 44,
       "reachable": true,
@@ -297,14 +297,14 @@
       "options": null
     },
     {
-      "path": "select.appearance-none.bg-background",
+      "path": "select.appearance-none.bg-popover",
       "w": 77,
       "h": 44,
       "reachable": true,
       "options": 12
     },
     {
-      "path": "select.appearance-none.bg-background",
+      "path": "select.appearance-none.bg-popover",
       "w": 45,
       "h": 44,
       "reachable": true,
@@ -579,14 +579,14 @@
       "options": null
     },
     {
-      "path": "select.appearance-none.bg-background",
+      "path": "select.appearance-none.bg-popover",
       "w": 77,
       "h": 44,
       "reachable": true,
       "options": 12
     },
     {
-      "path": "select.appearance-none.bg-background",
+      "path": "select.appearance-none.bg-popover",
       "w": 45,
       "h": 44,
       "reachable": true,
@@ -861,14 +861,14 @@
       "options": null
     },
     {
-      "path": "select.appearance-none.bg-background",
+      "path": "select.appearance-none.bg-popover",
       "w": 77,
       "h": 44,
       "reachable": true,
       "options": 12
     },
     {
-      "path": "select.appearance-none.bg-background",
+      "path": "select.appearance-none.bg-popover",
       "w": 45,
       "h": 44,
       "reachable": true,

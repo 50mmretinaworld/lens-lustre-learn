@@ -24,6 +24,7 @@ describe("the 18+ check at sign-up", () => {
   });
 
   it("the date picker stays open in WebKit: the popover inside the sign-up dialog is modal", () => {
-    expect(source).toContain("<Popover modal>");
+    expect(source).toContain("<DateBox");
+    expect(readFileSync("src/components/ui/date-box.tsx", "utf8")).toContain("<Popover modal ");
   });
 });

@@ -32,6 +32,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import WallViewToggle, { type WallView } from "@/components/profile/WallViewToggle";
 import { Calendar } from "@/components/ui/calendar";
+import { DateBox } from "@/components/ui/date-box";
 import { PrivacyGapNotice } from "@/components/post/PrivacyGapNotice";
 import { PostAudienceChooser, type Privacy } from "@/components/post/PostAudienceChooser";
 import type { UnifiedPost } from "@/types/post";
@@ -552,6 +553,15 @@ export const SCENES: Record<string, () => JSX.Element> = {
    *
    * `month` is pinned so two runs produce identical pixels (scene rule above).
    */
+  /** Owner 29 Dec 2026, 83: every state of the one date box, as in the approved drawing. */
+  "date-box": () => (
+    <div className="grid min-h-screen max-w-sm content-start gap-4 bg-background p-4 text-foreground">
+      {([["Date", "date", "2027-01-05"], ["Date and time", "datetime-local", "2027-01-05T10:30"], ["Time", "time", "10:30"], ["Nothing chosen", "date", ""], ["With a mistake", "date", "2027-01-05"]] as const).map(([name, type, value]) => (
+        <div key={name} className="grid gap-1.5 text-sm font-medium">{name}<DateBox boxed type={type} aria-label={name} value={value} onChange={() => {}} aria-invalid={name === "With a mistake"} /></div>
+      ))}
+    </div>
+  ),
+
   "calendar-plain": () => (
     <div className="min-h-screen bg-background p-4">
       <Calendar

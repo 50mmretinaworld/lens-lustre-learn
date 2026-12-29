@@ -39,6 +39,7 @@ import {
   MARKET_PAGE_RPCS,
   sampleMyPhotos, sampleMySellerRows,
 } from "./marketplaceSample";
+import { MARKET_MONEY_RPCS } from "./marketplaceMoneySample";
 import { answerJournal } from "./journalSample";
 import { sampleMessageBroadcasts, sampleBroadcastReport, sampleBroadcastRecipients, sampleBroadcastAudience } from "./adminBroadcastsSample";
 import { adminMessagesSampleOn, sampleMessageAdminState, sampleWordRules, sampleReports, sampleWatchlist, sampleMemberSearch, sampleProfileSearch } from "./adminMessagesSample";
@@ -407,6 +408,8 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   admin_mp_collection_delete: () => null,
   // the shop page an admin edits, the front page's parts, Admin → Marketplace's pages (20261228_8160, 8170, 8180)
   ...MARKET_PAGE_RPCS,
+  // Admin → Marketplace Orders, Coupons, money, Sales box (20261229_8270)
+  ...MARKET_MONEY_RPCS,
   // M8b Messages admin page (screen-admin-messages*). Reads answer from the sample; writes answer as the SQL would.
   message_admin_state: () => (adminMessagesSampleOn() ? sampleMessageAdminState() : { mode: "allowed_selected", groups_enabled: false, updated_at: null, members: [], rules: [], log: [] }),
   admin_message_word_rules: () => (adminMessagesSampleOn() ? sampleWordRules() : []),

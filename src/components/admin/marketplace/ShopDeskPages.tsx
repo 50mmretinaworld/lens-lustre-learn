@@ -1,21 +1,17 @@
-/** Admin → Marketplace: Dashboard, Collections (order), Orders (find, send again, past sales) and History. */
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+/** Admin → Marketplace: Dashboard, Collections (order), Orders (its own file, OrdersTab) and History. */
+import { useEffect, useState, type ReactNode } from "react";
 import { ChevronRight, Image as ImageIcon, LayoutGrid, Loader2, Lock, Megaphone, Tag as TagIcon, TicketPercent, type LucideIcon } from "lucide-react";
-import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import MemberName from "@/components/MemberName";
-import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import { toast } from "@/hooks/core/use-toast";
-import { dashboard, pageVersion, pastSales, removePastSale, type Dashboard, type PastSale } from "@/lib/marketplace/adminPage";
+import { dashboard, pageVersion, type Dashboard } from "@/lib/marketplace/adminPage";
 import { adminAudit, AUDIT_WORDS, marketErrorText, type AuditRow } from "@/lib/marketplace/api";
-import { formatMinor } from "@/lib/marketplace/money";
 import CollectionsTab from "./CollectionsTab";
 import { useDraft } from "./draft";
-import { Box, Btn, Hint, Picture, Tag } from "./fields";
-import OrdersTab from "./OrdersTab";
+import { Box, Btn, Hint, Picture } from "./fields";
+import SalesBox from "./SalesBox";
 
 const stamp = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const dayWord = (s: string) => new Date(`${s.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const Wait = () => <Loader2 className="animate-spin" aria-label="Loading" />;
 const Bad = ({ children }: { children: ReactNode }) => <Alert variant="destructive"><AlertDescription>{children}</AlertDescription></Alert>;
 
@@ -29,8 +25,6 @@ export function HomePage({ go }: { go: (page: string, tab?: string) => void }) {
   const todo = (page: string, n: number, title: string, note: string) => (
     <button type="button" className="todo" onClick={() => go(page)}><strong>{n}</strong><span>{title}<small>{note}</small></span><ChevronRight size={20} aria-hidden /></button>
   );
-  const most = Math.max(1, ...d.days.map((x) => Number(x.n)));
-  const total = (k: "n" | "inr" | "usd") => d.days.reduce((a, x) => a + Number(x[k]), 0);
   const quick: [LucideIcon, string, string, string?][] = [
     [ImageIcon, "Change the top photo", "page", "top"], [Megaphone, "Write a notice", "page", "notice"], [TagIcon, "Change the topics", "search"],
     [LayoutGrid, "Make a collection", "colls"], [TicketPercent, "Make a coupon", "coupons"], [Lock, "Open or close the shop", "who"],
@@ -43,13 +37,7 @@ export function HomePage({ go }: { go: (page: string, tab?: string) => void }) {
           {todo("people", d.sellers, "photographers to check", "ID and bank name")}
           {todo("copies", d.copies + d.reports, "copies and reports", "Each needs a decision")}
         </Box>
-        <Box title="Sales, last 14 days">
-          <div className="big"><span><b>{formatMinor(total("inr"), "inr")}</b><small>in rupees</small></span><span><b>{formatMinor(total("usd"), "usd")}</b><small>in dollars</small></span><span><b>{total("n")}</b><small>licences sold</small></span></div>
-          <div className="bars" role="img" aria-label={`Licences sold each day: ${d.days.map((x) => `${dayWord(x.day)} ${x.n}`).join(", ")}`}>
-            {d.days.map((x) => <i key={x.day} style={{ height: `${Math.max(2, (Number(x.n) / most) * 100)}%` }} title={`${dayWord(x.day)}: ${x.n}`} />)}
-          </div>
-          <div className="ends"><span>{dayWord(d.days[0].day)}</span><span>{dayWord(d.days[d.days.length - 1].day)}</span></div>
-        </Box>
+        <SalesBox />
       </div>
       <Box title="Quick changes"><div className="quick">{quick.map(([Icon, t, p, tab]) => <button key={t} type="button" onClick={() => go(p, tab)}><Icon size={22} aria-hidden />{t}</button>)}</div></Box>
       <Box title="Best sellers">
@@ -64,28 +52,8 @@ export function CollectionsPage() {
   return <CollectionsTab />;
 }
 
-// ── Orders ──
-export function OrdersPage() {
-  const [q, setQ] = useState("");
-  const [past, setPast] = useState<PastSale[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const { confirm, dialogProps } = useConfirmAction();
-  const load = useCallback(() => pastSales().then(setPast, (e) => setErr(marketErrorText(e))), []);
-  useEffect(() => { void load(); }, [load]);
-  const w = q.trim().toLowerCase();
-  const list = past?.filter((x) => !w || [x.title, x.buyer, x.bill_no].join(" ").toLowerCase().includes(w));
-  const remove = async (x: PastSale) => { try { await removePastSale(x.id); toast({ title: "Past sale removed" }); await load(); } catch (e) { setErr(marketErrorText(e)); } };
-  return (
-    <>
-      <div className="tools"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Order, buyer or photo" aria-label="Find an order" /></div>
-      {err && <Bad>{err}</Bad>}
-      <OrdersTab query={w} past={list ?? []}
-        onRemovePast={(x) => confirm({ title: "Remove this past sale?", description: `${x.title}, bill ${x.bill_no}. It stays in the list as removed.`, confirmLabel: "Remove", onConfirm: () => remove(x) })} />
-      <Hint>Photographer's part = paid, less the payment fee, less our commission on the shown price. Past sales made outside the site are added in Photos, Edit, “Add a past sale”.</Hint>
-      <ConfirmDialog {...dialogProps} />
-    </>
-  );
-}
+// ── Orders: its own file (search, days, totals, pages, one order, money back) ──
+export { OrdersPage } from "./OrdersTab";
 
 // ── History ──
 export function HistoryPage() {
