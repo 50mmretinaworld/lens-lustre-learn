@@ -248,6 +248,7 @@ export const AUDIT_WORDS: Record<string, string> = {
   photo_withdraw: "took a photo off sale",
   photo_resubmit: "sent a photo for review again",
   photo_edit: "edited a photo",
+  photo_category: "chose the category of a photo",
   order_place: "started buying a photo by",
   order_paid: "paid for a photo by",
   order_refund: "refunded a sale of",

@@ -1,14 +1,16 @@
 /**
- * Photo Marketplace step 2 — an approved photographer's photos: upload one for sale, see each photo's state,
- * edit details (a rejected photo goes back to review), remove. Shown on /marketplace/sell once approved.
+ * Photo Marketplace step 2 — an approved photographer's photos: upload one or many for sale, see each photo's state and
+ * its numbers, edit details (a rejected photo goes back to review), remove; search, filter, order and change many at
+ * once; messages from the team. Shown on /marketplace/sell once approved (drawing s-sell, Owner 29 Dec 2026).
  *
  * Every rule is in the database again (mp_photo_start / _update / _remove, 20261224_8010); the checks here only
  * save a wasted upload. The upload itself goes on without this page (lib/marketplace/uploadJobs); the watermarked preview is made on the
  * server at once after the upload (market-preview.yml), then an admin reviews it.
  */
+import "@/styles/mp-M.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useVisibilityInterval } from "@/lib/timers/visibilityInterval";
-import { ImageOff, ImagePlus, Loader2, RotateCw, Trash2, Upload, X } from "lucide-react";
+import { ImageOff, ImagePlus, Loader2, RotateCw, Search, Trash2, Upload, X } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
@@ -22,22 +24,31 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
 import { CardPicture, dimsOf } from "@/components/marketplace/CardPicture";
 import { CardViewEditor, type EditorProgress } from "@/components/marketplace/CardViewEditor";
+import { SellerAddMany } from "@/components/marketplace/SellerAddMany";
+import { BACK_TO_TEAM, BatchPriceDialog, BatchRemoveDialog, BatchTagsDialog, PRICE_AT_ONCE, batchWords } from "@/components/marketplace/SellerBatch";
+import {
+  CATEGORY_NEEDED, CategoryField, DetailsFields, EMPTY, PriceQuestion, checkDetails, stepsOf, useCategories, type Steps,
+} from "@/components/marketplace/SellerFields";
+import { SellerTeamNews } from "@/components/marketplace/SellerTeamNews";
 import { useShop } from "@/components/marketplace/ShopFrame";
 import { MP_THEME } from "@/components/marketplace/ShopParts";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/core/use-toast";
 import { useAuth } from "@/hooks/core/useAuth";
-import { CURRENCIES, CURRENCY_SIGN, currenciesOf, formatPrice, licencePrice, type Currency, type PricePairs } from "@/lib/marketplace/money";
+import { currenciesOf, formatPrice, licencePrice, type PricePairs } from "@/lib/marketplace/money";
 import { marketErrorText, type MarketSettings } from "@/lib/marketplace/api";
 import { loadImage, measureUrl, smallCopy } from "@/lib/marketplace/cardLook";
 import { resolveView, shapeRatio, viewForNew, type CardAuto, type CardData, type CardShape, type CardView, type Dims } from "@/lib/marketplace/cardView";
 import {
-  ACCEPTED_TYPES, FAIL_WORDS, STATUS_WORDS, answerPrice, fillAuto, myPhotos, myUsualView, parseTags, previewUrl, removePhoto, saveCard, saveCardAll,
+  ACCEPTED_TYPES, FAIL_WORDS, STATUS_WORDS, fillAuto, myPhotos, myUsualView, parseTags, previewUrl, removePhoto, saveCard, saveCardAll,
   setCategory, updatePhoto, type MyPhoto, type PhotoDetails, type PhotoStatus,
 } from "@/lib/marketplace/photos";
+import {
+  SORT_WORDS, TAB_WORDS, hasStats, myPhotoStats, myTeamNews, pickPhotos, statsLine, tabCounts,
+  type PhotoStats, type SortKey, type StateTab, type TeamNews,
+} from "@/lib/marketplace/sellPage";
 import { marketUploadDeps } from "@/lib/marketplace/uploadDeps";
 import {
   UploadRefused, addMarketUpload, cancelMarketUpload, marketUploadCard, marketUploadPreview, marketUploads, retryMarketUpload, setMarketUploadCard,
@@ -46,20 +57,6 @@ import {
 
 const BUSY: PhotoStatus[] = ["uploading", "queued", "processing"];
 const EDITABLE: PhotoStatus[] = ["review", "rejected", "live"];
-
-const EMPTY: PhotoDetails = {
-  title: "", description: "", tags: [], price_std: null, price_ext: null, price_std_usd: null, price_ext_usd: null,
-  model_release: false, property_release: false,
-};
-
-/** The two price lists: ₹ in whole rupees, $ in cents (Admin → Marketplace → Settings). */
-type Steps = Record<Currency, number[]>;
-const stepsOf = (s: MarketSettings): Steps => ({ inr: s.price_steps, usd: s.price_steps_usd });
-const KEYS: Record<Currency, { std: "price_std" | "price_std_usd"; ext: "price_ext" | "price_ext_usd" }> = {
-  inr: { std: "price_std", ext: "price_ext" },
-  usd: { std: "price_std_usd", ext: "price_ext_usd" },
-};
-const NONE = "none";
 
 /* ── Card Design (drawing card-design.html, Owner approved 29 Dec 2026) ─────────────────────────────────────────── */
 
@@ -131,103 +128,24 @@ function ViewDialog({ title, target, pic, shape, up, usual, uploads, onClose, on
   );
 }
 
-/** Title, description, tags, ₹ and $ prices, releases — shared by the upload form and the edit dialog. */
-function DetailsFields({ d, set, steps, idPrefix }: {
-  d: PhotoDetails & { tagText: string }; set: (p: Partial<PhotoDetails & { tagText: string }>) => void; steps: Steps; idPrefix: string;
-}) {
-  const priceSelect = (cur: Currency, id: string, value: number | null, onChange: (v: number | null) => void, min = 0) => (
-    <Select value={value != null ? String(value) : NONE} onValueChange={(v) => onChange(v === NONE ? null : Number(v))}>
-      <SelectTrigger id={id} className="w-44"><SelectValue /></SelectTrigger>
-      <SelectContent className={MP_THEME}>
-        <SelectItem value={NONE}>Not sold in {CURRENCY_SIGN[cur]}</SelectItem>
-        {steps[cur].filter((s) => s > min).map((s) => <SelectItem key={s} value={String(s)}>{formatPrice(s, cur)}</SelectItem>)}
-      </SelectContent>
-    </Select>
-  );
-  const priceRow = (cur: Currency) => {
-    const k = KEYS[cur];
-    const std = d[k.std];
-    const ext = d[k.ext];
-    return (
-      <fieldset key={cur} className="space-y-1.5">
-        <legend className="text-sm font-medium">Price in {CURRENCY_SIGN[cur]} {cur === "usd" ? "(US dollars)" : "(rupees)"}</legend>
-        <div className="flex flex-wrap gap-4">
-          <div className="space-y-1">
-            <Label htmlFor={`${idPrefix}-${cur}-std`} className="text-xs text-muted-foreground">Standard licence</Label>
-            {priceSelect(cur, `${idPrefix}-${cur}-std`, std, (v) => set({ [k.std]: v, [k.ext]: v != null && ext != null && ext > v ? ext : null }))}
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor={`${idPrefix}-${cur}-ext`} className="text-xs text-muted-foreground">Extended licence</Label>
-            {priceSelect(cur, `${idPrefix}-${cur}-ext`, ext, (v) => set({ [k.ext]: v }), std ?? 0)}
-          </div>
-        </div>
-      </fieldset>
-    );
-  };
-  return (
-    <div className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor={`${idPrefix}-title`}>Title</Label>
-        <Input id={`${idPrefix}-title`} value={d.title} onChange={(e) => set({ title: e.target.value })} maxLength={120} />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor={`${idPrefix}-desc`}>Description (optional)</Label>
-        <Textarea id={`${idPrefix}-desc`} value={d.description} onChange={(e) => set({ description: e.target.value })} maxLength={2000} rows={3}
-          placeholder="For example: where and when you took it." />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor={`${idPrefix}-tags`}>Tags (optional, separated by commas)</Label>
-        <Input id={`${idPrefix}-tags`} value={d.tagText} onChange={(e) => set({ tagText: e.target.value })} placeholder="For example: street, kolkata" />
-      </div>
-      <div className="space-y-4">{CURRENCIES.map(priceRow)}</div>
-      <p className="text-xs text-muted-foreground">Set a ₹ price, a $ price, or both. They are separate prices, not a conversion: buyers pay in the currency you set, and choose when you set both. Standard covers everyday use such as websites, social media and small print runs. Extended also covers products for sale and large print runs. Pick each price from the list.</p>
-      <div className="space-y-2">
-        <div className="flex items-start gap-2">
-          <Checkbox id={`${idPrefix}-model`} checked={d.model_release} onCheckedChange={(v) => set({ model_release: v === true })} className="mt-0.5" />
-          <Label htmlFor={`${idPrefix}-model`} className="text-sm font-normal leading-snug">People can be recognised in this photo and I have their signed permission (model release).</Label>
-        </div>
-        <div className="flex items-start gap-2">
-          <Checkbox id={`${idPrefix}-prop`} checked={d.property_release} onCheckedChange={(v) => set({ property_release: v === true })} className="mt-0.5" />
-          <Label htmlFor={`${idPrefix}-prop`} className="text-sm font-normal leading-snug">Private property or artwork is the main subject and I have the owner's signed permission (property release).</Label>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** The shop's own categories (Admin → Marketplace → Categories). Nothing to pick = nothing shown. */
-function CategoryField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
-  const cats = useShop().page.cats.filter((c) => c.on || c.id === value);
-  if (!cats.length) return null;
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>Category</Label>
-      <Select value={value || undefined} onValueChange={onChange}>
-        <SelectTrigger id={id} className="w-full sm:w-64"><SelectValue placeholder="Choose a category" /></SelectTrigger>
-        <SelectContent className={MP_THEME}>{cats.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
-      </Select>
-    </div>
-  );
-}
-
-function checkDetails(d: PhotoDetails): string | null {
-  if (d.title.trim().length < 2) return "Give the photo a title (2 to 120 characters).";
-  for (const cur of CURRENCIES) {
-    const std = licencePrice(d, cur, "standard");
-    const ext = licencePrice(d, cur, "extended");
-    if ((std == null) !== (ext == null)) return `Choose both ${CURRENCY_SIGN[cur]} prices, or set both to "Not sold in ${CURRENCY_SIGN[cur]}".`;
-    if (std != null && ext != null && ext <= std) return "The Extended price must be higher than the Standard price.";
-  }
-  if (!currenciesOf(d).length) return "Give a ₹ price, a $ price, or both.";
-  return null;
-}
-
 /** The chosen file for the editor: a small copy (busy while it is made; "none" = this browser cannot draw it, TIFF). */
 type Local = { src: string; blob: Blob; dims: Dims; auto: CardAuto | null } | "busy" | "none" | null;
 
-function UploadForm({ settings, uploads, onUploaded, onCards }: { settings: MarketSettings; uploads: UploadView[]; onUploaded: () => void; onCards: () => void }) {
+/** Why a chosen file cannot be sold, or null (the database and the upload server check again). */
+function fileProblem(f: File, maxMb: number): string | null {
+  if (!(ACCEPTED_TYPES as readonly string[]).includes(f.type)) return "Choose a JPEG, PNG or TIFF photo.";
+  if (f.size < 102400) return "This file is too small to sell (under 100 KB).";
+  if (f.size > maxMb * 1048576) return `This file is over ${maxMb} MB.`;
+  return null;
+}
+
+/** `room`: how many more photos this photographer may add (their limit less the photos they have). */
+function UploadForm({ settings, uploads, room, onUploaded, onCards }: { settings: MarketSettings; uploads: UploadView[]; room: number; onUploaded: () => void; onCards: () => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [many, setMany] = useState<File[] | null>(null);
+  const [catError, setCatError] = useState<string | null>(null);
+  const cats = useCategories();
   const [d, setD] = useState({ ...EMPTY, tagText: "" });
   const [category, setCat] = useState("");
   const [rights, setRights] = useState(false);
@@ -265,24 +183,39 @@ function UploadForm({ settings, uploads, onUploaded, onCards }: { settings: Mark
   const madeId = followed?.job.photoId ?? null;
   useEffect(() => { if (madeId) setFollow((f) => (f && !f.photoId ? { ...f, photoId: madeId } : f)); }, [madeId]);
 
-  const pick = (f: File | null) => {
+  // one file: the single form below; more than one: Add photos, many at once (SellerAddMany)
+  const pick = (list: File[]) => {
     setError(null);
     setFollow(null);
-    if (!f) { setFile(null); return; }
-    if (!(ACCEPTED_TYPES as readonly string[]).includes(f.type)) { setError("Choose a JPEG, PNG or TIFF photo."); setFile(null); return; }
-    if (f.size < 102400) { setError("This file is too small to sell (under 100 KB)."); setFile(null); return; }
-    if (f.size > settings.max_original_mb * 1048576) { setError(`This file is over ${settings.max_original_mb} MB.`); setFile(null); return; }
+    setCatError(null);
+    if (!list.length) { setFile(null); return; }
+    const bad = list.map((f) => [f, fileProblem(f, settings.max_original_mb)] as const);
+    const good = bad.filter(([, why]) => !why).map(([f]) => f);
+    const refused = bad.filter(([, why]) => why);
+    const kept = good.slice(0, Math.max(0, room));
+    const say: string[] = [];
+    if (refused.length === 1 && list.length === 1) say.push(refused[0][1]!);
+    else if (refused.length) say.push(`Left out: ${refused.map(([f, why]) => `${f.name} (${why})`).join("; ")}`);
+    if (good.length > kept.length) say.push(room > 0 ? `You can add ${room} more ${room === 1 ? "photo" : "photos"}.` : "You cannot add more photos now.");
+    if (say.length) setError(say.join(" "));
+    if (kept.length > 1) { setFile(null); setMany(kept); return; }
+    setMany(null);
+    const f = kept[0] ?? null;
     setFile(f);
-    if (!d.title) set({ title: f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").slice(0, 120) });
+    if (f && !d.title) set({ title: f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").slice(0, 120) });
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setCatError(null);
     if (!file) { setError("Choose the photo file first."); return; }
     const details: PhotoDetails = { ...d, tags: parseTags(d.tagText) };
+    const noCat = cats.length > 0 && !category;
+    if (noCat) setCatError(CATEGORY_NEEDED);
     const bad = checkDetails(details);
     if (bad) { setError(bad); return; }
+    if (noCat) return;
     if (!rights) { setError("Tick the box to confirm you took this photo and own its copyright."); return; }
     if (!user) { setError("Please sign in again."); return; }
     setBusy(true);
@@ -305,7 +238,7 @@ function UploadForm({ settings, uploads, onUploaded, onCards }: { settings: Mark
     }
   };
 
-  const reset = () => { setFile(null); setError(null); setFollow(null); setLocal(null); if (fileRef.current) fileRef.current.value = ""; };
+  const reset = () => { setFile(null); setMany(null); setError(null); setCatError(null); setFollow(null); setLocal(null); if (fileRef.current) fileRef.current.value = ""; };
   const pic = local && typeof local === "object" ? local : null;
   const thumb = file ? pic?.src ?? null : null;
   const editing = pic && view && (file || follow) ? pic : null;
@@ -322,14 +255,21 @@ function UploadForm({ settings, uploads, onUploaded, onCards }: { settings: Mark
   );
   return (
     <form onSubmit={(e) => void submit(e)} noValidate>
-      <section aria-labelledby="mp-add-h" className="space-y-4">
-        <h2 id="mp-add-h" className="text-base font-bold">Add a photo for sale</h2>
-        {/* the drop zone: a large target for a dropped file, or a tap to choose one (the real file input inside it) */}
-        <label
+      <section aria-labelledby="mp-add-h" className="mpm-box space-y-4">
+        <h2 id="mp-add-h" className="mpm-box-h">Add photos</h2>
+        {many && (
+          <SellerAddMany key={many.map((f) => f.name + f.size).join("|")} files={many} steps={stepsOf(settings)}
+            progressFor={(t) => progressOf(t, undefined, false)}
+            onSaveAll={async (v, u) => { await saveAll(v, u, uploads); onCards(); }}
+            onDone={() => { reset(); onUploaded(); }} onCancel={reset} />
+        )}
+        {many && error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+        {/* the drop zone: a large target for dropped files, or a tap to choose them (the real file input inside it) */}
+        {!many && <label
           htmlFor="mp-file"
           onDragOver={(e) => { e.preventDefault(); if (!busy) setDrag(true); }}
           onDragLeave={() => setDrag(false)}
-          onDrop={(e) => { e.preventDefault(); setDrag(false); if (!busy) pick(e.dataTransfer.files?.[0] ?? null); }}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); if (!busy) pick([...(e.dataTransfer.files ?? [])]); }}
           className={cn(
             "flex cursor-pointer flex-col items-center gap-4 rounded-3xl border-2 border-dashed p-5 text-center transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background motion-reduce:transition-none sm:flex-row sm:text-left",
             drag ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60",
@@ -351,14 +291,14 @@ function UploadForm({ settings, uploads, onUploaded, onCards }: { settings: Mark
             <>
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary" aria-hidden><ImagePlus className="h-7 w-7" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-base font-semibold">Drop your photo here, or <span className="text-primary underline underline-offset-4">choose a file</span></span>
-                <span className="mt-1 block text-sm text-muted-foreground">JPEG, PNG or TIFF, up to {settings.max_original_mb} MB, long side at least 2000 pixels. Upload the full-quality file: buyers get it in full quality, with their licence number inside{settings.remove_gps ? " and without the place where you took it" : ""}.</span>
+                <span className="block text-base font-semibold">Drop your photos here, or <span className="text-primary underline underline-offset-4">choose files</span></span>
+                <span className="mt-1 block text-sm text-muted-foreground">One photo or many at once. JPEG, PNG or TIFF, up to {settings.max_original_mb} MB, long side at least 2000 pixels. Upload the full-quality file: buyers get it in full quality, with their licence number inside{settings.remove_gps ? " and without the place where you took it" : ""}.</span>
               </span>
             </>
           )}
-          <Input id="mp-file" ref={fileRef} type="file" accept={ACCEPTED_TYPES.join(",")} disabled={busy} className="sr-only h-px w-px p-0"
-            aria-label="Photo file" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
-        </label>
+          <Input id="mp-file" ref={fileRef} type="file" multiple accept={ACCEPTED_TYPES.join(",")} disabled={busy} className="sr-only h-px w-px p-0"
+            aria-label="Photo files" onChange={(e) => pick([...(e.target.files ?? [])])} />
+        </label>}
         {file && !busy && <Button type="button" variant="ghost" size="sm" className="-mt-2 text-muted-foreground" onClick={reset}><X /> Remove this file</Button>}
         {editor}
         {file && local === "busy" && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Getting the card view ready.</p>}
@@ -366,7 +306,7 @@ function UploadForm({ settings, uploads, onUploaded, onCards }: { settings: Mark
 
         {file && (
           <div className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
-            <CategoryField id="mp-new-cat" value={category} onChange={setCat} />
+            <CategoryField id="mp-new-cat" value={category} onChange={(v) => { setCat(v); setCatError(null); }} error={catError} />
             <DetailsFields d={d} set={set} steps={stepsOf(settings)} idPrefix="mp-new" />
             <div className="flex items-start gap-3">
               <Checkbox id="mp-rights" checked={rights} onCheckedChange={(v) => setRights(v === true)} className="mt-0.5 h-5 w-5" />
@@ -399,7 +339,8 @@ function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps:
     try {
       if (category && category !== photo.category) await setCategory(photo.id, category);
       const status = await updatePhoto(photo.id, details);
-      toast({ title: status === "review" && photo.status === "rejected" ? "Sent for review again" : "Saved" });
+      toast({ title: status === "review" && photo.status === "rejected" ? "Sent for review again"
+        : status === "review" && photo.status === "live" ? "Saved. Our team checks it again." : "Saved" });
       onSaved();
     } catch (err) {
       setError(marketErrorText(err));
@@ -412,8 +353,11 @@ function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps:
       <DialogContent className={cn(MP_THEME, "max-h-[90vh] overflow-y-auto sm:max-w-lg")}>
         <DialogHeader><DialogTitle>Edit photo details</DialogTitle></DialogHeader>
         {photo.status === "rejected" && <p className="text-sm text-muted-foreground">Saving sends the photo for review again.</p>}
-        {photo.status !== "live" && <CategoryField id="mp-edit-cat" value={category} onChange={setCat} />}
-        <DetailsFields d={d} set={(p) => setD((x) => ({ ...x, ...p }))} steps={steps} idPrefix="mp-edit" />
+        {/* item 57: the category can be chosen also on sale, without a new review (SQL 8340) */}
+        <CategoryField id="mp-edit-cat" value={category} onChange={setCat} />
+        {/* item 81: what is said is what mp_photo_update does with a photo on sale */}
+        <DetailsFields d={d} set={(p) => setD((x) => ({ ...x, ...p }))} steps={steps} idPrefix="mp-edit" priceNote={photo.status === "live" ? PRICE_AT_ONCE : undefined} />
+        {photo.status === "live" && <p className="text-sm text-muted-foreground">{BACK_TO_TEAM}</p>}
         {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
@@ -421,30 +365,6 @@ function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps:
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** Our team asks for another price. Nothing changes until the photographer says yes. */
-function PriceQuestion({ ask, onDone }: { ask: NonNullable<MyPhoto["price_ask"]>; onDone: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const answer = async (yes: boolean) => {
-    setBusy(true);
-    try { await answerPrice(ask.id, yes); toast({ title: yes ? "The new price is set" : "Your price stays" }); onDone(); }
-    catch (e) { toast({ title: "Not saved", description: marketErrorText(e), variant: "destructive" }); }
-    finally { setBusy(false); }
-  };
-  return (
-    <div className="space-y-2 rounded-xl border border-primary/50 bg-primary/5 p-3 text-sm">
-      <p className="font-semibold">We ask for another price</p>
-      {currenciesOf(ask).map((cur) => (
-        <p key={cur} className="tabular-nums">Standard {formatPrice(licencePrice(ask, cur, "standard")!, cur)}, Extended {formatPrice(licencePrice(ask, cur, "extended")!, cur)}</p>
-      ))}
-      {ask.note && <p className="text-muted-foreground">“{ask.note}”</p>}
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={busy} onClick={() => void answer(true)}>Yes, change it</Button>
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => void answer(false)}>No, keep my price</Button>
-      </div>
-    </div>
   );
 }
 
@@ -460,16 +380,23 @@ const LINE_OF: Partial<Record<PhotoStatus, string>> = {
 };
 
 /** One card of My photos. Every card has the shop's card shape, so all cards are the same size. */
-function MineCard({ title, prices, status, label, pic, shape, up, line, bad, on, onView, onEdit, onRemove, children }: {
+function MineCard({ title, prices, status, label, pic, shape, up, line, bad, on, onView, onEdit, onRemove, tick, children }: {
   title: string; prices: PricePairs; status: PhotoStatus; label: string; pic: Pic | null; shape: CardShape; up?: UploadView; line: string;
-  bad?: boolean; on: boolean; onView: (() => void) | null; onEdit: (() => void) | null; onRemove: (() => void) | null; children?: ReactNode;
+  bad?: boolean; on: boolean; onView: (() => void) | null; onEdit: (() => void) | null; onRemove: (() => void) | null;
+  /** item 42: the tick to choose this photo with others */
+  tick?: { on: boolean; set: (v: boolean) => void }; children?: ReactNode;
 }) {
   const n = STEP_OF[status];
   const failed = up?.job.step === "failed";
   const tone = failed ? "bad" : TONE_OF[status] ?? "";
   return (
-    <li className={cn("mpb-card", on && "on")}>
+    <li className={cn("mpb-card", (on || tick?.on) && "on")}>
       <div className="mpb-pic select-none" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
+        {tick && (
+          <label className="mpm-tick" title="Choose">
+            <Checkbox checked={tick.on} onCheckedChange={(v) => tick.set(v === true)} aria-label={`Choose ${title}`} />
+          </label>
+        )}
         {pic ? <CardPicture src={pic.src} dims={pic.dims} card={pic.card} shape={shape} alt={title} />
           : (
             <span className="mp-stage flex items-center justify-center" style={{ aspectRatio: String(shapeRatio(shape)) }}>
@@ -506,8 +433,22 @@ function MineCard({ title, prices, status, label, pic, shape, up, line, bad, on,
 }
 
 /** A photo of My photos: its preview on the shop's server, or the small copy on this device while it uploads. */
-function PhotoCard({ p, up, shape, rev, on, onView, onEdit, onRemove, onAnswered }: {
-  p: MyPhoto; up?: UploadView; shape: CardShape; rev: number; on: boolean; onView: (pic: Pic) => void; onEdit: () => void; onRemove: () => void; onAnswered: () => void;
+/** Item 23: views, hearts, sold, earned, and the views of the last 5 weeks as small bars. Only on this page. */
+function StatsRow({ s, prices }: { s: PhotoStats; prices: PricePairs }) {
+  const top = Math.max(1, ...s.weeks);
+  return (
+    <div className="mpm-stats">
+      <small>{statsLine(s, prices)}</small>
+      <span className="mpm-bars" role="img" aria-label={`Views in the last 5 weeks: ${s.weeks.join(", ")}`} title={`Views in the last 5 weeks: ${s.weeks.join(", ")}`}>
+        {s.weeks.map((w, i) => <i key={i} style={{ height: `${Math.max(8, (w / top) * 100)}%` }} className={w ? undefined : "z"} />)}
+      </span>
+    </div>
+  );
+}
+
+function PhotoCard({ p, up, shape, rev, on, stats, tick, onView, onEdit, onRemove, onAnswered }: {
+  p: MyPhoto; up?: UploadView; shape: CardShape; rev: number; on: boolean; stats?: PhotoStats; tick: { on: boolean; set: (v: boolean) => void };
+  onView: (pic: Pic) => void; onEdit: () => void; onRemove: () => void; onAnswered: () => void;
 }) {
   const here = useUploadPicture(up && !p.preview_key ? up.job.id : null, rev);
   const src = previewUrl(p.preview_key);
@@ -521,7 +462,8 @@ function PhotoCard({ p, up, shape, rev, on, onView, onEdit, onRemove, onAnswered
   return (
     <MineCard title={p.title} prices={p} status={p.status} label={STATUS_WORDS[p.status]} pic={pic} shape={shape} up={up} line={line}
       bad={p.status === "rejected" || p.status === "failed"} on={on} onView={pic ? () => onView(pic) : null} onEdit={EDITABLE.includes(p.status) ? onEdit : null}
-      onRemove={p.status !== "processing" ? onRemove : null}>
+      onRemove={p.status !== "processing" ? onRemove : null} tick={tick}>
+      {stats && hasStats(p.status, stats) && <StatsRow s={stats} prices={p} />}
       {p.price_ask && <PriceQuestion ask={p.price_ask} onDone={onAnswered} />}
     </MineCard>
   );
@@ -548,10 +490,25 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
   const [rev, setRev] = useState(0);
   const shape = useShop().page.card.shape;
   const userId = useAuth().user?.id ?? null;
+  // item 23: own numbers; item 44: messages from the team (a failure only hides them)
+  const [stats, setStats] = useState<Map<string, PhotoStats>>(new Map());
+  const [news, setNews] = useState<TeamNews[] | null>(null);
+  const [newsError, setNewsError] = useState<string | null>(null);
+  // item 42: search, state, order, and the photos chosen together
+  const [q, setQ] = useState("");
+  const [tab, setTab] = useState<StateTab>("all");
+  const [sort, setSort] = useState<SortKey>("best");
+  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [batch, setBatch] = useState<"price" | "tags" | "remove" | null>(null);
 
-  const refresh = useCallback(async () => {
+  const loadPhotos = useCallback(async () => {
     try { setPhotos(await myPhotos()); setError(null); } catch (e) { setError(marketErrorText(e)); }
   }, []);
+  const refresh = useCallback(async () => {
+    await loadPhotos();
+    myPhotoStats().then(setStats, () => undefined);
+    myTeamNews().then((n) => { setNews(n); setNewsError(null); }, (e: unknown) => setNewsError(marketErrorText(e)));
+  }, [loadPhotos]);
   const cardsChanged = useCallback(() => { setRev((n) => n + 1); void refresh(); }, [refresh]);
 
   useEffect(() => { void refresh(); }, [refresh]);
@@ -568,7 +525,7 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
   const waitingHere = uploads.filter((u) => !u.job.photoId);
   // while a photo waits for its preview, look again every 20 seconds
   const waiting = photos?.some((p) => BUSY.includes(p.status)) ?? false;
-  useVisibilityInterval(() => void refresh(), waiting ? 20000 : null, { runOnVisible: true });
+  useVisibilityInterval(() => void loadPhotos(), waiting ? 20000 : null, { runOnVisible: true });
 
   // Auto for own photos that have none yet (uploaded before Card Design, or from a device that could not measure):
   // measured once here from the preview and kept with the photo, so no visitor ever measures it again
@@ -605,12 +562,36 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
 
   const used = photos?.filter((p) => p.status !== "failed").length ?? 0;
   const viewUp = viewing?.jobId ? uploads.find((u) => u.job.id === viewing.jobId) : undefined;
+  const counts = useMemo(() => tabCounts(photos ?? []), [photos]);
+  const shown = useMemo(() => pickPhotos(photos ?? [], { q, tab, sort, stats }), [photos, q, tab, sort, stats]);
+  const picked = (photos ?? []).filter((p) => chosen.has(p.id));
+  const tickOf = (id: string) => ({
+    on: chosen.has(id),
+    set: (v: boolean) => setChosen((s) => { const n = new Set(s); if (v) n.add(id); else n.delete(id); return n; }),
+  });
+  const afterBatch = (r: Parameters<typeof batchWords>[0], verb?: string) => {
+    toast({ ...batchWords(r, verb), variant: r.failed.length && !r.done ? "destructive" : undefined });
+    setBatch(null);
+    setChosen(new Set(r.failed.map((f) => f.item.id)));
+    void refresh();
+  };
+  const removeChosen = async () => {
+    const list = picked;
+    setBatch(null);
+    let done = 0;
+    const failed: { item: MyPhoto; why: string }[] = [];
+    for (const p of list) {
+      try { const up = upOf.get(p.id); if (up) await cancelMarketUpload(up.job.id, marketUploadDeps); await removePhoto(p.id); done += 1; }
+      catch (e) { failed.push({ item: p, why: e instanceof Error ? e.message : String(e) }); }
+    }
+    afterBatch({ done, failed }, "Removed");
+  };
   return (
     <div className="space-y-8">
-      {canAdd && <UploadForm settings={settings} uploads={uploads} onUploaded={() => void refresh()} onCards={cardsChanged} />}
-      <section aria-labelledby="mp-mine-h" className="space-y-4">
+      {canAdd && <UploadForm settings={settings} uploads={uploads} room={Math.max(0, limit - used - waitingHere.length)} onUploaded={() => void refresh()} onCards={cardsChanged} />}
+      <section aria-labelledby="mp-mine-h" className="mpm-box space-y-4">
         <div className="flex items-end justify-between gap-3">
-          <h2 id="mp-mine-h" className="text-base font-bold">My photos</h2>
+          <h2 id="mp-mine-h" className="mpm-box-h">My photos</h2>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="tabular-nums"><strong className="font-semibold text-foreground">{used}</strong> of {limit}</span>
             <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -618,6 +599,31 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
             </span>
           </div>
         </div>
+        {!!photos?.length && (
+          <div className="mpm-tools">
+            <label className="mpm-search">
+              <Search size={16} aria-hidden />
+              <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search my photos" aria-label="Search my photos" />
+            </label>
+            <div className="mpm-tabs" role="group" aria-label="Show">
+              {(Object.keys(TAB_WORDS) as StateTab[]).map((t) => (
+                <button key={t} type="button" aria-pressed={tab === t} className={tab === t ? "on" : undefined} onClick={() => setTab(t)}>{TAB_WORDS[t]} {counts[t]}</button>
+              ))}
+            </div>
+            <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
+              <SelectTrigger className="mpm-sort" aria-label="Order"><SelectValue /></SelectTrigger>
+              <SelectContent className={MP_THEME}>{(Object.keys(SORT_WORDS) as SortKey[]).map((k) => <SelectItem key={k} value={k}>{SORT_WORDS[k]}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+        )}
+        {picked.length > 0 && (
+          <div className="mpm-chosen" role="group" aria-label="Chosen photos">
+            <b>{picked.length} chosen</b>
+            <button type="button" className="mpm-btn" onClick={() => setBatch("price")}>Change price</button>
+            <button type="button" className="mpm-btn" onClick={() => setBatch("tags")}>Change tags</button>
+            <button type="button" className="mpm-btn bad" onClick={() => setBatch("remove")}>Remove</button>
+          </div>
+        )}
         {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
         {photos === null && !error && (
           <div className="mpb-cards" aria-busy="true">
@@ -633,14 +639,22 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
                 onView={(pic) => void openView(u.job.id, u.job.details.title, null, u.job.id, pic)}
                 onRemove={() => void cancelMarketUpload(u.job.id, marketUploadDeps)} />
             ))}
-            {photos.map((p) => (
-              <PhotoCard key={p.id} p={p} up={upOf.get(p.id)} shape={shape} rev={rev} on={viewing?.key === p.id}
+            {shown.map((p) => (
+              <PhotoCard key={p.id} p={p} up={upOf.get(p.id)} shape={shape} rev={rev} on={viewing?.key === p.id} stats={stats.get(p.id)} tick={tickOf(p.id)}
                 onView={(pic) => void openView(p.id, p.title, p.id, upOf.get(p.id)?.job.id ?? null, pic)}
                 onEdit={() => setEditing(p)} onRemove={() => setRemoving(p)} onAnswered={() => void refresh()} />
             ))}
           </ul>
         )}
+        {!!photos?.length && !shown.length && <p className="text-sm text-muted-foreground">No photo fits. Try other words or show All.</p>}
+        {!!photos?.length && <p className="text-sm text-muted-foreground">Only the photographer sees these numbers of their own photos.</p>}
       </section>
+
+      <SellerTeamNews news={news} error={newsError} onAnswered={() => void refresh()} />
+
+      {batch === "price" && <BatchPriceDialog photos={picked} steps={stepsOf(settings)} onClose={() => setBatch(null)} onDone={(r) => afterBatch(r)} />}
+      {batch === "tags" && <BatchTagsDialog photos={picked} onClose={() => setBatch(null)} onDone={(r) => afterBatch(r)} />}
+      {batch === "remove" && <BatchRemoveDialog photos={picked} onClose={() => setBatch(null)} onRemove={() => void removeChosen()} />}
 
       {viewing && (
         <ViewDialog title={viewing.title} target={viewing} pic={viewing.pic} shape={shape} up={viewUp} usual={viewing.usual} uploads={uploads}
