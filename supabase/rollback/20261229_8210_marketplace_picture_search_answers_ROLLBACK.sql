@@ -50,4 +50,8 @@ BEGIN
 END
 $fn$;
 
+-- unchanged since 8170: guests and members may call it
+REVOKE ALL ON FUNCTION public.mp_shop_by_picture(text, text[], text, integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.mp_shop_by_picture(text, text[], text, integer) TO anon, authenticated;
+
 COMMIT;
