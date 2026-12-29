@@ -1,7 +1,7 @@
 /**
- * Admin → Marketplace → Words and pages: the buyer e-mail and the four photographer messages (drawing s-words, item 49).
+ * Admin → Marketplace → Words and pages: the buyer e-mail and the photographer messages (drawing s-words, item 49).
  * Subject and words of each, a preview with real data, "Send me a test" and Save. Saved at once, not with Publish
- * (SQL 20261229_8290, mp_page.mails). Empty words = our own words. The placeholders are filled, and every value escaped,
+ * (SQL 20261229_8290 and 8360, mp_page.mails). Empty words = our own words. The placeholders are filled, and every value escaped,
  * by the database (mp_mail_fill, mp_news_words); fillWords below shows the same here.
  */
 import { useEffect, useState } from "react";
@@ -10,11 +10,14 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "@/hooks/core/use-toast";
 import { adminMails, fillWords, MAIL_KINDS, MAIL_MARKS, NEWS_WORDS, saveMails, testMail, type MailKind, type MailState, type MailWords as Words } from "@/lib/marketplace/adminPage";
 import { marketErrorText } from "@/lib/marketplace/api";
+import { fullDay } from "@/lib/marketplace/ledger";
 import { Box, Btn, Labeled, Picture } from "./fields";
 
 type Boxes = Record<MailKind, Words>;
 const SAMPLE_REASON = "The photo is not sharp";
-const MARK_WORDS: Record<string, string> = { name: "{name} the buyer's first name", photo: "{photo} the photo", licence: "{licence} its licence number", reason: "{reason} our team's reason" };
+const SAMPLE_AMOUNT = "₹239"; // the same sample as "Send me a test" (admin_mp_mail_test, SQL 8360)
+const MARK_WORDS: Record<string, string> = { name: "{name} the buyer's first name", photo: "{photo} the photo", licence: "{licence} its licence number", reason: "{reason} our team's reason",
+  amount: "{amount} the photographer's part", day: "{day} the day it is held until" };
 
 function boxesOf(s: MailState): Boxes {
   return Object.fromEntries(MAIL_KINDS.map(([k]) => {
@@ -29,10 +32,11 @@ function MailLook({ kind, w, s }: { kind: MailKind; w: Words; s: MailState }) {
   const buyerMarks = { name: v.name, photo: v.photo, licence: v.licence }; // the buyer e-mail fills only these three (mp_mail_fill)
   if (kind !== "buyer") {
     const own = NEWS_WORDS[kind];
+    const marks = { photo: v.photo, ...(kind === "sold" || kind === "paid" ? { amount: SAMPLE_AMOUNT, day: kind === "sold" ? fullDay(new Date(Date.now() + 60 * 864e5).toISOString()) : "" } : { reason: v.reason }) };
     return (
       <div className="newsp" role="group" aria-label="The message">
         <Bell size={20} aria-hidden />
-        <div><b>{fillWords(w.subject.trim() || own.subject, { photo: v.photo, reason: v.reason })}</b><p>{fillWords(w.body.trim() || own.body, { photo: v.photo, reason: v.reason })}</p></div>
+        <div><b>{fillWords(w.subject.trim() || own.subject, marks)}</b><p>{fillWords(w.body.trim() || own.body, marks)}</p></div>
       </div>
     );
   }

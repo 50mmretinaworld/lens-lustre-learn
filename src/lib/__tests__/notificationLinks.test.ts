@@ -101,6 +101,8 @@ describe("every type that actually exists on this platform has a destination", (
     ["shop_photo_live", POST, "/marketplace/sell"],
     ["shop_photo_rejected", POST, "/marketplace/sell"],
     ["shop_photo_failed", POST, "/marketplace/sell"],
+    ["shop_photo_sold", POST, "/wallet"],
+    ["shop_photo_paid", POST, "/wallet"],
     ["deposit_approved", POST, "/wallet"],
     ["potd_featured", POST, "/"],
     ["ticket_reply", POST, "/help-support"],

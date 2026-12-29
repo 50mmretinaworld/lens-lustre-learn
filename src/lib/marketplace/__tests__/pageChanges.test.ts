@@ -1,6 +1,6 @@
 /** Admin → Marketplace: what waits for Publish, what Publish refuses, what a version changed (items 15 28 29 64 72). */
 import { describe, expect, it } from "vitest";
-import { fillWords } from "../adminPage";
+import { fillWords, NEWS_WORDS } from "../adminPage";
 import { STANDARD, type ShopPage } from "../page";
 import { changeList, noticeProblems, pageProblems, undoOne, valueText, versionWords } from "../pageChanges";
 
@@ -59,5 +59,6 @@ describe("the e-mail words", () => {
     expect(fillWords("Thank you, {name}. Your photo {photo} is ready. Your licence number is {licence}.", { name: "{photo}", photo: "Boats", licence: "50MM-1" }))
       .toBe("Thank you, {photo}. Your photo Boats is ready. Your licence number is 50MM-1.");
     expect(fillWords("{photo}: {reason} {name}", { photo: "Boats", reason: "Blurred" })).toBe("Boats: Blurred {name}");
+    expect(fillWords(NEWS_WORDS.sold.body, { photo: "Childhood", amount: "₹0.88", day: "27 Feb 2027" })).toBe("“Childhood”, Standard licence. ₹0.88 is yours, held until 27 Feb 2027.");
   });
 });
