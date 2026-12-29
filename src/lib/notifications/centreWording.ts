@@ -36,6 +36,8 @@ const HEADLINES: Record<string, string> = {
   shop_photo_live: "Your photo is on sale",
   shop_photo_rejected: "Your photo was not accepted",
   shop_photo_failed: "Your photo could not be used",
+  shop_photo_sold: "Your photo is sold",
+  shop_photo_paid: "Money is in your Wallet",
   certificate_issued: "Your certificate is ready",
   potd_featured: "Your photo is Photo of the Day",
   featured_artist: "You're a featured artist",
