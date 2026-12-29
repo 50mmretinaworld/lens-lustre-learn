@@ -9,9 +9,7 @@ import { Bell, UserPlus, Gift, X, HelpCircle, MessageCircle, Heart, Award, Troph
 import AdminPushText from "@/components/notifications/AdminPushText";
 import { toast } from "@/hooks/core/use-toast";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import CountBadge from "@/components/admin/CountBadge";
-import { useAdminWork } from "@/hooks/admin/useAdminWork";
-import { workSummary } from "@/lib/admin/workDesk";
+import { DeskCount, DeskLine } from "@/components/admin/DeskBell";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/core/useAuth";
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
@@ -142,8 +140,6 @@ const NotificationBell = () => {
   const { isAdmin } = useIsAdmin();
   // In Admin the bell counts the work that waits, the same number as on the phone, the menu and the front page (29 Dec 2026).
   const inAdmin = useLocation().pathname.startsWith("/admin") && isAdmin;
-  const desk = useAdminWork(inAdmin);
-  const sum = workSummary(desk.items);
   const [open, setOpen] = useState(false);
   const { playNotificationSound } = useNotificationSound();
   const prevCountRef = useRef(0);
@@ -451,13 +447,13 @@ const NotificationBell = () => {
          * outline, not the button.
          */
         className="relative grid h-11 w-11 place-items-center text-muted-foreground hover:text-primary transition-colors duration-300"
-        aria-label={inAdmin ? `${sum.title}. Notifications` : "Notifications"}
+        aria-label="Notifications"
         aria-expanded={open}
         aria-controls="notification-panel"
         aria-haspopup="dialog"
       >
         <Bell className="h-6 w-6" />
-        {inAdmin ? <CountBadge n={sum.total} late={sum.late > 0} className="absolute -right-1 -top-1" /> : totalCount > 0 && (
+        {inAdmin ? <DeskCount /> : totalCount > 0 && (
           <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[11px] font-bold leading-none">
             {totalCount > 99 ? "99+" : totalCount}
           </span>
@@ -530,11 +526,7 @@ const NotificationBell = () => {
 
               {/* Content */}
               <div className="overflow-y-auto flex-1">
-                {inAdmin && (
-                  <button type="button" onClick={() => { setOpen(false); navigate("/admin"); }} className="flex w-full items-center justify-between gap-3 border-b border-border px-4 py-3 text-start text-sm font-semibold text-foreground hover:bg-muted">
-                    {sum.title}<CountBadge n={sum.total} late={sum.late > 0} />
-                  </button>
-                )}
+                {inAdmin && <DeskLine onOpen={() => { setOpen(false); navigate("/admin"); }} />}
                 {/* With the centre on, the list shows read rows too (the top of
                     "See all"), so "no UNREAD notifications" is not "nothing to
                     show" — BellCentreList says its own loading/empty. */}

@@ -29,7 +29,7 @@ export function FindAll() {
   const to = (where: string) => { setQ(""); navigate(where); };
   return (
     <div className="mpg-find">
-      <FindBox value={q} onType={setQ} kinds label="Find a photo, photographer, order or coupon" placeholder="#photo number, name, order, payment id or coupon"
+      <FindBox value={q} onType={setQ} kinds label="Find a photo, photographer, order or coupon" placeholder="#number, name, order or coupon"
         onPhoto={(p) => to(`/admin/mp_photos?edit=${encodeURIComponent(p.id)}`)}
         onPerson={(p) => to(`/admin/mp_people?person=${encodeURIComponent(p.id)}`)}
         onOrder={(o) => to(`/admin/mp_orders?q=${encodeURIComponent(o.id)}&dates=all`)}

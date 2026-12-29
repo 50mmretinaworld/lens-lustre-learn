@@ -2,6 +2,10 @@
 .mpa .mpg-find .fbox {
   max-width: none;
 }
+/* a photographer: only the words take the free room, not the picture */
+.mpa .hits > div > span:first-child {
+  flex: none;
+}
 /* the round sign of an order (₹) and of a coupon (%) in the list of answers */
 .mpa .hits .mpg-ic {
   flex: none;
@@ -64,4 +68,11 @@
 .mpa .rows li.mpg-at {
   outline: 2px solid var(--ln);
   outline-offset: 2px;
+}
+/* the waiting number, readable on white too */
+.mpa .todo strong {
+  color: #8a5a00;
+}
+.dark .mpa .todo strong {
+  color: #ffcf5a;
 }
