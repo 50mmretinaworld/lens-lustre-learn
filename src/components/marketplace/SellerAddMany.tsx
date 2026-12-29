@@ -28,7 +28,7 @@ import type { PricePairs } from "@/lib/marketplace/money";
 import { myUsualView, parseTags, type PhotoDetails } from "@/lib/marketplace/photos";
 import { safeRandomUUID } from "@/lib/safeUuid";
 import { marketUploadDeps } from "@/lib/marketplace/uploadDeps";
-import { UploadRefused, addMarketUpload } from "@/lib/marketplace/uploadJobs";
+import { UploadRefused, addMarketUploads } from "@/lib/marketplace/uploadJobs";
 
 type Pic = { src: string; blob: Blob; dims: Dims; auto: CardAuto | null } | "busy" | "none";
 interface Item { key: string; file: File; pic: Pic; d: PhotoDetails & { tagText: string }; cat: string; view: CardView | null; keep: boolean }
@@ -104,20 +104,17 @@ export function SellerAddMany({ files, steps, progressFor, onSaveAll, onDone, on
     }
     if (!rights) { setError("Tick the box to confirm you took these photos and own their copyright."); return; }
     setBusy(true);
-    const failed: { key: string; why: string }[] = [];
-    let sent = 0;
-    for (const it of items) {
+    // every file is kept on the device first: a photographer who leaves at once loses none
+    const done = await addMarketUploads(items.map((it) => {
       const pic = typeof it.pic === "object" ? it.pic : null;
-      try {
-        await addMarketUpload({
-          userId: user.id, file: it.file, details: { ...it.d, tags: parseTags(it.d.tagText) }, category: it.cat,
-          card: pic && it.view ? { view: it.view, auto: pic.auto, usual: it.keep } : null, preview: pic?.blob ?? null,
-        }, marketUploadDeps);
-        sent += 1;
-      } catch (e) {
-        failed.push({ key: it.key, why: e instanceof UploadRefused ? marketErrorText(e) : "The upload could not start on this device. Please try again." });
-      }
-    }
+      return {
+        userId: user.id, file: it.file, details: { ...it.d, tags: parseTags(it.d.tagText) }, category: it.cat,
+        card: pic && it.view ? { view: it.view, auto: pic.auto, usual: it.keep } : null, preview: pic?.blob ?? null,
+      };
+    }), marketUploadDeps);
+    const failed = done.flatMap((x, i) => ("error" in x
+      ? [{ key: items[i].key, why: x.error instanceof UploadRefused ? marketErrorText(x.error) : "The upload could not start on this device. Please try again." }] : []));
+    const sent = done.length - failed.length;
     setBusy(false);
     if (sent) toast({ title: sent === 1 ? "Your photo is uploading" : `Your ${sent} photos are uploading`, description: "You can open other pages or add the next photos." });
     if (!failed.length) { onDone(); return; }

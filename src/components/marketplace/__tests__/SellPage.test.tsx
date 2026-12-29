@@ -14,7 +14,8 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 vi.mock("@/hooks/core/useAuth", () => ({ useAuth: () => auth }));
 vi.mock("@/components/PageSEO", () => ({ default: () => null }));
-vi.mock("@/lib/marketplace/uploadJobs", async (real) => ({ ...(await real<object>()), addMarketUpload: upload }));
+vi.mock("@/lib/marketplace/uploadJobs", async (real) => ({ ...(await real<object>()), addMarketUpload: upload,
+  addMarketUploads: (l: unknown[], d: unknown) => Promise.all(l.map((n) => upload(n, d).then((job: unknown) => ({ job }), (error: unknown) => ({ error })))) }));
 
 import { ShopProvider } from "@/components/marketplace/ShopFrame";
 import SellerPhotos from "@/components/marketplace/SellerPhotos";

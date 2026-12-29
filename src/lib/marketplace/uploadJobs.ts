@@ -46,6 +46,10 @@ export interface MarketJob {
   step: "send" | "failed";
   /** The file was on its way at least once: ask what became of it before sending again. */
   tried: boolean;
+  /** The server was asked to make the photo at least once: look for it before asking again (the answer may be lost with the page). */
+  asked?: boolean;
+  /** The shop has the category. */
+  catSet?: boolean;
   attempts: number;
   nextAt: number;
   lastError?: string;
@@ -201,6 +205,7 @@ async function alone(id: string, work: () => Promise<void>): Promise<boolean> {
 }
 
 async function arrived(job: MarketJob, d: MarketUploadDeps): Promise<void> {
+  if (job.category && !job.catSet) await d.setCategory(job.photoId!, job.category).catch(() => undefined); // the page closed before it was set
   await sendCard(job, d);
   live.delete(job.id);
   await drop(job.id);
@@ -211,9 +216,13 @@ async function arrived(job: MarketJob, d: MarketUploadDeps): Promise<void> {
 async function ensurePhoto(job: MarketJob, d: MarketUploadDeps, keep: (j: MarketJob) => Promise<void>): Promise<string> {
   if (job.photoId) return job.photoId;
   const taken = (await all()).flatMap((j) => (j.photoId ? [j.photoId] : []));
-  job.photoId = (job.attempts > 0 ? await d.findStarted(job, taken) : null) ?? await d.start(job);
+  const again = job.attempts > 0 || !!job.asked;
+  if (!job.asked) { job.asked = true; await keep(job); }
+  job.photoId = (again ? await d.findStarted(job, taken) : null) ?? await d.start(job);
   await keep(job);
-  if (job.category) await d.setCategory(job.photoId, job.category).catch(() => undefined); // it can still be picked under Edit
+  if (job.category) {
+    try { await d.setCategory(job.photoId, job.category); job.catSet = true; await keep(job); } catch { /* asked again when the file has arrived; it can still be picked under Edit */ }
+  }
   await sendCard(job, d);
   return job.photoId;
 }
@@ -292,20 +301,23 @@ export async function runMarketUploads(userId: string, d: MarketUploadDeps): Pro
 /** `card` = the view set in the form; `preview` = a small copy of the photo for its card while it goes up. */
 export interface NewUpload { userId: string; file: File; details: PhotoDetails; category: string; card?: Omit<JobCard, "sent"> | null; preview?: Blob | null }
 
-/**
- * The Upload button. Keeps the file and the form, makes the photo, and lets go: the sending runs on its own.
- * Throws only when the server refused the details (the form stays filled in and says why). No internet is no error.
- */
-export async function addMarketUpload(n: NewUpload, d: MarketUploadDeps): Promise<MarketJob> {
+/** Keep the file and the form of one photo on the device. No tick may take the job before its photo is made. */
+async function keepNew(n: NewUpload, d: MarketUploadDeps): Promise<MarketJob> {
   const job: MarketJob = {
     id: safeRandomUUID(), userId: n.userId, createdAt: d.now(), mime: n.file.type, bytes: n.file.size, details: n.details,
     category: n.category, photoId: null, step: "send", tried: false, attempts: 0, nextAt: 0,
   };
-  const stop = new AbortController();
-  running.set(job.id, stop);                       // no tick may take it before the photo is made
+  running.set(job.id, new AbortController());
   live.set(job.id, { by: "page", pct: 0 });
   try {
     await save(job, n.file, [...(n.card ? [[CARD, cardBlob(n.card)] as [string, Blob]] : []), ...(n.preview ? [[PREVIEW, n.preview] as [string, Blob]] : [])]);
+  } catch (e) { running.delete(job.id); live.delete(job.id); throw e; }
+  return job;
+}
+
+/** Make the photo of a kept job and let go: the sending runs on its own. */
+async function beginNew(job: MarketJob, d: MarketUploadDeps): Promise<MarketJob> {
+  try {
     if (d.online()) await ensurePhoto(job, d, (j) => storeOf(j.id).putJob(j));
   } catch (e) {
     if (e instanceof UploadRefused) { live.delete(job.id); await drop(job.id); throw e; }
@@ -315,6 +327,33 @@ export async function addMarketUpload(n: NewUpload, d: MarketUploadDeps): Promis
   emit({ type: "changed" });
   void runMarketUpload(job.id, d);
   return job;
+}
+
+/**
+ * The Upload button. Keeps the file and the form, makes the photo, and lets go: the sending runs on its own.
+ * Throws only when the server refused the details (the form stays filled in and says why). No internet is no error.
+ */
+export async function addMarketUpload(n: NewUpload, d: MarketUploadDeps): Promise<MarketJob> {
+  return beginNew(await keepNew(n, d), d);
+}
+
+/**
+ * Many photos with one press. EVERY file is kept on the device first, so a photographer who leaves at once loses none:
+ * what had no time to start goes on at the next visit. Then the photos are made, a few at a time. One answer per photo,
+ * in the same order.
+ */
+export async function addMarketUploads(list: NewUpload[], d: MarketUploadDeps): Promise<({ job: MarketJob } | { error: unknown })[]> {
+  const kept: ({ job: MarketJob } | { error: unknown })[] = [];
+  for (const n of list) kept.push(await keepNew(n, d).then((job) => ({ job }), (error: unknown) => ({ error })));
+  let next = 0;
+  const worker = async () => {
+    while (next < kept.length) {
+      const i = next++, k = kept[i];
+      if ("job" in k) kept[i] = await beginNew(k.job, d).then((job) => ({ job }), (error: unknown) => ({ error }));
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  return kept;
 }
 
 export async function retryMarketUpload(id: string, d: MarketUploadDeps): Promise<void> {
