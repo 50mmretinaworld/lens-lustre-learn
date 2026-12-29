@@ -238,7 +238,7 @@ COMMENT ON COLUMN public.mp_coupons.listed IS 'Shown to buyers on the photo page
 CREATE FUNCTION public.mp_shop_coupons(_photo uuid, _currency text DEFAULT 'inr')
 RETURNS TABLE (code text, pct integer, offer text, ends_at timestamptz)
 LANGUAGE plpgsql
-STABLE
+VOLATILE   -- mp_coupon_pick locks the coupon row; the API runs a STABLE function in a read-only transaction, where that fails
 SECURITY DEFINER
 SET search_path = ''
 AS $fn$

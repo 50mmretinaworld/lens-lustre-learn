@@ -17,6 +17,10 @@ BEGIN
     IF has_function_privilege('anon', 'public.' || _t, 'EXECUTE') OR NOT has_function_privilege('authenticated', 'public.' || _t, 'EXECUTE') THEN RAISE EXCEPTION 'PROBE FAIL: who may call %', _t; END IF;
   END LOOP;
 
+  IF (SELECT p.provolatile FROM pg_proc p WHERE p.oid = 'public.mp_shop_coupons(uuid,text)'::regprocedure) <> 'v' THEN
+    RAISE EXCEPTION 'PROBE FAIL: the coupon list would run read-only through the API and fail';
+  END IF;
+
   SELECT r.user_id INTO _a FROM public.user_roles r WHERE r.role::text = 'admin' LIMIT 1;
   SELECT p.id INTO _s FROM public.profiles p WHERE p.id <> _a AND NOT p.is_suspended AND NOT p.is_banned
      AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p.id AND r.role::text = 'admin')
