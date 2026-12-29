@@ -241,6 +241,8 @@ export const MARKET_PAGE_RPCS: Record<string, (b: Record<string, unknown>) => un
     return {
       photos: live ? 2 : 0, photos_oldest: live ? at(1) : null, sellers: live ? 2 : 0, copies: live ? 1 : 0, reports: 0,
       days: Array.from({ length: 14 }, (_, i) => ({ day: dayOf(13 - i), n: live ? n[i] : 0, inr: live ? inr[i] * 100 : 0, usd: live && i === 7 ? 5000 : 0 })),
+      tiles: live ? { today: 4, today_inr: 219600, today_usd: 0, held_inr: 1842000, held_usd: 0, next: at(-6), refunds: 1, failed: 2, late: 1 }
+        : { today: 0, today_inr: 0, today_usd: 0, held_inr: 0, held_usd: 0, next: null, refunds: 0, failed: 0, late: 0 },
       best: live ? [{ id: SHOP[0].id, title: SHOP[0].title, preview_key: SHOP[0].preview_key, sold: 4 }, { id: SHOP[1].id, title: SHOP[1].title, preview_key: SHOP[1].preview_key, sold: 2 }] : [],
     };
   },

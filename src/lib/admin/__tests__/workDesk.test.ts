@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  adminAlertLink, ageText, ALERT_GROUPS, backupAgeDays, caseDecisions, caseReasons, caseTitle, decidedText, deskErrorText, groupCount, isLate, itemLabel, realWork, tabCounts, type WorkItem,
+  adminAlertLink, ageText, ALERT_GROUPS, backupAgeDays, caseDecisions, caseReasons, caseTitle, decidedText, deskErrorText, groupCount, isLate, itemLabel, realWork, shopWork, tabCounts, tabOf, waitingWords, workSummary, type WorkItem,
 } from "@/lib/admin/workDesk";
 import { getNotifLink } from "@/lib/notificationLinks";
 
@@ -27,6 +27,15 @@ describe("numbers on the admin menus", () => {
     expect(groupCount(["reports", "comments"], c)).toEqual({ n: 7, late: true });
     expect(groupCount(["health", "admin_notifications"], c)).toEqual({ n: 0, late: false });
     expect(realWork(work).reduce((s, i) => s + i.n, 0)).toBe(11);
+  });
+  it("Dashboard of the shop: its own lines of the same count, so the sum is the number on the closed menu (29 Dec 2026)", () => {
+    const shop = [item("copied_photos", "marketplace", 6, 2), item("shop_reports", "marketplace", 2, 26), item("sellers", "marketplace", 1, 2)];
+    expect(shopWork([...work.filter((i) => i.key === "reports"), ...shop]).map((i) => `${i.n} ${waitingWords(i)}`)).toEqual(["6 pictures that look the same", "2 reports from people", "1 photographer to check"]);
+    expect(groupCount(["marketplace", "mp_people", "mp_copies", "mp_orders"], tabCounts(shop, NOW))).toEqual({ n: 9, late: true });
+    expect(workSummary(shop).total).toBe(9);
+    expect(tabOf(item("shop_asks", "marketplace", 1, 1))).toBe("mp_orders");
+    const v8280 = readFileSync(join(process.cwd(), "supabase/migrations/20261229_8280_marketplace_dashboard.sql"), "utf8");
+    for (const k of ["shop_reports", "shop_asks"]) { expect(v8280).toContain(`'${k}', 'marketplace'`); expect(itemLabel(item(k, "marketplace", 2, 1))).not.toBe(k); }
   });
   it("late: 24 hours for a report, 3 days for a seller, never for a referral", () => {
     expect(isLate(item("reports", "reports", 1, 23), NOW)).toBe(false);

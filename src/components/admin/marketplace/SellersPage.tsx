@@ -7,7 +7,7 @@
  */
 import "@/styles/mp-E.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Image as ImageIcon, Loader2, Star } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -227,6 +227,15 @@ export function SellersPage() {
     setTabSet(true);
     if (rows.some((r) => r.status === "pending")) setSt((s) => ({ ...s, tab: "pending" }));
   }, [rows, tabSet]);
+  // ?person=<id> (the search box of the Dashboard) shows that photographer
+  const [params, setParams] = useSearchParams();
+  const askedPerson = params.get("person");
+  useEffect(() => {
+    if (!askedPerson || !rows) return;
+    const r = rows.find((x) => x.user_id === askedPerson);
+    if (r) { setTabSet(true); setSt((s) => ({ ...s, q: r.full_name ?? "", tab: r.status })); setFlash(r.user_id); }
+    setParams((p) => { p.delete("person"); return p; }, { replace: true });
+  }, [askedPerson, rows, setParams]);
   useEffect(() => {
     if (!flash) return;
     document.getElementById(`ps-${flash}`)?.scrollIntoView?.({ block: "nearest" });
