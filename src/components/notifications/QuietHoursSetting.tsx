@@ -17,6 +17,7 @@ import { Moon } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/i18n/I18nContext";
+import { DateBox } from "@/components/ui/date-box";
 
 type Hours = { starts: string; ends: string };
 type QuietRow = { starts?: string | null; ends?: string | null };
@@ -140,8 +141,9 @@ export default function QuietHoursSetting() {
         <div className="mt-3 flex flex-wrap items-center gap-4 pl-7">
           <label className="flex items-center gap-2 text-sm text-foreground">
             {t("notif.quiet.from", "From")}
-            <input
+            <DateBox
               type="time"
+              required
               value={draft.starts}
               onChange={(e) => setDraft({ ...draft, starts: e.target.value })}
               onBlur={commit}
@@ -150,8 +152,9 @@ export default function QuietHoursSetting() {
           </label>
           <label className="flex items-center gap-2 text-sm text-foreground">
             {t("notif.quiet.to", "To")}
-            <input
+            <DateBox
               type="time"
+              required
               value={draft.ends}
               onChange={(e) => setDraft({ ...draft, ends: e.target.value })}
               onBlur={commit}

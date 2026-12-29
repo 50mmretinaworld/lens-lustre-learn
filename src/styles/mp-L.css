@@ -1,0 +1,170 @@
+/* Photo Marketplace, My purchases → Bought, help with a purchase, the licence check (Owner, 29 Dec 2026, unit L). */
+.mps .mpl {
+  border-top: 1px solid var(--line);
+}
+.mps .mpl-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: start;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mps .mpl-row .cpic {
+  width: 84px;
+}
+.mps .mpl-row .cwho > b {
+  font-size: 17px;
+}
+.mps .mpl-row .cwho > b a:hover {
+  text-decoration: underline;
+}
+.mps .mpl-no span {
+  color: var(--ink);
+  font-weight: 700;
+}
+.mps .mpl-no button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-block: -8px;
+  vertical-align: middle;
+  color: var(--soft);
+}
+.mps .mpl-bt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mps .mpl-bt .bb,
+.mps .mpl-bt .alt {
+  min-height: 44px;
+  padding: 6px 16px;
+  font-size: 15px;
+}
+.mps .mpl-bt .alt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--rad);
+  font-weight: 700;
+}
+.mps .mpl-bt .alt:not(:disabled):hover {
+  border-color: var(--ink);
+}
+.mps .mpl-bt .alt:disabled {
+  opacity: 0.55;
+}
+.mps .mpl-row details {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.mps .mpl-row summary {
+  width: fit-content;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.mps .mpl-row details ul {
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+
+/* the pop-up */
+.mps.mpl-help {
+  display: grid;
+  gap: 12px;
+  min-height: 0;
+  background: none;
+}
+.mpl-help .mpl-of,
+.mpl-help small {
+  color: var(--soft);
+  font-size: 14px;
+}
+.mpl-help .mpl-ch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mpl-help .mpl-ch button {
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: var(--fill);
+  font-size: 15px;
+  font-weight: 600;
+}
+.mpl-help .mpl-ch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.mpl-help .mpl-ch button:disabled {
+  opacity: 0.5;
+}
+.mpl-help label {
+  margin-bottom: -6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.mpl-help textarea {
+  width: 100%;
+  min-height: 104px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--rad);
+  background: var(--bg);
+  font-size: 16px;
+}
+.mpl-help .bb {
+  justify-self: start;
+}
+
+/* the licence check page */
+.mps .mpl-paper {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--rad) + 6px);
+}
+.mps .mpl-paper img {
+  display: block;
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  background: var(--fill);
+}
+.mps .mpl-paper > div:not(.pic) {
+  display: grid;
+  gap: 6px;
+  padding: 20px;
+}
+.mps .mpl-paper h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.mps .mpl-paper p {
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.mps .mpl-paper .ok,
+.mps .mpl-paper .no {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.mps .mpl-paper .no {
+  color: hsl(var(--destructive));
+}
+.mps .mpl-paper ul {
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+.mps.mpl-page {
+  background: none;
+}

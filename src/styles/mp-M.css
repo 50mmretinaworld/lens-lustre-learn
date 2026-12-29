@@ -1,0 +1,326 @@
+/*
+ * Unit M · "Sell your photos" (drawing s-sell, Owner 29 Dec 2026): money strip, Add photos (many at once), My photos
+ * tools (search, state, order, chosen bar), numbers per photo, messages from the team. Scoped to .mp-theme.
+ */
+
+/* ---------- the boxes of the page (drawing .bx) ---------- */
+.mp-theme .mpm-box {
+  background: hsl(var(--muted));
+  border-radius: 14px;
+  padding: 16px;
+}
+.mp-theme .mpm-box-h {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}
+.mp-theme .mpm-box .mpb-card {
+  background: hsl(var(--background));
+}
+
+/* ---------- 43 · the money strip (drawing .tl) ---------- */
+.mp-theme .mpm-money {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+.mp-theme .mpm-money-cell {
+  background: hsl(var(--muted));
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 14px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.mp-theme .mpm-money-cell strong {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.mp-theme .mpm-money-cell span {
+  color: hsl(var(--foreground));
+}
+.mp-theme .mpm-money-cell .mpm-wallet {
+  align-self: flex-start;
+  border-radius: 9px;
+  font-weight: 600;
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+}
+
+/* ---------- 24 · Add photos, many at once (drawing .cd and .g3) ---------- */
+.mp-theme .mpm-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.mp-theme .mpm-tile {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  min-width: 0;
+}
+.mp-theme .mpm-tile-pic {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 7px;
+  border: 0;
+  padding: 0;
+  background: #0c0c0e;
+  cursor: pointer;
+}
+.mp-theme .mpm-tile.on .mpm-tile-pic {
+  outline: 3px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+.mp-theme .mpm-tile-pic:focus-visible,
+.mp-theme .mpm-tile-x:focus-visible {
+  outline: 3px solid #0a72ff;
+  outline-offset: 2px;
+}
+.mp-theme .mpm-tile-x {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 99px;
+  border: 0;
+  background: #1c1c1fcc;
+  color: #f6f6f7;
+  cursor: pointer;
+}
+.mp-theme .mpm-tile-x::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+.mp-theme .mpm-g3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.mp-theme .mpm-fd {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mp-theme .mpm-fd > legend {
+  margin-bottom: 5px;
+}
+.mp-theme .mpm-bad-field {
+  border-color: var(--mpb-bad);
+  color: var(--mpb-bad);
+}
+.mp-theme .mpm-bad-text {
+  color: var(--mpb-bad);
+}
+
+/* ---------- 42 · My photos: search, state, order (drawing .wr .tb), chosen bar (.blk) ---------- */
+.mp-theme .mpm-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+}
+.mp-theme .mpm-search {
+  position: relative;
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.mp-theme .mpm-search > svg {
+  position: absolute;
+  left: 12px;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+}
+.mp-theme .mpm-search input {
+  padding-left: 36px;
+  background: hsl(var(--background));
+}
+.mp-theme .mpm-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+}
+.mp-theme .mpm-tabs button {
+  padding: 5px 12px;
+  min-height: 32px;
+  border-radius: 7px;
+  font: 600 14px/1.3 Inter, system-ui, sans-serif;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mp-theme .mpm-tabs button.on {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.mp-theme .mpm-sort {
+  width: auto;
+  min-width: 150px;
+  background: hsl(var(--background));
+}
+.mp-theme .mpm-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #e9eef2;
+  color: #141416;
+}
+html[data-mps="Dark"] .mp-theme .mpm-chosen,
+.mp-theme.mp-theme[data-mps="Dark"] .mpm-chosen {
+  background: #1d4560;
+  color: #fff;
+}
+.mp-theme .mpm-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 4px 13px;
+  border-radius: 9px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font: 600 14px/1.2 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mp-theme .mpm-btn.bad {
+  color: var(--mpb-bad);
+  border-color: var(--mpb-bad);
+}
+.mp-theme .mpm-btn:focus-visible,
+.mp-theme .mpm-tabs button:focus-visible {
+  outline: 3px solid #0a72ff;
+  outline-offset: 2px;
+}
+
+/* the tick on a card: bottom left of the picture (the state label keeps the top, Remove the bottom right) */
+.mp-theme .mpm-tick {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 99px;
+  background: #fffffff0;
+  cursor: pointer;
+}
+.mp-theme .mpm-tick button {
+  border-color: #141416;
+  background: #fff;
+}
+.mp-theme .mpm-tick button[data-state="checked"] {
+  background: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+}
+
+/* ---------- 23 · numbers per photo (drawing .li small + .br) ---------- */
+.mp-theme .mpm-stats {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mp-theme .mpm-stats small {
+  font-size: 14px;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+  min-width: 0;
+}
+.mp-theme .mpm-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 38px;
+  width: 70px;
+  flex: none;
+}
+.mp-theme .mpm-bars i {
+  flex: 1;
+  background: hsl(var(--primary));
+  border-radius: 3px 3px 0 0;
+}
+.mp-theme .mpm-bars i.z {
+  opacity: 0.3;
+}
+
+/* ---------- 44 · messages from the team (drawing .li) ---------- */
+.mp-theme .mpm-news {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mp-theme .mpm-news > li {
+  border-top: 1px solid hsl(var(--border));
+  padding: 10px 0;
+}
+.mp-theme .mpm-news > li:last-child {
+  padding-bottom: 0;
+}
+.mp-theme .mpm-news-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+.mp-theme .mpm-news-row b {
+  display: block;
+  font-size: 15px;
+}
+.mp-theme .mpm-news-row small {
+  display: block;
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+}
+
+@media (max-width: 760px) {
+  .mp-theme .mpm-g3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .mp-theme .mpm-tick {
+    left: 6px;
+    bottom: 6px;
+  }
+  .mp-theme .mpm-stats {
+    flex-wrap: wrap;
+  }
+}

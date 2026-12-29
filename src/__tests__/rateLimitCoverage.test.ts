@@ -88,6 +88,8 @@ const COST_UPSTREAM_LEDGER: Record<string, string> = {
     "signed-in only; mp_order_place reuses the buyer's open order for the same photo, licence and currency, so a loop gets the same Razorpay order back instead of new ones; Razorpay applies its own per-merchant throttle. Nuisance, not loss",
   "mp-confirm":
     "signed-in, buyer-of-the-order only, and the payment id is accepted once (mp_order_paid refuses a replay); upstream calls are bounded by real orders",
+  "mp-refund":
+    "admin JWT only, and admin_mp_refund_ask runs as the caller (mp_require_admin) and claims each order once; a Razorpay refund is looked up by its notes.mp_order before one is made, so a loop makes at most one refund per paid order",
   "mp-store-verify":
     "signed-in, buyer-of-the-order only (mp_store_order), app orders only; a store token is accepted once (mp_store_paid) and an already-paid order only repeats the consume call (no new payment is recorded). The Google Play Developer API is free with its own per-project quota, so a loop costs nothing but that quota",
   "razorpay-verify-payment":

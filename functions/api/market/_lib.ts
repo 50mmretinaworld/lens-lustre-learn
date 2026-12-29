@@ -10,12 +10,12 @@
  *               market/preview/<photo>.webp — watermarked, ≤ 1200 px, public like feed photos.
  *
  * WHO
- *   upload-start / upload-done: the seller's own JWT. SQL (mp_photo_*) decides: approved seller,
+ *   upload-start / upload-file / upload-done: the seller's own JWT. SQL (mp_photo_*) decides: approved seller,
  *   switch, limits. The R2 upload token signs ONE PUT for the key the database named.
  *   preview/* and sweep: the converter account's JWT (tools/market-preview/run.mjs on GitHub
  *   Actions). SQL refuses everyone else (MP-JOB-001). No service key anywhere.
  */
-import { HttpError, type R2BucketLike } from "../video/_lib";
+import { HttpError, asMember, type R2BucketLike } from "../video/_lib";
 import type { MediaEnv } from "../media/derivatives/_lib";
 
 export type MarketEnv = MediaEnv;
@@ -69,4 +69,46 @@ export function originals(env: MarketEnv): R2BucketLike {
 export function previews(env: MarketEnv): R2BucketLike {
   if (!env.PHOTOS) throw new HttpError(503, "MP-ENV-001", "PHOTOS R2 binding is not set for this lane");
   return env.PHOTOS;
+}
+
+export interface UploadInfo { original_key: string; original_mime: string; original_bytes: number | string }
+
+/** The seller's own photo that still waits for its file (SQL refuses every other one). */
+export async function uploadInfo(env: MarketEnv, who: { uid: string; jwt: string }, photoId: string, fetchImpl: typeof fetch): Promise<UploadInfo> {
+  const info = (await asMember<UploadInfo[]>(
+    env, who.jwt, "rpc/mp_photo_upload_info", { method: "POST", body: JSON.stringify({ _id: photoId }) }, fetchImpl))?.[0];
+  if (!info || !isOriginalKey(info.original_key, who.uid, photoId, info.original_mime)) {
+    throw new HttpError(404, "MP-REQ-004", "no upload waiting for this photo");
+  }
+  return info;
+}
+
+/**
+ * The file is in the bucket? Check it and send the photo on to the preview job. Shared by upload-done and upload-file.
+ *   · not there (yet) → 409, nothing changes (the page may ask again);
+ *   · another size than declared → deleted, photo 'failed' (size_mismatch);
+ *   · the first bytes are not the declared JPEG / PNG / TIFF → deleted, photo 'failed' (not_an_image);
+ *   · else → mp_photo_uploaded: 'queued', with the object's ETag pinned.
+ */
+export async function confirmUpload(bucket: R2BucketLike, env: MarketEnv, who: { jwt: string }, photoId: string, info: UploadInfo,
+                                    fetchImpl: typeof fetch): Promise<string> {
+  const mark = (ok: boolean, etag: string, code: string | null) => asMember<string>(env, who.jwt, "rpc/mp_photo_uploaded", {
+    method: "POST", body: JSON.stringify({ _id: photoId, _etag: etag, _ok: ok, _fail_code: code }),
+  }, fetchImpl);
+  const obj = await bucket.head(info.original_key);
+  if (!obj) throw new HttpError(409, "MP-UP-001", "the file has not arrived yet — try again in a moment");
+  const etag = String(obj.etag ?? "").replace(/"/g, "");
+  if (obj.size !== Number(info.original_bytes)) {
+    await bucket.delete(info.original_key);
+    await mark(false, etag, "size_mismatch");
+    throw new HttpError(422, "MP-UP-002", "the file that arrived is not the size you chose — please upload again", { status: "failed" });
+  }
+  const head = await bucket.get(info.original_key, { range: { offset: 0, length: 12 } });
+  const kind = head ? sniffImage(new Uint8Array(await head.arrayBuffer())) : null;
+  if (kind !== info.original_mime) {
+    await bucket.delete(info.original_key);
+    await mark(false, etag, "not_an_image");
+    throw new HttpError(422, "MP-UP-003", "this file is not a JPEG, PNG or TIFF photo", { status: "failed" });
+  }
+  return mark(true, etag, null);
 }

@@ -4,6 +4,8 @@
  * (scenes screen-admin-marketplace, screen-marketplace-sell). ?seller=pending|approved|rejected shows the
  * member page for that state; no ?seller = a member who has not applied yet.
  */
+import { PEOPLE_E, withMoneyE } from "./marketplaceSampleE";
+
 export function marketplaceSampleOn(): boolean {
   return (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace === true;
 }
@@ -36,7 +38,7 @@ const SELLERS = [
 /** admin_mp_sellers(_status) */
 export function sampleAdminSellers(b: Record<string, unknown>) {
   const s = typeof b._status === "string" ? b._status : null;
-  return SELLERS.filter((r) => !s || r.status === s);
+  return [...SELLERS.map(withMoneyE), ...PEOPLE_E].filter((r) => !s || r.status === s);   // unit E (8260): bank name, money, more people
 }
 
 /** mp_sellers as the signed-in member reads it (RLS: own row only), chosen by ?seller=. */
@@ -48,14 +50,17 @@ export function sampleMySellerRows(): unknown[] {
   return [];
 }
 
-export function sampleMarketAudit() {
+export function sampleMarketHistory() {
   return [
     { id: 6, at: at(0, 8), actor: SELLERS[0].user_id, actor_name: "Ananya Mukherjee", action: "seller_apply", target_user: SELLERS[0].user_id, target_name: "Ananya Mukherjee", detail: {} },
     { id: 5, at: at(1), actor: SELLERS[1].user_id, actor_name: "Rohit Nair", action: "seller_apply", target_user: SELLERS[1].user_id, target_name: "Rohit Nair", detail: {} },
     { id: 4, at: at(4), actor: null, actor_name: "Admin", action: "seller_approve", target_user: SELLERS[2].user_id, target_name: "Meera Iyer", detail: { note: null } },
     { id: 3, at: at(5), actor: null, actor_name: "Admin", action: "seller_reject", target_user: SELLERS[3].user_id, target_name: "Karan Gill", detail: { note: "The name on the bank account is different from the legal name." } },
     { id: 2, at: at(5, 9), actor: null, actor_name: "Admin", action: "settings_update", target_user: null, target_name: null, detail: {} },
-  ];
+  ].map(({ detail, ...r }) => ({
+    ...r, actor_handle: null, target_handle: null, photo_id: null, photo_title: null, photo_there: false, preview_key: null, order_id: null, licence_no: null, code: null, thing: null,
+    note: (detail as { note?: string | null }).note ?? null,
+  }));
 }
 
 // ── step 2 · photos (20261224_8010) ─────────────────────────────────────────────────────────────────────────────
@@ -70,7 +75,7 @@ const photo = (n: number, o: { status: string } & Record<string, unknown>) => ({
 const PHOTOS = [
   photo(1, { status: "live", title: "Brihadeeswarar temple at first light", tags: ["thanjavur", "temple", "architecture"],
     description: "The vimana lit by the first sun, shot from the east courtyard.", price_std: 999, price_ext: 4999, reviewed_at: at(0, 9), created_at: at(3) }),
-  photo(2, { status: "review", title: "Kapaleeshwarar gopuram, Mylapore", tags: ["chennai", "gopuram"], property_release: true }),
+  photo(2, { status: "review", title: "Kapaleeshwarar gopuram, Mylapore", tags: ["chennai", "gopuram"], property_release: true, preview_w: 800, preview_h: 1200 }),
   photo(3, { status: "processing", title: "Meenakshi temple corridor", preview_key: null, preview_w: null, preview_h: null, width: null, height: null, ready_at: null, created_at: at(0, 9) }),
   photo(4, { status: "rejected", title: "Shore temple at dusk", review_note: "The horizon is tilted. Please straighten it and upload again.", reviewed_at: at(0, 8) }),
   photo(5, { status: "failed", title: "Chettinad doorway", fail_code: "too_small", width: 1600, height: 1200, preview_key: null }),
@@ -79,6 +84,37 @@ const PHOTOS = [
 /** mp_my_photos — the approved sample seller's photos (?seller=approved). */
 export function sampleMyPhotos() {
   return new URLSearchParams(location.search).get("seller") === "approved" ? PHOTOS : [];
+}
+
+/** mp_my_photo_stats (SQL 20261229_8340) — the sample seller's own numbers. */
+export function sampleMyPhotoStats() {
+  if (new URLSearchParams(location.search).get("seller") !== "approved") return [];
+  return [
+    { photo_id: PHOTOS[0].id, views: 412, hearts: 18, sold: 6, earned_inr: 142000, earned_usd: 0, weeks: [20, 40, 35, 70, 90] },
+    { photo_id: PHOTOS[1].id, views: 230, hearts: 9, sold: 2, earned_inr: 64000, earned_usd: 0, weeks: [50, 30, 45, 40, 60] },
+  ];
+}
+
+/** mp_my_team_news (SQL 20261229_8340). */
+export function sampleTeamNews() {
+  if (new URLSearchParams(location.search).get("seller") !== "approved") return [];
+  return [
+    { at: at(-5, 8), kind: "price_asked", photo_id: PHOTOS[1].id, title: "Kapaleeshwarar gopuram, Mylapore", note: "Buyers pay less for this size.", state: "open", ask_id: "00000000-0000-4000-8000-0000000000a1",
+      ask: { asked: [399, 1499, null, null], was: [499, 1999, null, null] } },
+    { at: at(-4, 8), kind: "agreement", photo_id: null, title: "2026-12-v2", note: null, state: "accepted", ask_id: null, ask: null },
+    { at: at(-3, 8), kind: "turned_down", photo_id: PHOTOS[3].id, title: "Shore temple at dusk", note: "The horizon is tilted. Please straighten it and upload again.", state: null, ask_id: null, ask: null },
+  ];
+}
+
+/** mp_my_sales — what the money strip reads (held, the next free day, in the Wallet). */
+export function sampleMySales() {
+  if (new URLSearchParams(location.search).get("seller") !== "approved") return [];
+  const sale = (n: number, minor: number, status: string, hold: string) => ({
+    id: `00000000-0000-4000-8000-00000000009${n}`, photo_id: PHOTOS[0].id, title: "Brihadeeswarar temple at first light", licence: "standard", currency: "inr", channel: "web",
+    shown_minor: minor * 1.2, paid_minor: minor * 1.2, fee_minor: 0, commission_pct: 10, commission_minor: 0, photographer_minor: minor, status,
+    licence_no: `50MM-2026-00000${n}`, paid_at: at(10 - n), hold_until: hold, released_at: status === "released" ? at(20) : null, wallet_usd: null, usd_rate: null,
+  });
+  return [sale(1, 48000, "paid", "2027-01-04T10:00:00Z"), sale(2, 167000, "paid", "2027-01-30T10:00:00Z"), sale(3, 725000, "released", at(20))];
 }
 
 const OTHER = [
@@ -110,9 +146,9 @@ const SHOP = [
   shopRow(1, "Brihadeeswarar temple at first light", 2, ["thanjavur", "temple", "architecture"], 999, 4999, 1200, 800, 2000, 7500),
   shopRow(2, "Howrah bridge in the monsoon rain, from the Mallick Ghat flower market", 0, ["kolkata", "monsoon", "bridge"], 299, 1499),
   shopRow(3, "Tiger crossing the track, Tadoba", 1, ["wildlife", "tiger"], null, null, 1200, 900, 5000, 60000),
-  shopRow(4, "Chai stall, Darjeeling morning", 0, ["darjeeling", "street"], 199, 999),
+  shopRow(4, "Chai stall, Darjeeling morning", 0, ["darjeeling", "street"], 199, 999, 800, 1200),
   shopRow(5, "Kingfisher on a bamboo stem", 1, ["wildlife", "birds"], 499, 2999, 900, 1200),
-  shopRow(6, "Kumartuli idol makers", 0, ["kolkata", "street", "festival"], 399, 1999),
+  shopRow(6, "Kumartuli idol makers", 0, ["kolkata", "street", "festival"], 399, 1999, 1800, 820),
   shopRow(7, "Backwaters at dusk, Alleppey", 2, ["kerala", "landscape"], 699, 2999),
 ];
 
@@ -184,7 +220,7 @@ export function sampleShopPhoto(b: Record<string, unknown>) {
 export function sampleShopSeller(b: Record<string, unknown>) {
   const r = SHOP.find((x) => x.seller_handle === b._handle || x.seller_id === b._handle);
   return r ? [{ seller_id: r.seller_id, seller_name: r.seller_name, seller_handle: r.seller_handle, seller_avatar: null,
-    bio: "Temples, rivers and the people around them. Based in Chennai.", selling_since: at(30),
+    bio: "Temples, rivers and the people around them.", place: "Chennai", selling_since: at(30),
     photo_count: SHOP.filter((x) => x.seller_id === r.seller_id).length }] : [];
 }
 
@@ -203,6 +239,18 @@ const PAGE = {
   notice: { on: true, text: "New: Wild India, a collection of big cats and birds.", link: "See it", to_page: "/marketplace/collections/wild-india", from: "", to: "" },
 };
 const DRAFT = { ...PAGE, hero: { ...PAGE.hero, line: "Licences for photos by real Indian photographers. Our team checks every photo." } };
+/** ?draft=drawn: the three changes of the drawing s-shop-page (title, an empty Buy button, the button colour) and a wrong notice. */
+const harnessParam = (k: string) => (typeof location === "undefined" ? null : new URLSearchParams(location.search).get(k));
+const drawnDraft = () => (harnessParam("draft") !== "drawn" ? null : {
+  ...PAGE, hero: { ...PAGE.hero, title: "Photos you can license" }, look: { accent: "#0b7a4b" }, words: { buy: "" },
+  notice: { ...PAGE.notice, from: "2027-01-10", to: "2027-01-05", to_page: "https://othersite.com" },
+  seo: { title: "Photo Marketplace: licences for photos by real photographers in India" },
+});
+const MAILS = {
+  mails: harnessParam("draft") === "drawn" ? { buyer: { subject: "Your photo licence from 50mm Retina World", body: "Thank you, {name}. Your photo {photo} is ready. Your licence number is {licence}." } } : {},
+  subject: "Your photo licence from 50mm Retina World", thanks: "Thank you. Your photo is ready to download.",
+  sample: { name: "Mira", photo: SHOP[0].title, preview: SHOP[0].preview_key as string | null, licence: "50MM-2026-000123" },
+};
 
 /** The answers of the reads (each only while the sample is on) and of the writes, as the SQL gives them. Spread into RPCS. */
 const on = <T>(f: (b: Record<string, unknown>) => T, off: unknown) => (b: Record<string, unknown>) => (marketplaceSampleOn() ? f(b) : off);
@@ -220,31 +268,51 @@ export const MARKET_PAGE_RPCS: Record<string, (b: Record<string, unknown>) => un
   }), []),
   mp_shop_people: on((b) => bySeller().slice(0, Number(b._limit ?? 5)).map((rows) => ({
     seller_id: rows[0].seller_id, seller_name: rows[0].seller_name, seller_handle: rows[0].seller_handle, seller_avatar: null,
-    bio: "Temples, rivers and the people around them.", cover: rows[0].preview_key, photos: rows.length,
+    bio: "Temples, rivers and the people around them.", cover: rows[0].preview_key, best: rows[0].preview_key, photos: rows.length,
   })), []),
   mp_shop_top_words: on((b) => ["temple", "monsoon", "tiger", "kolkata"].slice(0, Number(b._limit ?? 6)), []),
   mp_shop_figures: on((b) => ((b._ids as string[] | undefined) ?? []).filter((x) => FIGURES[x]).map((x) => ({ photo_id: x, ...FIGURES[x] })), []),
   mp_search_note: () => null,
+  // 8320: one rate, the spelling help, the admin about text of a shop
+  mp_shop_rate: () => 85,
+  mp_shop_fix: (b) => ({ fix: String(b._q ?? "").toLowerCase().includes("kolkatta") ? "kolkata" : null, close: [] }),
+  admin_mp_seller_about: (b) => b._about ?? null,
   mp_photo_love: (b) => ({ loved: b._on === true }),
   // Admin → Marketplace (lib/marketplace/adminPage.ts): one change waits in the draft
-  admin_mp_page: on(() => ({ live: PAGE, draft: DRAFT, rev: 12, version: 3, published_at: at(1),
-    versions: [{ id: 3, at: at(1), note: null, by: "Admin" }, { id: 2, at: at(3), note: "Monsoon notice", by: "Admin" }, { id: 1, at: at(5), note: null, by: "Admin" }] }),
+  admin_mp_page: on(() => ({ live: PAGE, draft: drawnDraft() ?? DRAFT, rev: 12, version: 3, published_at: at(1), plan_at: harnessParam("plan") ? at(-2, 18) : null, plan_by: null,
+    versions: [{ id: 3, at: at(1), note: null, by: "Admin", same: true, changed: ["hero.title", "look.accent", "sections#2"] },
+      { id: 2, at: at(3), note: "Monsoon notice", by: "Admin", same: false, changed: ["notice.on=false"] }, { id: 1, at: at(5), note: null, by: "Admin", same: false, changed: null }] }),
     { live: {}, draft: null, rev: 1, version: 1, published_at: null, versions: [] }),
   admin_mp_page_save: (b) => Number(b._rev ?? 12) + 1,
   admin_mp_page_publish: (b) => ({ rev: Number(b._rev ?? 12) + 1, version: 4 }),
   admin_mp_page_version: () => PAGE,
+  // SQL 20261229_8290: Publish later, e-mail words
+  admin_mp_page_plan: (b) => ({ plan_at: b._at ?? null }),
+  admin_mp_mails: () => MAILS,
+  admin_mp_mails_save: (b) => ({ ...MAILS, mails: b._mails }),
+  admin_mp_mail_test: () => null,
   // always 14 days, like the SQL (generate_series)
   admin_mp_dashboard: () => {
     const live = marketplaceSampleOn(), n = [0, 1, 0, 2, 1, 0, 0, 3, 1, 0, 2, 0, 1, 1], inr = [0, 999, 0, 1598, 299, 0, 0, 2397, 499, 0, 1398, 0, 699, 199];
     return {
       photos: live ? 2 : 0, photos_oldest: live ? at(1) : null, sellers: live ? 2 : 0, copies: live ? 1 : 0, reports: 0,
       days: Array.from({ length: 14 }, (_, i) => ({ day: dayOf(13 - i), n: live ? n[i] : 0, inr: live ? inr[i] * 100 : 0, usd: live && i === 7 ? 5000 : 0 })),
+      tiles: live ? { today: 4, today_inr: 219600, today_usd: 0, held_inr: 1842000, held_usd: 0, next: at(-6), refunds: 1, failed: 2, late: 1 }
+        : { today: 0, today_inr: 0, today_usd: 0, held_inr: 0, held_usd: 0, next: null, refunds: 0, failed: 0, late: 0 },
       best: live ? [{ id: SHOP[0].id, title: SHOP[0].title, preview_key: SHOP[0].preview_key, sold: 4 }, { id: SHOP[1].id, title: SHOP[1].title, preview_key: SHOP[1].preview_key, sold: 2 }] : [],
     };
   },
   admin_mp_searches: on(() => [{ word: "temple", times: 41, hits: 41 }, { word: "monsoon", times: 23, hits: 23 }, { word: "camel", times: 7, hits: 0 }], []),
+  // unit I (SQL 20261229_8300)
+  admin_mp_search_report: on((b) => ({ since: dayOf(80),
+    top: [{ word: "temple", times: 41, before: b._days == null ? null : 32, sales: 3 }, { word: "monsoon", times: 23, before: b._days == null ? null : 25, sales: 1 }],
+    nothing: [{ word: "camel", times: 7 }] }), { since: null, top: [], nothing: [] }),
+  admin_mp_category_counts: on(() => ({ street: 1, travel: 1 }), {}),
+  admin_mp_collection_stats: () => ({}),
+  admin_mp_photo_ids: on(() => SHOP.map((p) => p.id), []),
+  mp_search_sold: () => 0,
   admin_mp_photo_edit: () => null,
-  admin_mp_photos_bulk: (b) => ({ done: ((b._ids as unknown[] | undefined) ?? []).length, failed: [] }),
+  admin_mp_photos_bulk: (b) => ({ done: ((b._ids as unknown[] | undefined) ?? []).length, failed: [], before: [] }),
   admin_mp_price_ask: () => "00000000-0000-4000-8000-0000000000e1",
   admin_mp_figures: on((b) => ({ ...(FIGURES[String(b._photo)] ?? { score: null, reported_sold: null }), log: [] }), { score: null, reported_sold: null, log: [] }),
   admin_mp_figures_set: () => null,

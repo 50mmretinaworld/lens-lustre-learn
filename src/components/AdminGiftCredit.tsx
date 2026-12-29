@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Gift, Loader2, Users, Mail, UserCheck, UserPlus, Calendar, X } from "lucide-react";
+import { Gift, Loader2, Users, Mail, UserCheck, UserPlus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/core/use-toast";
 import { formatUSDFixed } from "@/lib/currencyFormat";
@@ -9,6 +9,7 @@ import AutoBadge from "@/components/AutoBadge";
 import { Button } from "@/components/ui/button";
 import { chipCls } from "@/components/ui/page-kit";
 import { cn } from "@/lib/utils";
+import { DateBox } from "@/components/ui/date-box";
 
 interface Props {
   user: User | null;
@@ -393,9 +394,9 @@ const AdminGiftCredit = ({ user }: Props) => {
             </label>
             {!autoApplyFuture && (
               <div className="grid grid-cols-2 gap-3">
-                <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} placeholder="From"
+                <DateBox type="date" aria-label="From" value={dateFrom} onChange={e => setDateFrom(e.target.value)} placeholder="From"
                   className="bg-transparent border border-border rounded-md px-3 py-2 text-xs outline-none focus:border-primary" />
-                <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} placeholder="To"
+                <DateBox type="date" aria-label="To" value={dateTo} onChange={e => setDateTo(e.target.value)} placeholder="To"
                   className="bg-transparent border border-border rounded-md px-3 py-2 text-xs outline-none focus:border-primary" />
               </div>
             )}
@@ -418,8 +419,7 @@ const AdminGiftCredit = ({ user }: Props) => {
           </label>
           {hasExpiry && (
             <div className="flex items-center gap-2">
-              <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-              <input type="date" value={expiryDate} onChange={e => setExpiryDate(e.target.value)}
+              <DateBox type="date" aria-label="Expiry date" value={expiryDate} onChange={e => setExpiryDate(e.target.value)}
                 min={new Date().toISOString().split("T")[0]}
                 className="bg-transparent border border-border rounded-md px-3 py-1.5 text-xs outline-none focus:border-primary" />
             </div>

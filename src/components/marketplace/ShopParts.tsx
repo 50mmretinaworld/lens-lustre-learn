@@ -8,11 +8,11 @@
 import "@/styles/marketplace.css";
 import { useEffect, useState, type ReactNode } from "react";
 import { ImageOff, Store } from "lucide-react";
-import { PhotoWall, ratioOf } from "@/components/marketplace/PhotoWall";
+import { PhotoWall } from "@/components/marketplace/PhotoWall";
 import { useShop } from "@/components/marketplace/ShopFrame";
 import PageSEO from "@/components/PageSEO";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { ShopPhoto } from "@/lib/marketplace/shop";
+import { shapeRatio } from "@/lib/marketplace/cardView";
 import { cn } from "@/lib/utils";
 
 /** The root class of every marketplace screen and pop-up (src/styles/marketplace.css). */
@@ -20,7 +20,7 @@ export const MP_THEME = "mp-theme";
 /** A whole marketplace page: the look plus the page styles (marketplace-page.css). Not for pop-ups. */
 export const MP_PAGE = "mp-theme mps min-h-screen pb-16";
 
-/** The shop gallery: rows that end on the same edge, no photo cut. */
+/** The shop gallery: cards of one shape, each photo in the view its photographer set (Card Design). */
 export const ShopGallery = PhotoWall;
 
 const WIDE = "(min-width: 768px)";
@@ -43,40 +43,13 @@ export function useGalleryColumns(max = 4) {
   return Math.min(n, max);
 }
 
-/**
- * Masonry: each photo goes into the column that is shortest so far (heights known from the preview's own size, so
- * nothing jumps when the images arrive). "Show more" only appends, so the photos already on screen stay put.
- */
-function columnsOf<T extends Pick<ShopPhoto, "preview_w" | "preview_h">>(rows: T[], cols: number, caption: number): T[][] {
-  const out: T[][] = Array.from({ length: cols }, () => []);
-  const h = new Array<number>(cols).fill(0);
-  for (const p of rows) {
-    let k = 0;
-    for (let i = 1; i < cols; i++) if (h[i] < h[k] - 0.01) k = i;
-    out[k].push(p);
-    h[k] += 1 / ratioOf(p) + caption;
-  }
-  return out;
-}
-
-const SKELETON_RATIOS = [0.75, 1.33, 1, 0.8, 1.5, 0.67, 1.2, 0.9, 1.33, 0.75, 1, 1.5];
-
-/** Loading: soft blocks in the gallery's own shape, instead of a spinner. */
+/** Loading: soft blocks of the card shape (Admin → Card Design), in the gallery's own rows, instead of a spinner. */
 export function GallerySkeleton({ count = 10 }: { count?: number }) {
   const cols = useGalleryColumns();
-  const fake = SKELETON_RATIOS.slice(0, count).map((r, i) => ({ id: String(i), preview_w: Math.round(r * 100), preview_h: 100 }));
+  const ratio = String(shapeRatio(useShop().page.card.shape));
   return (
-    <div className="flex items-start gap-3 md:gap-5" aria-hidden>
-      {columnsOf(fake, cols, 0).map((col, i) => (
-        <div key={i} className="flex min-w-0 flex-1 flex-col gap-4 md:gap-5">
-          {col.map((p) => (
-            <div key={p.id}>
-              <Skeleton className="w-full rounded-xl motion-reduce:animate-none" style={{ aspectRatio: String(ratioOf(p)) }} />
-              <Skeleton className="mt-2 h-3 w-3/4 rounded-full motion-reduce:animate-none md:hidden" />
-            </div>
-          ))}
-        </div>
-      ))}
+    <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} aria-hidden>
+      {Array.from({ length: count }, (_, i) => <Skeleton key={i} className="w-full rounded-xl motion-reduce:animate-none" style={{ aspectRatio: ratio }} />)}
     </div>
   );
 }

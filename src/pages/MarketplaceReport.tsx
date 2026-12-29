@@ -40,7 +40,7 @@ function LicenceChecker({ photo }: { photo: string }) {
   const go = () => {
     const n = no.trim().toUpperCase();
     const id = photoIdFrom(link);
-    if (!LICENCE_RE.test(n)) { setRes({ s: "error", m: "A licence number looks like 50MM-2026-000001." }); return; }
+    if (!LICENCE_RE.test(n)) { setRes({ s: "error", m: "A licence number looks like 50MM-2026-000001-ABCD." }); return; }
     if (!id) { setRes({ s: "error", m: "Paste the photo's marketplace link (it ends in a long code)." }); return; }
     setRes({ s: "busy" });
     checkLicence(n, id).then((r) => setRes(r ? { s: "found", r } : { s: "none" }), (e) => setRes({ s: "error", m: marketErrorText(e) }));
@@ -55,7 +55,7 @@ function LicenceChecker({ photo }: { photo: string }) {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="mp-check-no">Licence number</Label>
-            <Input id="mp-check-no" value={no} onChange={(e) => setNo(e.target.value)} placeholder="50MM-2026-000001" className="font-mono" autoComplete="off" maxLength={30} />
+            <Input id="mp-check-no" value={no} onChange={(e) => setNo(e.target.value)} placeholder="50MM-2026-000001-ABCD" autoComplete="off" maxLength={30} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="mp-check-photo">Photo link</Label>
@@ -68,7 +68,7 @@ function LicenceChecker({ photo }: { photo: string }) {
         <Alert>
           {res.r.valid ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <XCircle className="h-4 w-4 text-destructive" />}
           <AlertDescription>
-            <strong className="font-mono">{res.r.licence_no}</strong> is a real {res.r.licence === "standard" ? "Standard" : "Extended"} licence
+            <strong className="font-bold">{res.r.licence_no}</strong> is a real {res.r.licence === "standard" ? "Standard" : "Extended"} licence
             for “{res.r.photo_title}”, bought in {res.r.year}.{" "}
             {res.r.valid ? "It is valid." : "It is NOT valid any more: the purchase was refunded."}
           </AlertDescription>
@@ -131,7 +131,7 @@ function ReportForm({ photo, onSent }: { photo: string; onSent: () => void }) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="mp-rep-licence">Licence number (if any)</Label>
-          <Input id="mp-rep-licence" value={licence} onChange={(e) => setLicence(e.target.value)} placeholder="50MM-2026-000001" className="font-mono" autoComplete="off" maxLength={30} />
+          <Input id="mp-rep-licence" value={licence} onChange={(e) => setLicence(e.target.value)} placeholder="50MM-2026-000001-ABCD" autoComplete="off" maxLength={30} />
         </div>
       </div>
       <div className="space-y-1.5">

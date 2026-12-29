@@ -25,6 +25,7 @@ import {
   MODES, adminMessageCall, useRefreshAdminMessages,
   type MessageAdminState, type MessageMode, type MemberRule, type ListedMember,
 } from "@/hooks/admin/useAdminMessages";
+import { DateBox } from "@/components/ui/date-box";
 
 export const MODE_TEXT: Record<MessageMode, { title: string; blurb: string }> = {
   allowed_selected: { title: "Only people on my list", blurb: "Messaging works for the members on the list below. Everyone else sees nothing." },
@@ -109,7 +110,7 @@ function RuleEditor({ target, current, onClose, onSaved }: {
             <Input inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} placeholder={limitHint} />
             <span className="block text-xs text-muted-foreground">All messages this member can send in 24 hours, to everyone together. Empty = the default.</span></label>
           <label className="space-y-1 text-sm"><span className="font-medium">Paused until</span>
-            <Input type="date" value={until} onChange={(e) => setUntil(e.target.value)} /></label>
+            <DateBox boxed type="date" value={until} onChange={(e) => setUntil(e.target.value)} /></label>
         </div>
         <label className="space-y-1 text-sm"><span className="font-medium">Reason (required)</span>
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={2} data-testid="messages-rule-reason" /></label>

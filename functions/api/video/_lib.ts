@@ -46,7 +46,7 @@ export interface R2BucketLike {
   head(key: string): Promise<{ size: number; etag?: string } | null>;
   /** `range` (photo plan U5): read only a header — the real binding supports it. */
   get(key: string, options?: { range?: { offset: number; length: number } }): Promise<R2ObjectLike | null>;
-  put(key: string, value: ArrayBuffer | Uint8Array | string, options?: {
+  put(key: string, value: ArrayBuffer | Uint8Array | string | ReadableStream, options?: {
     httpMetadata?: { contentType?: string };
     customMetadata?: Record<string, string>;
   }): Promise<unknown>;

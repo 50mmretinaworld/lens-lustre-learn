@@ -31,6 +31,7 @@ import {
 } from "@/hooks/admin/usePushCentre";
 import { AudiencePanel, PhonePreview } from "./pushUi";
 import { chipCls } from "@/components/ui/page-kit";
+import { DateBox } from "@/components/ui/date-box";
 
 /** The fill-in tag members never see: the sender swaps it for each member's first name. */
 const TAG_TEXT = "{name}";
@@ -450,7 +451,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
           <div>
             <p className={label}>Live countdown <NewAppTag /></p>
             <div className="flex flex-wrap items-center gap-2">
-              <Input type="datetime-local" value={toLocalInput(draft.countdown_until)} onChange={(e) => set("countdown_until", fromLocalInput(e.target.value))} className="h-9 w-auto text-xs" aria-label="Countdown ends" />
+              <DateBox boxed type="datetime-local" value={toLocalInput(draft.countdown_until)} onChange={(e) => set("countdown_until", fromLocalInput(e.target.value))} className="h-9 w-auto text-xs" aria-label="Countdown ends" />
               {[["+1 hour", 1], ["+1 day", 24], ["+3 days", 72]].map(([t, h]) => (
                 <Button variant="outline" size="sm" key={t} type="button" onClick={() => setCountdown(h as number)} className="h-8 hover:border-primary/60 text-xs">{t}</Button>
               ))}
@@ -524,7 +525,7 @@ export default function PushComposer({ draft, setDraft, onSent }: Props) {
               </button>
             ))}
             {when === "later" && (
-              <Input type="datetime-local" value={toLocalInput(at)} onChange={(e) => setAt(fromLocalInput(e.target.value))} className="h-9 w-auto text-xs" aria-label="Send at" />
+              <DateBox boxed type="datetime-local" value={toLocalInput(at)} onChange={(e) => setAt(fromLocalInput(e.target.value))} className="h-9 w-auto text-xs" aria-label="Send at" />
             )}
           </div>
           {when === "later" && count && !count.scheduling_on && (

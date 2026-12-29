@@ -3,21 +3,59 @@
  * ONE list: order arrows, cover, name, photo count, Edit and an on/off switch in the row. "Edit" or "New collection" opens
  * the box below it: name, short text and photos on sale (tick them, the first one ticked is the cover), Save and Delete.
  * The order and the switch work at once. A photo taken off sale leaves by itself.
+ * Unit I (drawing "Admin: Collections", items 47 and 48): each row says photos, views and sold, with "Open in the shop";
+ * in the box the chosen photos stand in their order: drag one to its new place (arrows on a phone), "Make cover".
+ * Views = the page views of the collection's photos (SQL 8340 counts them per photo and day); sold = their licences.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ImageOff, Image as ImageIcon, Loader2, Plus, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, ArrowRight, ImageOff, Image as ImageIcon, Loader2, Plus, Trash2 } from "lucide-react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "@/hooks/core/use-toast";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
-import { orderCollections } from "@/lib/marketplace/adminPage";
+import { collectionStats, orderCollections } from "@/lib/marketplace/adminPage";
+import "@/styles/mp-I.css";
 import { marketErrorText } from "@/lib/marketplace/api";
 import {
   adminCollections, deleteCollection, MAX_COLLECTION_PHOTOS, pickPhotos, saveCollection, type AdminCollection, type CollectionPhoto,
 } from "@/lib/marketplace/collections";
-import { Box, Btn, Hint, Labeled, moved, Picture, SwitchInput, UpDown } from "./fields";
+import { Box, Btn, Hint, IconBtn, Labeled, moved, Picture, SwitchInput, Tag, UpDown } from "./fields";
 
 const count = (n: number) => (n === 1 ? "1 photo" : `${n.toLocaleString("en-IN")} photos`);
+const views = (n: number) => (n === 1 ? "1 view" : `${n.toLocaleString("en-IN")} views`);
+
+/** The chosen photos in their order: the first is the cover. Drag on a computer, arrows on a phone, "Make cover". */
+function PhotoOrder({ chosen, onOrder }: { chosen: CollectionPhoto[]; onOrder: (next: CollectionPhoto[]) => void }) {
+  const [drag, setDrag] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
+  if (!chosen.length) return null;
+  const move = (from: number, to: number) => { if (to >= 0 && to < chosen.length && from !== to) onOrder(moved(chosen, from, to)); };
+  return (
+    <div className="f">
+      <ol className="mpi-order" aria-label="Order of the photos">
+        {chosen.map((p, i) => (
+          <li key={p.id} draggable className={[drag === i ? "drag" : "", over === i && drag !== i ? "over" : ""].join(" ").trim() || undefined}
+            onDragStart={(e) => { setDrag(i); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(i)); }}
+            onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (over !== i) setOver(i); }}
+            onDragLeave={() => setOver((o) => (o === i ? null : o))}
+            onDrop={(e) => { e.preventDefault(); const from = drag ?? Number(e.dataTransfer.getData("text/plain")); setDrag(null); setOver(null); if (Number.isInteger(from)) move(from, i); }}
+            onDragEnd={() => { setDrag(null); setOver(null); }}>
+            {p.preview_key ? <Picture value={p.preview_key} /> : <span className="grid aspect-[4/3] place-items-center rounded-lg bg-muted"><ImageOff size={20} aria-hidden /></span>}
+            <div className="row">
+              {i === 0 ? <Tag tone="ok">Cover</Tag> : <Btn onClick={() => move(i, 0)} aria-label={`Make ${p.title} the cover`}>Make cover</Btn>}
+              <span className="arrows">
+                <IconBtn label={`Move ${p.title} back`} disabled={i === 0} onClick={() => move(i, i - 1)}><ArrowLeft size={18} aria-hidden /></IconBtn>
+                <IconBtn label={`Move ${p.title} on`} disabled={i === chosen.length - 1} onClick={() => move(i, i + 1)}><ArrowRight size={18} aria-hidden /></IconBtn>
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <small>Drag a photo to its new place, or use the arrows on a phone.</small>
+    </div>
+  );
+}
 const Bad = ({ children }: { children: React.ReactNode }) => <Alert variant="destructive"><AlertDescription>{children}</AlertDescription></Alert>;
 
 /** "new" = the box for a new collection; an id = that collection; null = closed. */
@@ -38,7 +76,9 @@ export default function CollectionsTab() {
   const { confirm, dialogProps } = useConfirmAction();
   const editor = useRef<HTMLDivElement>(null);
 
+  const [stats, setStats] = useState<Awaited<ReturnType<typeof collectionStats>>>({});
   const load = useCallback(async () => {
+    void collectionStats().then(setStats);
     try { setRows(await adminCollections()); setError(null); } catch (e) { setError(marketErrorText(e)); setRows((r) => r ?? []); }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -131,7 +171,7 @@ export default function CollectionsTab() {
         {!rows && <Loader2 className="animate-spin" aria-label="Loading collections" />}
         {rows?.length === 0 && <Hint>No collections yet.</Hint>}
         {rows && rows.length > 0 && (
-          <ul className="rows">{rows.map((c, i) => {
+          <ul className="rows mpi-colls">{rows.map((c, i) => {
             const on = c.photos.filter((p) => p.on_sale).length;
             const cover = c.photos.find((p) => p.on_sale) ?? c.photos[0];
             return (
@@ -142,8 +182,10 @@ export default function CollectionsTab() {
                 </button>
                 <div className="gr">
                   <b>{c.name}</b>
-                  <small>{count(on)}{on < c.photos.length ? `, ${c.photos.length - on} not on sale now` : ""}</small>
+                  <small>{[count(on), stats[c.id]?.views != null ? views(stats[c.id].views!) : null, stats[c.id] ? `${stats[c.id].sold.toLocaleString("en-IN")} sold` : null].filter(Boolean).join(", ")}
+                    {on < c.photos.length ? `, ${c.photos.length - on} not on sale now` : ""}</small>
                 </div>
+                {c.shown && <Link to={`/marketplace/collections/${encodeURIComponent(c.slug)}`} target="_blank" className="mpi-ln">Open in the shop</Link>}
                 <Btn aria-label={`${open === c.id ? "Close" : "Edit"} ${c.name}`} onClick={() => openBox(open === c.id ? null : c.id)}>{open === c.id ? "Close" : "Edit"}</Btn>
                 <SwitchInput aria-label={`Show ${c.name}`} checked={c.shown} onChange={(e) => void flip(c, e.target.checked)} />
               </li>
@@ -155,10 +197,11 @@ export default function CollectionsTab() {
 
       {boxOpen && (
         <div ref={editor} className="scroll-mt-24">
-          <Box title={editing ? `Edit ${editing.name}` : "New collection"}>
+          <Box title={editing ? `Edit: ${editing.name}` : "New collection"}>
             <form onSubmit={(e) => void save(e)} className="stackf" noValidate>
               <Labeled label="Name">{(id) => <input id={id} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Blue Hours" autoComplete="off" />}</Labeled>
               <Labeled label="Short text">{(id) => <input id={id} value={blurb} onChange={(e) => setBlurb(e.target.value)} maxLength={200} placeholder="Sea, sky and city in calm light" autoComplete="off" />}</Labeled>
+              <PhotoOrder chosen={chosen} onOrder={setChosen} />
               <div className="f">
                 <span className="lb">Photos. The first one is the cover</span>
                 <small>{chosen.length} chosen{offSale ? `, ${offSale} not on sale now` : ""}</small>
@@ -184,7 +227,7 @@ export default function CollectionsTab() {
                 )}
               </div>
               {formErr && <Bad>{formErr}</Bad>}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mpi-acts">
                 <button type="submit" className="b go" disabled={busy}>{busy && <Loader2 className="animate-spin" aria-hidden />}Save collection</button>
                 <Btn onClick={() => openBox(null)} disabled={busy}>Cancel</Btn>
                 {editing && (

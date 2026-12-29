@@ -8,6 +8,7 @@ import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import { Switch } from "@/components/ui/switch";
 import { User } from "@supabase/supabase-js";
 import { safeRandomUUID } from "@/lib/safeUuid";
+import { DateBox } from "@/components/ui/date-box";
 
 interface Announcement {
   id: string;
@@ -179,11 +180,11 @@ const AdminAnnouncements = ({ user }: { user: User | null }) => {
             </div>
             <div>
               <label className="block text-[10px] text-muted-foreground mb-2">Starts At</label>
-              <input type="datetime-local" value={editing.starts_at} onChange={(e) => setEditing({ ...editing, starts_at: e.target.value })} className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
+              <DateBox type="datetime-local" aria-label="Starts at" value={editing.starts_at} onChange={(e) => setEditing({ ...editing, starts_at: e.target.value })} className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
             </div>
             <div>
               <label className="block text-[10px] text-muted-foreground mb-2">Expires At</label>
-              <input type="datetime-local" value={editing.expires_at} onChange={(e) => setEditing({ ...editing, expires_at: e.target.value })} className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
+              <DateBox type="datetime-local" aria-label="Expires at" value={editing.expires_at} onChange={(e) => setEditing({ ...editing, expires_at: e.target.value })} className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2 text-sm" />
             </div>
           </div>
 

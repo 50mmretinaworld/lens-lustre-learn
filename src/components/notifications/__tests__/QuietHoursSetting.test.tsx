@@ -7,6 +7,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 const rpc = vi.fn();
+/** The clock of the shared date box (ui/date-box). */
+const choose = async (hh: string, mm: string) => {
+  fireEvent.click(screen.getByLabelText("To"));
+  fireEvent.change(await screen.findByLabelText("Hour"), { target: { value: hh } });
+  fireEvent.change(screen.getByLabelText("Minutes"), { target: { value: mm } });
+};
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) } }));
 vi.mock("@/i18n/I18nContext", () => ({ useT: () => (_k: string, fb?: string) => fb ?? _k }));
 
@@ -35,8 +41,8 @@ describe("QuietHoursSetting", () => {
     await waitFor(() => expect(sw).not.toBeDisabled());
     fireEvent.click(sw);
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("notif_quiet_hours_set", { _starts: "22:00", _ends: "07:00", _tz: zone }));
-    expect(screen.getByLabelText("From")).toHaveValue("22:00");
-    expect(screen.getByLabelText("To")).toHaveValue("07:00");
+    expect(screen.getByLabelText("From")).toHaveTextContent("22:00");
+    expect(screen.getByLabelText("To")).toHaveTextContent("07:00");
   });
 
   it("shows saved hours, saves a changed time, and turning off clears them", async () => {
@@ -46,12 +52,12 @@ describe("QuietHoursSetting", () => {
         : { data: true, error: null });
     render(<QuietHoursSetting />);
     const from = await screen.findByLabelText("From");
-    expect(from).toHaveValue("23:00");
-    expect(screen.getByLabelText("To")).toHaveValue("06:30");
-    fireEvent.change(screen.getByLabelText("To"), { target: { value: "07:15" } });
-    // typing alone saves nothing (no save per keystroke, no lost focus)
+    expect(from).toHaveTextContent("23:00");
+    expect(screen.getByLabelText("To")).toHaveTextContent("06:30");
+    await choose("07", "15");
+    // choosing alone saves nothing; closing the clock does
     expect(rpc).not.toHaveBeenCalledWith("notif_quiet_hours_set", expect.anything());
-    fireEvent.blur(screen.getByLabelText("To"));
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("notif_quiet_hours_set", { _starts: "23:00", _ends: "07:15", _tz: zone }));
     fireEvent.click(screen.getByRole("switch", { name: "Quiet hours" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("notif_quiet_hours_set", { _starts: null, _ends: null, _tz: null }));
@@ -90,11 +96,11 @@ describe("QuietHoursSetting — a failed time change", () => {
         ? { data: [{ starts: "23:00:00", ends: "06:30:00", tz: "UTC" }], error: null }
         : { data: null, error: { message: "network" } });
     render(<QuietHoursSetting />);
-    const to = await screen.findByLabelText("To");
-    fireEvent.change(to, { target: { value: "07:15" } });
-    fireEvent.blur(to);
+    await screen.findByLabelText("To");
+    await choose("07", "15");
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not save quiet hours. Try again.");
-    await waitFor(() => expect(screen.getByLabelText("To")).toHaveValue("06:30"));
+    await waitFor(() => expect(screen.getByLabelText("To")).toHaveTextContent("06:30"));
     expect(screen.getByRole("switch", { name: "Quiet hours" })).toHaveAttribute("aria-checked", "true");
   });
 });

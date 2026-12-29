@@ -6,15 +6,15 @@
 import "@/styles/marketplace.css";
 import "@/styles/marketplace-page.css";
 import { createContext, useContext, useLayoutEffect, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import PageOutlet from "@/components/PageOutlet";
 import { useAuth } from "@/hooks/core/useAuth";
-import { lookVars, noticeShows, safePath, STANDARD, useShopPage, type ShopPage, type ShopPageState } from "@/lib/marketplace/page";
+import { FIGURE_WORDS, lookVars, noticeShows, safePath, STANDARD, useShopPage, type ShopPage, type ShopPageState } from "@/lib/marketplace/page";
 
 export type ShopState = ShopPageState & { ready: boolean };
 
 /** Without a frame (a test, one part shown alone) the standard page is used; the database still decides everything. */
-const ALONE: ShopState = { open: true, ready: true, page: STANDARD, may: { buy: true, sell: true, hearts: true, picture: true } };
+const ALONE: ShopState = { open: true, ready: true, page: STANDARD, may: { buy: true, sell: true, hearts: true, picture: true }, figureWords: FIGURE_WORDS };
 const Shop = createContext<ShopState>(ALONE);
 export const useShop = () => useContext(Shop);
 export const ShopProvider = ({ value, children }: { value: ShopState; children: ReactNode }) => <Shop.Provider value={value}>{children}</Shop.Provider>;
@@ -34,6 +34,11 @@ export default function MarketplaceFrame() {
   const { user } = useAuth();
   const shop = useShopPage(user?.id);
   const { look, notice } = shop.page;
+  const { pathname } = useLocation();
+  const how = useNavigationType();
+
+  // a page that is opened starts at its top; Back keeps the old place (the browser does that)
+  useLayoutEffect(() => { if (how === "PUSH") window.scrollTo(0, 0); }, [pathname, how]);
 
   useLayoutEffect(() => {
     if (!shop.ready) return;

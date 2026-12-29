@@ -1,0 +1,271 @@
+/*
+ * Unit H (Owner, 29 Dec 2026; drawings s-shop-page, s-words, s-history): the Publish bar and its boxes, mistakes under a
+ * box, the e-mail words and their preview, "works at once" and "after Publish", the versions. Inside .mpa, as
+ * marketplace-admin.css; the colours read in the light and the dark admin.
+ */
+
+/* ── the bar: count and See them on the left; Throw away, Publish later, Undo and Publish on the right ── */
+.mpa.pubb {
+  --pubb-bg: hsl(var(--primary) / 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--pubb-bg);
+  border: 1px solid hsl(var(--primary) / 0.28);
+}
+.mpa.pubb .pc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-inline-end: auto;
+}
+.mpa.pubb .pc > b {
+  font-weight: 700;
+}
+.mpa.pubb .plan {
+  color: var(--soft);
+  font-size: 14px;
+}
+.mpa.pubb .pa,
+.mpa.pubb .pf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mpa.pubb .pn {
+  display: none;
+}
+/* the red of "Throw away" and of a mistake: dark red on light, light red on dark */
+.mpa {
+  --er: #b42318;
+}
+.dark .mpa {
+  --er: #ff9b9b;
+}
+.mpa.pubb .b.bad,
+.mpa .pubg .b.bad {
+  color: var(--er);
+  border-color: currentColor;
+}
+.mpa.pubb .b:not(.go),
+.mpa .pubg .b:not(.go) {
+  background: var(--in);
+}
+.mpa.pubb .b:not(.go):hover:not(:disabled) {
+  background: hsl(var(--foreground) / 0.08);
+}
+
+/* the boxes the bar opens, side by side as drawn */
+.mpa.pubg {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.mpa .chg s {
+  opacity: 0.85;
+}
+.mpa .lk {
+  display: inline;
+  padding: 0;
+  min-height: 0;
+  font-size: 13px;
+  color: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mpa .lk:hover {
+  color: inherit;
+}
+.mpa .planned {
+  font-weight: 600;
+}
+
+/* a mistake at its box (items 15 72 73): red frame, red words under it */
+.mpa small.er,
+.mpa .er {
+  color: var(--er);
+}
+.mpa .f.bad input,
+.mpa .f.bad textarea,
+.mpa .dbad input,
+.mpa .dbad button {
+  border-color: var(--er);
+}
+.mpa .f.bad input {
+  color: var(--er);
+}
+.mpa .dbad {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.mpa .dbad input {
+  color: var(--er);
+}
+
+/* ── Who can see it: one block per control, each saying when it works (item 74) ── */
+.mpa .tag.ok,
+.mpa .tag.wn {
+  color: #fff;
+}
+.mpa .tag.wn {
+  background: #7a4b00;
+}
+.mpa .ins > header {
+  justify-content: flex-start;
+}
+.mpa .ins .rows select {
+  width: auto !important;
+  min-width: 190px;
+  color: inherit;
+}
+
+/* ── e-mail words and their preview (item 49) ── */
+.mpa .mailf {
+  display: grid;
+  gap: 16px;
+}
+.mpa .mailf textarea {
+  min-height: 84px;
+}
+.mpa .mailf .wr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mpa select.mailk {
+  color: inherit;
+}
+.mpa .mailp {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 320px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1c1c1f;
+  border: 1px solid #dcdce1;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.mpa .mailp .ph {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.mpa .mailp p {
+  margin: 0;
+  white-space: pre-line;
+}
+.mpa .mailp .cta {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #0b7a4b;
+  color: #fff;
+  font-weight: 700;
+}
+.mpa .mailp .cta.dk {
+  background: #141416;
+}
+.mpa .newsp {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: 360px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--in);
+  border: 1px solid var(--ln);
+}
+.mpa .newsp p {
+  margin: 2px 0 0;
+  color: var(--soft);
+  white-space: pre-line;
+}
+
+/* ── versions (item 64) ── */
+.mpa .vers li {
+  flex-wrap: wrap;
+}
+.mpa .vers .gr {
+  min-width: 180px;
+}
+.mpa.vlook,
+.mpa.vlook .mpa-pv {
+  position: static;
+  min-width: 0;
+  max-width: 100%;
+}
+.mpa.vlook .mpa-fr {
+  height: min(70vh, 640px);
+}
+
+/* ── on a phone: the count, Undo and Publish stay at the bottom of the screen, above the safe area (item 75) ── */
+@media (max-width: 600px) {
+  .mpa.pubb {
+    padding: 10px 12px;
+  }
+  .mpa.pubb .pc > b {
+    display: none;
+  }
+  .mpa.pubb .pa .b,
+  .mpa.pubb .pc .b {
+    flex: 1 1 auto;
+  }
+  .mpa.pubb .pa {
+    width: 100%;
+  }
+  .mpa.pubb .pf {
+    position: fixed;
+    z-index: 45;
+    left: 0;
+    right: 0;
+    bottom: var(--frame-bottom, 0px);
+    flex-wrap: nowrap;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: hsl(var(--card));
+    border-top: 1px solid var(--ln);
+    box-shadow: 0 -6px 18px hsl(0 0% 0% / 0.18);
+  }
+  .mpa.pubb .pn {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 42px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .mpa.pubb .pf .b {
+    flex: none;
+  }
+  /* room at the end of the page, so the fixed bar never covers the last box */
+  .mpa-has-bar {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* long words and choice lists: the text was white on the light page (could not be read in light mode) */
+.mpa textarea,
+.mpa select {
+  color: hsl(var(--foreground));
+}
+
+/* the drawn blue of the bar (dark admin), on a phone too */
+.dark .mpa.pubb {
+  --pubb-bg: #1d4560;
+  border-color: transparent;
+}
+@media (max-width: 600px) {
+  .dark .mpa.pubb .pf {
+    background: #1d4560;
+  }
+}

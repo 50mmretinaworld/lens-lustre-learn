@@ -8,26 +8,20 @@
 import OptimizedImage from "@/components/OptimizedImage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, SlidersHorizontal, X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import PageSEO from "@/components/PageSEO";
 import { Button } from "@/components/ui/button";
-import { ChosenFilters, FilterPanel, FilterSheet } from "@/components/marketplace/ShopFilters";
 import { GallerySkeleton, MP_PAGE, ShopClosed } from "@/components/marketplace/ShopParts";
 import { PhotoWall } from "@/components/marketplace/PhotoWall";
 import { useShop } from "@/components/marketplace/ShopFrame";
 import { ShopHome, shownCats, useShopCats } from "@/components/marketplace/ShopHome";
-import { asSort, Results, SHAPES, SORTS } from "@/components/marketplace/ShopResults";
+import { asSort, ResultFilters, Results, ResultTools, useShopTags, useShopTopics } from "@/components/marketplace/ShopResults";
 import { ShopSearch } from "@/components/marketplace/ShopSearch";
 import { useAuth } from "@/hooks/core/useAuth";
-import { useIsMobile } from "@/hooks/core/use-mobile";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { pictureUrl } from "@/lib/marketplace/page";
 import { readPicture } from "@/lib/marketplace/picture";
-import {
-  asColour, asShape, shopByPicture, shopTags, shopTopWords, SORT_WORDS, type ShopPhoto, useShopNoindex,
-} from "@/lib/marketplace/shop";
-import { cn } from "@/lib/utils";
+import { asColour, asShape, shopByPicture, type ShopPhoto, useShopNoindex } from "@/lib/marketplace/shop";
 
 /** Any of these in the address means "show photos", not the front page. */
 const RESULT_KEYS = ["q", "tag", "cat", "shape", "colour", "all"];
@@ -39,7 +33,6 @@ export default function MarketplaceShop() {
   const shop = useShop();
   const { page } = shop;
   const { user } = useAuth();
-  const isMobile = useIsMobile();
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const tag = params.get("tag");
@@ -56,11 +49,9 @@ export default function MarketplaceShop() {
   useEffect(() => setTyped(q), [q]);
 
   const cats = shownCats(page, useShopCats());
-  const tags = useQuery({ queryKey: ["marketplace", "tags"], queryFn: () => shopTags(40), staleTime: 300_000 }).data ?? [];
-  const topWords = useQuery({ queryKey: ["marketplace", "top-words"], queryFn: () => shopTopWords(7), staleTime: 300_000, enabled: page.search.auto }).data;
+  const tags = useShopTags();
   // the admin's own topics; the most searched words when they chose that; the most used tags when there is nothing yet
-  const picked = page.search.auto && topWords?.length ? topWords : page.search.topics;
-  const topics = picked.length ? picked : tags.slice(0, 7).map((t) => t.tag);
+  const topics = useShopTopics();
 
   // two quick taps (a shape, then a colour) come before the page is drawn again: each change starts from the last one
   const latest = useRef(params);
@@ -96,15 +87,15 @@ export default function MarketplaceShop() {
     void findPicture(f as File);
   }, [sent, navigate]);
 
+  const onTopic = (t: string) => (tags.some((x) => x.tag === t.toLowerCase()) ? only("tag", t.toLowerCase()) : only("q", t));
   const search = (
     <ShopSearch typed={typed} onType={setTyped} onSearch={(v) => only("q", v || null)} cat={cat} onCat={(c) => only("cat", c)} cats={cats} tags={tags}
-      topics={showing ? [] : topics} onTopic={(t) => (tags.some((x) => x.tag === t.toLowerCase()) ? only("tag", t.toLowerCase()) : only("q", t))} onPicture={(f) => void findPicture(f)} />
+      topics={showing ? [] : topics} onTopic={onTopic} onPicture={(f) => void findPicture(f)} />
   );
 
   if (shop.ready && !shop.open) return <ShopClosed />;
 
-  const chosen = (shape ? 1 : 0) + (colour ? 1 : 0);
-  const pick = { shape, colour, onShape: (s: string | null) => set("shape", s), onColour: (c: string | null) => set("colour", c) };
+  const clear = () => change((p) => { p.delete("shape"); p.delete("colour"); p.set("all", "1"); });
   return (
     <main className={MP_PAGE}>
       <PageSEO title={page.seo.title} description={page.seo.text} ogImage={pictureUrl(page.seo.share) ?? undefined} noindex={noindex} />
@@ -121,25 +112,11 @@ export default function MarketplaceShop() {
           {pic ? <PictureResult pic={pic} onClose={() => setPic(null)} /> : (
             <Results key={user?.id ?? "guest"} query={{ q, tag, cat, sort, shape, colour }} title={q ? `“${q}”` : tag ? `“${tag}”` : page.cats.find((c) => c.id === cat)?.name ?? "All photos"}
               onAll={() => { setTyped(""); change((p) => { for (const k of [...p.keys()]) p.delete(k); }, true); }}
-              tools={(
-                <div className="sorts">
-                  {SHAPES.map(([k, w]) => <button key={w} type="button" aria-pressed={shape === k} className={shape === k ? "now" : undefined} onClick={() => set("shape", k)}>{w}</button>)}
-                  <button type="button" aria-label={chosen ? `Filters, ${chosen} chosen` : "Filters"} aria-expanded={filtersOpen} className={cn("inline-flex items-center gap-2", colour && "now")} onClick={() => setFiltersOpen((o) => !o)}><SlidersHorizontal size={17} aria-hidden />Filters</button>
-                  <select aria-label="Order" value={sort} onChange={(e) => set("sort", e.target.value === "new" ? null : e.target.value)}>
-                    {SORTS.map((s) => <option key={s} value={s}>{SORT_WORDS[s]}</option>)}
-                  </select>
-                </div>
-              )}
+              onWord={(w) => only("q", w)} onTopic={onTopic}
+              tools={<ResultTools shape={shape} colour={colour} sort={sort} open={filtersOpen} onOpen={() => setFiltersOpen((o) => !o)} set={set} />}
               filters={(total) => (
-                <>
-                  {filtersOpen && !isMobile && <FilterPanel id="mp-filters" {...pick} />}
-                  {isMobile && <FilterSheet open={filtersOpen} onOpenChange={setFiltersOpen} count={total} onClear={() => change((p) => { p.delete("shape"); p.delete("colour"); p.set("all", "1"); })} {...pick} />}
-                  <div className="cats2" role="group" aria-label="Categories">
-                    <button type="button" aria-pressed={!cat && !q && !tag} className={!cat && !q && !tag ? "now" : undefined} onClick={() => only("all", "1")}>All photos</button>
-                    {cats.map((c) => <button key={c.id} type="button" aria-pressed={cat === c.id} className={cat === c.id ? "now" : undefined} onClick={() => only("cat", c.id)}>{c.name}</button>)}
-                  </div>
-                  <ChosenFilters {...pick} onClear={() => change((p) => { p.delete("shape"); p.delete("colour"); p.set("all", "1"); })} />
-                </>
+                <ResultFilters shape={shape} colour={colour} open={filtersOpen} onOpenChange={setFiltersOpen} total={total} set={set} onClear={clear}
+                  cats={cats} cat={cat} allOn={!cat && !q && !tag} onAll={() => only("all", "1")} onCat={(c) => only("cat", c)} />
               )} />
           )}
         </>

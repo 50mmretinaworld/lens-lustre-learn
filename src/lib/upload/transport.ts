@@ -41,6 +41,21 @@ export function xhrPut(
   onProgress: (sent: number, total: number) => void, signal: AbortSignal,
   stallMs: number = UPLOAD_STALL_MS,
 ): Promise<number> {
+  return xhrSend("PUT", url, headers, data, onProgress, signal, stallMs).then((r) => r.status);
+}
+
+/** The same, to one of our own Pages Functions: a POST whose answer says what became of the file. */
+export function xhrPost(
+  url: string, headers: Record<string, string>, data: Blob,
+  onProgress: (sent: number, total: number) => void, signal: AbortSignal,
+): Promise<{ status: number; text: string }> {
+  return xhrSend("POST", url, headers, data, onProgress, signal, UPLOAD_STALL_MS);
+}
+
+function xhrSend(
+  method: "PUT" | "POST", url: string, headers: Record<string, string>, data: Blob,
+  onProgress: (sent: number, total: number) => void, signal: AbortSignal, stallMs: number,
+): Promise<{ status: number; text: string }> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) { reject(new DOMException("The upload was cancelled", "AbortError")); return; }
     const x = new XMLHttpRequest();
@@ -65,10 +80,10 @@ export function xhrPut(
       watchdog = setTimeout(check, stallMs);
     };
     function onVisible() { if (!hidden()) moved(); }
-    x.open("PUT", url);
+    x.open(method, url);
     for (const [k, v] of Object.entries(headers)) x.setRequestHeader(k, v);
     x.upload.onprogress = (e) => { moved(); onProgress(e.loaded, e.lengthComputable ? e.total : data.size); };
-    x.onload = () => { done(); resolve(x.status); };
+    x.onload = () => { done(); resolve({ status: x.status, text: x.responseText ?? "" }); };
     x.onerror = () => { done(); reject(new TypeError("Failed to fetch")); };
     x.ontimeout = () => { done(); reject(new TypeError("Failed to fetch")); };
     x.onabort = () => { done(); reject(new DOMException("The upload was cancelled", "AbortError")); };

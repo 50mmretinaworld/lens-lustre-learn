@@ -60,7 +60,7 @@ export default function SellerCoupons({ settings }: { settings: MarketSettings }
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-baseline gap-x-3">
-                      <strong className="font-mono text-base">{c.code}</strong>
+                      <strong className="text-base">{c.code}</strong>
                       <span className="mp-display text-xl text-primary">{c.pct}% off</span>
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">

@@ -23,7 +23,13 @@ export interface MyCoupon {
 export interface AdminCoupon {
   id: string; code: string; pct: number; starts_at: string; ends_at: string; max_uses: number | null; note: string | null;
   ended_at: string | null; created_at: string; accepted: number; declined: number; uses: number;
+  /** The benefit in a few words, for buyers. */
+  offer: string | null;
+  /** Shown to buyers on the photo page; false = only who knows the code can use it. */
+  listed: boolean;
 }
+/** A code a buyer can really use on one photo (SQL 20261229_8220). */
+export interface ShopCoupon { code: string; pct: number; offer: string | null; ends_at: string }
 
 function fail(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
@@ -43,6 +49,17 @@ export async function quoteCoupon(photoId: string, licence: Licence, currency: C
   return num<Quote>(r, ["pct", "shown_minor", "due_minor"]);
 }
 
+/** The codes that work on this photo now, the largest first. Only extra: a failure shows no list, the box still works. */
+export async function shopCoupons(photoId: string, currency: Currency): Promise<ShopCoupon[]> {
+  const { data, error } = await db.rpc("mp_shop_coupons", { _photo: photoId, _currency: currency });
+  fail(error);
+  return ((data ?? []) as Record<string, unknown>[]).map((r) => num<ShopCoupon>(r, ["pct"]));
+}
+/** What a coupon takes off, in the smallest unit (the same sum as the database: mp_order_place rounds the discount down). */
+export const couponSaves = (shownMinor: number, pct: number) => Math.floor((shownMinor * pct) / 100);
+/** Razorpay takes no payment under ₹1. */
+export const RAZORPAY_LEAST = 100;
+
 export async function myCoupons(): Promise<MyCoupon[]> {
   const { data, error } = await db.rpc("mp_my_coupons");
   fail(error);
@@ -58,6 +75,12 @@ export async function adminCoupons(): Promise<AdminCoupon[]> {
   const { data, error } = await db.rpc("admin_mp_coupons");
   fail(error);
   return ((data ?? []) as Record<string, unknown>[]).map((r) => num<AdminCoupon>(r, ["pct", "max_uses", "accepted", "declined", "uses"]));
+}
+
+/** What may change while a coupon runs. The code and the % never do: photographers said yes to those. */
+export async function setCoupon(couponId: string, patch: { offer?: string; listed?: boolean; ends_at?: string; max_uses?: number | null }): Promise<void> {
+  const { error } = await db.rpc("admin_mp_coupon_set", { _coupon: couponId, _patch: patch });
+  fail(error);
 }
 
 export async function saveCoupon(c: { code: string; pct: number; startsAt: string | null; endsAt: string; maxUses: number | null; note: string }): Promise<string> {

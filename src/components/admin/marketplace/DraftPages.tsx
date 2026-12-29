@@ -1,16 +1,16 @@
 /** Admin → Marketplace: the pages that change the shop page (Shop page, Search, Categories, Licences, Words, Google and AI, Who can see it). */
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
-import { useShopCats } from "@/components/marketplace/ShopHome";
-import { categoryIcon } from "@/lib/categories";
-import { searchedWords } from "@/lib/marketplace/adminPage";
-import { COUNTED, iconName, SECTION_NAMES } from "@/lib/marketplace/page";
+import { lazy, Suspense, type CSSProperties } from "react";
+import { Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { COUNTED, lookVars, SECTION_NAMES, STANDARD, TAX_LINES, type ButtonKind } from "@/lib/marketplace/page";
 import { useDraft } from "./draft";
+import { noticeProblems } from "@/lib/marketplace/pageChanges";
 import {
-  Adder, Area, Box, Btn, Chips, Choose, DateField, Hint, IconBtn, moveIn, Picture, Range, same, Segment, SwitchInput, Tabs, Text, Toggle, UpDown,
+  Adder, Area, Box, Btn, Chips, Choose, DateField, Hint, IconBtn, moveIn, Picture, Range, same, Segment, SwitchInput, Tabs, Tag, Text, Toggle, UpDown,
 } from "./fields";
 import AgreementBox from "./AgreementBox";
-import { PictureField, PicturePicker } from "./PicturePicker";
+import { MailWords } from "./MailWords";
+import { PictureField } from "./PicturePicker";
+import { SearchReportBox } from "./SearchReport";
 
 const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
 
@@ -18,11 +18,37 @@ const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideo
 export const PAGE_TABS = [["top", "Top"], ["look", "Colours"], ["sections", "Sections"], ["cards", "Photos"], ["sell", "Sell"], ["notice", "Notice"]] as const;
 export type PageTab = (typeof PAGE_TABS)[number][0];
 const COLOURS = [["#d9380f", "Vermilion"], ["#c8102e", "Crimson"], ["#1f5eff", "Cobalt"], ["#0b7a4b", "Green"], ["#6b3fd4", "Violet"], ["#141416", "Black"], ["#ffb029", "Gold"]] as const;
+const BUTTONS: [ButtonKind, string, string][] = [["buy", "Buy licence", "Same as all buttons"], ["cart", "+ cart", "Same as all buttons"], ["apply", "Apply", "Quiet grey"], ["coupon", "Coupon codes", "Same as all buttons"]];
+
+/** A colour for each kind of button. Without one it follows "all other buttons" (Apply: grey). */
+function ButtonColours() {
+  const d = useDraft();
+  const { look } = d.doc, vars = lookVars(look) as CSSProperties;
+  return (
+    <Box title="Colour of each button" action={<Btn onClick={() => d.edit((x) => { x.look.buttons = { ...STANDARD.look.buttons }; })}>Back to normal colours</Btn>}>
+      <div className="btnsee" style={vars} aria-hidden>
+        <span className="see buy">Buy licence · ₹99</span><span className="see cart">+ <ShoppingCart size={20} /></span><span className="see apply">Apply</span><span className="see coupon">SPRING20</span>
+      </div>
+      <ul className="rows">{BUTTONS.map(([k, name, none]) => {
+        const own = look.buttons[k];
+        return (
+          <li key={k}>
+            <div className="gr"><b>{name}</b><small>{own || none}</small></div>
+            {own && <Btn aria-label={`${name}: ${none.toLowerCase()}`} onClick={() => d.set(`look.buttons.${k}`, "")}>{none}</Btn>}
+            <input type="color" aria-label={`Colour of ${name}`} value={own || (k === "apply" ? "#ececef" : look.accent)} onChange={(e) => d.set(`look.buttons.${k}`, e.target.value)} />
+          </li>
+        );
+      })}</ul>
+      <Hint>These four are on the page of a photo. A colour the page would hide turns to black or white by itself.</Hint>
+    </Box>
+  );
+}
 const SIZES = same("Small", "Medium", "Large");
 
 export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab) => void }) {
   const d = useDraft();
   const sell = d.doc.sections.findIndex((s) => s.id === "sell");
+  const notice = noticeProblems(d.doc.notice);
   return (
     <>
       <Tabs label="Parts of the page" value={tab} onPick={onTab} options={PAGE_TABS} />
@@ -43,11 +69,12 @@ export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab)
         </>
       )}
       {tab === "look" && (
+        <>
         <Box title="Page">
           <Segment k="look.theme" label="Background" options={same("Light", "Dark")} />
           <div className="f">
-            <span className="lb">Button colour</span>
-            <div className="cols" role="group" aria-label="Button colour">
+            <span className="lb">All other buttons</span>
+            <div className="cols" role="group" aria-label="All other buttons">
               {COLOURS.map(([c, n]) => <button key={c} type="button" aria-pressed={d.doc.look.accent === c} aria-label={n} title={n} style={{ background: c }} onClick={() => d.set("look.accent", c)} />)}
               <input type="color" aria-label="Your own colour" title="Your own colour" value={d.doc.look.accent} onChange={(e) => d.set("look.accent", e.target.value)} />
             </div>
@@ -56,6 +83,8 @@ export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab)
           <Segment k="look.corners" label="Corners" options={same("Square", "Soft", "Round")} />
           <Segment k="look.font" label="Heading letters" options={same("Archivo", "Poppins", "Playfair Display")} />
         </Box>
+        <ButtonColours />
+        </>
       )}
       {tab === "sections" && (
         <Box title="Order of the page">
@@ -79,8 +108,8 @@ export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab)
         <Box title="What a photo shows">
           <Toggle k="card.name" label="Title and photographer" />
           <Toggle k="card.price" label="Price" />
-          <Toggle k="card.hearts" label="Love" hint="The heart, with “Score” and your number when you gave one (Photos, Edit)." />
-          <Toggle k="card.sold" label="Sold" hint="On the photo's own page: “9 sold, reported by us”. Without your number, only the icon of a photo that was really sold." />
+          <Toggle k="card.hearts" label="Love" hint="The heart, with your number and words when you gave one (Photos, Edit)." />
+          <Toggle k="card.sold" label="Sold" hint="On the photo's own page, with your number and words (Photos, Edit). Without your number, only the icon of a photo that was really sold." />
           <Segment k="card.size" label="Photo size" options={SIZES} />
           <Segment k="card.mark" label="Watermark" hint="Seen on the large photo. Light is the mark every preview has." options={same("Light", "Normal", "Strong")} />
         </Box>
@@ -105,8 +134,12 @@ export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab)
           <Toggle k="notice.on" label="Show the bar" />
           <Area k="notice.text" label="Words" max={160} />
           <Text k="notice.link" label="Button" hint="Leave empty for no button." max={24} />
-          <Text k="notice.to_page" label="The button opens" hint="A page of this site, such as /marketplace/collections" max={200} />
-          <div className="pair"><DateField k="notice.from" label="First day" /><DateField k="notice.to" label="Last day" /></div>
+          <Text k="notice.to_page" label="The button opens" hint="A page of this site, such as /marketplace/collections" max={200} error={notice.to_page} />
+          <div className="pair">
+            <DateField k="notice.from" label="First day" />
+            {/* the date box is the project's one (PR #1619 puts it into DateField); the mistake stands under it */}
+            <div className={notice.to ? "dbad" : undefined}><DateField k="notice.to" label="Last day" />{notice.to && <small className="er" role="alert">{notice.to}</small>}</div>
+          </div>
         </Box>
       )}
     </>
@@ -117,8 +150,6 @@ export function ShopPagePage({ tab, onTab }: { tab: PageTab; onTab: (t: PageTab)
 export function SearchPage() {
   const d = useDraft();
   const s = d.doc.search;
-  const [missed, setMissed] = useState<{ word: string; times: number }[] | null>(null);
-  useEffect(() => { searchedWords().then((r) => setMissed(r.filter((x) => Number(x.hits) === 0).slice(0, 20)), () => setMissed([])); }, []);
   const add = (key: "topics" | "blocked") => (w: string) => {
     if (s[key].some((x) => x.toLowerCase() === w.toLowerCase())) return "It is there already.";
     if (s[key].length >= 40) return "40 words at most.";
@@ -139,15 +170,7 @@ export function SearchPage() {
         <Adder label="A new topic" onAdd={add("topics")} />
         <Toggle k="search.auto" label="Choose topics by themselves" hint="Uses the words people search most." />
       </Box>
-      <Box title="Searched, but nothing found">
-        {missed?.length === 0 && <Hint>Nothing in the last 30 days.</Hint>}
-        <ul className="rows">
-          {missed?.map((m) => (
-            <li key={m.word}><div className="gr"><b>{m.word}</b><small>{m.times === 1 ? "Once" : `${m.times} times`}</small></div>
-              <Btn onClick={() => d.set("search.same", [...s.same, [m.word, ""]])}>Same as…</Btn></li>
-          ))}
-        </ul>
-      </Box>
+      <SearchReportBox />
       <Box title="Words that mean the same">
         <ul className="rows">
           {s.same.map(([a, b], i) => (
@@ -164,44 +187,7 @@ export function SearchPage() {
   );
 }
 
-// ── Categories ──
-const slug = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
-export function CategoriesPage() {
-  const d = useDraft();
-  const counts = new Map((useShopCats() ?? []).map((c) => [c.category, c.photos]));
-  const [pick, setPick] = useState<number | null>(null);
-  const cats = d.doc.cats;
-  const add = (name: string) => {
-    const id = slug(name) || `c-${cats.length + 1}`;
-    if (cats.some((c) => c.id === id || c.name.toLowerCase() === name.toLowerCase())) return "This category is there already.";
-    if (cats.length >= 60) return "60 categories at most.";
-    d.edit((x) => { x.cats.push({ id, name: name.slice(0, 40), icon: "camera", photo: "", on: true }); });
-  };
-  return (
-    <>
-      <Box title="Categories">
-        <Toggle k="hideEmpty" label="Hide empty categories by itself" />
-        <ul className="rows">
-          {cats.map((c, i) => {
-            const n = counts.get(c.id) ?? 0, Icon = categoryIcon(iconName(c.icon));
-            return (
-              <li key={c.id} className={c.on ? undefined : "off"}>
-                <UpDown i={i} n={cats.length} name={c.name} onMove={(to) => d.edit(moveIn("cats", i, to))} />
-                <button type="button" className="cov" aria-label={`Change the cover of ${c.name}`} onClick={() => setPick(i)}>{c.photo ? <Picture value={c.photo} /> : <Icon size={20} aria-hidden />}</button>
-                <div className="gr"><input aria-label="Name" value={c.name} maxLength={40} onChange={(e) => d.set(`cats.${i}.name`, e.target.value)} />
-                  <small>{n ? (n === 1 ? "1 photo" : `${n} photos`) : d.doc.hideEmpty ? "Empty, hidden" : "Empty"}</small></div>
-                <SwitchInput aria-label={`Show ${c.name}`} checked={c.on} onChange={(e) => d.set(`cats.${i}.on`, e.target.checked)} />
-              </li>
-            );
-          })}
-        </ul>
-        <Adder label="Name of a new category" onAdd={add} />
-      </Box>
-      <Hint>Names and order here change the Marketplace only. The Feed keeps its own.</Hint>
-      {pick !== null && <PicturePicker value={cats[pick]?.photo ?? ""} onPick={(v) => d.set(`cats.${pick}.photo`, v)} onClose={() => setPick(null)} />}
-    </>
-  );
-}
+// ── Categories: its own file (unit I) ──
 
 // ── Licences ──
 export function LicencesPage() {
@@ -224,6 +210,8 @@ export function LicencesPage() {
               </ul>
             </div>
             <Btn disabled={l.yes.length >= 12} onClick={() => d.set(`lic.${k}.yes`, [...l.yes, ""])}><Plus size={18} aria-hidden />Add a rule</Btn>
+            <Area k={`lic.${k}.full`} label="Full licence" rows={12} max={8000}
+              hint="Opens with “Read the full licence” on the photo page. Every order keeps the words of its day. Left empty, the standard text shows." />
           </Box>
         );
       })}
@@ -240,13 +228,14 @@ export function WordsPage() {
     <>
       <Box title="Buttons and messages">
         <Text k="words.buy" label="Buy button" max={24} />
+        <Segment k="words.tax" label="Line under Buy" options={TAX_LINES} hint={d.doc.words.tax ? `The photo page and the receipt say: “${d.doc.words.tax}”` : "No line on the photo page or the receipt."} />
         <Text k="words.none" label="Search found nothing" max={40} />
         <Text k="words.noneLine" label="Line below it" />
         <Text k="words.closed" label="When the shop is closed" />
         <Text k="words.thanks" label="After paying" />
         <Area k="words.figuresNote" label="Note under Love and Sold" hint="Shown on the photo page under the score and sold figures. If you leave it empty, the usual note shows." max={200} />
       </Box>
-      <Box title="E-mail to the buyer"><Text k="words.mailTitle" label="Subject" /></Box>
+      <MailWords />
       <Box title="Questions">
         {faq.map((_, i) => (
           <div className="qa" key={i}><div><Text k={`words.faq.${i}.0`} label="Question" max={90} /><Area k={`words.faq.${i}.1`} label="Answer" max={600} /></div>
@@ -265,7 +254,7 @@ export function GooglePage() {
   return (
     <>
       <Box title="On Google">
-        <Text k="seo.title" label="Title" hint="Up to 60 letters shows in full." max={70} />
+        <Text k="seo.title" label="Title" count={60} max={120} />
         <Area k="seo.text" label="Text" hint="Up to 155 letters shows in full." rows={3} max={300} />
         <div className="ggl"><small>50mmretina.com › marketplace</small><b>{cutAt(seo.title, 60)}</b><p>{cutAt(seo.text, 155)}</p></div>
       </Box>
@@ -279,19 +268,26 @@ export function GooglePage() {
 }
 
 // ── Who can see it ──
-const WHO = [["off", "Off"], ["selected", "Selected members"], ["all", "All members"]] as const;
+// Two controls, two blocks, each saying when it works (item 74): the switch of the whole shop at once, the parts after Publish.
+const WHO = [["off", "Nobody"], ["selected", "Selected members"], ["all", "Everyone"]] as const;
+const PARTS = [["who.buy", "Buy"], ["who.sell", "Sell"], ["who.hearts", "Love a photo"], ["who.picture", "Search with a picture"]] as const;
 export function WhoPage() {
+  const d = useDraft();
   return (
     <>
-      <div className="[&>div]:max-w-none"><Suspense fallback={null}><AdminVideoFeature feature="marketplace" /></Suspense></div>
-      <Box title="Members">
-        <Segment k="who.buy" label="Buy a licence" options={WHO} />
-        <Segment k="who.sell" label="Apply to sell" options={WHO} />
-        <Segment k="who.hearts" label="Love a photo" options={WHO} />
-        <Segment k="who.picture" label="Search with a picture" options={WHO} />
-        <Hint>Selected members are the ones chosen above. These four change when you press Publish; the switch above works at once.</Hint>
-      </Box>
-      <Box title="Visitors"><Toggle k="who.guest" label="People without an account can see the shop" hint="They sign in to buy." /></Box>
+      <section className="p ins">
+        <header><h3>The whole shop</h3><Tag tone="ok">Works at once</Tag></header>
+        <div className="[&>div]:max-w-none"><Suspense fallback={null}><AdminVideoFeature feature="marketplace" /></Suspense></div>
+      </section>
+      <section className="p ins">
+        <header><h3>Parts of the shop</h3><Tag tone="wn">After Publish</Tag></header>
+        <ul className="rows">{PARTS.map(([k, name]) => (
+          <li key={k}><div className="gr"><span>{name}</span></div>
+            <select aria-label={`Who can use ${name}`} value={String(d.get(k))} onChange={(e) => d.set(k, e.target.value)}>{WHO.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></li>
+        ))}</ul>
+        <Toggle k="who.guest" label="People without an account can see the shop" hint="They sign in to buy." />
+        <Hint>Selected members are the ones in the list of the whole shop above.</Hint>
+      </section>
       <Box title="Android and iPhone apps"><p>The apps show the photos and prices. Buying stays on the website, because of the app store rules.</p></Box>
     </>
   );

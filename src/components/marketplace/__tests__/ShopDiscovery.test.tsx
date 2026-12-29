@@ -83,7 +83,7 @@ describe("shop filters and collections", () => {
     answers.mp_shop_figures = () => [{ photo_id: id(1), score: 82, reported_sold: 9 }];
     at(`/marketplace/photo/${id(1)}`);
     expect(await screen.findByText("9 sold, reported by us")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Love this photo. Our score 82" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Love this photo. Score 82" })).toBeInTheDocument();
     expect(screen.getByText(FIGURES_NOTE)).toBeInTheDocument();
   });
   it("the note is the admin's wording; an empty box gives the usual note, never a blank", async () => {
@@ -97,6 +97,33 @@ describe("shop filters and collections", () => {
     answers.mp_shop_page = () => ({ open: true, page: { words: { figuresNote: "   " } }, may: {} });
     at(`/marketplace/photo/${id(1)}`, true);
     expect(await screen.findByText(FIGURES_NOTE)).toBeInTheDocument();
+  });
+  it("shows the figures in the words an admin gave them", async () => {
+    answers.mp_shop_photo = () => [detail];
+    answers.mp_shop_figures = () => [{ photo_id: id(1), score: 82, reported_sold: 9 }];
+    answers.mp_shop_page = () => ({ open: true, page: {}, may: { hearts: true }, figureWords: { lovePre: "", lovePost: "from our team", soldPre: "Team count:", soldPost: "" } });
+    at(`/marketplace/photo/${id(1)}`, true);
+    expect(await screen.findByText("Team count: 9")).toBeInTheDocument();
+    expect(await screen.findByText(FIGURES_NOTE)).toBeInTheDocument();
+  });
+  it("shows the coupons of this photo with what they save, to a visitor too", async () => {
+    answers.mp_shop_photo = () => [detail];
+    answers.mp_shop_coupons = () => [{ code: "SPRING20", pct: 20, offer: "Festival offer", ends_at: "2027-01-20T18:29:59Z" }];
+    at(`/marketplace/photo/${id(1)}`);
+    expect(await screen.findByRole("link", { name: "Sign in to use SPRING20: save ₹39.80" })).toHaveAttribute("href", "/login");
+    expect(last("mp_shop_coupons")).toEqual({ _photo: id(1), _currency: "inr" });
+  });
+  it("typing #0000 in the shop brings the photo with its picture, and opens it", async () => {
+    answers.mp_shop_find = () => ({ photos: [{ id: id(1), title: "Shore", seller_name: "Ananya", preview_key: `market/preview/${id(1)}.webp`, price_std: 199, price_ext: 999, price_std_usd: null, price_ext_usd: null }], people: [] });
+    answers.mp_shop_photo = () => [detail];
+    at("/marketplace");
+    const box = await screen.findByRole("combobox");
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: "#0000" } });
+    const hit = await screen.findByRole("option", { name: /Shore/ });
+    expect(hit.querySelector("img")).not.toBeNull();
+    fireEvent.mouseDown(hit);
+    expect(await screen.findByRole("heading", { level: 1, name: "Shore" })).toBeInTheDocument();
   });
   it("without a figure: the icons only, no number and no note", async () => {
     answers.mp_shop_photo = () => [detail];
@@ -132,7 +159,7 @@ describe("shop filters and collections", () => {
     answers.mp_shop_seller = () => [{ seller_id: id(9), seller_name: "Ananya", seller_handle: "ananya", seller_avatar: null, bio: "Sea and boats", selling_since: null, photo_count: 2 }];
     at("/marketplace/by/ananya");
     expect(await screen.findByRole("heading", { name: "Ananya" })).toBeInTheDocument();
-    expect(await screen.findByText("Sea and boats. 2 photos")).toBeInTheDocument();
+    expect(await screen.findByText("Sea and boats. 2 photos on sale.")).toBeInTheDocument();
     expect(last("mp_shop_photos")).toMatchObject({ _seller: id(9) });
     expect(screen.getByRole("search")).toBeInTheDocument();
   });
@@ -140,7 +167,7 @@ describe("shop filters and collections", () => {
 
 describe("Admin → Marketplace → Collections", () => {
   it("makes one: the first photo ticked is the cover, and a new one starts hidden", async () => {
-    render(<CollectionsTab />);
+    render(<MemoryRouter><CollectionsTab /></MemoryRouter>);
     fireEvent.click(await screen.findByRole("button", { name: "New collection" }));
     const grid = await screen.findByRole("group", { name: "Photos to choose" });
     fireEvent.click(screen.getByRole("button", { name: "Save collection" }));
@@ -154,11 +181,11 @@ describe("Admin → Marketplace → Collections", () => {
     await waitFor(() => expect(last("admin_mp_collection_save")).toEqual({ _id: null, _name: "Sea Days", _blurb: null, _photos: [id(2), id(1)], _shown: false }));
   });
   it("edits one, keeps a photo that is off sale for now, and asks before deleting", async () => {
-    render(<CollectionsTab />);
+    render(<MemoryRouter><CollectionsTab /></MemoryRouter>);
     expect(await screen.findByText("1 photo, 1 not on sale now")).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Show Blue Hours" })).not.toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "Edit Blue Hours" }));
-    expect(await screen.findByRole("heading", { name: "Edit Blue Hours" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Edit: Blue Hours" })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Short text"), { target: { value: "Calm sea" } });
     fireEvent.click(screen.getByRole("button", { name: "Save collection" }));
     await waitFor(() => expect(last("admin_mp_collection_save")).toEqual({ _id: id(7), _name: "Blue Hours", _blurb: "Calm sea", _photos: [id(1), id(3)], _shown: false }));
@@ -169,7 +196,7 @@ describe("Admin → Marketplace → Collections", () => {
     await waitFor(() => expect(last("admin_mp_collection_delete")).toEqual({ _id: id(7) }));
   });
   it("shows or hides one from the switch in its row, at once", async () => {
-    render(<CollectionsTab />);
+    render(<MemoryRouter><CollectionsTab /></MemoryRouter>);
     fireEvent.click(await screen.findByRole("switch", { name: "Show Blue Hours" }));
     await waitFor(() => expect(last("admin_mp_collection_save")).toEqual({ _id: id(7), _name: "Blue Hours", _blurb: null, _photos: [id(1), id(3)], _shown: true }));
     expect(screen.getByRole("switch", { name: "Show Blue Hours" })).toBeChecked();

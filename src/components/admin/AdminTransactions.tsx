@@ -1,13 +1,12 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { cachedFetchProfilesByIds } from "@/lib/profileBatch";
 import { toast } from "@/hooks/core/use-toast";
-import { Download, Search, Calendar, FileText, Table2, Globe, Loader2, ArrowDownLeft, ArrowUpRight, Filter, CheckCircle, XCircle } from "lucide-react";
+import { Download, Search, FileText, Table2, Globe, Loader2, ArrowDownLeft, ArrowUpRight, Filter, CheckCircle, XCircle } from "lucide-react";
 import jsPDF from "jspdf";
 import { formatUSDFixed } from "@/lib/currencyFormat";
 import { format } from "date-fns";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarUI } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import type { User } from "@supabase/supabase-js";
 import type { Json } from "@/integrations/supabase/types";
@@ -15,6 +14,12 @@ import { useT } from "@/i18n/I18nContext";
 import { saveBlob } from "@/lib/saveFile";
 import { Button } from "@/components/ui/button";
 import { chipCls } from "@/components/ui/page-kit";
+import { ordersWithMoney, type AdminOrderRow } from "@/lib/marketplace/adminMoney";
+import { toCsv, downloadCsv } from "@/lib/marketplace/csv";
+import { formatMinor } from "@/lib/marketplace/money";
+import { paymentSums, saleState, saleWords } from "@/lib/marketplace/ledger";
+import { moneyText } from "@/lib/marketplace/sellPage";
+import { DateBox, dayText, textDay } from "@/components/ui/date-box";
 
 interface Transaction {
   id: string;
@@ -31,7 +36,22 @@ interface Transaction {
   user_name: string | null;
   user_email: string | null;
   order_no: string | null;
+  /** a photo bought in the Marketplace: paid by card or UPI, so it is no wallet line and stays out of the wallet totals */
+  order?: AdminOrderRow;
 }
+
+const PAYMENT = "marketplace_payment";
+const PAYMENT_TAG = { held: "border-yellow-500/40 text-yellow-600 bg-yellow-500/5", sent: "border-primary/40 text-primary bg-primary/5", back: "border-destructive/40 text-destructive bg-destructive/5" };
+const partsOf = (o: AdminOrderRow) => `Fee ${formatMinor(o.fee_minor, o.currency)}, our commission ${formatMinor(o.commission_minor, o.currency)}, photographer ${formatMinor(o.photographer_minor, o.currency)}`;
+const asLine = (o: AdminOrderRow): Transaction => ({
+  id: o.id, user_id: o.buyer_id ?? "", type: PAYMENT, amount: o.paid_minor / 100, balance_after: 0, status: saleState(o).words, created_at: o.paid_at ?? o.created_at,
+  description: `${saleWords(o)}, by ${o.seller_name ?? "a deleted account"}. ${partsOf(o)}`, metadata: null, reference_id: o.photo_id, reference_type: "mp_order",
+  user_name: o.buyer_name ?? (o.buyer_id ? null : "Deleted account"), user_email: null, order_no: o.licence_no, order: o,
+});
+const amountOf = (t: Transaction) => (t.order ? formatMinor(t.order.paid_minor, t.order.currency) : formatUSDFixed(Number(t.amount)));
+const balanceOf = (t: Transaction) => (t.order ? "—" : formatUSDFixed(Number(t.balance_after)));
+const plain = (s: string) => s.split("₹").join("Rs ").split("−").join("-");   // the PDF font has no rupee sign
+const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);   // names and photo titles are written by members
 
 const txnTypeLabel: Record<string, string> = {
   deposit: "Deposit",
@@ -49,11 +69,12 @@ const txnTypeLabel: Record<string, string> = {
   promo_credit: "Promo Credit",
   platform_revenue: "Platform Revenue",
   course_revenue: "Course Revenue",
+  marketplace_payment: "Marketplace Payment",
   marketplace_sale: "Marketplace Sale",
   marketplace_refund: "Marketplace Refund",
 };
 
-const creditTypes = ["deposit", "prize_winning", "refund", "referral_earning", "referral_bonus", "honorarium", "gift", "promo_credit", "vote_reward", "marketplace_sale"];
+const creditTypes = ["deposit", "prize_winning", "refund", "referral_earning", "referral_bonus", "honorarium", "gift", "promo_credit", "vote_reward", "marketplace_sale", PAYMENT];
 
 const PRESETS = [
   { label: "Last 7 days", days: 7 },
@@ -68,7 +89,9 @@ const TXN_PAGE_SIZE = 100;
 
 const AdminTransactions = ({ user }: { user: User | null }) => {
   const t = useT();
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [walletRows, setTransactions] = useState<Transaction[]>([]);
+  const [payments, setPayments] = useState<Transaction[]>([]);
+  const [paymentsError, setPaymentsError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
@@ -78,9 +101,15 @@ const AdminTransactions = ({ user }: { user: User | null }) => {
   const [txnPage, setTxnPage] = useState(0);
   const [txnHasMore, setTxnHasMore] = useState(true);
 
+  const fetchPayments = useCallback(() => {
+    setPaymentsError(null);
+    ordersWithMoney(null, null).then((rows) => setPayments(rows.map(asLine)), (e: unknown) => setPaymentsError(e instanceof Error ? e.message : String(e)));
+  }, []);
+
   useEffect(() => {
     fetchTransactions(0);
-  }, []);
+    fetchPayments();
+  }, [fetchPayments]);
 
   const fetchTransactions = async (pageNum = 0) => {
     setLoading(true);
@@ -132,6 +161,12 @@ const AdminTransactions = ({ user }: { user: User | null }) => {
     setLoading(false);
   };
 
+  // Wallet lines come 100 at a time: a payment older than the last one read waits for "Load more", so the order stays true.
+  const transactions = useMemo(() => {
+    const last = txnHasMore && typeFilter !== PAYMENT && walletRows.length ? Date.parse(walletRows[walletRows.length - 1].created_at) : -Infinity;
+    return [...walletRows, ...payments.filter((p) => Date.parse(p.created_at) >= last)].sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at));
+  }, [walletRows, payments, txnHasMore, typeFilter]);
+
   const filtered = useMemo(() => {
     return transactions.filter(t => {
       if (typeFilter !== "all" && t.type !== typeFilter) return false;
@@ -146,17 +181,20 @@ const AdminTransactions = ({ user }: { user: User | null }) => {
         const name = (t.user_name || "").toLowerCase();
         const desc = (t.description || "").toLowerCase();
         const type = (txnTypeLabel[t.type] || t.type).toLowerCase();
-        if (!name.includes(q) && !desc.includes(q) && !type.includes(q) && !t.user_id.includes(q)) return false;
+        const numbers = [t.order_no, t.order?.gateway_payment_id, t.order?.gateway_order_id, t.order?.id].join(" ").toLowerCase();
+        if (!numbers.includes(q) && !name.includes(q) && !desc.includes(q) && !type.includes(q) && !t.user_id.includes(q)) return false;
       }
       return true;
     });
   }, [transactions, search, typeFilter, dateFrom, dateTo]);
 
   const totals = useMemo(() => {
-    const credits = filtered.filter(t => Number(t.amount) > 0).reduce((s, t) => s + Number(t.amount), 0);
+    const credits = filtered.filter(t => !t.order && Number(t.amount) > 0).reduce((s, t) => s + Number(t.amount), 0);
     const debits = filtered.filter(t => Number(t.amount) < 0).reduce((s, t) => s + Math.abs(Number(t.amount)), 0);
     return { credits, debits, net: credits - debits };
   }, [filtered]);
+
+  const sums = useMemo(() => paymentSums(filtered.flatMap((t) => (t.order ? [t.order] : []))), [filtered]);
 
   const applyPreset = (days: number) => {
     const from = new Date();
@@ -166,30 +204,24 @@ const AdminTransactions = ({ user }: { user: User | null }) => {
   };
 
   const allTypes = useMemo(() => {
-    const types = new Set(transactions.map(t => t.type));
+    const types = new Set([...walletRows, ...payments].map(t => t.type));
     return Array.from(types).sort();
-  }, [transactions]);
+  }, [walletRows, payments]);
 
-  const generateCSV = () => {
-    const headers = ["Date", "Order No", "User", "Type", "Amount (USD)", "Balance After", "Description", "Status"];
+  const generateCSV = async () => {
+    const headers = ["Date", "Order No", "User", "Type", "Currency", "Amount", "Balance After (USD)", "Description", "Status"];
     const rows = filtered.map(t => [
       new Date(t.created_at).toLocaleString(),
       t.order_no || "",
       t.user_name || t.user_id,
       txnTypeLabel[t.type] || t.type,
-      Number(t.amount).toFixed(2),
-      Number(t.balance_after).toFixed(2),
-      (t.description || "").replace(/,/g, ";"),
+      t.order?.currency.toUpperCase() ?? "USD",
+      Math.round(Number(t.amount) * 100) / 100,
+      t.order ? null : Math.round(Number(t.balance_after) * 100) / 100,
+      t.description,
       t.status,
     ]);
-    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `transactions-${format(new Date(), "yyyy-MM-dd")}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    await downloadCsv(`transactions-${format(new Date(), "yyyy-MM-dd")}.csv`, toCsv(headers, rows));
     toast({ title: t("at.csvDownloaded") });
   };
 
@@ -201,8 +233,9 @@ const AdminTransactions = ({ user }: { user: User | null }) => {
     doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 25);
     doc.text(`Period: ${dateFrom ? format(dateFrom, "PP") : "All"} to ${dateTo ? format(dateTo, "PP") : "Now"} | ${filtered.length} transactions`, 14, 31);
     doc.text(`Credits: ${formatUSDFixed(totals.credits)} | Debits: ${formatUSDFixed(totals.debits)} | Net: ${formatUSDFixed(totals.net)}`, 14, 37);
+    doc.text(plain(`Marketplace payments: ${moneyText(sums.paid)} | Fee: ${moneyText(sums.fee)} | Our commission: ${moneyText(sums.commission)} | Photographers: ${moneyText(sums.photographer)}`), 14, 43);
 
-    let y = 47;
+    let y = 53;
     doc.setFontSize(7);
     doc.text("Date", 14, y);
     doc.text("User", 55, y);
@@ -219,9 +252,9 @@ const AdminTransactions = ({ user }: { user: User | null }) => {
       doc.text(new Date(t.created_at).toLocaleDateString(), 14, y);
       doc.text((t.user_name || t.user_id.slice(0, 8)).slice(0, 30), 55, y);
       doc.text((txnTypeLabel[t.type] || t.type).slice(0, 25), 110, y);
-      doc.text(formatUSDFixed(Number(t.amount)), 155, y);
-      doc.text(formatUSDFixed(Number(t.balance_after)), 180, y);
-      doc.text((t.description || "—").slice(0, 40), 205, y);
+      doc.text(plain(amountOf(t)), 155, y);
+      doc.text(t.order ? "-" : balanceOf(t), 180, y);
+      doc.text(plain(t.order ? `${t.order_no}, ${t.order.title}` : t.description || "—").slice(0, 52), 205, y);
       y += 5;
     }
 
@@ -245,22 +278,23 @@ h1{font-size:18px;margin-bottom:4px}
 </style></head><body>
 <h1>All User Transactions — Admin Ledger</h1>
 <p class="meta">Generated: ${new Date().toLocaleString()} | ${filtered.length} transactions<br/>
-Credits: ${formatUSDFixed(totals.credits)} | Debits: ${formatUSDFixed(totals.debits)} | Net: ${formatUSDFixed(totals.net)}</p>
+Credits: ${formatUSDFixed(totals.credits)} | Debits: ${formatUSDFixed(totals.debits)} | Net: ${formatUSDFixed(totals.net)}<br/>
+Marketplace payments: ${moneyText(sums.paid)} | Fee: ${moneyText(sums.fee)} | Our commission: ${moneyText(sums.commission)} | Photographers: ${moneyText(sums.photographer)}</p>
 <table>
 <thead><tr><th>Date</th><th>Order No</th><th>User</th><th>Type</th><th>Amount</th><th>Balance</th><th>Description</th><th>Status</th></tr></thead>
 <tbody>
 ${filtered.map(t => `<tr>
 <td>${new Date(t.created_at).toLocaleString()}</td>
-<td>${t.order_no || "—"}</td>
-<td>${t.user_name || t.user_id.slice(0, 8)}</td>
-<td>${txnTypeLabel[t.type] || t.type}</td>
-<td class="${Number(t.amount) >= 0 ? "credit" : "debit"}">${formatUSDFixed(Number(t.amount))}</td>
-<td>${formatUSDFixed(Number(t.balance_after))}</td>
-<td>${t.description || "—"}</td>
-<td>${t.status}</td>
+<td>${esc(t.order_no || "—")}</td>
+<td>${esc(t.user_name || t.user_id.slice(0, 8))}</td>
+<td>${esc(txnTypeLabel[t.type] || t.type)}</td>
+<td class="${Number(t.amount) >= 0 ? "credit" : "debit"}">${amountOf(t)}</td>
+<td>${balanceOf(t)}</td>
+<td>${esc(t.description || "—")}</td>
+<td>${esc(t.status)}</td>
 </tr>`).join("")}
 </tbody></table></body></html>`;
-  }, [showHtml, filtered, totals]);
+  }, [showHtml, filtered, totals, sums, dateFrom, dateTo]);
 
   if (loading) {
     return (
@@ -302,6 +336,19 @@ ${filtered.map(t => `<tr>
         </div>
       </div>
 
+      {/* Photos bought in the Marketplace: paid by card or UPI, so never part of the wallet totals above */}
+      <div className="border border-border p-4 mb-6">
+        <span className="text-[13px] font-semibold block mb-3">Marketplace payments</span>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {([["paid", "paid by buyers"], ["fee", "payment fee"], ["commission", "our commission"], ["photographer", "for photographers"]] as const).map(([k, words]) => (
+            <div key={k} className="min-w-0"><span className="text-2xl font-light block break-words">{moneyText(sums[k])}</span><span className="text-[11px] text-muted-foreground">{words}</span></div>
+          ))}
+        </div>
+        {paymentsError && (
+          <p className="mt-3 text-xs text-destructive">The Marketplace payments did not load: {paymentsError} <Button variant="outline" size="sm" className="ml-2 h-8 text-xs" onClick={fetchPayments}>Try again</Button></p>
+        )}
+      </div>
+
       {/* Filters */}
       <div className="border border-border p-4 mb-6 space-y-4">
         <div className="flex items-center gap-2 mb-2">
@@ -314,7 +361,7 @@ ${filtered.map(t => `<tr>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
             type="text"
-            placeholder={t("at.phSearch")}
+            placeholder="Name, photo or licence number"
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="w-full bg-transparent border-b border-border focus:border-primary outline-none py-2.5 pl-9 pr-3 text-sm transition-colors duration-300"
@@ -340,33 +387,13 @@ ${filtered.map(t => `<tr>
           {/* Date From */}
           <div>
             <span className="text-[10px] text-muted-foreground block mb-1">{t("at.from")}</span>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className={cn("gap-2 text-xs font-normal", dateFrom ? "text-foreground" : "text-muted-foreground")}>
-                  <Calendar className="h-3 w-3" />
-                  {dateFrom ? format(dateFrom, "PP") : "Start date"}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <CalendarUI mode="single" selected={dateFrom} onSelect={setDateFrom} autoFocus className={cn("p-3 pointer-events-auto")} />
-              </PopoverContent>
-            </Popover>
+            <DateBox type="date" aria-label={t("at.from")} placeholder="Start date" value={dayText(dateFrom)} onChange={(e) => setDateFrom(textDay(e.target.value))} className="h-9 rounded-md border border-input px-3 text-xs" />
           </div>
 
           {/* Date To */}
           <div>
             <span className="text-[10px] text-muted-foreground block mb-1">{t("at.to")}</span>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className={cn("gap-2 text-xs font-normal", dateTo ? "text-foreground" : "text-muted-foreground")}>
-                  <Calendar className="h-3 w-3" />
-                  {dateTo ? format(dateTo, "PP") : "End date"}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <CalendarUI mode="single" selected={dateTo} onSelect={setDateTo} autoFocus className={cn("p-3 pointer-events-auto")} />
-              </PopoverContent>
-            </Popover>
+            <DateBox type="date" aria-label={t("at.to")} placeholder="End date" value={dayText(dateTo)} onChange={(e) => setDateTo(textDay(e.target.value))} className="h-9 rounded-md border border-input px-3 text-xs" />
           </div>
 
           {/* Quick presets */}
@@ -445,12 +472,12 @@ ${filtered.map(t => `<tr>
           </div>
         ) : (
           filtered.slice(0, 500).map(txn => (
-            <div key={txn.id} className="grid grid-cols-1 md:grid-cols-[1fr_0.9fr_1.1fr_0.9fr_0.7fr_0.7fr_1.1fr_0.7fr] gap-1 md:gap-2 px-4 py-3 hover:bg-muted/20 transition-colors duration-200">
+            <div key={txn.id} className="grid grid-cols-1 md:grid-cols-[1fr_0.9fr_1.1fr_0.9fr_0.7fr_0.7fr_1.1fr_0.7fr] gap-1 md:gap-2 md:items-start px-4 py-3 hover:bg-muted/20 transition-colors duration-200">
               <span className="text-[11px] text-muted-foreground">
                 {new Date(txn.created_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
                 <span className="block text-[11px] opacity-60">{new Date(txn.created_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}</span>
               </span>
-              <span className="text-[10px] font-mono text-muted-foreground truncate" title={txn.order_no || ""}>
+              <span className="text-[11px] font-bold break-words min-w-0" title={txn.order_no || ""}>
                 {txn.order_no || <span className="opacity-40">—</span>}
               </span>
               <span className="text-[11px] truncate">
@@ -463,22 +490,27 @@ ${filtered.map(t => `<tr>
                 {txnTypeLabel[txn.type] || txn.type}
               </span>
               <span className={cn("text-[11px] font-medium", Number(txn.amount) >= 0 ? "text-primary" : "text-destructive")}>
-                {Number(txn.amount) >= 0 ? "+" : ""}{formatUSDFixed(Number(txn.amount))}
+                {Number(txn.amount) >= 0 ? "+" : ""}{amountOf(txn)}
               </span>
               <span className="text-[11px] text-muted-foreground">
-                {formatUSDFixed(Number(txn.balance_after))}
+                {balanceOf(txn)}
               </span>
-              <span className="text-[10px] text-muted-foreground truncate">
+              <span className={cn("text-muted-foreground min-w-0", txn.order ? "text-[11px] break-words" : "text-[10px] truncate")}>
                 {txn.description || "—"}
               </span>
               <span className="text-[10px] flex items-center gap-1">
-                {txn.status === "pending" ? (
+                {txn.order ? (
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <span className={cn("px-1.5 py-0.5 border rounded-md text-[11px]", PAYMENT_TAG[saleState(txn.order).kind])}>{txn.status}</span>
+                    <Link to={`/admin/mp_orders?q=${txn.order.id}&dates=all`} className="text-[11px] underline underline-offset-2">Open the order</Link>
+                  </span>
+                ) : txn.status === "pending" ? (
                   <span className="flex items-center gap-1.5">
                     <span className="px-1.5 py-0.5 border border-yellow-500/40 text-yellow-600 bg-yellow-500/5 rounded-md text-[11px]">{t("fr.pending")}</span>
                     <button
                       onClick={async () => {
                         try {
-                          const { data: result, error: rpcErr } = await supabase.rpc("approve_deposit" as any, {
+                          const { data: result, error: rpcErr } = await supabase.rpc("approve_deposit", {
                             _admin_id: user?.id,
                             _txn_id: txn.id,
                           });

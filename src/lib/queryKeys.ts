@@ -167,6 +167,7 @@ export const queryKeys = {
 
   /* ── Wallet Page ── */
   walletPageData: (userId: string) => ["wallet-page-data", userId] as const,
+  walletPhotoSales: (userId: string) => ["wallet-photo-sales", userId] as const,
   walletSummary: (userId: string) => ["wallet-summary", userId] as const,
   walletTransactions: (userId: string) => ["wallet-transactions", userId] as const,
   walletGifts: (userId: string) => ["wallet-gifts", userId] as const,

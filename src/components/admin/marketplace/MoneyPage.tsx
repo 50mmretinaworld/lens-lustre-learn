@@ -3,6 +3,8 @@
  * hold days, a live "who gets what" example drawn by the same rule as the database (lib/marketplace/money), both price
  * lists (added and removed one by one), upload limits and "Remove GPS" (20261225_8090). All of it is mp_settings and is
  * saved with "Save settings". The seller agreement is on the Licences page (AgreementBox).
+ * Below them (SQL 20261229_8270): money by month with a download, and earlier settings with "Put this back". The
+ * technical "Preview starter" (GitHub key) box moved to Admin → System → Integrations.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -11,7 +13,7 @@ import { toast } from "@/hooks/core/use-toast";
 import { getSettings, marketErrorText, updateSettings, type MarketSettings, type SettingsPatch } from "@/lib/marketplace/api";
 import { CURRENCY_SIGN, exampleRows, formatMinor, formatPrice, RAZORPAY_EXAMPLE_PCT, type Currency } from "@/lib/marketplace/money";
 import { Adder, Box, Btn, Chips, Hint, SwitchInput } from "./fields";
-import PreviewStarter from "./PreviewStarter";
+import { MoneyByMonth, SettingsBefore } from "./MoneyBoxes";
 
 const stamp = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -193,7 +195,10 @@ export function MoneyPage() {
         <Btn onClick={() => { setForm(toForm(saved)); setErr(null); }} disabled={busy}>Undo changes</Btn>
         <small>Last saved {stamp(saved.updated_at)}</small>
       </div>
-      <PreviewStarter />
+      <div className="g2">
+        <MoneyByMonth />
+        <SettingsBefore saved={saved} onBack={(s) => { setSaved(s); setForm(toForm(s)); setErr(null); }} />
+      </div>
     </>
   );
 }

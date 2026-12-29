@@ -9,12 +9,10 @@ import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { useConfirmAction } from "@/hooks/admin/useConfirmAction";
 import {
   Loader2, Save, Plus, Trash2, Eye, EyeOff, FileText, Globe, GripVertical,
-  Copy, Calendar, BarChart3, Layout, Type, Clock, Code,
+  Copy, BarChart3, Layout, Type, Clock, Code,
   Bold, Italic, Underline, List, ListOrdered, AlignLeft, AlignCenter, AlignRight, Link,
   ImagePlus, Heading1, Heading2, Minus, Undo, Redo
 } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarWidget } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import type { User } from "@supabase/supabase-js";
@@ -26,6 +24,7 @@ import { logger } from "@/lib/logger";
 import { safeRandomUUID } from "@/lib/safeUuid";
 import { Button } from "@/components/ui/button";
 import { chipCls } from "@/components/ui/page-kit";
+import { DateBox, dayText, momentText, textMoment } from "@/components/ui/date-box";
 
 const FILE = "src/components/admin/AdminPageManagement.tsx";
 
@@ -542,33 +541,9 @@ export default function AdminPageManagement({ user }: { user: User | null }) {
             <div className="grid md:grid-cols-2 gap-5">
               <div>
                 <label className={labelClass} style={headingFont}>Schedule Publish Date</label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <button className={cn("w-full text-left flex items-center gap-2", inputClass)} style={bodyFont}>
-                      <Calendar className="h-4 w-4 text-muted-foreground" />
-                      {editingPage.scheduled_at ? format(new Date(editingPage.scheduled_at), "PPP 'at' h:mm a") : <span className="text-muted-foreground">No schedule (publish immediately)</span>}
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <CalendarWidget mode="single"
-                      selected={editingPage.scheduled_at ? new Date(editingPage.scheduled_at) : undefined}
-                      onSelect={(date) => {
-                        if (date) { const now = new Date(); date.setHours(now.getHours(), now.getMinutes()); setEditingPage((p) => p ? ({ ...p, scheduled_at: date.toISOString() }) : null); }
-                        else { setEditingPage((p) => p ? ({ ...p, scheduled_at: null }) : null); }
-                      }}
-                      disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                      autoFocus className={cn("p-3 pointer-events-auto")} />
-                    <div className="px-3 pb-3 flex items-center justify-between">
-                      {editingPage.scheduled_at && (
-                        <input type="time" value={editingPage.scheduled_at ? format(new Date(editingPage.scheduled_at), "HH:mm") : ""}
-                          onChange={(e) => { const [h, m] = e.target.value.split(":").map(Number); const d = new Date(editingPage.scheduled_at!); d.setHours(h, m); setEditingPage((p) => p ? ({ ...p, scheduled_at: d.toISOString() }) : null); }}
-                          className="border border-border rounded px-2 py-1 text-xs" />
-                      )}
-                      <button onClick={() => setEditingPage((p) => p ? ({ ...p, scheduled_at: null }) : null)}
-                        className="text-[11px] text-muted-foreground hover:text-destructive" style={headingFont}>Clear</button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
+                <DateBox type="datetime-local" aria-label="Publish at" placeholder="No schedule (publish immediately)" className={cn("w-full", inputClass)} style={bodyFont}
+                  value={editingPage.scheduled_at ? momentText(new Date(editingPage.scheduled_at)) : ""} min={dayText(new Date())}
+                  onChange={(e) => { const at = textMoment(e.target.value)?.toISOString() ?? null; setEditingPage((p) => p ? ({ ...p, scheduled_at: at }) : null); }} />
                 {editingPage.scheduled_at && <p className="text-[10px] text-primary mt-1" style={bodyFont}>⏰ Will auto-publish on {format(new Date(editingPage.scheduled_at), "MMMM d, yyyy 'at' h:mm a")}</p>}
               </div>
               <div className="space-y-3 pt-2">

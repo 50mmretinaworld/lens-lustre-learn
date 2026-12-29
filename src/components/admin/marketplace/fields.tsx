@@ -1,10 +1,12 @@
 /** Admin → Marketplace: the small pieces its pages are made of. A field knows its place in the draft ("hero.title"). */
 import OptimizedImage from "@/components/OptimizedImage";
-import { useId, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, Menu, Plus, X } from "lucide-react";
 import { useDraft } from "./draft";
 import { pictureUrl, type ShopPage } from "@/lib/marketplace/page";
+import { requiredOf } from "@/lib/marketplace/pageChanges";
 import { cn } from "@/lib/utils";
+import { DateBox } from "@/components/ui/date-box";
 
 export function Box({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return <section className="p"><header><h3>{title}</h3>{action}</header>{children}</section>;
@@ -16,18 +18,26 @@ export function IconBtn({ label, ...p }: React.ButtonHTMLAttributes<HTMLButtonEl
   return <button type="button" className="ib" aria-label={label} title={label} {...p} />;
 }
 export const Hint = ({ children }: { children: ReactNode }) => <p className="hint">{children}</p>;
-export const Tag = ({ tone, children }: { tone?: "ok" | "bad"; children: ReactNode }) => <span className={cn("tag", tone)}>{children}</span>;
+export const Tag = ({ tone, children }: { tone?: "ok" | "bad" | "wn"; children: ReactNode }) => <span className={cn("tag", tone)}>{children}</span>;
 
-/** A label, one control and its short help. */
-export function Labeled({ label, hint, children }: { label: string; hint?: ReactNode; children: (id: string) => ReactNode }) {
+/** A label, one control and its short help. `error` stands in red under the box (items 15 72 73); the control reads it. */
+export function Labeled({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: ReactNode; children: (id: string, errorId?: string) => ReactNode }) {
   const id = useId();
-  return <div className="f"><label htmlFor={id}>{label}</label>{children(id)}{hint && <small>{hint}</small>}</div>;
+  return <div className={cn("f", error ? "bad" : undefined)}><label htmlFor={id}>{label}</label>{children(id, error ? `${id}-er` : undefined)}{error ? <small className="er" id={`${id}-er`}>{error}</small> : hint && <small>{hint}</small>}</div>;
 }
 
 interface F { k: string; label: string; hint?: string }
-export function Text({ k, label, hint, max = 80 }: F & { max?: number }) {
+/** A text of the draft. A box that must not be empty (lib/marketplace/pageChanges REQUIRED) says so as soon as it is empty. */
+export function Text({ k, label, hint, max = 80, error, count }: F & { max?: number; error?: string; count?: number }) {
   const d = useDraft();
-  return <Labeled label={label} hint={hint}>{(id) => <input id={id} value={String(d.get(k) ?? "")} maxLength={max} onChange={(e) => d.set(k, e.target.value)} />}</Labeled>;
+  const v = String(d.get(k) ?? ""), need = requiredOf(k);
+  const over = count !== undefined && v.length > count;
+  const bad = error ?? (need && !v.trim() ? need.message : undefined) ?? (over ? `${v.length} of ${count} letters. Google cuts the end.` : undefined);
+  return (
+    <Labeled label={label} hint={count !== undefined ? `${v.length} of ${count} letters.` : hint} error={bad}>{(id, er) => (
+      <input id={id} value={v} maxLength={max} aria-required={need ? true : undefined} aria-invalid={bad ? true : undefined} aria-describedby={er} onChange={(e) => d.set(k, e.target.value)} />
+    )}</Labeled>
+  );
 }
 export function Area({ k, label, hint, rows = 2, max = 400 }: F & { rows?: number; max?: number }) {
   const d = useDraft();
@@ -35,7 +45,7 @@ export function Area({ k, label, hint, rows = 2, max = 400 }: F & { rows?: numbe
 }
 export function DateField({ k, label }: F) {
   const d = useDraft();
-  return <Labeled label={label}>{(id) => <input id={id} type="date" value={String(d.get(k) ?? "")} onChange={(e) => d.set(k, e.target.value)} />}</Labeled>;
+  return <Labeled label={label}>{(id) => <DateBox id={id} type="date" value={String(d.get(k) ?? "")} onChange={(e) => d.set(k, e.target.value)} />}</Labeled>;
 }
 export function Range({ k, label, hint, max = 70 }: F & { max?: number }) {
   const d = useDraft();
@@ -105,6 +115,20 @@ export function UpDown({ i, n, name, onMove }: { i: number; n: number; name: str
       <IconBtn label={`Move ${name} up`} disabled={i === 0} onClick={() => onMove(i - 1)}><ArrowUp size={18} aria-hidden /></IconBtn>
       <IconBtn label={`Move ${name} down`} disabled={i === n - 1} onClick={() => onMove(i + 1)}><ArrowDown size={18} aria-hidden /></IconBtn>
     </span>
+  );
+}
+/** The handle of a row in a list: drag it (mouse or finger) to the new place, or press the arrow keys on it. */
+export function DragHandle({ i, n, name, onMove }: { i: number; n: number; name: string; onMove: (to: number) => void }) {
+  const to = useRef<number | null>(null);
+  const rowsOf = (e: PointerEvent<HTMLButtonElement>) => Array.from(e.currentTarget.closest("ul")?.children ?? []);
+  const mark = (e: PointerEvent<HTMLButtonElement>, t: number | null) => rowsOf(e).forEach((r, k) => { r.classList.toggle("over", k === t && k !== i); r.classList.toggle("drag", t !== null && k === i); });
+  const end = (e: PointerEvent<HTMLButtonElement>, keep: boolean) => { const t = to.current; to.current = null; mark(e, null); if (keep && t !== null && t !== i) onMove(t); };
+  return (
+    <button type="button" className="ib hdl" aria-label={`Move ${name}: drag, or use the arrow keys`}
+      onPointerDown={(e) => { if (e.button !== 0) return; e.currentTarget.setPointerCapture(e.pointerId); to.current = i; mark(e, i); }}
+      onPointerMove={(e) => { if (to.current === null) return; const at = rowsOf(e).findIndex((r) => e.clientY < r.getBoundingClientRect().bottom); to.current = at < 0 ? n - 1 : at; mark(e, to.current); }}
+      onPointerUp={(e) => end(e, true)} onPointerCancel={(e) => end(e, false)}
+      onKeyDown={(e) => { const t = e.key === "ArrowUp" ? i - 1 : e.key === "ArrowDown" ? i + 1 : -1; if (t < 0 || t >= n) return; e.preventDefault(); onMove(t); }}><Menu size={18} aria-hidden /></button>
   );
 }
 export function moved<T>(list: T[], from: number, to: number): T[] {

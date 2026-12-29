@@ -15,6 +15,32 @@ import { adminDecidePhoto, type AdminPhotoRow, type PhotoDecision } from "@/lib/
 
 const DECISION_WORD: Record<PhotoDecision, string> = { approve: "Approve", reject: "Turn down", remove: "Remove" };
 
+/** Turn down many photos at once: the reason is asked first, as for one photo. A turned down photo cannot be put back here. */
+export function BulkTurnDown({ count, onClose, onGo }: { count: number; onClose: () => void; onGo: (reason: string) => void }) {
+  const [note, setNote] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const go = () => { if (!note.trim()) { setErr("Write the reason. The photographers see it."); return; } onGo(note.trim()); };
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Turn down {count === 1 ? "1 photo" : `${count.toLocaleString("en-IN")} photos`}</DialogTitle>
+          <DialogDescription>The photographers see the reason and can fix the details and send the photos again. This cannot be undone here.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-1.5">
+          <Label htmlFor="mp-bulk-note">Reason (shown to them)</Label>
+          <Textarea id="mp-bulk-note" value={note} onChange={(e) => { setNote(e.target.value); setErr(null); }} maxLength={500} rows={3} />
+        </div>
+        {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button variant="destructive" onClick={go}>Turn down</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function DecideDialog({ row, decision, onClose, onDone }: { row: AdminPhotoRow; decision: PhotoDecision; onClose: () => void; onDone: () => void }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
