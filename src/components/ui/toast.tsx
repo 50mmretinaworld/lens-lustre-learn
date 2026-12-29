@@ -17,6 +17,8 @@ const ToastViewport = React.forwardRef<
       // Top-right placement on every viewport so toasts never overlap the
       // bottom-anchored Submit Evaluation button (mobile + desktop).
       "fixed top-[calc(var(--safe-top)+0.75rem)] right-3 z-[200] flex max-h-screen w-auto max-w-[280px] flex-col gap-2 p-0 sm:top-[calc(var(--safe-top)+1rem)] sm:right-4",
+      // The editors have Publish and Update in that corner: there the notices start under the top bar.
+      "[body:has([data-writing])_&]:top-[calc(var(--safe-top)+4rem)]",
       className,
     )}
     {...props}

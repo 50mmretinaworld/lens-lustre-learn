@@ -260,7 +260,7 @@
 }
 .crs .nums li > * {
   display: grid;
-  grid-template-rows: auto auto 18px;
+  grid-template-rows: auto auto minmax(18px, auto);
   width: 100%;
   height: 100%;
   padding: 14px 18px 12px;
@@ -887,6 +887,16 @@
   }
 }
 @media (max-width: 1023px) {
+  /* the menu of the admin pages stands beside the list: no room for the numbers of a row */
+  .crs .row .cell {
+    display: none;
+  }
+  .crs .row {
+    grid-template-columns: 28px 17px minmax(0, 1fr) 36px 74px;
+  }
+  .crs .row.nograb {
+    grid-template-columns: 17px minmax(0, 1fr) 36px 74px;
+  }
   /* 16px: an iPhone zooms the page when a smaller field is touched */
   :where(.crs) :is(input, select, textarea) {
     font-size: 16px;
@@ -938,10 +948,7 @@
     color: var(--pri);
   }
 }
-@media (max-width: 639px) {
-  .crs.list {
-    gap: 16px;
-  }
+@media (max-width: 899px) {
   .crs .nums {
     grid-template-columns: 1fr 1fr;
   }
@@ -953,6 +960,17 @@
   }
   .crs .nums li:nth-child(n + 3) {
     border-top: 1px solid var(--ln);
+  }
+}
+@media (max-width: 767px) {
+  /* the admin frame gives no side margin on a phone */
+  .crs.list {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 639px) {
+  .crs.list {
+    gap: 16px;
   }
   .crs .tools select {
     flex: 1 1 calc(50% - 5px);

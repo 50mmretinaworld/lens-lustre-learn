@@ -182,7 +182,7 @@ function Studio({ routeId, onMade }: { routeId: string | undefined; onMade: (id:
   );
 
   return (
-    <main className={cn("crs flex h-[calc(100dvh-var(--banner-h,0px)-var(--safe-top))] flex-col overflow-hidden bg-background text-foreground", writing && sheet && `sheet-${sheet}`)} data-testid="course-studio">
+    <main className={cn("crs flex h-[calc(100dvh-var(--banner-h,0px)-var(--safe-top))] flex-col overflow-hidden bg-background text-foreground", writing && sheet && `sheet-${sheet}`)} data-testid="course-studio" data-writing="">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-2 sm:px-4">
         <Button type="button" variant="ghost" size="icon" onClick={() => void leave()} aria-label="Back to courses" title="Back to courses"><ArrowLeft /></Button>
         <div className="min-w-0 flex-1">
