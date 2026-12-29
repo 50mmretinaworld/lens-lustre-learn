@@ -37,7 +37,7 @@ import { adminJobsSampleOn, sampleJobsOverview, sampleJobsList } from "./adminJo
 import {
   marketplaceSampleOn, sampleAdminCollections, sampleCollectionPick, sampleShopCollections, sampleShopSimilar, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketAudit, sampleMarketSettings, sampleMarketplaceFeatureState,
   MARKET_PAGE_RPCS,
-  sampleMyPhotos, sampleMySellerRows,
+  sampleMyPhotos, sampleMySellerRows, sampleMyPhotoStats, sampleMySales, sampleTeamNews,
 } from "./marketplaceSample";
 import { answerJournal } from "./journalSample";
 import { sampleMessageBroadcasts, sampleBroadcastReport, sampleBroadcastRecipients, sampleBroadcastAudience } from "./adminBroadcastsSample";
@@ -381,6 +381,12 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   mp_seller_apply: () => "pending",
   // step 2 · photos (20261224_8010)
   mp_my_photos: () => (marketplaceSampleOn() ? sampleMyPhotos() : []),
+  // Sell your photos (20261229_8340): own numbers, messages from the team, the sales the money strip reads
+  mp_my_photo_stats: () => (marketplaceSampleOn() ? sampleMyPhotoStats() : []),
+  mp_my_team_news: () => (marketplaceSampleOn() ? sampleTeamNews() : []),
+  mp_my_sales: () => (marketplaceSampleOn() ? sampleMySales() : []),
+  mp_photo_seen: () => true,
+  mp_photo_category: () => null,
   admin_mp_photos: (b) => (marketplaceSampleOn() ? sampleAdminPhotos(b) : []),
   admin_mp_photo_decide: (b) => ({ approve: "live", reject: "rejected", remove: "removed" } as Record<string, string>)[String(b._decision)] ?? "review",
   mp_photo_update: () => "review",

@@ -168,7 +168,7 @@ export async function myPhotos(): Promise<MyPhoto[]> {
   return ((data ?? []) as Record<string, unknown>[]).map((r) => toPhoto<MyPhoto>(r));
 }
 
-/** Until a photo is on sale its photographer picks the category; after that our team does. */
+/** The photographer picks the category, also of a photo on sale (no new review: SQL 20261229_8340); our team may change it too. */
 export async function setCategory(id: string, category: string): Promise<void> {
   const { error } = await db.rpc("mp_photo_category", { _id: id, _category: category });
   fail(error);
