@@ -73,6 +73,8 @@ describe("theft helpers", () => {
   });
   it("licence numbers", () => {
     expect(LICENCE_RE.test("50MM-2026-000001")).toBe(true);
+    expect(LICENCE_RE.test("50MM-2026-000022-7TUM")).toBe(true);   // the shape of every number since SQL 8080
+    expect(LICENCE_RE.test("50MM-2026-000022-7TU")).toBe(false);
     expect(LICENCE_RE.test("50MM-26-1")).toBe(false);
   });
   it("words and links for a match", () => {

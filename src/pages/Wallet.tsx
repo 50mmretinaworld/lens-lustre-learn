@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { fadeUp } from "@/lib/motionVariants";
 import { useNavigate } from "react-router-dom";
 import { Wallet as WalletIcon, Plus, ArrowDownLeft, ArrowUpRight, Download, CreditCard, Loader2, Banknote, IndianRupee, AlertTriangle, Clock, ExternalLink, X } from "lucide-react";
@@ -18,6 +19,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatINR, formatUSD, formatUSDFixed, formatINRFixed, formatINRShort } from "@/lib/currencyFormat";
 import { queryKeys } from "@/lib/queryKeys";
 import { fireConversion } from "@/lib/adConversionContext";
+import { mySales } from "@/lib/marketplace/orders";
+import { myPhotos, previewUrl } from "@/lib/marketplace/photos";
+import { saleState, salesNotInWallet } from "@/lib/marketplace/ledger";
+import { OnTheWay, SaleLine } from "@/components/wallet/PhotoSales";
 import RewardedAdEntry from "@/components/ads/RewardedAdEntry";
 import { useT } from "@/i18n/I18nContext";
 import { saveBlob } from "@/lib/saveFile";
@@ -58,6 +63,16 @@ const Wallet = () => {
   const t = useT();
   const tr = t; // alias — the transaction list below shadows `t` as its map variable
   const { data: walletPageData } = useWalletPageData(user?.id);
+  // photo sales still held: the database writes their wallet line only when the hold ends
+  const { data: mySalesData, isError: salesFailed, refetch: readSales } = useQuery({ queryKey: queryKeys.walletPhotoSales(user?.id ?? ""), queryFn: async () => {
+    const sales = await mySales();
+    // the pictures are extra: a sale shows without one too
+    const photos = salesNotInWallet(sales).length ? await myPhotos().catch(() => []) : [];
+    return { sales, pictures: Object.fromEntries(photos.map((p) => [p.id, previewUrl(p.preview_key)])) as Record<string, string | null> };
+  }, enabled: !!user?.id });
+  const waitingSales = salesNotInWallet(mySalesData?.sales ?? []);
+  const history = [...transactions.map((txn) => ({ at: txn.created_at, txn, sale: null })), ...waitingSales.map((sale) => ({ at: sale.paid_at, txn: null, sale }))]
+    .sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
   const { submitDeposit, isSubmitting: depositSubmitting } = useWalletDeposits();
   const { submitWithdrawal, isSubmitting: withdrawalSubmitting } = useWalletWithdrawals();
 
@@ -421,7 +436,7 @@ const Wallet = () => {
   const generateLedgerPDF = async () => {
     const cutoff = new Date();
     cutoff.setFullYear(cutoff.getFullYear() - ledgerYears);
-    const filtered = transactions.filter(t => new Date(t.created_at) >= cutoff);
+    const filtered = history.filter(h => new Date(h.at) >= cutoff);
 
     const doc = new jsPDF();
     doc.setFontSize(18);
@@ -442,8 +457,18 @@ const Wallet = () => {
     doc.line(14, y, 196, y);
     y += 6;
 
-    for (const t of filtered) {
+    for (const { txn: t, sale } of filtered) {
       if (y > 280) { doc.addPage(); y = 20; }
+      if (sale) {
+        const part = sale.photographer_minor / 100;
+        doc.text(new Date(sale.paid_at).toLocaleDateString(), 14, y);
+        doc.text(`Marketplace Sale ${sale.licence_no}`, 50, y);
+        if (sale.currency === "usd") doc.text(formatUSDFixed(part), 110, y);
+        else doc.text(formatINRFixed(part), 140, y);
+        doc.text(saleState(sale).kind === "back" ? "Given back" : "Held", 165, y);
+        y += 6;
+        continue;
+      }
       const date = new Date(t.created_at).toLocaleDateString();
       doc.text(date, 14, y);
       doc.text(txnTypeLabel[t.type] || t.type, 50, y);
@@ -550,6 +575,7 @@ const Wallet = () => {
               <p className="mt-1 text-xs text-muted-foreground">
                 1 USD ≈ {formatINRFixed(exchangeRate.rate)}
               </p>
+              <OnTheWay sales={waitingSales} />
               {expiringBalance.amount > 0 && (
                 <div className="mt-3 flex items-start gap-2 rounded-md border border-yellow-500/40 bg-yellow-500/5 px-3 py-2">
                   <AlertTriangle className="h-4 w-4 text-yellow-600 shrink-0 mt-0.5" />
@@ -913,7 +939,7 @@ const Wallet = () => {
         {/* Transaction History, with the ledger download in its header */}
         <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={1} className="space-y-2">
           <h2 className="text-[15px] font-semibold">
-            {t("wal.txnHistory")} <span className="font-normal text-muted-foreground">({transactions.length})</span>
+            {t("wal.txnHistory")} <span className="font-normal text-muted-foreground">({history.length})</span>
           </h2>
 
           <Panel className="flex flex-wrap items-center gap-2 px-4 py-3">
@@ -934,14 +960,19 @@ const Wallet = () => {
             </div>
           </Panel>
 
-          {transactions.length === 0 ? (
+          {salesFailed && (
+            <Panel className="flex flex-wrap items-center gap-2 px-4 py-3 text-sm text-muted-foreground">
+              Your photo sales did not load. <Button type="button" size="sm" variant="outline" onClick={() => void readSales()}>Try again</Button>
+            </Panel>
+          )}
+          {history.length === 0 ? (
             <Panel className="px-4 py-8 text-center">
               <WalletIcon className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">{t("wal.noTxns")}</p>
             </Panel>
           ) : (
             <Panel divided className="overflow-hidden">
-              {transactions.map(t => (
+              {history.map(({ txn: t, sale }) => sale ? <SaleLine key={sale.id} sale={sale} picture={sale.photo_id ? mySalesData?.pictures[sale.photo_id] : null} /> : (
                 <div key={t.id} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors">
                   <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center shrink-0">
                     {txnIcon(t.type)}

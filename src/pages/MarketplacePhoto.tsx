@@ -304,7 +304,7 @@ export default function MarketplacePhoto() {
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">This is your photo.</p>
   ) : buy.s === "done" ? (
     <div className="space-y-2">
-      <Alert><AlertDescription>{page.words.thanks} Your licence number is <strong className="font-mono">{buy.licenceNo ?? "being issued"}</strong>. You can download the full photo up to 5 times.</AlertDescription></Alert>
+      <Alert><AlertDescription>{page.words.thanks} Your licence number is <strong className="font-bold">{buy.licenceNo ?? "being issued"}</strong>. You can download the full photo up to 5 times.</AlertDescription></Alert>
       <Button size="lg" className="w-full" disabled={dl} onClick={() => startDownload(buy.orderId)}>
         {dl ? <Loader2 className="animate-spin" /> : <Download />} Download the photo
       </Button>

@@ -118,7 +118,7 @@ export function PhotoNumber({ id }: { id: string }) {
   return (
     <div className="bg-background p-3 col-span-full mpk-no">
       <dt className="text-xs text-muted-foreground">Photo number</dt>
-      <dd className="mt-0.5"><b className="font-mono">{no}</b>
+      <dd className="mt-0.5"><b>{no}</b>
         <button type="button" aria-label={`Copy the photo number ${no}`} onClick={() => copy(no)}>{copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}{copied ? "Copied" : "Copy"}</button>
         <span className="sr-only" role="status">{copied ? "Copied" : ""}</span>
       </dd>

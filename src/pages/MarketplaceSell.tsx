@@ -280,7 +280,7 @@ export default function MarketplaceSell() {
                 <div className="space-y-1.5">
                   <Label htmlFor="mp-pan">Last 4 characters of your PAN</Label>
                   <Input id="mp-pan" value={pan} onChange={(e) => setPan(e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 4))}
-                    inputMode="text" maxLength={4} placeholder="123A" className="h-11 w-32 font-mono" autoComplete="off" />
+                    inputMode="text" maxLength={4} placeholder="123A" className="h-11 w-32" autoComplete="off" />
                   <p className="text-xs text-muted-foreground">We never ask for your full PAN here. An admin checks your ID and bank details before approving.</p>
                 </div>
                 <div className="space-y-1.5">
