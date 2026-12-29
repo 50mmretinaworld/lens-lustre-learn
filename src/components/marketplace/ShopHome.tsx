@@ -140,7 +140,7 @@ export function ShopHome({ search }: { search: ReactNode }) {
       case "cats": return cats.length > 0 && <Section id={id} title={title}><CategoryTiles cats={cats.slice(0, count)} /></Section>;
       case "choice": {
         const l = choice.slice(0, Math.min(count, 5));
-        return l.length > 0 && <Section id={id} title={title}><div className={cn("mosaic", `n${l.length}`)}>{l.map((p) => <PhotoCard key={p.id} p={p} score={figures[p.id]?.score} />)}</div></Section>;
+        return l.length > 0 && <Section id={id} title={title}><div className={cn("mosaic mpc-m", `n${l.length}`)}>{l.map((p) => <PhotoCard key={p.id} p={p} score={figures[p.id]?.score} />)}</div></Section>;
       }
       case "colls": return (d.colls.data?.length ?? 0) > 0 && (
         <Section id={id} title={title} more={COLLECTIONS_PATH}>

@@ -1,17 +1,18 @@
 /**
- * Photo Marketplace — photos in rows that all end on the same edge, no photo cut (design approved 28 Dec 2026).
- * What a photo shows (title, price, heart, size) is set in Admin → Marketplace → Shop page → Photos.
+ * Photo Marketplace — photo cards of the shop. Every card has the one shape an admin sets (Admin → Card Design) and shows
+ * the photo as its photographer set it (CardPicture; design approved by the Owner, 29 Dec 2026), so no card is taller
+ * than the next. What a card shows (title, price, heart, size) is set in Admin → Marketplace → Shop page → Photos.
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ImageOff, Star } from "lucide-react";
-import OptimizedImage from "@/components/OptimizedImage";
 import MemberName from "@/components/MemberName";
+import { CardPicture, dimsOf } from "@/components/marketplace/CardPicture";
 import { LoveButton } from "@/components/marketplace/LoveButton";
 import { useShop } from "@/components/marketplace/ShopFrame";
 import { useAuth } from "@/hooks/core/useAuth";
+import { shapeRatio } from "@/lib/marketplace/cardView";
 import { fromPrices } from "@/lib/marketplace/money";
-import { justify } from "@/lib/marketplace/page";
 import { previewUrl } from "@/lib/marketplace/photos";
 import { noSave, photoShopPath, type ShopPhoto, useFigures } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
@@ -28,9 +29,9 @@ export function PhotoCard({ p, score = null, showSeller = true, eager = false, c
   const src = previewUrl(p.preview_key);
   const price = fromPrices(p);
   return (
-    <figure className={cn("ph", className)} style={style} data-shop-tile="">
+    <figure className={cn("ph", className)} style={{ ...style, ["--mpc-r" as string]: shapeRatio(card.shape) }} data-shop-tile="">
       <Link to={photoShopPath(p.id)} className="open" aria-label={card.price ? `${p.title}, from ${price}` : p.title} {...noSave}>
-        {src ? <OptimizedImage src={src} alt={p.title} loading={eager ? "eager" : "lazy"} className="h-full w-full object-cover" />
+        {src ? <CardPicture fit src={src} dims={dimsOf(p)} card={p.card} shape={card.shape} alt={p.title} eager={eager} />
           : <span className="flex h-full items-center justify-center"><ImageOff aria-hidden /></span>}
       </Link>
       {p.choice && <span className="pick"><Star size={14} aria-hidden />Editor's choice</span>}
@@ -45,7 +46,14 @@ export function PhotoCard({ p, score = null, showSeller = true, eager = false, c
   );
 }
 
-const HEIGHT = { Small: 180, Medium: 250, Large: 350 } as const;
+/** The narrowest card for each size (Admin → Shop page → Photos → Photo size): on a phone, then on a computer. */
+const MIN = { Small: [110, 170], Medium: [150, 230], Large: [300, 320] } as const;
+export const GAP = 12;
+/** How many cards fit in a row `w` pixels wide. */
+export function wallColumns(w: number, size: keyof typeof MIN): number {
+  const min = MIN[size][w < 700 ? 0 : 1];
+  return Math.max(1, Math.floor((w + GAP) / (min + GAP)));
+}
 
 export function PhotoWall({ rows, showSeller = true, eager = 0 }: { rows: ShopPhoto[]; showSeller?: boolean; eager?: number }) {
   const { page: { card } } = useShop();
@@ -61,16 +69,13 @@ export function PhotoWall({ rows, showSeller = true, eager = 0 }: { rows: ShopPh
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const h = HEIGHT[card.size] * (w && w < 700 ? 0.72 : 1);
-  const sizes = justify(rows.map(ratioOf), w, h);
+  // before the width is known the browser fills the row by itself (the same narrowest card)
+  const cols = w ? wallColumns(w, card.size) : 0;
+  const tight = cols > 0 && (w - GAP * (cols - 1)) / cols < 215;
+  const style = { ["--mpc-r" as string]: shapeRatio(card.shape), ["--mpc-min" as string]: `${MIN[card.size][1]}px`, ...(cols ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } : {}) } as CSSProperties;
   return (
-    <div ref={box} className="wall" data-shop-grid="">
-      {rows.map((p, i) => {
-        const s = sizes[i];
-        // before the width is known: the browser's own flex rows in about the same shape
-        const style: CSSProperties = s ? { width: s[0], height: s[1] } : { flex: `${ratioOf(p)} 1 ${ratioOf(p) * h}px`, aspectRatio: String(ratioOf(p)) };
-        return <PhotoCard key={p.id} p={p} score={figures[p.id]?.score} showSeller={showSeller} eager={i < eager} style={style} className={s && s[0] < 215 ? "tight" : undefined} />;
-      })}
+    <div ref={box} className="wall mpc-wall" data-shop-grid="" style={style}>
+      {rows.map((p, i) => <PhotoCard key={p.id} p={p} score={figures[p.id]?.score} showSeller={showSeller} eager={i < eager} className={tight ? "tight" : undefined} />)}
     </div>
   );
 }

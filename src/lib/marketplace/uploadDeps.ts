@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isNativeCapacitorApp } from "@/lib/native/authDeepLink";
 import { SITE_API, siteFetch, siteUrl } from "@/lib/net/siteApi";
 import { xhrPost } from "@/lib/upload/transport";
-import { myPhotos, removePhoto, setCategory } from "./photos";
+import { myPhotos, removePhoto, saveCard, setCategory } from "./photos";
 import { UploadRefused, type BrowserUploads, type MarketUploadDeps } from "./uploadJobs";
 
 async function bearer(): Promise<string> {
@@ -133,6 +133,7 @@ export const marketUploadDeps: MarketUploadDeps = {
     if (r.status < 200 || r.status >= 300) throw answerError(r.status, r.text);
   },
   setCategory,
+  async setCard(photoId, c) { await saveCard(photoId, c.view, { auto: c.auto, usual: c.usual }); },
   remove: removePhoto,
   browser: browserUploads,
   online: () => onlineManager.isOnline(),

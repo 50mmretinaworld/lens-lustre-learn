@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { previewUrl } from "./photos";
+import { asCardShape, DEFAULT_SHAPE, type CardShape } from "./cardView";
 
 const db = supabase as unknown as SupabaseClient;
 
@@ -45,7 +46,8 @@ export interface ShopPage {
   notice: { on: boolean; text: string; link: string; to_page: string; from: string; to: string };
   sections: ShopSection[];
   /** `hearts` = the heart button, `sold` = the Sold icon on a photo that was really sold. No number is shown with either (Owner, 28 Dec 2026). */
-  card: { price: boolean; hearts: boolean; sold: boolean; name: boolean; size: "Small" | "Medium" | "Large"; mark: "Light" | "Normal" | "Strong" };
+  /** `shape` = the one shape of every photo card (Admin → Card Design; SQL 20261229_8230). */
+  card: { price: boolean; hearts: boolean; sold: boolean; name: boolean; size: "Small" | "Medium" | "Large"; mark: "Light" | "Normal" | "Strong"; shape: CardShape };
   search: { hint: string; cats: boolean; picture: boolean; suggest: boolean; auto: boolean; topics: string[]; same: [string, string][]; blocked: string[] };
   cats: ShopCategory[];
   hideEmpty: boolean;
@@ -84,7 +86,7 @@ export const STANDARD: ShopPage = {
     { id: "licence", title: "Two licences, plain words", on: true, count: 0 }, { id: "sell", title: "Sell your photos here", on: true, count: 0 },
     { id: "faq", title: "Questions", on: true, count: 0 },
   ],
-  card: { price: true, hearts: true, sold: true, name: true, size: "Medium", mark: "Light" },
+  card: { price: true, hearts: true, sold: true, name: true, size: "Medium", mark: "Light", shape: DEFAULT_SHAPE },
   search: { hint: "Search photos", cats: true, picture: true, suggest: true, auto: false, topics: [], same: [], blocked: [] },
   cats: FIRST_CATEGORIES,
   hideEmpty: true,
@@ -123,6 +125,7 @@ export function figuresNote(page: Pick<ShopPage, "words">): string {
 /** A whole page from whatever is saved. Sections unknown to this version are dropped; new ones come last. */
 export function fullPage(saved: unknown): ShopPage {
   const p = fill(STANDARD, saved);
+  p.card.shape = asCardShape(p.card.shape);
   const known = p.sections.filter((s) => isObj(s) && s.id in SECTION_NAMES)
     .map((s) => ({ ...STANDARD.sections.find((x) => x.id === s.id)!, ...s }));
   const seen = new Set(known.map((s) => s.id));
