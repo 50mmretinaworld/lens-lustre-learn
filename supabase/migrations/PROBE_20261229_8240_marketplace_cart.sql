@@ -58,7 +58,8 @@ BEGIN
   PERFORM set_config('request.jwt.claims', json_build_object('sub', _b, 'role', 'authenticated')::text, true), set_config('request.jwt.claim.sub', _b::text, true);
   DELETE FROM public.mp_cart WHERE user_id = _b;
   PERFORM public.mp_cart_put(_p1), public.mp_cart_put(_p2), public.mp_cart_put(_p3);
-  IF public.mp_cart_put(_p4, 'extended') <> 4 OR cardinality(public.mp_cart_ids()) <> 4 THEN RAISE EXCEPTION 'PROBE FAIL: four photos'; END IF;
+  _n := public.mp_cart_put(_p4, 'extended');                        -- counted in its own statement: mp_cart_ids is STABLE
+  IF _n <> 4 OR cardinality(public.mp_cart_ids()) <> 4 THEN RAISE EXCEPTION 'PROBE FAIL: four photos'; END IF;
   IF public.mp_cart_put(_p4, 'standard') <> 4 THEN RAISE EXCEPTION 'PROBE FAIL: the same photo twice'; END IF;
   PERFORM public.mp_cart_change(ARRAY[_p3], NULL, false);
   UPDATE public.mp_cart SET seen_std = seen_std + 50 WHERE user_id = _b AND photo_id = _p1;

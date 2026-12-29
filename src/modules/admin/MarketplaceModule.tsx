@@ -1,5 +1,5 @@
 /**
- * Admin → Marketplace: its own main menu with 16 pages (design approved by the Owner, 28 Dec 2026). Admin only (no sub-role
+ * Admin → Marketplace: its own main menu with 17 pages (design approved by the Owner, 28 Dec 2026). Admin only (no sub-role
  * lists these pages). Pages that change the shop page work on one draft with a live preview beside them; visitors see the
  * changes after Publish. Every action is checked again by the database.
  */
@@ -16,6 +16,7 @@ import { MoneyPage } from "@/components/admin/marketplace/MoneyPage";
 import { PhotosPage } from "@/components/admin/marketplace/PhotosPage";
 import { SellersPage } from "@/components/admin/marketplace/SellersPage";
 import { CollectionsPage, HistoryPage, HomePage, OrdersPage } from "@/components/admin/marketplace/ShopDeskPages";
+import { CartMailsPage } from "@/components/admin/marketplace/CartMailsPage";
 import CouponsTab from "@/components/admin/marketplace/CouponsTab";
 import TheftTab from "@/components/admin/marketplace/TheftTab";
 import { isMarketplaceTab, MARKETPLACE_MENU, OLD_TABS, type MarketplaceTab } from "@/lib/marketplace/adminMenu";
@@ -44,7 +45,7 @@ function Desk({ section }: { section: MarketplaceTab }) {
 
   const pages: Record<MarketplaceTab, () => ReactNode> = {
     marketplace: () => <HomePage go={go} />, mp_page: () => <ShopPagePage tab={tab} onTab={setTab} />, mp_search: () => <SearchPage />, mp_cats: () => <CategoriesPage />,
-    mp_photos: () => <PhotosPage />, mp_colls: () => <CollectionsPage />, mp_people: () => <SellersPage />, mp_orders: () => <OrdersPage />, mp_coupons: () => <CouponsTab />,
+    mp_photos: () => <PhotosPage />, mp_colls: () => <CollectionsPage />, mp_people: () => <SellersPage />, mp_orders: () => <OrdersPage />, mp_coupons: () => <CouponsTab />, mp_mails: () => <CartMailsPage />,
     mp_money: () => <MoneyPage />, mp_licence: () => <LicencesPage />, mp_words: () => <WordsPage />, mp_copies: () => <TheftTab />, mp_seo: () => <GooglePage />,
     mp_who: () => <WhoPage />, mp_history: () => <HistoryPage />,
   };
