@@ -38,6 +38,7 @@ import { clearCommentThreadCaches } from "@/lib/comments/threadCache";
 import { clearOutbox } from "./outbox";
 import { clearVideoUploads } from "@/lib/video/uploadJobs";
 import { clearPhotoUploads } from "@/lib/upload/photoJobs";
+import { clearMarketUploads } from "@/lib/marketplace/uploadJobs";
 import { clearSavedVideos } from "@/lib/video/offlineVideo";
 import { clearMessageQueue } from "@/lib/messages/queueWipe";
 
@@ -74,6 +75,7 @@ export async function wipeMemberDataOnSignOut(): Promise<WipeResult> {
     clearVideoUploads().catch(() => false),
     clearPhotoUploads().catch(() => false), // S5-b: the photo twin
     clearSavedVideos().catch(() => false), // S7b-6
+    clearMarketUploads().catch(() => false), // photos for sale still going up belong to the departing member
   ]);
   return { imageCaches, deviceStore, feedCache, outbox, videoUploads, savedVideos };
 }
