@@ -64,6 +64,13 @@ export interface AdminSellerRow extends MySeller {
   own_limit: number | null;
   photos_live: number;
   sold: number;
+  /** SQL 20261229_8260: the name on the bank account saved in their Wallet; null = none saved. */
+  bank_name?: string | null;
+  /** SQL 20261229_8260: their part of sales paid and not refunded, paise / cents; held = not in their Wallet yet. */
+  earned_inr?: number;
+  earned_usd?: number;
+  held_inr?: number;
+  held_usd?: number;
 }
 
 export interface AuditRow {

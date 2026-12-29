@@ -386,6 +386,12 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   admin_mp_photo_decide: (b) => ({ approve: "live", reject: "rejected", remove: "removed" } as Record<string, string>)[String(b._decision)] ?? "review",
   mp_photo_update: () => "review",
   mp_photo_remove: () => "removed",
+  // Card Design (20261229_8230): the card view is saved as the SQL answers it
+  mp_photo_card: (b) => ({ view: b._view ?? null, auto: b._auto ?? null }),
+  mp_photo_card_all: () => 3,
+  mp_card_auto_fill: (b) => (Array.isArray(b._items) ? b._items.length : 0),
+  mp_my_card: () => ({ usual: null }),
+  admin_mp_card_missing: () => [],
   // step 3 · shop (20261224_8020)
   mp_shop_open: () => marketplaceSampleOn(),
   mp_shop_public: () => false,
@@ -857,6 +863,10 @@ export const fixtureRoutes: FakeRoute[] = [
     // Photo Marketplace sample: the settings row and the member's own seller row (RLS: own row only).
     if (marketplaceSampleOn() && table === "mp_settings") return countable([sampleMarketSettings], method);
     if (marketplaceSampleOn() && table === "mp_sellers") return countable(sampleMySellerRows(), method);
+    // the seller agreement the sell page reads (SQL 20261228_8200), one sample version
+    if (marketplaceSampleOn() && table === "mp_agreements") {
+      return countable([{ version: "2026-12-v1", points: ["I took every photo I sell, and I own its copyright.", "People who can be recognised gave their signed permission."], is_draft: false, created_at: "2026-12-20T10:00:00.000Z" }], method);
+    }
     if (marketplaceSampleOn() && (table === "support_tickets" || table === "admin_notifications")) return countable([], method);
     // Admin → Messages sample: AdminPanel's own header counters (nothing open, nothing unread).
     if ((adminMessagesSampleOn() || (globalThis as { __harnessAdminCounters?: boolean }).__harnessAdminCounters)

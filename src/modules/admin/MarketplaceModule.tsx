@@ -1,5 +1,5 @@
 /**
- * Admin → Marketplace: its own main menu with 17 pages (design approved by the Owner, 28 Dec 2026). Admin only (no sub-role
+ * Admin → Marketplace: its own main menu with 18 pages (design approved by the Owner, 28 and 29 Dec 2026). Admin only (no sub-role
  * lists these pages). Pages that change the shop page work on one draft with a live preview beside them; visitors see the
  * changes after Publish. Every action is checked again by the database.
  */
@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2, Undo2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { CardDesignPage } from "@/components/admin/marketplace/CardDesignPage";
 import { CategoriesPage, GooglePage, LicencesPage, PAGE_TABS, SearchPage, ShopPagePage, WhoPage, WordsPage, type PageTab } from "@/components/admin/marketplace/DraftPages";
 import { DraftProvider, useDraft } from "@/components/admin/marketplace/draft";
 import { Btn } from "@/components/admin/marketplace/fields";
@@ -23,10 +24,10 @@ import { isMarketplaceTab, MARKETPLACE_MENU, OLD_TABS, type MarketplaceTab } fro
 import { cn } from "@/lib/utils";
 
 /** The part of the shop shown beside each page. */
-const SEE: Partial<Record<MarketplaceTab, string>> = { mp_search: ".hero", mp_cats: ".s-cats", mp_colls: ".s-colls", mp_licence: ".s-licence", mp_words: ".s-faq" };
+const SEE: Partial<Record<MarketplaceTab, string>> = { mp_card: ".s-fresh", mp_search: ".hero", mp_cats: ".s-cats", mp_colls: ".s-colls", mp_licence: ".s-licence", mp_words: ".s-faq" };
 const SEE_TAB: Record<PageTab, string> = { top: ".hero", look: ".hero", sections: ".s-cats", cards: ".s-fresh", sell: ".s-sell", notice: ".note" };
 /** Pages that write into the draft, so Undo and Publish show there. */
-const DRAFT: MarketplaceTab[] = ["mp_page", "mp_search", "mp_cats", "mp_licence", "mp_words", "mp_seo", "mp_who", "mp_history"];
+const DRAFT: MarketplaceTab[] = ["mp_page", "mp_card", "mp_search", "mp_cats", "mp_licence", "mp_words", "mp_seo", "mp_who", "mp_history"];
 
 function Desk({ section }: { section: MarketplaceTab }) {
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ function Desk({ section }: { section: MarketplaceTab }) {
   useEffect(() => { if (old && OLD_TABS[old]) navigate(`/admin/${OLD_TABS[old]}`, { replace: true }); }, [old, navigate]);
 
   const pages: Record<MarketplaceTab, () => ReactNode> = {
-    marketplace: () => <HomePage go={go} />, mp_page: () => <ShopPagePage tab={tab} onTab={setTab} />, mp_search: () => <SearchPage />, mp_cats: () => <CategoriesPage />,
+    marketplace: () => <HomePage go={go} />, mp_page: () => <ShopPagePage tab={tab} onTab={setTab} />, mp_card: () => <CardDesignPage />, mp_search: () => <SearchPage />, mp_cats: () => <CategoriesPage />,
     mp_photos: () => <PhotosPage />, mp_colls: () => <CollectionsPage />, mp_people: () => <SellersPage />, mp_orders: () => <OrdersPage />, mp_coupons: () => <CouponsTab />, mp_mails: () => <CartMailsPage />,
     mp_money: () => <MoneyPage />, mp_licence: () => <LicencesPage />, mp_words: () => <WordsPage />, mp_copies: () => <TheftTab />, mp_seo: () => <GooglePage />,
     mp_who: () => <WhoPage />, mp_history: () => <HistoryPage />,
