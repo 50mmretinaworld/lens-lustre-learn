@@ -15,6 +15,7 @@
  */
 import type { PhotoDetails, PhotoStatus } from "./photos";
 import { backoffMs } from "@/lib/offline/outbox";
+import { safeRandomUUID } from "@/lib/safeUuid";
 import { idbUploadStore, memoryUploadStore, type UploadJobStore } from "@/lib/upload/jobStore";
 
 export const MARKET_DB = "retina-market-uploads";
@@ -233,7 +234,7 @@ export interface NewUpload { userId: string; file: File; details: PhotoDetails; 
  */
 export async function addMarketUpload(n: NewUpload, d: MarketUploadDeps): Promise<MarketJob> {
   const job: MarketJob = {
-    id: crypto.randomUUID(), userId: n.userId, createdAt: d.now(), mime: n.file.type, bytes: n.file.size, details: n.details,
+    id: safeRandomUUID(), userId: n.userId, createdAt: d.now(), mime: n.file.type, bytes: n.file.size, details: n.details,
     category: n.category, photoId: null, step: "send", tried: false, attempts: 0, nextAt: 0,
   };
   const stop = new AbortController();
