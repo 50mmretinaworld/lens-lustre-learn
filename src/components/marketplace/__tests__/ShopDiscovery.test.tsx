@@ -159,7 +159,7 @@ describe("shop filters and collections", () => {
     answers.mp_shop_seller = () => [{ seller_id: id(9), seller_name: "Ananya", seller_handle: "ananya", seller_avatar: null, bio: "Sea and boats", selling_since: null, photo_count: 2 }];
     at("/marketplace/by/ananya");
     expect(await screen.findByRole("heading", { name: "Ananya" })).toBeInTheDocument();
-    expect(await screen.findByText("Sea and boats. 2 photos")).toBeInTheDocument();
+    expect(await screen.findByText("Sea and boats. 2 photos on sale.")).toBeInTheDocument();
     expect(last("mp_shop_photos")).toMatchObject({ _seller: id(9) });
     expect(screen.getByRole("search")).toBeInTheDocument();
   });

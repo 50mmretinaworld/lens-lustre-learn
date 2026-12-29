@@ -8,6 +8,7 @@ import MemberName from "@/components/MemberName";
 import PageSEO from "@/components/PageSEO";
 import { MP_PAGE, ShopClosed, ShopLoading } from "@/components/marketplace/ShopParts";
 import { ScopedResults } from "@/components/marketplace/ShopResults";
+import { SellerHead } from "@/components/marketplace/SellerHead";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { ShopClosedError, shopSeller, type ShopSeller, useShopNoindex } from "@/lib/marketplace/shop";
@@ -38,7 +39,8 @@ export default function MarketplaceSeller() {
   return (
     <>
       <PageSEO title={`Photos for licence${by}`} description={`Buy licences for photos${by} on the 50mm Retina World Photo Marketplace.`} noindex={noindex} />
-      <ScopedResults key={s.seller_id} seller={s.seller_id} title={<MemberName userId={s.seller_id} name={s.seller_name} />} text={s.bio} />
+      <ScopedResults key={s.seller_id} seller={s.seller_id} title={<MemberName userId={s.seller_id} name={s.seller_name} />} text={s.bio}
+        head={<SellerHead s={s} />} scopeName={<><MemberName userId={s.seller_id} name={s.seller_name} />{"'s photos"}</>} />
     </>
   );
 }

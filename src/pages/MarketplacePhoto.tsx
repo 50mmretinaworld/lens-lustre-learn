@@ -12,7 +12,7 @@
  * then title + photographer and the licence choice; a buy bar sticks above the app's bottom bar until the licence
  * box itself is on screen, and its licence part opens the licence choice as a bottom sheet.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Check, ChevronDown, ChevronRight, Download, ImageOff, Loader2, ShieldCheck, ShoppingBag, Star } from "lucide-react";
 import OptimizedImage from "@/components/OptimizedImage";
@@ -42,6 +42,7 @@ import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { CURRENCY_WORDS, currenciesOf, formatMinor, formatPrice, licencePrice, priceToMinor, type Currency } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
 import { LoveButton } from "@/components/marketplace/LoveButton";
+import { FullLicence, PhotoNumber, PreviewViewer, ShareButton, ZoomHint } from "@/components/marketplace/PhotoExtras";
 import {
   defaultCurrency, figuresNote, figureText, fileSize, megapixels, noSave, sellerShopPath, ShopClosedError, shopPhoto, shopPhotos, shopSimilar,
   type ShopPhoto, type ShopPhotoDetail, useFigures, useShopNoindex } from "@/lib/marketplace/shop";
@@ -134,6 +135,8 @@ export default function MarketplacePhoto() {
   const [similar, setSimilar] = useState<ShopPhoto[]>([]);
   const [storeText, setStoreText] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
+  const [big, setBig] = useState(false); // the preview as large as the screen (work 39)
+  const closeBig = useCallback(() => setBig(false), []);
   const [dockSeen, setDockSeen] = useState(false);
   const dock = useRef<HTMLElement>(null);
   const buyBox = useRef<HTMLDivElement>(null);
@@ -150,6 +153,7 @@ export default function MarketplacePhoto() {
     setExtra([]);
     setCannot([]);
     setCodeErr(null);
+    setBig(false);
     shopPhoto(id)
       .then((p) => { if (live) setLoad(p ? { state: "ready", p } : { state: "missing" }); })
       .catch((e) => { if (live) setLoad(e instanceof ShopClosedError ? { state: "closed" } : { state: "error", message: marketErrorText(e) }); });
@@ -278,6 +282,8 @@ export default function MarketplacePhoto() {
   // The apps show the photo, prices and licences; no Buy button, no coupon, no link out to pay.
   const inApp = appStore() !== null || isNativeIOSApp();
   const closedToBuyers = shopReady && !may.buy && (!!user || page.who.buy === "off");
+  // the admin's line under Buy (work 78): "Price includes GST." / "Price without GST." / none. Only where buying is offered.
+  const taxLine = page.words.tax.trim() ? <p className="mpk-tax">{page.words.tax}</p> : null;
   const couponBox = (
     <CouponBox key={p.id} photoId={p.id} currency={c} shown={base} each={formatPrice(price, c)} withPct={withPct} used={used} busy={quoting} error={codeErr} guest={!user}
       onApply={applyCode} onRemove={() => { setCoupon(null); setExtra([]); setCodeErr(null); }} onTyped={() => setCodeErr(null)} />
@@ -287,7 +293,7 @@ export default function MarketplacePhoto() {
   ) : inApp ? (
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground" data-mp-no-app-buy="">Buying photo licences is not available in the app.</p>
   ) : !user ? (
-    <div className="space-y-3">{couponBox}<BuyRow photoId={p.id} licence={pick} guest><SignInLink className="bb">Sign in to buy</SignInLink></BuyRow></div>
+    <div className="space-y-3">{couponBox}<BuyRow photoId={p.id} licence={pick} guest><SignInLink className="bb">Sign in to buy</SignInLink></BuyRow>{taxLine}</div>
   ) : own ? (
     <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">This is your photo.</p>
   ) : buy.s === "done" ? (
@@ -320,6 +326,7 @@ export default function MarketplacePhoto() {
             : <span>{added.length ? `Buy ${photosWord(prices.length)}` : page.words.buy} · {used && <><s>{formatMinor(base, c)}</s>{" "}</>}{priceText}</span>}
         </button>
       </BuyRow>
+      {taxLine}
       {buy.s === "waiting" && <Alert><AlertDescription>Your payment is still being confirmed. It will appear in <Link to={BOUGHT_PATH} className="text-primary underline">My purchases</Link> within a few minutes. You are never charged twice.</AlertDescription></Alert>}
       {buy.s === "error" && <Alert variant="destructive"><AlertDescription>{buy.message}</AlertDescription></Alert>}
       <p className="flex gap-2 text-xs text-muted-foreground">
@@ -358,14 +365,21 @@ export default function MarketplacePhoto() {
         <div className="one">
           <div className="min-w-0">
             <div className="stage select-none" {...noSave}>
-              <div style={{ "--r": ratio.replace(" / ", "/") } as CSSProperties}>
-                {src
-                  ? <OptimizedImage src={src} alt={p.title} loading="eager" fetchPriority="high" className="h-full w-full object-contain" />
-                  : <span className="flex h-full items-center justify-center"><ImageOff className="h-8 w-8 text-muted-foreground" aria-hidden /></span>}
-                {/* on top of the mark that is burned into the preview file: a stronger one, when an admin chose it */}
-                {src && page.card.mark !== "Light" && <span aria-hidden className={cn("wm", page.card.mark)}>50mm Retina World</span>}
-              </div>
+              {src ? (
+                // a click or a tap opens the watermarked preview as large as the screen, with zoom (work 39)
+                <button type="button" className="mpk-open" style={{ "--r": ratio.replace(" / ", "/") } as CSSProperties} onClick={() => setBig(true)} aria-label={`${p.title}: open full screen`}>
+                  <OptimizedImage src={src} alt={p.title} loading="eager" fetchPriority="high" className="h-full w-full object-contain" />
+                  {/* on top of the mark that is burned into the preview file: a stronger one, when an admin chose it */}
+                  {page.card.mark !== "Light" && <span aria-hidden className={cn("wm", page.card.mark)}>50mm Retina World</span>}
+                  <ZoomHint />
+                </button>
+              ) : (
+                <div style={{ "--r": ratio.replace(" / ", "/") } as CSSProperties}>
+                  <span className="flex h-full items-center justify-center"><ImageOff className="h-8 w-8 text-muted-foreground" aria-hidden /></span>
+                </div>
+              )}
             </div>
+            {big && src && <PreviewViewer src={src} alt={p.title} mark={page.card.mark !== "Light" ? page.card.mark : null} onClose={closeBig} />}
             <p className="mt-2 text-xs text-muted-foreground">Preview with watermark. You get the full photo, without the watermark, after you buy a licence.</p>
           </div>
 
@@ -374,6 +388,7 @@ export default function MarketplacePhoto() {
             {sellerRow}
             <div className="marks">
               {page.card.hearts && (user ? may.hearts : page.who.hearts !== "off") && <LoveButton id={p.id} loved={p.loved} score={fig?.score} big />}
+              <ShareButton id={p.id} title={p.title} />
               {page.card.sold && <span data-mp-sold=""><ShoppingBag size={17} aria-hidden />{soldFigure === null ? <span className="sr-only">Sold: no number given</span> : figureText(figureWords, "sold", soldFigure)}</span>}
               {p.choice && <span><Star size={17} aria-hidden />Editor's choice</span>}
             </div>
@@ -382,6 +397,7 @@ export default function MarketplacePhoto() {
             <section ref={dock} id="mp-buy" aria-label="Choose a licence" className="scroll-mt-24">
               <CurrencyPick curs={curs} c={c} onPick={chooseCur} />
               <LicenceSwitch p={p} c={c} pick={pick} onPick={choose} />
+              <FullLicence pick={pick === "standard" ? "std" : "ext"} />
               <div ref={buyBox} className="mt-1">{buyArea}</div>
               <LicencePoints pick={pick} />
             </section>
@@ -398,6 +414,7 @@ export default function MarketplacePhoto() {
             <section aria-labelledby="mp-file-h">
               <h2 id="mp-file-h" className="mb-3 text-sm font-semibold">About this file</h2>
               <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border text-sm sm:grid-cols-4">
+                <PhotoNumber id={p.id} />
                 {p.width && p.height && (
                   <div className="bg-background p-3">
                     <dt className="text-xs text-muted-foreground">Size</dt>

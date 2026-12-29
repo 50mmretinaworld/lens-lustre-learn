@@ -65,7 +65,7 @@ describe("a member's search", () => {
     expect(await screen.findByRole("link", { name: /^Shore/ })).toBeInTheDocument();
     await waitFor(() => expect(calls("mp_search_note")).toEqual([{ _q: "sea", _found: true }]));
     search("nothing here");
-    expect(await screen.findByText("No photo found")).toBeInTheDocument();
+    expect(await screen.findByText("No photo found for “nothing here”.")).toBeInTheDocument();
     // while the new photos were on their way the old ones were still on screen: they must not count for the new word
     await waitFor(() => expect(calls("mp_search_note")).toEqual([{ _q: "sea", _found: true }, { _q: "nothing here", _found: false }]));
     expect(screen.getByRole("heading", { name: "“nothing here”" })).toBeInTheDocument();

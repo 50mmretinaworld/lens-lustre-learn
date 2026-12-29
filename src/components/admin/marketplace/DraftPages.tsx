@@ -4,7 +4,7 @@ import { Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { useShopCats } from "@/components/marketplace/ShopHome";
 import { categoryIcon } from "@/lib/categories";
 import { searchedWords } from "@/lib/marketplace/adminPage";
-import { COUNTED, iconName, lookVars, SECTION_NAMES, STANDARD, type ButtonKind } from "@/lib/marketplace/page";
+import { COUNTED, iconName, lookVars, SECTION_NAMES, STANDARD, TAX_LINES, type ButtonKind } from "@/lib/marketplace/page";
 import { useDraft } from "./draft";
 import {
   Adder, Area, Box, Btn, Chips, Choose, DateField, Hint, IconBtn, moveIn, Picture, Range, same, Segment, SwitchInput, Tabs, Text, Toggle, UpDown,
@@ -252,6 +252,8 @@ export function LicencesPage() {
               </ul>
             </div>
             <Btn disabled={l.yes.length >= 12} onClick={() => d.set(`lic.${k}.yes`, [...l.yes, ""])}><Plus size={18} aria-hidden />Add a rule</Btn>
+            <Area k={`lic.${k}.full`} label="Full licence" rows={12} max={8000}
+              hint="Opens with “Read the full licence” on the photo page. Every order keeps the words of its day. Left empty, the standard text shows." />
           </Box>
         );
       })}
@@ -268,6 +270,7 @@ export function WordsPage() {
     <>
       <Box title="Buttons and messages">
         <Text k="words.buy" label="Buy button" max={24} />
+        <Segment k="words.tax" label="Line under Buy" options={TAX_LINES} hint={d.doc.words.tax ? `The photo page and the receipt say: “${d.doc.words.tax}”` : "No line on the photo page or the receipt."} />
         <Text k="words.none" label="Search found nothing" max={40} />
         <Text k="words.noneLine" label="Line below it" />
         <Text k="words.closed" label="When the shop is closed" />

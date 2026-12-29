@@ -14,8 +14,9 @@ import { useAuth } from "@/hooks/core/useAuth";
 import { shapeRatio } from "@/lib/marketplace/cardView";
 import { fromPrices } from "@/lib/marketplace/money";
 import { previewUrl } from "@/lib/marketplace/photos";
-import { noSave, photoShopPath, type ShopPhoto, useFigures } from "@/lib/marketplace/shop";
+import { aboutRupees, noSave, photoShopPath, type ShopPhoto, useFigures, useShopRate } from "@/lib/marketplace/shop";
 import { cn } from "@/lib/utils";
+import "@/styles/mp-K.css";
 
 /** Width ÷ height of the preview, kept between tall 1:2 and wide 2.2:1 so one odd file cannot break a row. */
 export function ratioOf(p: Pick<ShopPhoto, "preview_w" | "preview_h">): number {
@@ -28,9 +29,11 @@ export function PhotoCard({ p, score = null, showSeller = true, eager = false, c
   const { user } = useAuth();
   const src = previewUrl(p.preview_key);
   const price = fromPrices(p);
+  // a photo sold in dollars only: "about ₹425" for a buyer in India, with the same rate the price order uses (SQL 8320)
+  const about = aboutRupees(p, useShopRate(card.price && p.price_std == null && p.price_std_usd != null));
   return (
     <figure className={cn("ph", className)} style={{ ...style, ["--mpc-r" as string]: shapeRatio(card.shape) }} data-shop-tile="">
-      <Link to={photoShopPath(p.id)} className="open" aria-label={card.price ? `${p.title}, from ${price}` : p.title} {...noSave}>
+      <Link to={photoShopPath(p.id)} className="open" aria-label={card.price ? `${p.title}, from ${price}${about ? `, ${about}` : ""}` : p.title} {...noSave}>
         {src ? <CardPicture fit src={src} dims={dimsOf(p)} card={p.card} shape={card.shape} alt={p.title} eager={eager} />
           : <span className="flex h-full items-center justify-center"><ImageOff aria-hidden /></span>}
       </Link>
@@ -39,7 +42,7 @@ export function PhotoCard({ p, score = null, showSeller = true, eager = false, c
       {(card.name || card.price) && (
         <figcaption aria-hidden>
           {card.name && <><b>{p.title}</b>{showSeller && <span><MemberName userId={p.seller_id} name={p.seller_name} /></span>}</>}
-          {card.price && <em>{price}</em>}
+          {card.price && <em>{price}{about && <small className="about">{about}</small>}</em>}
         </figcaption>
       )}
     </figure>
