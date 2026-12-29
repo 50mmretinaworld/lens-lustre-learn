@@ -347,19 +347,6 @@
   font-size: 17px;
 }
 
-@container (max-width:700px) {
-  .mps .mpk-head {
-    padding: 22px 16px 18px;
-    gap: 14px;
-  }
-  .mps .mpk-head .acts {
-    flex: 1 0 100%;
-  }
-  .mps .mpk-head .kb {
-    flex: 1;
-    padding: 0 10px;
-  }
-}
 /* a photographer or collection: the category buttons, Filters and the order in one row (works 12, 53) */
 .mps .mpk-row {
   display: flex;
@@ -380,4 +367,37 @@
 }
 .mps .mpk-row .sorts select {
   margin-inline-start: auto;
+}
+/* the quiet buttons as drawn: white with a line */
+.mps .mpk-head .kb:not(.go),
+.mps .mpk-share .sh,
+.mps .mpk-share .ins :is(a, button),
+.mps .mpk-no button,
+.mps .mpk-row .sorts button:not(.now) {
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+@container (max-width:700px) {
+  .mps .mpk-head {
+    padding: 22px 16px 18px;
+    gap: 14px;
+  }
+  .mps .mpk-head .gr {
+    flex: 1 1 0;
+  }
+  .mps .mpk-head .acts {
+    flex: 1 0 100%;
+  }
+  .mps .mpk-row .sorts {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .mps .mpk-row .sorts select {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    padding-inline: 12px 4px;
+  }
 }
