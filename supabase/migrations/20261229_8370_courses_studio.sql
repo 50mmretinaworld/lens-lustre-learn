@@ -97,10 +97,11 @@ CREATE TABLE public.course_homework (
   answered_at timestamptz,
   created_at  timestamptz NOT NULL DEFAULT now()
 );
--- P28: course_homework · a few rows per member · one waiting per lesson; the member's own list; the desk of a course; FK answered_by
+-- P28: course_homework · a few rows per member · one waiting per lesson; the member's own list; the desk of a course
 CREATE UNIQUE INDEX course_homework_one_waiting ON public.course_homework (user_id, lesson_id) WHERE status = 'waiting';
 CREATE INDEX course_homework_lesson_idx ON public.course_homework (lesson_id, user_id);
 CREATE INDEX course_homework_course_idx ON public.course_homework (course_id, status, created_at);
+-- P28: course_homework · a few rows per member · FK answered_by (a deleted account)
 CREATE INDEX course_homework_answered_by_idx ON public.course_homework (answered_by) WHERE answered_by IS NOT NULL;
 
 CREATE TABLE public.course_allowed (
