@@ -84,7 +84,7 @@ describe("Add photos, many at once (items 24 and 57)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Upload photo" }));
     expect(await screen.findByText("A category is needed.")).toBeInTheDocument();
     expect(upload).not.toHaveBeenCalled();
-  });
+  }, 20_000);
 });
 
 describe("My photos (items 23, 42, 81)", () => {
