@@ -55,6 +55,9 @@ BEGIN
   PERFORM set_config('request.jwt.claims', json_build_object('sub', _a, 'role', 'authenticated')::text, true), set_config('request.jwt.claim.sub', _a::text, true);
   SELECT count(*) INTO _n FROM public.admin_mp_order_asks() q WHERE q.order_id = _o;
   IF _n <> 2 THEN RAISE EXCEPTION 'PROBE FAIL: % requests in Admin', _n; END IF;
+  _j := public.admin_mp_orders_list(_seller => _s, _held => true, _limit => 1000);
+  IF NOT (_j -> 'rows') @> jsonb_build_array(jsonb_build_object('id', _o, 'download_limit', 5)) OR EXISTS (SELECT 1 FROM jsonb_array_elements(_j -> 'rows') e WHERE e ->> 'seller_id' <> _s::text OR e ->> 'status' <> 'paid') THEN RAISE EXCEPTION 'PROBE FAIL: the orders of one photographer'; END IF;
+  IF (public.admin_mp_orders_list(_seller => _b, _q => 'zqprobe') ->> 'total')::int <> 0 THEN RAISE EXCEPTION 'PROBE FAIL: another photographer has these orders'; END IF;
   SELECT q.id INTO _x FROM public.admin_mp_order_asks() q WHERE q.order_id = _o AND q.kind = 'more';
   PERFORM public.admin_mp_order_ask_answer(_x, NULL, 3);
   SELECT o.downloads_more INTO _n FROM public.mp_orders o WHERE o.id = _o;

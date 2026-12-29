@@ -14,6 +14,8 @@
 --      to the buyer by e-mail.
 --   4  The e-mail after paying carries the receipt: order numbers, amounts, payment, day (mp_receipt_html / _text),
 --      for one photo (mp_buyer_mail) and for a cart (mp_checkout_mail).
+--   5  admin_mp_orders_list also takes one photographer (_seller) and "held only" (_held): the counts on Admin →
+--      Photographers (checklist 32) open these orders. Each row says how many downloads its licence has.
 --
 -- The changed functions are changed in place from their text in the database (each old text exactly once, else nothing
 -- is applied), so what other steps changed in them stays.
@@ -305,7 +307,8 @@ BEGIN
     ('public.mp_my_purchases()', true),
     ('public.mp_download_claim(uuid, text, text)', false),
     ('public.mp_buyer_mail(uuid, text)', false),
-    ('public.mp_checkout_mail(uuid, text)', false)
+    ('public.mp_checkout_mail(uuid, text)', false),
+    ('public.admin_mp_orders_list(text, date, date, text, integer, integer, uuid)', true)
   ) AS v(f, d) LOOP
     _d := pg_get_functiondef(_f::regprocedure);
     FOR _r IN SELECT * FROM (VALUES
@@ -327,7 +330,12 @@ $b$),
       ('public.mp_checkout_mail(uuid, text)', $a$|| '</p>' || _rows$a$,
        $b$|| '</p>' || _rows || public.mp_receipt_html(ARRAY(SELECT o.id FROM public.mp_orders o WHERE o.checkout_id = _checkout))   -- 8330$b$),
       ('public.mp_checkout_mail(uuid, text)', $a$|| _plain || E'\n\nOpen$a$,
-       $b$|| _plain || public.mp_receipt_text(ARRAY(SELECT o.id FROM public.mp_orders o WHERE o.checkout_id = _checkout)) || E'\n\nOpen$b$)
+       $b$|| _plain || public.mp_receipt_text(ARRAY(SELECT o.id FROM public.mp_orders o WHERE o.checkout_id = _checkout)) || E'\n\nOpen$b$),
+      -- the counts on Admin → Photographers open one photographer's orders; held = paid, not yet in the Wallet
+      ('public.admin_mp_orders_list(text, date, date, text, integer, integer, uuid)', $a$_order uuid DEFAULT NULL::uuid)$a$, $b$_order uuid DEFAULT NULL::uuid, _seller uuid DEFAULT NULL::uuid, _held boolean DEFAULT false)$b$),
+      ('public.admin_mp_orders_list(text, date, date, text, integer, integer, uuid)', $a$WHERE (_order IS NULL OR o.id = _order)$a$,
+       $b$WHERE (_order IS NULL OR o.id = _order) AND (_seller IS NULL OR o.seller_id = _seller) AND (NOT coalesce(_held, false) OR o.status = 'paid')$b$),
+      ('public.admin_mp_orders_list(text, date, date, text, integer, integer, uuid)', $a$'downloads', r.downloads,$a$, $b$'downloads', r.downloads, 'download_limit', 5 + r.downloads_more,$b$)
     ) AS w(f, a, b) WHERE w.f = _f LOOP
       IF length(_d) - length(replace(_d, _r.a, '')) <> length(_r.a) THEN
         RAISE EXCEPTION 'MP-8330-PATCH: % does not hold the expected text exactly once: %', _f, left(_r.a, 60);
@@ -347,6 +355,8 @@ REVOKE ALL ON FUNCTION public.mp_download_claim(uuid, text, text) FROM PUBLIC, a
 GRANT EXECUTE ON FUNCTION public.mp_download_claim(uuid, text, text) TO authenticated;
 REVOKE ALL ON FUNCTION public.mp_buyer_mail(uuid, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.mp_checkout_mail(uuid, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.admin_mp_orders_list(text, date, date, text, integer, integer, uuid, uuid, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_mp_orders_list(text, date, date, text, integer, integer, uuid, uuid, boolean) TO authenticated;
 
 DO $post$
 DECLARE _t text;

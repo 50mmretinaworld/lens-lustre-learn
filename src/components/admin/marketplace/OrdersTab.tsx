@@ -12,7 +12,7 @@
 import "@/styles/mp-F.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Copy, Loader2 } from "lucide-react";
+import { Copy, Loader2, X } from "lucide-react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -68,7 +68,7 @@ export function orderSteps(o: AdminOrderRow): [string, boolean][] {
   if (o.paid_at) s.push([`Paid ${sameDay(o.paid_at, o.created_at) ? hm(o.paid_at) : `${dm(o.paid_at)}, ${hm(o.paid_at)}`}`, true]);
   else s.push([o.status === "expired" ? (o.voided ? "The payment was refused, closed" : "Left before paying") : "Not paid yet", o.status === "expired"]);
   if (o.licence_no) s.push([`Licence ${o.licence_no} sent`, true]);
-  if (o.paid_at) s.push([`Downloaded ${o.downloads} of 5`, o.downloads > 0]);
+  if (o.paid_at) s.push([`Downloaded ${o.downloads} of ${o.download_limit ?? 5}`, o.downloads > 0]);
   if (o.status === "refunded") s.push([`Money given back${o.refunded_at ? ` ${dm(o.refunded_at)}` : ""}`, true]);
   else if (o.status === "released" && o.released_at) s.push([`Photographer paid on ${dm(o.released_at)}`, true]);
   else if (o.status === "paid" && o.hold_until) s.push([`Photographer paid on ${dm(o.hold_until)}`, false]);
@@ -178,12 +178,23 @@ function rangeFrom(p: URLSearchParams): Days | null {
   return p.get("dates") === "all" ? null : periodDays("month");
 }
 
+/** ?seller=…&who=name(&held=1): the orders of one photographer (the counts on Admin → Photographers). */
+interface Of { id: string; name: string | null; held: boolean }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function ofFrom(p: URLSearchParams): Of | null {
+  const id = p.get("seller") ?? "";
+  return UUID.test(id) ? { id, name: p.get("who"), held: p.get("held") === "1" } : null;
+}
+const TABS: OrdersTab[] = ["all", "paid", "created", "expired", "refunded"];
+const tabFrom = (p: URLSearchParams): OrdersTab => TABS.find((t) => t === p.get("tab")) ?? "all";
+
 export function OrdersPage() {
   const [params] = useSearchParams();
+  const [of, setOf] = useState<Of | null>(() => ofFrom(params));
   const [range, setRange] = useState<Days | null>(() => rangeFrom(params));
   const [typed, setTyped] = useState("");
   const [q, setQ] = useState("");
-  const [tab, setTab] = useState<OrdersTab>("all");
+  const [tab, setTab] = useState<OrdersTab>(() => tabFrom(params));
   const [page, setPage] = useState(0);
   const [data, setData] = useState<Page | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -196,17 +207,17 @@ export function OrdersPage() {
 
   // a link from the Sales box (?from=…&to=…) chooses its days
   const key = params.toString();
-  useEffect(() => { setRange(rangeFrom(new URLSearchParams(key))); setPage(0); }, [key]);
+  useEffect(() => { const p = new URLSearchParams(key); setRange(rangeFrom(p)); setOf(ofFrom(p)); setTab(tabFrom(p)); setPage(0); }, [key]);
   useEffect(() => { const t = setTimeout(() => { setQ(typed.trim()); setPage(0); }, 350); return () => clearTimeout(t); }, [typed]);
 
   const load = useCallback(async () => {
     const mine = ++asked.current;
     setErr(null);
     try {
-      const d = await adminOrdersList({ q, from: range?.from, to: range?.to, tab, offset: page * ORDERS_PAGE });
+      const d = await adminOrdersList({ q, from: range?.from, to: range?.to, tab, offset: page * ORDERS_PAGE, seller: of?.id, held: of?.held });
       if (mine === asked.current) setData(d);
     } catch (e) { if (mine === asked.current) { setErr(marketErrorText(e)); setData((x) => x ?? { total: 0, counts: { all: 0, paid: 0, created: 0, expired: 0, refunded: 0 }, sums: [], rows: [] }); } }
-  }, [q, range, tab, page]);
+  }, [q, range, tab, page, of]);
   useEffect(() => { void load(); }, [load]);
   const loadPast = useCallback(() => pastSales().then(setPast, () => undefined), []);
   useEffect(() => { void loadPast(); }, [loadPast]);
@@ -228,7 +239,7 @@ export function OrdersPage() {
   const tabs: [OrdersTab, string][] = [["all", "All"], ["paid", "Paid"], ["created", "Not paid"], ["expired", `Abandoned${c ? ` ${c.expired}` : ""}`], ["refunded", "Refunded"]];
   const sums = data?.sums ?? [];
   const w = q.toLowerCase();
-  const pastShown = tab === "all" ? past.filter((x) => (!w || [x.title, x.buyer, x.bill_no].join(" ").toLowerCase().includes(w))
+  const pastShown = tab === "all" && !of ? past.filter((x) => (!w || [x.title, x.buyer, x.bill_no].join(" ").toLowerCase().includes(w))
     && (!range || (x.sold_on.slice(0, 10) >= range.from && x.sold_on.slice(0, 10) <= range.to))) : [];
   const first = page * ORDERS_PAGE;
 
@@ -240,6 +251,7 @@ export function OrdersPage() {
           quick={[["This month", periodDays("month", today)], ["Last 30 days", periodDays("30", today)], ["All dates", null]]} />
         <Btn onClick={() => void download()} disabled={saving}>{saving && <Loader2 className="animate-spin" size={18} aria-hidden />}Download for the accountant</Btn>
       </div>
+      {of && <div className="wr"><Btn onClick={() => { setOf(null); setPage(0); }} aria-label="Show the orders of all photographers">{of.name ? `Photos of ${of.name}` : "One photographer"}{of.held ? ", held money only" : ""}<X size={16} aria-hidden /></Btn></div>}
       <div className="mpf-tl" aria-live="polite">
         {([["paid", "paid"], ["fee", "payment fee"], ["commission", "our commission"], ["photographer", "to photographers"]] as const).map(([k, t]) => (
           <div key={k}><strong>{bothSums(sums, k)}</strong>{t}</div>
@@ -247,7 +259,7 @@ export function OrdersPage() {
       </div>
       <Tabs<OrdersTab> label="Order state" value={tab} onPick={(t) => { setTab(t); setPage(0); setOpen(null); }} options={tabs} />
       {err && <Bad>{err}</Bad>}
-      <AsksBox onOpen={(id) => { setTyped(id); setRange(null); setTab("all"); setPage(0); setOpen(id); }} />
+      <AsksBox onOpen={(id) => { setTyped(id); setOf(null); setRange(null); setTab("all"); setPage(0); setOpen(id); }} />
       <Box title="Orders, newest first">
         {!data ? <Loader2 className="animate-spin" aria-label="Loading orders" />
           : !data.rows.length ? <Hint>No orders.</Hint>
