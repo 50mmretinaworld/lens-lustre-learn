@@ -261,3 +261,9 @@
   outline: 2px solid var(--ac);
   outline-offset: 2px;
 }
+/* Edit photo: On sale, Sold out, Hidden over the whole width */
+.mpa .seg.mpi-state {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+}

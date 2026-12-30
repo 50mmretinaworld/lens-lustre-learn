@@ -33,6 +33,7 @@ import { SignInLink } from "@/components/marketplace/SignIn";
 import { useAuth } from "@/hooks/core/useAuth";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { BOUGHT_PATH, downloadLicence } from "@/lib/marketplace/orders";
+import { SoldOutBox } from "@/components/marketplace/SoldOutBox";
 import { buyLicence, buyMany } from "@/lib/marketplace/webBuy";
 import { BuyRow } from "@/components/marketplace/CartButton";
 import { MorePhotos } from "@/components/marketplace/MorePhotos";
@@ -136,6 +137,7 @@ export default function MarketplacePhoto() {
   const [similar, setSimilar] = useState<ShopPhoto[]>([]);
   const [storeText, setStoreText] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
+  const [boughtIt, setBoughtIt] = useState(false); // a sold out photo that this member bought
   const [big, setBig] = useState(false); // the preview as large as the screen (work 39)
   const closeBig = useCallback(() => setBig(false), []);
   const [dockSeen, setDockSeen] = useState(false);
@@ -247,6 +249,8 @@ export default function MarketplacePhoto() {
   // the share of 50mm differs between ₹ and $, so a coupon is asked about again
   const chooseCur = (x: Currency) => { setCur(x); setExtra([]); if (coupon) applyCode(coupon.code, x); };
   const own = !!user && user.id === p.seller_id;
+  // Sold out (SQL 20261230_8380): nobody can buy it; its buyer finds the download in place of the licences
+  const soldOut = p.card?.sold_out === true && buy.s !== "done" && buy.s !== "many";
   const fig = figures[p.id];
   const soldFigure = fig?.reported_sold ?? null;
   const licName = page.lic[pick === "standard" ? "std" : "ext"].name;
@@ -342,7 +346,7 @@ export default function MarketplacePhoto() {
     </div>
   );
 
-  const noBar = inApp || closedToBuyers;
+  const noBar = inApp || closedToBuyers || soldOut;
   // the phone bar's main button: the same actions as the licence box
   const barAction = !user ? (
     <SignInLink className="bb bar">Sign in to buy</SignInLink>
@@ -364,7 +368,7 @@ export default function MarketplacePhoto() {
 
   return (
     <main className={cn(MP_THEME, "min-h-screen bg-background")}>
-      <PageSEO title={`${p.title} — photo licence`} description={`${p.title} by ${p.seller_name ?? "a 50mm Retina World photographer"}. ${priceWords}.`} noindex={noindex} />
+      <PageSEO title={`${p.title} — photo licence`} description={`${p.title} by ${p.seller_name ?? "a 50mm Retina World photographer"}. ${soldOut ? "Sold out" : priceWords}.`} noindex={noindex} />
       <div className="mps"><ShopStrip back="Back" onBack={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/marketplace"))} /></div>
       <div className="mps pb-12">
         {/* design 28 Dec: the photo on a quiet stage at its own shape; beside it (under it on narrow screens) title, photographer, licences, Buy */}
@@ -377,6 +381,7 @@ export default function MarketplacePhoto() {
                   <OptimizedImage src={src} alt={p.title} loading="eager" fetchPriority="high" className="h-full w-full object-contain" />
                   {/* on top of the mark that is burned into the preview file: a stronger one, when an admin chose it */}
                   {page.card.mark !== "Light" && <span aria-hidden className={cn("wm", page.card.mark)}>50mm Retina World</span>}
+                  {soldOut && !boughtIt && <span className="mpk-out">Sold out</span>}
                   <ZoomHint />
                 </button>
               ) : (
@@ -400,13 +405,13 @@ export default function MarketplacePhoto() {
             </div>
             {((page.card.hearts && fig?.score != null) || (page.card.sold && soldFigure !== null)) && <p className="-mt-2 mb-4 text-xs text-muted-foreground" data-mp-figures-note="">{figuresNote(page)}</p>}
 
-            <section ref={dock} id="mp-buy" aria-label="Choose a licence" className="scroll-mt-24">
+            {soldOut ? <SoldOutBox photoId={p.id} similar={similar.length > 0} onMine={setBoughtIt} /> : <section ref={dock} id="mp-buy" aria-label="Choose a licence" className="scroll-mt-24">
               <CurrencyPick curs={curs} c={c} onPick={chooseCur} />
               <LicenceSwitch p={p} c={c} pick={pick} onPick={choose} />
               <FullLicence pick={pick === "standard" ? "std" : "ext"} />
               <div ref={buyBox} className="mt-1">{buyArea}</div>
               <LicencePoints pick={pick} />
-            </section>
+            </section>}
             {p.tags.length > 0 && (
               <div className="tags" aria-label="Tags">
                 {p.tags.map((t) => <Link key={t} to={`/marketplace?tag=${encodeURIComponent(t)}`}>{t}</Link>)}

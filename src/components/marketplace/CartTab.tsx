@@ -24,6 +24,7 @@ type Paying = "no" | "starting" | "confirming" | "waiting";
 
 const WHY: Record<Exclude<CartItem["state"], "ok">, string> = {
   gone: "Not on sale any more. You are not charged for it.",
+  sold_out: "Sold out. You are not charged for it.",
   owned: "You have this licence already. You are not charged for it.",
   own: "This is your own photo. You are not charged for it.",
 };

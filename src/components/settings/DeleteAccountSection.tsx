@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { AlertTriangle, Trash2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/core/useAuth";
@@ -20,6 +21,11 @@ import {
  */
 const CONFIRM_WORD = "DELETE";
 
+/** Photos this member sells in the Marketplace: never sold ones are deleted, sold ones are kept for their buyers (SQL 20261230_8380). */
+interface MarketPhotos { sold: number; unsold: number }
+
+const photosWord = (n: number) => `${n} ${n === 1 ? "photo" : "photos"}`;
+
 const DeleteAccountSection = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -28,6 +34,16 @@ const DeleteAccountSection = () => {
   const [open, setOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [loading, setLoading] = useState(false);
+  const [market, setMarket] = useState<MarketPhotos | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let on = true;
+    void (supabase as unknown as SupabaseClient).rpc("mp_my_leave_counts").then(({ data, error }) => {
+      const d = data as Partial<MarketPhotos> | null;
+      if (on && !error && d) setMarket({ sold: Number(d.sold ?? 0), unsold: Number(d.unsold ?? 0) });
+    }, () => undefined);
+    return () => { on = false; };
+  }, [open]);
 
   // The account menu links here (#delete-account): scroll the section into view.
   useEffect(() => {
@@ -109,6 +125,14 @@ const DeleteAccountSection = () => {
             </DialogDescription>
           </DialogHeader>
 
+          {market && market.sold + market.unsold > 0 && (
+            <div className="rounded-lg border border-border p-3 text-sm leading-relaxed" data-market-photos="">
+              <p className="font-semibold">You have {photosWord(market.sold + market.unsold)} in the Marketplace.</p>
+              {market.unsold > 0 && <p>{market.unsold} {market.unsold === 1 ? "was never sold. It" : "were never sold. They"} will be deleted.</p>}
+              {market.sold > 0 && <p>{market.sold} {market.sold === 1 ? "was sold. It leaves" : "were sold. They leave"} the shop, and we keep {market.sold === 1 ? "it only for the person who bought it" : "them only for the people who bought them"}.</p>}
+            </div>
+          )}
+
           <div className="py-1">
             <label
               className="block text-xs font-medium text-muted-foreground mb-1.5"
@@ -135,7 +159,7 @@ const DeleteAccountSection = () => {
               className="h-9"
               style={{ fontFamily: "var(--font-heading)" }}
             >
-              Cancel
+              Go back
             </Button>
             <Button
               onClick={handleDelete}
@@ -144,7 +168,7 @@ const DeleteAccountSection = () => {
               style={{ fontFamily: "var(--font-heading)" }}
             >
               {loading ? <Loader2 className="h-3 w-3 mr-1.5 animate-spin" /> : <Trash2 className="h-3 w-3 mr-1.5" />}
-              {loading ? "Deleting…" : "Delete Forever"}
+              {loading ? "Deleting…" : "Delete my account"}
             </Button>
           </DialogFooter>
         </DialogContent>

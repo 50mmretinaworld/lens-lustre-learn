@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import type { PricePairs } from "@/lib/marketplace/money";
 import { marketErrorText } from "@/lib/marketplace/api";
 import { parseTags, updatePhoto, type MyPhoto } from "@/lib/marketplace/photos";
-import { canEdit, changeTags, detailsOf, eachPhoto } from "@/lib/marketplace/sellPage";
+import { canEdit, changeTags, detailsOf, eachPhoto, isSold } from "@/lib/marketplace/sellPage";
 
 /** The words of item 81, the same in the edit box and here. */
 export const PRICE_AT_ONCE = "A new price works at once.";
@@ -99,14 +99,26 @@ export function BatchTagsDialog({ photos, onClose, onDone }: { photos: MyPhoto[]
   );
 }
 
-/** Remove asks first (the same words as for one photo). */
-export function BatchRemoveDialog({ photos, onClose, onRemove }: { photos: MyPhoto[]; onClose: () => void; onRemove: () => void }) {
+/** Remove asks first (the same words as for one photo). A sold photo is never deleted, so it stays. */
+export function BatchRemoveDialog({ photos: all, onClose, onRemove }: { photos: MyPhoto[]; onClose: () => void; onRemove: () => void }) {
+  const photos = all.filter((p) => !isSold(p)), kept = all.length - photos.length;
+  const stay = kept ? `${kept === 1 ? "1 photo was" : `${kept} photos were`} sold and cannot be deleted. Set ${kept === 1 ? "it" : "them"} to Sold out or Hidden.` : "";
+  if (!photos.length) {
+    return (
+      <AlertDialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+        <AlertDialogContent className={MP_THEME}>
+          <AlertDialogHeader><AlertDialogTitle>A sold photo stays</AlertDialogTitle><AlertDialogDescription>{stay}</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Close</AlertDialogCancel></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    );
+  }
   return (
     <AlertDialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <AlertDialogContent className={MP_THEME}>
         <AlertDialogHeader>
           <AlertDialogTitle>Remove {photos.length === 1 ? "this photo" : `these ${photos.length} photos`}?</AlertDialogTitle>
-          <AlertDialogDescription>{photos.length === 1 ? "It stops" : "They stop"} being for sale. Buyers who already bought {photos.length === 1 ? "it" : "them"} keep their licence.</AlertDialogDescription>
+          <AlertDialogDescription>Nobody has bought {photos.length === 1 ? "it. It is" : "them. They are"} deleted for good.{stay && ` ${stay}`}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Keep {photos.length === 1 ? "it" : "them"}</AlertDialogCancel>

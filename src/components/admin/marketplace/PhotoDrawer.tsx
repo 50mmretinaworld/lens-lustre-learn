@@ -16,7 +16,7 @@ import { addPastSale, askPrice, editPhoto, figureWords, photoFigures, setFigures
 import { getSettings, marketErrorText, type MarketSettings } from "@/lib/marketplace/api";
 import { fromPrices, type Currency } from "@/lib/marketplace/money";
 import { FIGURE_WORDS, figureText, SHOP_PAGE_KEY, type FigureWords, type ShopCategory } from "@/lib/marketplace/page";
-import { addedOn, photoDecisionsFor, photoNo, photoSize, previewUrl, type AdminPhotoRow, type PhotoDecision } from "@/lib/marketplace/photos";
+import { addedOn, photoDecisionsFor, photoNo, photoSize, previewUrl, SALE_CHOICES, type AdminPhotoRow, type PhotoDecision } from "@/lib/marketplace/photos";
 import { Link } from "react-router-dom";
 import { figuresNote, photoShopPath } from "@/lib/marketplace/shop";
 import { changedWords, photoForm, photoPatch, type PhotoForm } from "@/lib/marketplace/photoForm";
@@ -207,10 +207,30 @@ function PhotoHead({ row }: { row: AdminPhotoRow }) {
       <div className="mpi-head">
         <button type="button" className="tag mpi-no" aria-label={`Copy the photo number ${no}`} onClick={copy}><span className="no">{no}</span>, {done ? "copied" : "copy"}</button>
         {row.status === "live" && <Link to={photoShopPath(row.id)} target="_blank" className="mpi-ln">Open in the shop</Link>}
-        <Link to={`/admin/mp_people?person=${encodeURIComponent(row.seller_id)}`} target="_blank" className="mpi-ln">Open <MemberName userId={row.seller_id} name={row.seller_name ?? "the photographer"} /></Link>
+        {row.seller_id && <Link to={`/admin/mp_people?person=${encodeURIComponent(row.seller_id)}`} target="_blank" className="mpi-ln">Open <MemberName userId={row.seller_id} name={row.seller_name ?? "the photographer"} /></Link>}
       </div>
       <small>{size ? `${size}, ` : ""}added {addedOn(row.created_at, true)}</small>
     </div>
+  );
+}
+
+/** On sale, Sold out or Hidden, with the reason the photographer reads (drawing "Sold photos: what changes", part 5; SQL 20261230_8380). */
+function StateField({ row, f, set }: { row: AdminPhotoRow; f: PhotoForm; set: (p: Partial<PhotoForm>) => void }) {
+  const sold = row.sale?.sold ?? 0;
+  const theirs = row.status === "hidden" && row.sale?.by === "seller" && !f.reason.trim();
+  return (
+    <>
+      <div className="f"><span className="lb">State</span><div className="seg mpi-state" role="group" aria-label="State">
+        {SALE_CHOICES.map(([v, t]) => <button key={v} type="button" aria-pressed={f.state === v} onClick={() => set({ state: v })}>{t}</button>)}</div>
+        {sold > 0 && <small>Sold {sold === 1 ? "once" : `${sold.toLocaleString("en-IN")} times`}. It cannot be deleted. Its {sold === 1 ? "buyer keeps" : "buyers keep"} it.</small>}
+      </div>
+      {f.state === "hidden" && (
+        <Labeled label="Reason (the photographer sees it)" hint={theirs ? "The photographer hid it. Write a reason to keep it hidden: then only the team can put it back."
+          : `The photographer cannot put it back on sale. Only the team can.${sold ? " With a reason, money that is not paid out yet waits." : ""}`}>
+          {(x) => <textarea id={x} rows={2} value={f.reason} maxLength={500} onChange={(e) => set({ reason: e.target.value })} />}
+        </Labeled>
+      )}
+    </>
   );
 }
 
@@ -241,6 +261,8 @@ export function PhotoDrawer({ row, cats, onClose, onChanged, onDecide }: { row: 
         <div className="mpa mt-4 grid gap-4">
           {src && <OptimizedImage src={src} alt="" className="lead" />}
           <PhotoHead row={row} />
+          {row.sale?.by === "left" ? <Hint>The photographer closed their account. The photo is kept for its buyers only.</Hint>
+            : (row.status === "live" || row.status === "hidden") && <StateField row={row} f={f} set={(p) => setF({ ...f, ...p })} />}
           <Labeled label="Title">{(x) => <input id={x} value={f.title} maxLength={120} onChange={(e) => setF({ ...f, title: e.target.value })} />}</Labeled>
           <Labeled label="Category" hint="You can take the category off again.">{(x) => (
             <select id={x} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">No category</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
@@ -250,17 +272,13 @@ export function PhotoDrawer({ row, cats, onClose, onChanged, onDecide }: { row: 
             <Adder label="A new topic" onAdd={(t) => { const w = t.toLowerCase(); if (f.tags.includes(w)) return "It is there already."; if (f.tags.length >= 20) return "20 topics at most."; setF({ ...f, tags: [...f.tags, w] }); }} /></div>
           {toggle("choice", "Editor's choice", "A badge, and a place in that section.")}
           {toggle("pin", "First place", "Comes before newer photos.")}
-          {(row.status === "live" || row.status === "hidden") && (
-            <div className="f"><span className="lb">State</span><div className="seg" role="group" aria-label="State">
-              {[[false, "On sale"], [true, "Hidden"]].map(([v, t]) => <button key={String(t)} type="button" aria-pressed={f.hidden === v} onClick={() => setF({ ...f, hidden: v === true })}>{t}</button>)}</div></div>
-          )}
           {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
           <Btn tone="go" disabled={busy} onClick={() => void save()}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />}Save the photo</Btn>
           <FiguresForm row={row}>{row.status !== "rejected" && <PastSaleForm row={row} onDone={onChanged} />}</FiguresForm>
           <dl><div><dt>Price</dt><dd>{fromPrices(row)}</dd></div></dl>
           <Hint>The photographer sets the price.</Hint>
           {row.status !== "rejected" && <PriceAsk row={row} onDone={onChanged} />}
-          {photoDecisionsFor(row.status).map((d) => <Btn key={d} tone={d === "approve" ? "go" : "bad"} onClick={() => onDecide(d)}>{WORD[d]}</Btn>)}
+          {photoDecisionsFor(row.status).filter((d) => d !== "remove" || !row.sale?.sold).map((d) => <Btn key={d} tone={d === "approve" ? "go" : "bad"} onClick={() => onDecide(d)}>{WORD[d]}</Btn>)}
           {asking && (
             <div className="mpi-ask" role="alertdialog" aria-labelledby={`${id}ask`} aria-describedby={`${id}what`}>
               <b id={`${id}ask`}>Save your changes?</b>

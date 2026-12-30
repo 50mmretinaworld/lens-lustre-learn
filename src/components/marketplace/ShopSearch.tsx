@@ -74,7 +74,7 @@ export function ShopSearch({ typed, onType, onSearch, cat, onCat, cats, tags, to
     if (!s.suggest || (w.length < 2 && !num)) return here;
     // the last answer stays until the next one is here; what no longer fits is left out at once
     const p = (found?.photos ?? []).filter((x) => (num ? x.id.includes(w.slice(1)) : x.title.toLowerCase().includes(w) || x.id.startsWith(w)))
-      .map((x) => ({ key: `p:${x.id}`, pic: previewUrl(x.preview_key), Icon: Images, word: x.title, line: `${x.seller_name ?? ""}, ${fromPrices(x)}`, note: photoNo(x.id), go: () => { onType(""); navigate(photoShopPath(x.id)); } }));
+      .map((x) => ({ key: `p:${x.id}`, pic: previewUrl(x.preview_key), Icon: Images, word: x.title, line: `${x.seller_name ?? ""}, ${x.sold_out ? "Sold out" : fromPrices(x)}`, note: photoNo(x.id), go: () => { onType(""); navigate(photoShopPath(x.id)); } }));
     if (num) return [...here, ...p];
     // photographers first, with their picture (work 54; drawing "Shop: Search and front page")
     const u = (found?.people ?? []).filter((x) => (x.name ?? "").toLowerCase().includes(w) || (x.handle ?? "").toLowerCase().startsWith(w.replace(/^@/, "")))

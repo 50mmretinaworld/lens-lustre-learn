@@ -39,6 +39,7 @@ import { postPath } from "@/lib/posts/postPath";
  */
 const Login = lazy(() => import("@/pages/Login"));
 const MarketplaceSell = lazy(() => import("@/pages/MarketplaceSell"));
+const MarketplacePurchases = lazy(() => import("@/pages/MarketplacePurchases"));
 const MarketplaceShop = lazy(() => import("@/pages/MarketplaceShop"));
 const MarketplacePhoto = lazy(() => import("@/pages/MarketplacePhoto"));
 const MarketplaceSeller = lazy(() => import("@/pages/MarketplaceSeller"));
@@ -575,6 +576,18 @@ export const A11Y_ONLY_SCREENS: Record<string, () => JSX.Element> = {
   "screen-marketplace-photo": () => {
     (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
     return inShop(<MarketplacePhoto />, "/marketplace/photo/00000000-0000-4000-8000-0000000000d1", "/marketplace/photo/:id");
+  },
+  /** A sold out photo (sample d5); its buyer sees the download (?as=buyer). */
+  "screen-marketplace-sold-out": () => {
+    (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
+    return inShop(<MarketplacePhoto />, "/marketplace/photo/00000000-0000-4000-8000-0000000000d5", "/marketplace/photo/:id");
+  },
+  /** My purchases, Bought. ?order=<id>: the page of one bought photo (…b3), or somebody else's link. */
+  "screen-marketplace-purchases": () => {
+    (globalThis as { __harnessMarketplace?: boolean }).__harnessMarketplace = true;
+    (globalThis as { __harnessFeatures?: string[] }).__harnessFeatures = ["marketplace"];
+    const order = new URLSearchParams(location.search).get("order");
+    return inShop(<MarketplacePurchases />, `/marketplace/purchases?${order ? `order=${order}` : "tab=bought"}`, "/marketplace/purchases");
   },
   /** Every collection. */
   "screen-marketplace-collections": () => {
