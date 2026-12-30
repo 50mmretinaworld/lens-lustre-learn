@@ -249,6 +249,9 @@ describe("Categories", () => {
     expect(calls("admin_mp_page_save")).toHaveLength(0);
     fireEvent.change(name, { target: { value: "Travel and places" } });
     await waitFor(() => expect((calls("admin_mp_page_save").at(-1)?._doc as ShopPage | undefined)?.cats[0].name).toBe("Travel and places"), { timeout: 2000 });
+    // one row = one line (Owner, 30 Dec 2026): Delete is the bin alone, and a row without it keeps its place
+    expect(screen.getByRole("button", { name: "Delete Test" }).textContent).toBe("");
+    expect(screen.getByRole("button", { name: "Hide Travel and places" }).nextElementSibling).toHaveClass("mpi-nobin");
     fireEvent.click(screen.getByRole("button", { name: "Delete Test" }));
     const dlg = await screen.findByRole("alertdialog");
     fireEvent.click(within(dlg).getByRole("button", { name: "Delete" }));
@@ -291,7 +294,7 @@ describe("Collections", () => {
     answers.admin_mp_collection_pick = () => ({ rows: [], total: 0 });
     render(<MemoryRouter><div className="mpa"><CollectionsTab /></div></MemoryRouter>);
     expect(await screen.findByText("3 photos, 320 views, 5 sold")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open in the shop" })).toHaveAttribute("href", "/marketplace/collections/hills-and-deserts");
+    expect(screen.getByRole("link", { name: "Open Hills and deserts in the shop" })).toHaveAttribute("href", "/marketplace/collections/hills-and-deserts");
     fireEvent.click(screen.getByRole("button", { name: "Edit Hills and deserts" }));
     const order = await screen.findByRole("list", { name: "Order of the photos" });
     expect(within(order).getByText("Cover")).toBeInTheDocument();
