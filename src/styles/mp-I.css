@@ -265,5 +265,5 @@
 .mpa .seg.mpi-state {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  justify-self: stretch;
+  width: 100%;
 }
