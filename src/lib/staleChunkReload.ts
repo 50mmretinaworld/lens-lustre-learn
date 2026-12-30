@@ -89,8 +89,20 @@ export function isStaleReloadPending(): boolean {
   return reloading;
 }
 
+let held = 0;
+
+/**
+ * Runs `load` (a dynamic import) with the automatic reload held back: a missing file then simply rejects. For a
+ * caller that has its own answer to a missing file and must not lose the member's press to a reload (Logout).
+ */
+export async function withoutStaleReload<T>(load: () => Promise<T>): Promise<T> {
+  held++;
+  try { return await load(); } finally { held--; }
+}
+
 /** Reload once, and only once, per tab per cooldown window. True when a reload was started. */
 function reloadOnce(): boolean {
+  if (held > 0) return false;
   try {
     const last = Number(sessionStorage.getItem(RELOAD_MARK) || "0");
     if (last && Date.now() - last < COOLDOWN_MS) {
