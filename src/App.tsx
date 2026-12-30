@@ -30,6 +30,7 @@ import LanguageAccountSync from "@/components/LanguageAccountSync";
 import PushNotificationsGate from "@/components/PushNotificationsGate";
 import AppUpdatePrompt from "@/components/AppUpdatePrompt";
 import AppErrorBoundary from "@/components/AppErrorBoundary";
+import { LogoutProvider } from "@/components/auth/LogoutProvider";
 
 
 /**
@@ -435,6 +436,7 @@ const App = () => {
           {/* Not in the iPhone app (iOS 1.9, App Store 2.3.1 / 5.6.1): a server-switched custom review pre-prompt is a
               dormant feature to Apple. The iOS build folds isNativeIOSApp() to true, so the card leaves that app file. */}
           {!isNativeIOSApp() && (isNativeCapacitorApp() || reviewCardPreview()) && <Suspense fallback={null}><ReviewCardPrompt /></Suspense>}
+          <LogoutProvider>
           <AdFullscreenProvider>
           <AppErrorBoundary>
           <Suspense fallback={allowSuspenseFallback ? <PageLoader /> : null}>
@@ -549,6 +551,7 @@ const App = () => {
           </Suspense>
           </AppErrorBoundary>
           </AdFullscreenProvider>
+          </LogoutProvider>
           </CookieConsentProvider>
           
           </ThemeProvider>

@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { memberPath, CLAIM_URL_PATH } from "@/lib/urlHelpers";
 import { formatUSDFixed } from "@/lib/currencyFormat";
 import { useAuth } from "@/hooks/core/useAuth";
+import { useLogout } from "@/components/auth/LogoutProvider";
 import { ownDisplayName } from "@/lib/ownDisplayName";
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
 import { useUserRoles } from "@/hooks/profile/useUserRoles";
@@ -40,12 +41,13 @@ interface MenuSection {
 }
 
 const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { roles, hasRole } = useUserRoles();
   const navigate = useNavigate();
   const { balance: walletBalance } = useWalletSummary(!isAdmin ? user?.id : undefined);
   const [open, setOpen] = useState(false);
+  const logout = useLogout(open);
   const { data: profileCore } = useProfileCore(user?.id);
   const ownPath = memberPath(profileCore?.custom_url);
   const wallPath = ownPath ? `${ownPath}?section=wall` : CLAIM_URL_PATH;
@@ -81,7 +83,7 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
   );
 
   const handleNav = (to: string) => { setOpen(false); onNavigate?.(); navigate(to); };
-  const handleLogout = async () => { setOpen(false); onNavigate?.(); await signOut(); navigate("/"); };
+  const handleLogout = () => { setOpen(false); onNavigate?.(); logout(); };
 
   const t = useT();
   const MENU_LABEL_KEYS: Record<string, string> = {

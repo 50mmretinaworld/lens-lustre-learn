@@ -10,7 +10,7 @@
  * audit row); a page that hides a control is never the enforcement.
  */
 export type FeatureKey = "video_posts" | "video_ads" | "copyright_music_check" | "personal_feed" | "media_ladder_feed" | "media_private_photos" | "photo_upload_resume"
-  | "photo_set_v2" | "competition_fullsize_purge" | "mention_groups" | "mention_all_blocked" | "feed_newest_first" | "floating_footer" | "magazine" | "review_card" | "marketplace";
+  | "photo_set_v2" | "competition_fullsize_purge" | "mention_groups" | "mention_all_blocked" | "feed_newest_first" | "floating_footer" | "magazine" | "review_card" | "marketplace" | "saved_login";
 export type FeatureMode = "off" | "selected" | "everyone";
 
 export const FEATURE_MODES: ReadonlyArray<{ mode: FeatureMode; label: string }> = [
@@ -108,6 +108,15 @@ export const FEATURE_INFO: Record<FeatureKey, { title: string; blurb: string; mo
       everyone: "Everyone sees the shop, visitors too. Every signed-in member can apply to sell.",
     },
   },
+  // Saved login (20261230_8400, Owner 30 Dec 2026): LogoutProvider asks, savedLogins.ts re-checks it on every tap.
+  saved_login: {
+    title: "Saved login: photo, name and one tap",
+    blurb: "Who is asked \"Save your login on this device?\" when they log out. Next time they tap their name and are in, with no password. Admins, judges and other staff are never asked and always type the password. Turning it off also stops the logins already saved.",
+    modeText: {
+      off: "Nobody is asked. Everyone types the password after logging out.",
+      everyone: "Every member is asked when they log out.",
+    },
+  },
 };
 
 export const NOTE_MAX = 500;
@@ -131,7 +140,7 @@ export interface FeatureState {
 }
 
 const FEATURES = new Set<string>(["video_posts", "video_ads", "copyright_music_check", "personal_feed", "media_ladder_feed", "media_private_photos", "photo_upload_resume",
-  "photo_set_v2", "competition_fullsize_purge", "mention_groups", "mention_all_blocked", "feed_newest_first", "floating_footer", "magazine", "review_card", "marketplace"]);
+  "photo_set_v2", "competition_fullsize_purge", "mention_groups", "mention_all_blocked", "feed_newest_first", "floating_footer", "magazine", "review_card", "marketplace", "saved_login"]);
 const MODES = new Set<string>(["off", "selected", "everyone"]);
 
 /** feature_admin_state() → cards. Unknown features / modes are dropped, never guessed. */

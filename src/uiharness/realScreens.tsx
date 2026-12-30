@@ -38,6 +38,7 @@ import { postPath } from "@/lib/posts/postPath";
  * it, it must be unmistakable rather than looking like a designed empty state.
  */
 const Login = lazy(() => import("@/pages/Login"));
+const SaveLoginDialog = lazy(() => import("@/components/auth/SaveLoginDialog").then((m) => ({ default: m.SaveLoginDialog })));
 const MarketplaceSell = lazy(() => import("@/pages/MarketplaceSell"));
 const MarketplacePurchases = lazy(() => import("@/pages/MarketplacePurchases"));
 const MarketplaceShop = lazy(() => import("@/pages/MarketplaceShop"));
@@ -191,6 +192,11 @@ export const REAL_SCREENS: Record<string, () => JSX.Element> = {
    * edge) costs an account rather than a scroll.
    */
   "screen-login": () => screen(<Login />, "/login", "/login", false),
+
+  /** Saved login: the question asked at Logout, over the feed. */
+  "screen-save-login-ask": () => screen(
+    <><Feed /><SaveLoginDialog open name="Avijit Sheel" avatarUrl={"data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><rect width=\"100\" height=\"100\" fill=\"#f6b26b\"/><circle cx=\"66\" cy=\"38\" r=\"13\" fill=\"#fff3d6\"/><path d=\"M0 72 30 40l22 24 14-12 34 30v18H0z\" fill=\"#7a4a5c\"/><path d=\"M0 84 24 66l30 18 20-10 26 14v12H0z\" fill=\"#3d2b45\"/></svg>")} onChoose={() => {}} onCancel={() => {}} /></>,
+    "/feed", "/feed"),
 
   /** The main feed, signed in, with the awkward fixture set. */
   "screen-feed": () => screen(<Feed />, "/feed", "/feed"),

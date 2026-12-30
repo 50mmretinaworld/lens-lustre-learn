@@ -16,12 +16,20 @@ import {
   resetForNewSession,
 } from "@/lib/sessionLossRecorder";
 import { wipeMemberDataOnSignOut } from "@/lib/offline/signOutWipe";
+import { SAVED_LOGINS_KEY } from "@/lib/savedLoginsKey";
+
+/** A saved login of the member who has just signed in has no use any more. Its code loads only when one is kept here. */
+function dropSavedLogin(userId: string, accessToken: string): void {
+  try { if (!localStorage.getItem(SAVED_LOGINS_KEY)) return; } catch { return; }
+  void import("@/lib/savedLogins").then((m) => m.dropSavedLoginOnSignIn(userId, accessToken)).catch(() => { /* next sign-in */ });
+}
 
 interface AuthContextType {
   session: Session | null;
   user: User | null;
   loading: boolean;
-  signOut: () => Promise<void>;
+  /** Signs out THIS device only (Owner 30 Dec 2026). `saveAs` keeps a saved login here; resolves true when it was kept. */
+  signOut: (opts?: { saveAs?: { name: string; avatarUrl: string | null } }) => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -30,7 +38,7 @@ const fallbackAuthContext: AuthContextType = {
   session: null,
   user: null,
   loading: true,
-  signOut: async () => {},
+  signOut: async () => false,
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -393,6 +401,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           // member signed out twice reports once — and "it keeps happening to
           // the same person" is the pattern most worth seeing.
           resetForNewSession();
+          dropSavedLogin(session.user.id, session.access_token);
           // Reset restriction flag on fresh sign-in
           signOutTriggeredRef.current = false;
           setAccountRestricted(false);
@@ -551,7 +560,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  const signOut = async () => {
+  const signOut: AuthContextType["signOut"] = async (opts) => {
     // The member asked for this. Everything NOT declared is the bug.
     declareSignOut("member_action", "useAuth.signOut");
     if (user) logAuthEvent(user.id, "logout");
@@ -564,7 +573,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const { unregisterPushNotifications } = await import("@/lib/native/push");
       await unregisterPushNotifications();
     } catch { /* best-effort */ }
-    await supabase.auth.signOut();
+    let kept = false;
+    if (opts?.saveAs) {
+      try { kept = await (await import("@/lib/savedLogins")).keepLoginOnDevice(opts.saveAs); } catch { /* not kept: log out the normal way */ }
+    }
+    // "local" = this device. The library's default is every device; that is "Sign out everywhere" in Settings.
+    await supabase.auth.signOut({ scope: "local" });
+    return kept;
   };
 
   return <AuthContext.Provider value={{ session, user, loading, signOut }}>{children}</AuthContext.Provider>;
