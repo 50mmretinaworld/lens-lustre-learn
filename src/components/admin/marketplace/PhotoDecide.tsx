@@ -77,7 +77,7 @@ export function DecideDialog({ row, decision, onClose, onDone }: { row: AdminPho
           <DialogDescription>
             {decision === "approve" ? "The photo goes on sale with these prices." : decision === "reject"
               ? "The photographer sees the reason and can fix the details and send it again."
-              : "The photo stops being for sale and its preview is deleted. Buyers who bought it can no longer download it (a takedown is for photos that break someone's rights). Their payouts stay on hold."}
+              : "Nobody has bought this photo. It leaves the shop and its files are deleted. A photo that was sold is hidden instead."}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">

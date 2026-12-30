@@ -32,6 +32,25 @@
   vertical-align: middle;
   color: var(--soft);
 }
+.mps .cwho .mpl-stay {
+  color: hsl(var(--mp-ok));
+  font-weight: 600;
+}
+/* somebody else's link */
+.mps .mpl-other {
+  max-width: 560px;
+  border: 1px solid var(--line);
+  border-radius: var(--rad);
+  padding: 20px;
+}
+.mps .mpl-other h2 {
+  font: 700 20px/1.25 Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.mps .mpl-other p {
+  margin-top: 8px;
+  color: var(--soft);
+}
 .mps .mpl-bt {
   display: flex;
   flex-wrap: wrap;

@@ -20,8 +20,8 @@ export interface CartItem extends PricePairs {
   licence: Licence;
   chosen: boolean;
   added_at: string;
-  /** gone: not on sale any more · owned: this licence is yours already · own: your own photo */
-  state: "ok" | "gone" | "owned" | "own";
+  /** gone: not on sale any more · sold_out: shown in the shop, cannot be bought · owned: this licence is yours already · own: your own photo */
+  state: "ok" | "gone" | "sold_out" | "owned" | "own";
   title: string;
   preview_key: string | null;
   preview_w: number | null;

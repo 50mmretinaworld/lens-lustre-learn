@@ -74,16 +74,32 @@ const photo = (n: number, o: { status: string } & Record<string, unknown>) => ({
 
 const PHOTOS = [
   photo(1, { status: "live", title: "Brihadeeswarar temple at first light", tags: ["thanjavur", "temple", "architecture"],
-    description: "The vimana lit by the first sun, shot from the east courtyard.", price_std: 999, price_ext: 4999, reviewed_at: at(0, 9), created_at: at(3) }),
+    description: "The vimana lit by the first sun, shot from the east courtyard.", price_std: 999, price_ext: 4999, reviewed_at: at(0, 9), created_at: at(3),
+    sale: { state: "on_sale", by: null, note: null, limit: 10, sold: 6 } }),
   photo(2, { status: "review", title: "Kapaleeshwarar gopuram, Mylapore", tags: ["chennai", "gopuram"], property_release: true, preview_w: 800, preview_h: 1200 }),
   photo(3, { status: "processing", title: "Meenakshi temple corridor", preview_key: null, preview_w: null, preview_h: null, width: null, height: null, ready_at: null, created_at: at(0, 9) }),
   photo(4, { status: "rejected", title: "Shore temple at dusk", review_note: "The horizon is tilted. Please straighten it and upload again.", reviewed_at: at(0, 8) }),
   photo(5, { status: "failed", title: "Chettinad doorway", fail_code: "too_small", width: 1600, height: 1200, preview_key: null }),
+  // Sold out, Hidden, never sold, hidden by our team (SQL 20261230_8380)
+  photo(8, { status: "live", title: "Storks on the old nest", reviewed_at: at(0, 9), preview_h: 940, sale: { state: "sold_out", by: null, note: null, limit: 10, sold: 10 } }),
+  photo(9, { status: "hidden", title: "Portrait of a sadhu", reviewed_at: at(0, 9), preview_w: 800, preview_h: 1200, sale: { state: "hidden", by: "seller", note: null, limit: null, sold: 2 } }),
+  photo(0, { status: "live", title: "Ridges in evening light", reviewed_at: at(0, 9), preview_w: 800, preview_h: 1200, sale: { state: "on_sale", by: null, note: null, limit: null, sold: 0 } }),
+  { ...photo(3, { status: "hidden", title: "Boat at noon", reviewed_at: at(0, 9), sale: { state: "hidden", by: "team", note: "The real owner says this photo is a copy.", limit: null, sold: 1 } }), id: "00000000-0000-4000-8000-0000000000ca", preview_key: "market/preview/00000000-0000-4000-8000-0000000000ca.webp" },
 ];
 
 /** mp_my_photos — the approved sample seller's photos (?seller=approved). */
 export function sampleMyPhotos() {
   return new URLSearchParams(location.search).get("seller") === "approved" ? PHOTOS : [];
+}
+
+/** mp_my_purchases — one bought photo per place it can be in now: on sale, sold out, hidden, the photographer left (SQL 20261230_8380). */
+export function samplePurchases() {
+  const row = (n: number, k: string, title: string, shop: string, o: Record<string, unknown> = {}) => ({
+    id: `00000000-0000-4000-8000-0000000000b${n}`, photo_id: `00000000-0000-4000-8000-0000000000${k}`, title, licence: "standard", currency: "inr", paid_minor: 49900, status: "paid",
+    licence_no: `50MM-2026-00001${n}`, downloads: 1, download_limit: 5, paid_at: at(6 * n), preview_key: `market/preview/00000000-0000-4000-8000-0000000000${k}.webp`, seller_id: SELLERS[2].user_id,
+    seller_name: "Meera Iyer", seller_handle: "meera.iyer", can_download: true, licence_words: { name: "Standard", line: "", yes: ["Websites, blogs, social media and apps"] }, asks: {}, shop, ...o });
+  return [row(1, "d1", "Brihadeeswarar temple at first light", "on_sale"), row(2, "d5", "Kingfisher on a bamboo stem", "sold_out"), row(3, "c9", "Portrait of a sadhu", "gone"),
+    row(4, "d4", "Night lamps", "left", { seller_id: null, seller_name: null, seller_handle: null })];
 }
 
 /** mp_my_photo_stats (SQL 20261229_8340) — the sample seller's own numbers. */
@@ -92,6 +108,9 @@ export function sampleMyPhotoStats() {
   return [
     { photo_id: PHOTOS[0].id, views: 412, hearts: 18, sold: 6, earned_inr: 142000, earned_usd: 0, weeks: [20, 40, 35, 70, 90] },
     { photo_id: PHOTOS[1].id, views: 230, hearts: 9, sold: 2, earned_inr: 64000, earned_usd: 0, weeks: [50, 30, 45, 40, 60] },
+    { photo_id: PHOTOS[5].id, views: 690, hearts: 31, sold: 10, earned_inr: 449000, earned_usd: 0, weeks: [50, 30, 45, 80, 90] },
+    { photo_id: PHOTOS[6].id, views: 230, hearts: 9, sold: 2, earned_inr: 89800, earned_usd: 0, weeks: [50, 30, 45, 40, 20] },
+    { photo_id: PHOTOS[7].id, views: 58, hearts: 3, sold: 0, earned_inr: 0, earned_usd: 0, weeks: [0, 10, 25, 40, 60] },
   ];
 }
 
@@ -138,7 +157,7 @@ const shopRow = (n: number, title: string, who: 0 | 1 | 2, tags: string[], std: 
   id: `00000000-0000-4000-8000-0000000000d${n}`, seller_id: SELLERS[who].user_id,
   seller_name: ["Ananya Mukherjee", "Rohit Nair", "Meera Iyer"][who], seller_handle: ["ananya.frames", "rohit.wild", "meera.iyer"][who],
   seller_avatar: null, title, tags, price_std: std, price_ext: ext, price_std_usd: stdUsd, price_ext_usd: extUsd,
-  preview_key: `market/preview/00000000-0000-4000-8000-0000000000d${n}.webp`, preview_w: w, preview_h: h, listed_at: at(n),
+  preview_key: `market/preview/00000000-0000-4000-8000-0000000000d${n}.webp`, preview_w: w, preview_h: h, listed_at: at(n), card: { sold_out: n === 5 },
   category: CATEGORY_OF[n], choice: [1, 2, 3, 5, 7].includes(n), loved: false,
 });
 const CATEGORY_OF: Record<number, string> = { 1: "architecture", 2: "street", 3: "wildlife", 4: "street", 5: "bird", 6: "cultural", 7: "landscape" };

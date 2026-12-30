@@ -3,7 +3,7 @@
  *
  *   upload   ./uploadJobs (goes on without the page) → /api/market/upload-start (mp_photo_start) → upload-file
  *            (private bucket, checks size + first bytes → mp_photo_uploaded). The preview job (market-preview.yml) then makes the watermarked preview; the photo waits for review.
- *   seller   mp_my_photos · mp_photo_update · mp_photo_remove
+ *   seller   mp_my_photos · mp_photo_update · mp_photo_remove · mp_photo_sale (SQL 20261230_8380)
  *   card     mp_photo_card · mp_photo_card_all · mp_card_auto_fill · mp_my_card · admin_mp_card_missing (SQL 20261229_8230)
  *   admin    admin_mp_photos · admin_mp_photo_decide
  * The database decides everything; these wrappers only type the answers.
@@ -18,6 +18,12 @@ const db = supabase as unknown as SupabaseClient;
 
 export type PhotoStatus = "uploading" | "queued" | "processing" | "review" | "live" | "hidden" | "rejected" | "failed" | "removed";
 export type PhotoDecision = "approve" | "reject" | "remove";
+
+/** On sale, Sold out or Hidden (Owner, 30 Dec 2026; SQL 20261230_8380). A sold photo is never deleted: its buyers keep it. */
+export type SaleChoice = "on_sale" | "sold_out" | "hidden";
+export const SALE_CHOICES: readonly (readonly [SaleChoice, string])[] = [["on_sale", "On sale"], ["sold_out", "Sold out"], ["hidden", "Hidden"]];
+/** `by`: who hid it (left = the photographer closed the account); `limit`: Sold out by itself after so many licences; `sold`: licences sold and not refunded. */
+export interface SaleState { state: SaleChoice; by: "seller" | "team" | "left" | null; note: string | null; limit: number | null; sold: number }
 
 /** Prices: ₹ pair in whole rupees and/or $ pair in cents (SQL 8030) — a missing pair is null. */
 export interface PhotoDetails extends PricePairs {
@@ -46,6 +52,8 @@ export interface MyPhoto extends PhotoDetails {
   price_ask?: PriceAsk | null;
   /** How the photo sits in its card, and its Auto (SQL 20261229_8230). Empty = Auto, the middle until measured. */
   card?: CardData;
+  /** SQL 20261230_8380 */
+  sale?: SaleState | null;
 }
 
 /** Another price our team asks for; the photographer says yes or no. */
@@ -77,11 +85,18 @@ export const STATUS_WORDS: Record<PhotoStatus, string> = {
   processing: "Making preview",
   review: "Waiting for review",
   live: "On sale",
-  hidden: "Hidden by our team",
+  hidden: "Hidden",
   rejected: "Not accepted",
   failed: "Could not use",
   removed: "Removed",
 };
+
+/** The choice of a photo that is or was on sale; null for a photo that is not that far. */
+export function saleOf(p: Pick<MyPhoto, "status" | "sale">): SaleChoice | null {
+  return p.status === "hidden" ? "hidden" : p.status !== "live" ? null : p.sale?.state === "sold_out" ? "sold_out" : "on_sale";
+}
+/** "Waiting for review", "On sale", "Sold out", "Hidden". */
+export const stateWord = (p: Pick<MyPhoto, "status" | "sale">) => (saleOf(p) === "sold_out" ? "Sold out" : STATUS_WORDS[p.status]);
 
 /** Why a photo could not be used, in plain words. */
 export const FAIL_WORDS: Record<string, string> = {
@@ -186,6 +201,13 @@ export async function updatePhoto(id: string, d: PhotoDetails): Promise<PhotoSta
   });
   fail(error);
   return data as PhotoStatus;
+}
+
+/** The photographer's choice, and the number of licences to stop after (`limit` left out = as it is, null = no limit). */
+export async function photoSale(id: string, state: SaleChoice | null, limit?: number | null): Promise<SaleState & { status: PhotoStatus }> {
+  const { data, error } = await db.rpc("mp_photo_sale", { _id: id, _state: state, _limit: limit ?? null, _set_limit: limit !== undefined });
+  fail(error);
+  return data as SaleState & { status: PhotoStatus };
 }
 
 export async function removePhoto(id: string): Promise<void> {

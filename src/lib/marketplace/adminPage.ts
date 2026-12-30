@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Currency } from "./money";
 import { fullFigureWords, fullPage, type FigureWords, type ShopPage } from "./page";
 import type { Figures } from "./shop";
+import type { SaleChoice } from "./photos";
 import { changeList } from "./pageChanges";
 
 const db = supabase as unknown as SupabaseClient;
@@ -124,11 +125,13 @@ export function trendWords(times: number, before: number): string {
 }
 
 // ── photos ──
-export interface PhotoPatch { title?: string; description?: string; tags?: string[]; category?: string | null; choice?: boolean; pin?: boolean; hidden?: boolean }
+export interface PhotoPatch { title?: string; description?: string; tags?: string[]; category?: string | null; choice?: boolean; pin?: boolean; hidden?: boolean;
+  /** On sale, Sold out, Hidden; the reason belongs to a hidden photo and the photographer sees it (SQL 20261230_8380). */
+  state?: SaleChoice; reason?: string | null }
 export const editPhoto = (id: string, patch: PhotoPatch) => call<null>("admin_mp_photo_edit", { _id: id, _patch: patch });
 
 /** A photo as it was before a bulk change (SQL 8300); a database before 8300 answers none. */
-export interface PhotoWas { id: string; category: string | null; choice: boolean; pin: boolean; status: string }
+export interface PhotoWas { id: string; category: string | null; choice: boolean; pin: boolean; status: string; /** SQL 20261230_8380 */ state?: SaleChoice; reason?: string | null }
 export type BulkPatch = PhotoPatch | { approve: true } | { reject: string };
 export interface BulkResult { done: number; failed: { id: string; why: string }[]; before: PhotoWas[] }
 /** admin_mp_photos_bulk takes 200 photos at most: many more go in steps of 200, one after another. */
@@ -156,7 +159,8 @@ export function undoSteps(kind: UndoKind, before: PhotoWas[]): { ids: string[]; 
   const groups = new Map<string, { ids: string[]; patch: PhotoPatch }>();
   for (const b of before) {
     const patch: PhotoPatch | null = kind === "category" ? { category: b.category ?? null } : kind === "choice" ? { choice: b.choice } : kind === "pin" ? { pin: b.pin }
-      : b.status === "live" || b.status === "hidden" ? { hidden: b.status === "hidden" } : null;
+      : b.status !== "live" && b.status !== "hidden" ? null
+        : b.state === "hidden" ? { state: b.state, reason: b.reason ?? null } : b.state ? { state: b.state } : { hidden: b.status === "hidden" };
     if (!patch) continue;
     const k = JSON.stringify(patch);
     const g = groups.get(k) ?? { ids: [], patch };

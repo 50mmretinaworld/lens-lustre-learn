@@ -306,7 +306,7 @@ export async function shopTopWords(limit = 7): Promise<string[]> {
 }
 
 /** What fits while somebody types: photos on sale (by number "#27df", title) and photographers (SQL 20261229_8220). */
-export interface FoundPhoto extends PricePairs { id: string; title: string; seller_name: string | null; preview_key: string | null }
+export interface FoundPhoto extends PricePairs { /** SQL 20261230_8380 */ sold_out?: boolean; id: string; title: string; seller_name: string | null; preview_key: string | null }
 export interface FoundPerson { id: string; name: string | null; handle: string | null; avatar: string | null; photos: number }
 export async function shopFind(q: string): Promise<{ photos: FoundPhoto[]; people: FoundPerson[] }> {
   const { data, error } = await rpc("mp_shop_find", { _q: q });

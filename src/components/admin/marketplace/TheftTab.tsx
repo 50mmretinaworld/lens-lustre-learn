@@ -5,7 +5,7 @@
  * LOOK-ALIKES (CopiesBox): the theft scan (preview job, once an hour) compares every member photo with the photos on sale.
  * REPORTS from /marketplace/report: oldest first, with the time that is left (24 hours to look, 15 days to decide; IT
  *   Rules 2021). admin_mp_report_decide(in_review / actioned / rejected, note) records the decision (the reporter sees
- *   it) and nothing else. So "Take off sale" also hides the photo first (admin_mp_photo_edit { hidden: true }, as
+ *   it) and nothing else. So "Take off sale" also hides the photo first (admin_mp_photo_edit { state: "hidden", reason }, as
  *   Photos → Hide does; it can be put back there). "Keep on sale" closes it with no action. A report about use
  *   elsewhere, or with no photo, has "Action taken" / "Close, no action" instead: hiding is not the fix.
  */
@@ -37,12 +37,14 @@ const KIND: Record<ReportKind, string> = {
   other: "Something else",
 };
 
+/** What the photographer reads. With a reason the money of its sales waits until our team decides (SQL 20261230_8380). */
+const REPORTED = "Somebody reported this photo. Our team is looking at it.";
 /** Hides a photo on sale. A photo that is not on sale (removed, waiting or turned down) has nothing to hide. */
 async function takeOffSale(photo: string): Promise<void> {
   try {
-    await editPhoto(photo, { hidden: true });
+    await editPhoto(photo, { state: "hidden", reason: REPORTED });
   } catch (e) {
-    if (!/MP-EDIT-00[36]/.test(e instanceof Error ? e.message : String(e))) throw e;
+    if (!/MP-EDIT-0(0[36]|10)/.test(e instanceof Error ? e.message : String(e))) throw e;
   }
 }
 

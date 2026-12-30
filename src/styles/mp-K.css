@@ -404,3 +404,46 @@
     padding-inline: 12px 4px;
   }
 }
+
+/* ── a sold out photo (Owner, 30 Dec 2026) ── */
+.mps .mpk-out {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #141416e6;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.mps .mpk-outbox {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--rad);
+}
+.mps .mpk-outbox h2 {
+  font: 700 20px/1.2 Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.mps .mpk-outbox p {
+  color: var(--soft);
+  font-size: 15px;
+}
+.mps .mpk-outbox .alt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--rad);
+  font-weight: 700;
+}
+.mps .mpk-outbox .alt:hover {
+  border-color: var(--ink);
+}

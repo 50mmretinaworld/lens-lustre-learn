@@ -1,7 +1,8 @@
 /**
  * /marketplace/purchases — My purchases. Two parts (Owner, 29 Dec 2026): "Cart" comes first (up to 300 photos, one payment,
  * SQL 20261229_8240), "Bought" holds the licences and their downloads (?tab=bought). Inside the apps nothing is bought, so
- * they show the bought photos only.
+ * they show the bought photos only. ?order=<id> is the page of one bought photo: the link in the purchase e-mail and "Copy my
+ * link" (Owner, 30 Dec 2026). It opens for its buyer only; it keeps working after the photo left the shop.
  */
 import "@/styles/marketplace.css";
 import "@/styles/mp-C.css";
@@ -25,7 +26,7 @@ import { cn } from "@/lib/utils";
 const CartTab = lazy(() => import("@/components/marketplace/CartTab"));
 
 export default function MarketplacePurchases() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const { page } = useShop();
   const inApp = isNativeIOSApp() || appStore() !== null;
   const [params, setParams] = useSearchParams();
@@ -35,7 +36,32 @@ export default function MarketplacePurchases() {
   const bought = inApp || params.get("tab") === "bought";
   const show = (tab: "cart" | "bought") => setParams((p) => { const n = new URLSearchParams(p); if (tab === "bought") n.set("tab", tab); else n.delete("tab"); return n; }, { replace: true });
 
+  const order = params.get("order");
+
   if (!authLoading && !user) return <SignInRedirect />;
+  if (order) {
+    return (
+      <main className={cn(MP_THEME, "min-h-screen bg-background")}>
+        <PageSEO title="Your photo — Photo Marketplace" description="A photo you bought on 50mm Retina World." noindex />
+        <div className="mx-auto w-full max-w-6xl px-4 pb-16 md:px-6">
+          <div className="py-2 md:py-4">
+            <Button asChild variant="ghost" size="sm" className="-ml-2 h-9 px-2 text-muted-foreground"><Link to="/marketplace"><ArrowLeft /> Photo Marketplace</Link></Button>
+          </div>
+          <header className="pb-4 pt-1"><h1 className="mp-display text-[2rem] md:text-5xl">Your photo</h1></header>
+          <div className="mps">
+            <BoughtList key={order} only={order} none={(
+              <section className="mpl-other" aria-labelledby="mp-other-h">
+                <h2 id="mp-other-h">This link belongs to another buyer</h2>
+                <p>Only the person who bought this photo can download it. If it was you, sign in with the account you used to buy it.</p>
+                {/* signing out here leads to the sign-in page, which brings the buyer back to this address */}
+                <div className="mpl-bt"><button type="button" className="bb" onClick={() => void signOut()}>Sign in</button><Link to="/marketplace" className="alt">Go to the shop</Link></div>
+              </section>
+            )} />
+          </div>
+        </div>
+      </main>
+    );
+  }
   return (
     <main className={cn(MP_THEME, "min-h-screen bg-background")}>
       <PageSEO title="My purchases — Photo Marketplace" description="Your cart and the photo licences you bought on 50mm Retina World." noindex />
