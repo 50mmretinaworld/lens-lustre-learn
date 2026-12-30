@@ -1,6 +1,6 @@
 /**
  * Photo Marketplace step 2 — an approved photographer's photos: upload one or many for sale, see each photo's state and
- * its numbers, edit details (a rejected photo goes back to review), remove; search, filter, order and change many at
+ * its numbers, edit details (a rejected photo goes back to review), choose On sale, Sold out or Hidden, remove one never sold; search, filter, order and change many at
  * once; messages from the team. Shown on /marketplace/sell once approved (drawing s-sell, Owner 29 Dec 2026).
  *
  * Every rule is in the database again (mp_photo_start / _update / _remove, 20261224_8010); the checks here only
@@ -31,6 +31,7 @@ import { BACK_TO_TEAM, BatchPriceDialog, BatchRemoveDialog, BatchTagsDialog, PRI
 import {
   CATEGORY_NEEDED, CategoryField, DetailsFields, EMPTY, PriceQuestion, checkDetails, stepsOf, useCategories, type Steps,
 } from "@/components/marketplace/SellerFields";
+import { SaleSwitch } from "@/components/marketplace/SaleSwitch";
 import { SellerTeamNews } from "@/components/marketplace/SellerTeamNews";
 import { useShop } from "@/components/marketplace/ShopFrame";
 import { MP_THEME } from "@/components/marketplace/ShopParts";
@@ -42,11 +43,11 @@ import { marketErrorText, type MarketSettings } from "@/lib/marketplace/api";
 import { loadImage, measureUrl, smallCopy } from "@/lib/marketplace/cardLook";
 import { resolveView, shapeRatio, viewForNew, type CardAuto, type CardData, type CardShape, type CardView, type Dims } from "@/lib/marketplace/cardView";
 import {
-  ACCEPTED_TYPES, FAIL_WORDS, STATUS_WORDS, fillAuto, myPhotos, myUsualView, parseTags, previewUrl, removePhoto, saveCard, saveCardAll,
-  setCategory, updatePhoto, type MyPhoto, type PhotoDetails, type PhotoStatus,
+  ACCEPTED_TYPES, FAIL_WORDS, STATUS_WORDS, fillAuto, myPhotos, myUsualView, parseTags, photoSale, previewUrl, removePhoto, saleOf, saveCard, saveCardAll,
+  setCategory, stateWord, updatePhoto, type MyPhoto, type PhotoDetails, type PhotoStatus, type SaleChoice,
 } from "@/lib/marketplace/photos";
 import {
-  SORT_WORDS, TAB_WORDS, hasStats, myPhotoStats, myTeamNews, pickPhotos, statsLine, tabCounts,
+  SORT_WORDS, TAB_WORDS, canEdit, hasStats, isSold, limitLine, limitOf, mayChoose, myPhotoStats, saleLine, myTeamNews, pickPhotos, statsLine, tabCounts,
   type PhotoStats, type SortKey, type StateTab, type TeamNews,
 } from "@/lib/marketplace/sellPage";
 import { marketUploadDeps } from "@/lib/marketplace/uploadDeps";
@@ -56,7 +57,6 @@ import {
 } from "@/lib/marketplace/uploadJobs";
 
 const BUSY: PhotoStatus[] = ["uploading", "queued", "processing"];
-const EDITABLE: PhotoStatus[] = ["review", "rejected", "live"];
 
 /* ── Card Design (drawing card-design.html, Owner approved 29 Dec 2026) ─────────────────────────────────────────── */
 
@@ -327,20 +327,27 @@ function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps:
   const [category, setCat] = useState(photo.category ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // the choice and the number to stop after (drawing "Sold photos: what changes", part 3); null = the database does not know them yet
+  const was = saleOf(photo), [choice, setChoice] = useState(was);
+  const [stop, setStop] = useState(photo.sale?.limit ? String(photo.sale.limit) : "");
+  const limit = limitOf(stop);
   const save = async () => {
     const details: PhotoDetails = {
       title: d.title, description: d.description, tags: parseTags(d.tagText), price_std: d.price_std, price_ext: d.price_ext,
       price_std_usd: d.price_std_usd, price_ext_usd: d.price_ext_usd,
       model_release: d.model_release, property_release: d.property_release,
     };
-    const bad = checkDetails(details);
+    const bad = checkDetails(details) ?? (limit === "bad" ? limitLine(0, limit) : null);
     if (bad) { setError(bad); return; }
     setSaving(true);
     try {
+      // first the choice: changed words can send the photo to our team, and then it has no choice for a while
+      const newChoice = choice !== was ? choice : null, newLimit = photo.sale && limit !== "bad" && limit !== photo.sale.limit ? limit : undefined;
+      if (newChoice || newLimit !== undefined) await photoSale(photo.id, newChoice, newLimit);
       if (category && category !== photo.category) await setCategory(photo.id, category);
       const status = await updatePhoto(photo.id, details);
       toast({ title: status === "review" && photo.status === "rejected" ? "Sent for review again"
-        : status === "review" && photo.status === "live" ? "Saved. Our team checks it again." : "Saved" });
+        : status === "review" && (photo.status === "live" || photo.status === "hidden") ? "Saved. Our team checks it again." : "Saved" });
       onSaved();
     } catch (err) {
       setError(marketErrorText(err));
@@ -353,11 +360,28 @@ function EditDialog({ photo, steps, onClose, onSaved }: { photo: MyPhoto; steps:
       <DialogContent className={cn(MP_THEME, "max-h-[90vh] overflow-y-auto sm:max-w-lg")}>
         <DialogHeader><DialogTitle>Edit photo details</DialogTitle></DialogHeader>
         {photo.status === "rejected" && <p className="text-sm text-muted-foreground">Saving sends the photo for review again.</p>}
+        {choice && mayChoose(photo) && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium leading-none">In the shop</p>
+            <SaleSwitch value={choice} onPick={setChoice} label="In the shop" wide />
+            <p className="text-sm text-muted-foreground">You can change this at any time. Buyers always keep what they bought.</p>
+          </div>
+        )}
+        {photo.sale && (
+          <div className="space-y-2">
+            <Label htmlFor="mp-edit-stop">Stop selling after</Label>
+            <div className="flex items-center gap-2.5">
+              <Input id="mp-edit-stop" inputMode="numeric" value={stop} onChange={(e) => setStop(e.target.value)} maxLength={6} className="w-24 shrink-0" aria-describedby="mp-edit-stop-l" aria-invalid={limit === "bad"} />
+              <span className="text-sm text-muted-foreground">licences in all (empty = no limit)</span>
+            </div>
+            <p id="mp-edit-stop-l" className="text-sm text-muted-foreground">{limitLine(photo.sale.sold, limit)}</p>
+          </div>
+        )}
         {/* item 57: the category can be chosen also on sale, without a new review (SQL 8340) */}
         <CategoryField id="mp-edit-cat" value={category} onChange={setCat} />
         {/* item 81: what is said is what mp_photo_update does with a photo on sale */}
-        <DetailsFields d={d} set={(p) => setD((x) => ({ ...x, ...p }))} steps={steps} idPrefix="mp-edit" priceNote={photo.status === "live" ? PRICE_AT_ONCE : undefined} />
-        {photo.status === "live" && <p className="text-sm text-muted-foreground">{BACK_TO_TEAM}</p>}
+        <DetailsFields d={d} set={(p) => setD((x) => ({ ...x, ...p }))} steps={steps} idPrefix="mp-edit" priceNote={photo.status === "live" || photo.status === "hidden" ? PRICE_AT_ONCE : undefined} />
+        {(photo.status === "live" || photo.status === "hidden") && <p className="text-sm text-muted-foreground">{BACK_TO_TEAM}</p>}
         {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
@@ -380,15 +404,15 @@ const LINE_OF: Partial<Record<PhotoStatus, string>> = {
 };
 
 /** One card of My photos. Every card has the shop's card shape, so all cards are the same size. */
-function MineCard({ title, prices, status, label, pic, shape, up, line, bad, on, onView, onEdit, onRemove, tick, children }: {
-  title: string; prices: PricePairs; status: PhotoStatus; label: string; pic: Pic | null; shape: CardShape; up?: UploadView; line: string;
+function MineCard({ title, prices, status, soldOut, label, pic, shape, up, line, bad, on, onView, onEdit, onRemove, tick, children }: {
+  title: string; prices: PricePairs; status: PhotoStatus; soldOut?: boolean; label: string; pic: Pic | null; shape: CardShape; up?: UploadView; line: string;
   bad?: boolean; on: boolean; onView: (() => void) | null; onEdit: (() => void) | null; onRemove: (() => void) | null;
   /** item 42: the tick to choose this photo with others */
   tick?: { on: boolean; set: (v: boolean) => void }; children?: ReactNode;
 }) {
   const n = STEP_OF[status];
   const failed = up?.job.step === "failed";
-  const tone = failed ? "bad" : TONE_OF[status] ?? "";
+  const tone = failed ? "bad" : soldOut ? "wait" : TONE_OF[status] ?? "";
   return (
     <li className={cn("mpb-card", (on || tick?.on) && "on")}>
       <div className="mpb-pic select-none" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
@@ -446,9 +470,10 @@ function StatsRow({ s, prices }: { s: PhotoStats; prices: PricePairs }) {
   );
 }
 
-function PhotoCard({ p, up, shape, rev, on, stats, tick, onView, onEdit, onRemove, onAnswered }: {
+function PhotoCard({ p, up, shape, rev, on, stats, tick, onView, onEdit, onRemove, onAnswered, onChoose, choosing }: {
   p: MyPhoto; up?: UploadView; shape: CardShape; rev: number; on: boolean; stats?: PhotoStats; tick: { on: boolean; set: (v: boolean) => void };
   onView: (pic: Pic) => void; onEdit: () => void; onRemove: () => void; onAnswered: () => void;
+  onChoose: (to: SaleChoice) => void; choosing: boolean;
 }) {
   const here = useUploadPicture(up && !p.preview_key ? up.job.id : null, rev);
   const src = previewUrl(p.preview_key);
@@ -458,13 +483,15 @@ function PhotoCard({ p, up, shape, rev, on, stats, tick, onView, onEdit, onRemov
   const note = p.status === "failed" ? FAIL_WORDS[p.fail_code ?? ""] ?? "This photo could not be used." : p.status === "rejected" ? p.review_note : null;
   const line = p.status === "uploading" ? (up ? uploadLine(up) : "Uploading.")
     : p.status === "rejected" ? (note ? `Reason: ${note}` : "Edit it to send it for review again.")
-      : p.status === "failed" ? note ?? "" : LINE_OF[p.status] ?? "";
+      : p.status === "failed" ? note ?? "" : saleLine(p) ?? LINE_OF[p.status] ?? "";
+  const choice = saleOf(p);
   return (
-    <MineCard title={p.title} prices={p} status={p.status} label={STATUS_WORDS[p.status]} pic={pic} shape={shape} up={up} line={line}
-      bad={p.status === "rejected" || p.status === "failed"} on={on} onView={pic ? () => onView(pic) : null} onEdit={EDITABLE.includes(p.status) ? onEdit : null}
-      onRemove={p.status !== "processing" ? onRemove : null} tick={tick}>
+    <MineCard title={p.title} prices={p} status={p.status} soldOut={choice === "sold_out"} label={stateWord(p)} pic={pic} shape={shape} up={up} line={line}
+      bad={p.status === "rejected" || p.status === "failed"} on={on} onView={pic ? () => onView(pic) : null} onEdit={canEdit(p.status) ? onEdit : null}
+      onRemove={p.status !== "processing" && !isSold(p) ? onRemove : null} tick={tick}>
       {stats && hasStats(p.status, stats) && <StatsRow s={stats} prices={p} />}
       {p.price_ask && <PriceQuestion ask={p.price_ask} onDone={onAnswered} />}
+      {choice && mayChoose(p) && <SaleSwitch value={choice} onPick={onChoose} label={`${p.title}: in the shop`} disabled={choosing} />}
     </MineCard>
   );
 }
@@ -560,10 +587,21 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
     finally { setRemoving(null); }
   };
 
+  // On sale, Sold out or Hidden: one press, saved at once
+  const [choosing, setChoosing] = useState<string | null>(null);
+  const choose = async (p: MyPhoto, to: SaleChoice) => {
+    setChoosing(p.id);
+    try {
+      const s = await photoSale(p.id, to);
+      toast({ title: s.status === "review" ? "Saved. Our team checks it first, because you changed its words." : to === "on_sale" ? "On sale" : to === "sold_out" ? "Sold out" : "Hidden" });
+      await loadPhotos();
+    } catch (e) { toast({ title: "Could not change it", description: marketErrorText(e), variant: "destructive" }); } finally { setChoosing(null); }
+  };
+
   const used = photos?.filter((p) => p.status !== "failed").length ?? 0;
   const viewUp = viewing?.jobId ? uploads.find((u) => u.job.id === viewing.jobId) : undefined;
   const counts = useMemo(() => tabCounts(photos ?? []), [photos]);
-  const onSale = useMemo(() => new Set((photos ?? []).filter((p) => p.status === "live").map((p) => p.id)), [photos]);
+  const onSale = useMemo(() => new Set((photos ?? []).filter((p) => saleOf(p) === "on_sale").map((p) => p.id)), [photos]);
   const shown = useMemo(() => pickPhotos(photos ?? [], { q, tab, sort, stats }), [photos, q, tab, sort, stats]);
   const picked = (photos ?? []).filter((p) => chosen.has(p.id));
   const tickOf = (id: string) => ({
@@ -577,7 +615,7 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
     void refresh();
   };
   const removeChosen = async () => {
-    const list = picked;
+    const list = picked.filter((p) => !isSold(p));
     setBatch(null);
     let done = 0;
     const failed: { item: MyPhoto; why: string }[] = [];
@@ -643,7 +681,8 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
             {shown.map((p) => (
               <PhotoCard key={p.id} p={p} up={upOf.get(p.id)} shape={shape} rev={rev} on={viewing?.key === p.id} stats={stats.get(p.id)} tick={tickOf(p.id)}
                 onView={(pic) => void openView(p.id, p.title, p.id, upOf.get(p.id)?.job.id ?? null, pic)}
-                onEdit={() => setEditing(p)} onRemove={() => setRemoving(p)} onAnswered={() => void refresh()} />
+                onEdit={() => setEditing(p)} onRemove={() => setRemoving(p)} onAnswered={() => void refresh()}
+                onChoose={(to) => void choose(p, to)} choosing={choosing === p.id} />
             ))}
           </ul>
         )}
@@ -669,7 +708,7 @@ export default function SellerPhotos({ settings, limit = settings.max_photos_per
         <AlertDialogContent className={MP_THEME}>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove this photo?</AlertDialogTitle>
-            <AlertDialogDescription>It stops being for sale. Buyers who already bought it keep their licence.</AlertDialogDescription>
+            <AlertDialogDescription>Nobody has bought it. It is deleted for good.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>

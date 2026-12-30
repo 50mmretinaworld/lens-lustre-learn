@@ -17,6 +17,8 @@ const db = supabase as unknown as SupabaseClient;
 
 /** The buyer's page: every licence they bought, with downloads. */
 export const PURCHASES_PATH = "/marketplace/purchases";
+/** The page of one bought photo, for its buyer only: the link in the purchase e-mail and "Copy my link". */
+export const orderPath = (id: string) => `${PURCHASES_PATH}?order=${encodeURIComponent(id)}`;
 /** The page opens with the cart; this is its other part. */
 export const BOUGHT_PATH = `${PURCHASES_PATH}?tab=bought`;
 
@@ -47,6 +49,8 @@ export interface Purchase {
   seller_name: string | null;
   seller_handle: string | null;
   can_download: boolean;
+  /** Where the photo is now (SQL 20261230_8380). gone = hidden · left = the photographer closed the account · lost = its file was deleted before 8380. */
+  shop?: "on_sale" | "sold_out" | "gone" | "left" | "lost";
   /** The licence name and rules shown when it was bought (SQL 20261228_8170); null = bought before that. */
   licence_words: { name: string; line: string; yes: string[] } | null;
   /** My open requests about this purchase, with their time (SQL 20261229_8330). */

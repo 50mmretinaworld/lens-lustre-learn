@@ -12,7 +12,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { CURRENCIES, formatMinor, formatPrice, licencePrice, type Currency, type PricePairs } from "./money";
 import type { Sale } from "./orders";
-import type { MyPhoto, PhotoDetails, PhotoStatus } from "./photos";
+import { saleOf, type MyPhoto, type PhotoDetails, type PhotoStatus } from "./photos";
 
 const db = supabase as unknown as SupabaseClient;
 const fail = (error: { message: string } | null) => { if (error) throw new Error(error.message); };
@@ -168,24 +168,24 @@ export function newsWords(n: TeamNews, onSale = false): { head: string; line: st
 
 /* ── My photos: search, state, order ───────────────────────────────────────────────────────────────────────────── */
 
-export type StateTab = "all" | "live" | "review" | "rejected";
-export const TAB_WORDS: Record<StateTab, string> = { all: "All", live: "On sale", review: "In review", rejected: "Turned down" };
-const TAB_OF: Partial<Record<PhotoStatus, StateTab>> = { live: "live", review: "review", queued: "review", processing: "review", uploading: "review", rejected: "rejected" };
-export const tabOf = (s: PhotoStatus): StateTab | null => TAB_OF[s] ?? null;
+export type StateTab = "all" | "live" | "sold_out" | "hidden" | "review" | "rejected";
+export const TAB_WORDS: Record<StateTab, string> = { all: "All", live: "On sale", sold_out: "Sold out", hidden: "Hidden", review: "In review", rejected: "Turned down" };
+const TAB_OF: Partial<Record<PhotoStatus, StateTab>> = { live: "live", hidden: "hidden", review: "review", queued: "review", processing: "review", uploading: "review", rejected: "rejected" };
+export const tabOf = (p: Pick<MyPhoto, "status" | "sale">): StateTab | null => (saleOf(p) === "sold_out" ? "sold_out" : TAB_OF[p.status] ?? null);
 
 export type SortKey = "best" | "views" | "new" | "old";
 export const SORT_WORDS: Record<SortKey, string> = { best: "Best selling", views: "Most viewed", new: "Newest", old: "Oldest" };
 
 export function tabCounts(photos: MyPhoto[]): Record<StateTab, number> {
-  const c: Record<StateTab, number> = { all: photos.length, live: 0, review: 0, rejected: 0 };
-  for (const p of photos) { const t = tabOf(p.status); if (t) c[t] += 1; }
+  const c: Record<StateTab, number> = { all: photos.length, live: 0, sold_out: 0, hidden: 0, review: 0, rejected: 0 };
+  for (const p of photos) { const t = tabOf(p); if (t) c[t] += 1; }
   return c;
 }
 
 /** The photos to show: in the tab, matching the words (title or tags), in the chosen order. */
 export function pickPhotos(photos: MyPhoto[], o: { q: string; tab: StateTab; sort: SortKey; stats: Map<string, PhotoStats> }): MyPhoto[] {
   const words = o.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const list = photos.filter((p) => (o.tab === "all" || tabOf(p.status) === o.tab)
+  const list = photos.filter((p) => (o.tab === "all" || tabOf(p) === o.tab)
     && words.every((w) => p.title.toLowerCase().includes(w) || p.tags.some((t) => t.includes(w))));
   const st = (p: MyPhoto) => o.stats.get(p.id);
   const time = (p: MyPhoto) => Date.parse(p.created_at) || 0;
@@ -213,7 +213,46 @@ export function changeTags(tags: string[], add: string[], take: string[]): strin
 }
 
 /** Can a photo in this state be edited (same list as mp_photo_update)? */
-export const canEdit = (s: PhotoStatus) => s === "review" || s === "rejected" || s === "live";
+export const canEdit = (s: PhotoStatus) => s === "review" || s === "rejected" || s === "live" || s === "hidden";
+
+/* ── On sale, Sold out, Hidden (drawing "Sold photos: what changes", parts 2 and 3; SQL 20261230_8380) ─────────────── */
+
+/** A photo with a licence that was not refunded can never be deleted. */
+export const isSold = (p: Pick<MyPhoto, "sale">) => (p.sale?.sold ?? 0) > 0;
+const its = (n: number) => (n === 1 ? "Its buyer keeps it." : `Its ${n} buyers keep it.`);
+
+/** The line under a photo that is or was on sale; null when the database does not say yet (before 8380) or it is not that far. */
+export function saleLine(p: Pick<MyPhoto, "status" | "sale">): string | null {
+  const s = p.sale, state = saleOf(p);
+  if (!s || !state) return null;
+  if (state === "sold_out") return `People see it with a Sold out mark. Nobody can buy it.${s.sold ? ` ${its(s.sold)}` : ""}`;
+  if (state === "hidden") {
+    if (s.by === "team") return `Our team took it out of the shop.${s.note ? ` Reason: ${s.note}` : ""}${s.sold ? ` ${its(s.sold)}` : ""}`;
+    return s.sold ? `Not in the shop. Only its ${s.sold === 1 ? "buyer" : `${s.sold} buyers`} can still open it.` : "Not in the shop. Not sold yet, so you can delete it.";
+  }
+  return s.sold ? `Sold ${s.sold === 1 ? "once" : `${s.sold} times`}. It cannot be deleted: its ${s.sold === 1 ? "buyer keeps" : "buyers keep"} it.` : "Not sold yet, so you can delete it.";
+}
+
+/** May the photographer change the choice? Not of a photo our team hid. */
+export const mayChoose = (p: Pick<MyPhoto, "status" | "sale">) => !!p.sale && saleOf(p) !== null && !(p.status === "hidden" && p.sale.by !== "seller");
+
+/** "1st", "2nd", "10th", "22nd". */
+export function nth(n: number): string {
+  const d = n % 10, t = n % 100;
+  return `${n}${t >= 11 && t <= 13 ? "th" : d === 1 ? "st" : d === 2 ? "nd" : d === 3 ? "rd" : "th"}`;
+}
+/** "Stop selling after": the typed number; null = no limit, "bad" = not a number from 1 to 100000. */
+export function limitOf(text: string): number | null | "bad" {
+  const t = text.trim();
+  if (!t) return null;
+  return /^\d{1,6}$/.test(t) && Number(t) >= 1 && Number(t) <= 100_000 ? Number(t) : "bad";
+}
+/** The line under the number: "6 are sold. After the 10th sale it shows Sold out by itself." */
+export function limitLine(sold: number, limit: number | null | "bad"): string {
+  if (limit === "bad") return "Write a number from 1 to 100000, or leave it empty.";
+  const head = sold === 0 ? "None is sold yet." : sold === 1 ? "1 is sold." : `${sold} are sold.`;
+  return limit === null ? head : limit <= sold ? `${head} With this number it shows Sold out now.` : `${head} After the ${nth(limit)} sale it shows Sold out by itself.`;
+}
 
 /** Runs one change per photo, one after the other; one that fails does not stop the others. */
 export async function eachPhoto<T>(items: T[], run: (x: T) => Promise<unknown>): Promise<{ done: number; failed: { item: T; why: string }[] }> {

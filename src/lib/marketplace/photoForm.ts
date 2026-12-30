@@ -1,14 +1,14 @@
 /** Admin → Photos → Edit photo: what was changed and not saved yet, and how the page names it ("Save your changes?"). */
 import type { PhotoPatch } from "./adminPage";
-import type { AdminPhotoRow } from "./photos";
+import { saleOf, type AdminPhotoRow, type SaleChoice } from "./photos";
 
-export type PhotoForm = { title: string; description: string; category: string; tags: string[]; choice: boolean; pin: boolean; hidden: boolean };
+export type PhotoForm = { title: string; description: string; category: string; tags: string[]; choice: boolean; pin: boolean; state: SaleChoice; reason: string };
 
 export const photoForm = (row: AdminPhotoRow): PhotoForm => ({
-  title: row.title, description: row.description ?? "", category: row.category ?? "", tags: row.tags, choice: row.choice, pin: row.pin, hidden: row.status === "hidden",
+  title: row.title, description: row.description ?? "", category: row.category ?? "", tags: row.tags, choice: row.choice, pin: row.pin, state: saleOf(row) ?? "on_sale", reason: row.sale?.note ?? "",
 });
 
-const FIELD_WORDS: [keyof PhotoForm, string][] = [["title", "the title"], ["description", "the text"], ["category", "the category"], ["tags", "the topics"], ["choice", "Editor's choice"], ["pin", "first place"], ["hidden", "the state"]];
+const FIELD_WORDS: [keyof PhotoForm, string][] = [["title", "the title"], ["description", "the text"], ["category", "the category"], ["tags", "the topics"], ["choice", "Editor's choice"], ["pin", "first place"], ["state", "the state"], ["reason", "the reason"]];
 
 /** The patch for admin_mp_photo_edit. "" category = No category (null): a category can be taken off again. */
 export function photoPatch(row: AdminPhotoRow, f: PhotoForm): PhotoPatch {
@@ -19,7 +19,8 @@ export function photoPatch(row: AdminPhotoRow, f: PhotoForm): PhotoPatch {
   if (f.tags.join("\n") !== row.tags.join("\n")) patch.tags = f.tags;
   if (f.choice !== row.choice) patch.choice = f.choice;
   if (f.pin !== row.pin) patch.pin = f.pin;
-  if (f.hidden !== (row.status === "hidden")) patch.hidden = f.hidden;
+  if (f.state !== (saleOf(row) ?? "on_sale")) patch.state = f.state;
+  if (f.state === "hidden" && f.reason.trim() !== (row.sale?.note ?? "")) patch.reason = f.reason.trim() || null;
   return patch;
 }
 

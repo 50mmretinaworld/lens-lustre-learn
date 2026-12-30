@@ -66,6 +66,12 @@ describe("the small rules", () => {
     expect(changedWords(photoPatch(row, f))).toBe("You changed the title and the category.");
     expect(changedWords(photoPatch(row, { ...f, choice: true }))).toBe("You changed the title, the category and Editor's choice.");
     expect(changedWords({})).toBe("");
+    // SQL 20261230_8380: the state, and the reason of a hidden photo
+    expect(photoPatch(row, { ...photoForm(row), state: "sold_out" })).toEqual({ state: "sold_out" });
+    expect(photoPatch(row, { ...photoForm(row), state: "hidden", reason: " A copy. " })).toEqual({ state: "hidden", reason: "A copy." });
+    expect(photoPatch(row, { ...photoForm(row), reason: "not hidden, so not sent" })).toEqual({});
+    expect(undoSteps("hidden", [{ id: "a", category: null, choice: false, pin: false, status: "live", state: "sold_out" }, { id: "b", category: null, choice: false, pin: false, status: "hidden", state: "hidden", reason: "A copy." }]))
+      .toEqual([{ ids: ["a"], patch: { state: "sold_out" } }, { ids: ["b"], patch: { state: "hidden", reason: "A copy." } }]);
     expect(photoDecisionsFor("hidden")).toEqual([]);
     expect(photoSize(row)).toBe("6000 × 4000 px, 14.2 MB");
   });
@@ -206,6 +212,24 @@ describe("Edit photo", () => {
     fireEvent.click(within(await within(again).findByRole("alertdialog")).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(calls("admin_mp_photo_edit").at(-1)).toEqual({ _id: id(1), _patch: { title: "Childhood by the river", category: null } }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  }, 20_000);
+});
+
+describe("Edit photo: a sold photo", () => {
+  it("cannot be removed for good; hidden asks for the reason the photographer reads", async () => {
+    const sold = { sale: { state: "on_sale", by: null, note: null, limit: null, sold: 6 } } as Partial<AdminPhotoRow>;
+    answers.admin_mp_photos = (a) => (a._ids || a._status === "live" ? [photo(1, sold)] : []);
+    show(<PhotosPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /^On sale/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit Photo 1" }));
+    const box = within(await screen.findByRole("dialog"));
+    expect(box.getByText("Sold 6 times. It cannot be deleted. Its buyers keep it.")).toBeInTheDocument();
+    expect(box.queryByRole("button", { name: "Remove for good" })).toBeNull();
+    fireEvent.click(within(box.getByRole("group", { name: "State" })).getByRole("button", { name: "Hidden" }));
+    expect(box.getByText(/The photographer cannot put it back on sale\. Only the team can\./)).toBeInTheDocument();
+    fireEvent.change(box.getByLabelText("Reason (the photographer sees it)"), { target: { value: "This photo is a copy." } });
+    fireEvent.click(box.getByRole("button", { name: "Save the photo" }));
+    await waitFor(() => expect(calls("admin_mp_photo_edit").at(-1)).toEqual({ _id: id(1), _patch: { state: "hidden", reason: "This photo is a copy." } }));
   }, 20_000);
 });
 

@@ -15,7 +15,7 @@ import { editPhotos, undoSteps, type BulkPatch, type PhotoWas, type UndoKind } f
 import { marketErrorText } from "@/lib/marketplace/api";
 import { fromPrices } from "@/lib/marketplace/money";
 import {
-  addedOn, adminPhotoCounts, adminPhotoIds, adminPhotos, FAIL_WORDS, photoNo, photoSize, previewUrl, STATUS_WORDS, type AdminPhotoRow, type AdminSort, type PhotoDecision,
+  addedOn, adminPhotoCounts, adminPhotoIds, adminPhotos, FAIL_WORDS, photoNo, photoSize, previewUrl, saleOf, STATUS_WORDS, type AdminPhotoRow, type AdminSort, type PhotoDecision,
 } from "@/lib/marketplace/photos";
 import { useDraft } from "./draft";
 import { Btn, Hint, Tabs, Tag } from "./fields";
@@ -239,13 +239,14 @@ export function PhotosPage() {
               {state !== "other" && <input type="checkbox" aria-label={`Choose ${r.title}`} checked={on} onChange={() => setSel((s) => (on ? s.filter((x) => x !== r.id) : [...s, r.id]))} />}
               <div>
                 <b>{r.title}</b>
-                <small><MemberName userId={r.seller_id} name={r.seller_name ?? "—"} />, {addedOn(r.created_at)}</small>
+                <small>{r.seller_id ? <MemberName userId={r.seller_id} name={r.seller_name ?? "—"} /> : "The photographer left"}, {addedOn(r.created_at)}</small>
                 <small>{r.category ? catName.get(r.category) ?? r.category : "No category"}</small>
                 <small>{fromPrices(r)} · <span className="no">{photoNo(r.id)}</span></small>
                 {size && <small>{size}</small>}
                 {r.dup_of && <small className="!text-destructive">The same file is listed as another photo. Check who took it.</small>}
                 {r.status === "failed" && <small>{FAIL_WORDS[r.fail_code ?? ""] ?? r.fail_code}</small>}
                 {r.review_note && <small>Note: {r.review_note}</small>}
+                {r.status === "hidden" && r.sale && r.sale.by !== "left" && <small>Hidden by {r.sale.by === "seller" ? "the photographer" : "our team"}{r.sale.note ? `: ${r.sale.note}` : ""}</small>}
               </div>
               <footer>
                 {r.status === "review" ? (
@@ -254,6 +255,7 @@ export function PhotosPage() {
                     <Btn onClick={() => setActing({ row: r, decision: "reject" })}>Turn down</Btn>
                   </>
                 ) : canEdit ? <Btn onClick={() => setEditing(r)}><Pencil size={18} aria-hidden />Edit</Btn> : <Tag tone={r.status === "failed" ? "bad" : undefined}>{STATUS_WORDS[r.status]}</Tag>}
+                {saleOf(r) === "sold_out" && <Tag>Sold out</Tag>}
                 {r.choice && <Tag>Editor's choice</Tag>}
               </footer>
             </article>
