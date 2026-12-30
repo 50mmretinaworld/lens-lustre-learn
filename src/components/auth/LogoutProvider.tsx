@@ -1,80 +1,64 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/core/useAuth";
-import { useFeatureAnswer } from "@/hooks/core/useFeatureAllowed";
-import { useProfileCore } from "@/hooks/profile/useProfileData";
-import { useUserRoles } from "@/hooks/profile/useUserRoles";
-import { ownDisplayName } from "@/lib/ownDisplayName";
-import { mayBeSaved } from "@/lib/savedLogins";
-// Not lazy: a file that fails to download must never stand between a member and Logout.
-import { SaveLoginDialog } from "@/components/auth/SaveLoginDialog";
+import { withoutStaleReload } from "@/lib/staleChunkReload";
 
-/** A slow or dead network must not hold Logout: after this it goes ahead without asking. */
-const SWITCH_WAIT_MS = 3_000;
+type Flow = ComponentType<{ onDone: () => void }>;
+
+/** How long Logout waits for the file with the question before it signs out without asking. */
+const FILE_WAIT_MS = 3_000;
+
+/**
+ * The question, its window and the saved-login code are their own file, so visitors never download them (the first
+ * download has a byte ceiling, P13). That file must never stand between a member and Logout: missing after a new
+ * release, offline or slow, the answer is null and Logout goes ahead. The reload that normally follows a missing
+ * file is held back meanwhile, because it would swallow the press and leave the member signed in.
+ */
+const loadFlow = (): Promise<Flow | null> =>
+  withoutStaleReload(() => import("@/components/auth/LogoutFlow")).then((m) => m?.default ?? null, () => null);
 
 const AskContext = createContext<(() => void) | null>(null);
 
-/** Every Logout button calls this. It asks "Save your login on this device?" when the member may save it. */
-export function useLogout(): () => void {
-  const ask = useContext(AskContext);
+function usePlainLogout(): () => void {
   const { signOut } = useAuth();
   const navigate = useNavigate();
-  const plain = useCallback(() => { void signOut().then(() => navigate("/")); }, [signOut, navigate]);
+  return useCallback(() => { void signOut().then(() => navigate("/")); }, [signOut, navigate]);
+}
+
+/**
+ * Every Logout button calls this. It asks "Save your login on this device?" when the member may save it.
+ * `menuOpen`: the menu holding the button is open, so the file is fetched before the press.
+ */
+export function useLogout(menuOpen = false): () => void {
+  const ask = useContext(AskContext);
+  const plain = usePlainLogout();
+  useEffect(() => { if (menuOpen) void loadFlow(); }, [menuOpen]);
   return ask ?? plain;
 }
 
-/** Mounted only from the press of Logout until it is answered, so it costs nothing on any other page view. */
-function LogoutFlow({ onDone }: { onDone: () => void }) {
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
-  const { roles, loading: rolesLoading } = useUserRoles();
-  const switchedOn = useFeatureAnswer("saved_login"); // undefined = not known yet, which is not "Off"
-  const [waitOver, setWaitOver] = useState(false);
-  const { data: profile } = useProfileCore(user?.id);
-  const [busy, setBusy] = useState(false);
-  const started = useRef(false);
-
-  const name = ownDisplayName(profile?.full_name, user);
-  const avatarUrl = profile?.avatar_url ?? null;
-  const maySave = !rolesLoading && mayBeSaved(roles) && name !== "";
-  const ask = switchedOn === true && maySave && !waitOver;
-  const waiting = rolesLoading || (maySave && switchedOn === undefined && !waitOver);
-
-  useEffect(() => {
-    if (switchedOn !== undefined) return;
-    const timer = setTimeout(() => setWaitOver(true), SWITCH_WAIT_MS);
-    return () => clearTimeout(timer);
-  }, [switchedOn]);
-
-  const finish = useCallback(async (save: boolean) => {
-    if (started.current) return;
-    started.current = true;
-    setBusy(true);
-    try {
-      const saved = await signOut(save ? { saveAs: { name, avatarUrl } } : undefined);
-      navigate(saved ? "/login" : "/");
-    } finally {
-      onDone();
-    }
-  }, [signOut, navigate, onDone, name, avatarUrl]);
-
-  // Switch off, a staff account: log out at once, exactly as before.
-  useEffect(() => {
-    if (!waiting && !ask) void finish(false);
-  }, [waiting, ask, finish]);
-
-  if (!ask) return null;
-  return <SaveLoginDialog open name={name} avatarUrl={avatarUrl} busy={busy} onChoose={(save) => void finish(save)} onCancel={onDone} />;
-}
-
 export function LogoutProvider({ children }: { children: ReactNode }) {
-  const [asking, setAsking] = useState(false);
-  const ask = useCallback(() => setAsking(true), []);
-  const done = useCallback(() => setAsking(false), []);
+  const [Asking, setAsking] = useState<Flow | null>(null);
+  const plain = usePlainLogout();
+  const latestPlain = useRef(plain);
+  latestPlain.current = plain;
+  const loading = useRef(false);
+
+  const ask = useCallback(() => {
+    if (loading.current) return;
+    loading.current = true;
+    const late = new Promise<null>((resolve) => { setTimeout(() => resolve(null), FILE_WAIT_MS); });
+    void Promise.race([loadFlow(), late]).then((flow) => {
+      loading.current = false;
+      if (flow) setAsking(() => flow);
+      else latestPlain.current();
+    });
+  }, []);
+  const done = useCallback(() => setAsking(null), []);
+
   return (
     <AskContext.Provider value={ask}>
       {children}
-      {asking && <LogoutFlow onDone={done} />}
+      {Asking && <Asking onDone={done} />}
     </AskContext.Provider>
   );
 }

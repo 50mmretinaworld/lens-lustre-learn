@@ -14,6 +14,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAdminSubRoles } from "@/lib/adminRoleAccess";
+import { SAVED_LOGINS_KEY } from "@/lib/savedLoginsKey";
 
 /** What the sign-in page may show. */
 export interface SavedLogin { userId: string; name: string; avatarUrl: string | null }
@@ -21,7 +22,7 @@ interface StoredLogin extends SavedLogin { token: string; sessionId: string | nu
 
 export type ContinueResult = "ok" | "password" | "offline";
 
-export const SAVED_LOGINS_KEY = "50mm.savedLogins";
+export { SAVED_LOGINS_KEY };
 export const SAVED_LOGINS_MAX = 5;
 
 function read(): StoredLogin[] {

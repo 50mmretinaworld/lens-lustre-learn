@@ -58,6 +58,21 @@ describe("stale chunk after a deploy — the tab recovers by itself", () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
+  it("withoutStaleReload: a missing file rejects to the caller with no reload, and the reload works again afterwards", async () => {
+    const { installStaleChunkReload, withoutStaleReload } = await import("@/lib/staleChunkReload");
+    installStaleChunkReload();
+    const missing = () => new Event("vite:preloadError", { cancelable: true });
+    const inside = missing();
+    await expect(withoutStaleReload(async () => {
+      window.dispatchEvent(inside);
+      throw new TypeError("Failed to fetch dynamically imported module");
+    })).rejects.toThrow("Failed to fetch");
+    expect(reload).not.toHaveBeenCalled();
+    expect(inside.defaultPrevented).toBe(false); // cancelled, the import would resolve to nothing instead of rejecting
+    window.dispatchEvent(missing());
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
   it("installing twice adds no second set of listeners", async () => {
     const { installStaleChunkReload } = await import("@/lib/staleChunkReload");
     installStaleChunkReload();
