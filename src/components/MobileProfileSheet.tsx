@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { memberPath, CLAIM_URL_PATH } from "@/lib/urlHelpers";
 import { useAuth } from "@/hooks/core/useAuth";
+import { useLogout } from "@/components/auth/LogoutProvider";
 import { ownDisplayName } from "@/lib/ownDisplayName";
 import { useIsAdmin } from "@/hooks/core/useIsAdmin";
 import { useUserRoles } from "@/hooks/profile/useUserRoles";
@@ -59,7 +60,8 @@ interface QuickAction {
 const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
   const t = useT();
   const tl = (label: string) => { const k = MSHEET_LABEL_KEYS[label]; return k ? t(k) : label; };
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
+  const logout = useLogout();
   const { isAdmin } = useIsAdmin();
   const { roles, hasRole } = useUserRoles();
   const navigate = useNavigate();
@@ -83,10 +85,9 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
     setTimeout(() => navigate(to), 150);
   };
 
-  const handleLogout = async () => {
+  const handleLogout = () => {
     onOpenChange(false);
-    await signOut();
-    navigate("/");
+    logout();
   };
 
   // Open this device's store page (iPhone/iPad → App Store, else Google Play).

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useSiteLogo } from "@/hooks/core/useSiteLogo";
@@ -10,6 +10,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import type { AuthPageConfig, AuthPageSettings } from "@/hooks/core/useAuthPageSettings";
 import { DEFAULT_AUTH_SETTINGS } from "@/hooks/core/useAuthPageSettings";
 import { Button } from "@/components/ui/button";
+
+const AdminVideoFeature = lazy(() => import("@/components/admin/video/AdminVideoFeature"));
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 
@@ -210,6 +212,8 @@ export default function AdminAuthPages({ user }: { user: any }) {
           Customize background images, headings, logo visibility, and OAuth buttons for authentication pages.
         </p>
       </div>
+
+      <Suspense fallback={null}><AdminVideoFeature feature="saved_login" /></Suspense>
 
       <Tabs defaultValue="login" className="w-full">
         <TabsList className="bg-muted/30 border border-border/50 p-0.5">
