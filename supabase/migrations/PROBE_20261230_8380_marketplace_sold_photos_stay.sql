@@ -43,6 +43,7 @@ BEGIN
   IF _a IS NULL OR _w IS NULL THEN RAISE EXCEPTION 'PROBE FAIL: not enough people to test with'; END IF;
   INSERT INTO public.video_converter_accounts (user_id, note) VALUES (_w, 'probe stand-in');
   UPDATE public.feature_access SET mode = 'everyone' WHERE feature = 'marketplace';
+  UPDATE public.mp_settings SET hold_days = 0 WHERE id;
   UPDATE public.mp_page SET live = jsonb_set(jsonb_set(live, '{who}', coalesce(live -> 'who', '{}'::jsonb)), '{who,buy}', '"all"') WHERE id;
   INSERT INTO public.mp_sellers (user_id, status, legal_name, pan_last4, agreement_version, agreement_accepted_at, kyc_checked, reviewed_at, applied_at)
   SELECT _s, 'approved', 'Probe Person', '123A', t.agreement_version, now(), true, now(), now() - interval '1 day' FROM public.mp_settings t WHERE t.id;
@@ -115,7 +116,7 @@ BEGIN
   PERFORM public.admin_mp_photo_edit(_p1, '{"state": "hidden", "reason": "Probe reason"}');
   SELECT m.sale INTO _j FROM public.admin_mp_photos(NULL, NULL, 'new', NULL, NULL, false, 1, 0, ARRAY[_p1]) m;
   IF _j ->> 'by' <> 'team' OR _j ->> 'note' <> 'Probe reason' THEN RAISE EXCEPTION 'PROBE FAIL: hidden by the team: %', _j; END IF;
-  UPDATE public.mp_orders SET hold_until = now() - interval '1 day' WHERE id = _o;
+  IF NOT EXISTS (SELECT 1 FROM public.mp_orders o WHERE o.id = _o AND o.status = 'paid' AND o.hold_until <= now()) THEN RAISE EXCEPTION 'PROBE FAIL: the money is not due, the next check says nothing'; END IF;
   PERFORM public.mp_release_run();
   SELECT o.status INTO _t FROM public.mp_orders o WHERE o.id = _o;
   IF _t <> 'paid' THEN RAISE EXCEPTION 'PROBE FAIL: the money of a hidden photo was paid out'; END IF;

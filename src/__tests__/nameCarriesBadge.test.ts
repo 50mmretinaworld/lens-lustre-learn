@@ -45,7 +45,13 @@ const REVIEWED: Record<string, Record<string, string>> = {
   },
   "src/components/admin/marketplace/PhotoDrawer.tsx": { "c.name": "the name of a category, not a person", name: "the Admin label of a figure (Love, Sold), not a person" },
   "src/components/admin/marketplace/DraftPages.tsx": { name: "the name of a button in the colour list, not a person" },
-  "src/components/admin/marketplace/PhotosPage.tsx": { "c.name": "the name of a category, not a person" },
+  "src/components/admin/marketplace/PhotosPage.tsx": {
+    "c.name": "the name of a category, not a person",
+    'r.sale.by === "seller" ? "the photographer" : "our team"': "wording: which side hid the photo; the name of the photographer above it carries the badge",
+  },
+  "src/components/settings/DeleteAccountSection.tsx": {
+    'market.sold === 1 ? "it only for the person who bought it"': "a count wording (person/people)",
+  },
   "src/components/admin/marketplace/ShopDeskPages.tsx": { "c.name": "the name of a photo collection, not a person" },
   "src/components/admin/marketplace/CollectionsTab.tsx": { "c.name": "the name of a photo collection, not a person" },
   "src/components/marketplace/CollectionCard.tsx": { "c.name": "the name of a photo collection, not a person" },
