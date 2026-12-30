@@ -79,11 +79,21 @@ describe("a member's search", () => {
 
 describe("the front page", () => {
   it("shows the names of the photographers", async () => {
-    answers.mp_shop_people = () => [{ seller_id: id(8), seller_name: "Ananya Sen", seller_handle: "ananya", seller_avatar: null, bio: "Sea and boats", cover: null, photos: 3 }];
+    answers.mp_shop_people = () => [{ seller_id: id(8), seller_name: "Ananya Sen", seller_handle: "ananya", seller_avatar: "https://cdn.example.com/avatars/today.webp", bio: "Sea and boats", cover: key(1), photos: 3 }];
     at("/marketplace");
     const part = (await screen.findByRole("heading", { name: "Meet the photographers" })).closest("section")!;
     expect(await within(part).findByRole("link", { name: /Ananya Sen/ })).toHaveAttribute("href", "/marketplace/by/ananya");
     expect(within(part).getByText("3 photos")).toBeInTheDocument();
+    // Owner, 30 Dec 2026: the shop photo stays, and the photographer's own profile picture stands on it
+    expect(part.querySelector(".pic .cover")).toBeInTheDocument();
+    expect(part.querySelector(".pic .face img")).toHaveAttribute("src", "https://cdn.example.com/avatars/today.webp");
+  });
+  it("shows the first letter for a photographer without a profile picture", async () => {
+    answers.mp_shop_people = () => [{ seller_id: id(8), seller_name: "Ananya Sen", seller_handle: "ananya", seller_avatar: null, bio: null, cover: key(1), photos: 1 }];
+    at("/marketplace");
+    const part = (await screen.findByRole("heading", { name: "Meet the photographers" })).closest("section")!;
+    await within(part).findByRole("link", { name: /Ananya Sen/ });
+    expect(part.querySelector(".pic .face")).toHaveTextContent("A");
   });
   it("credits the top photo the admin chose from the shop, also when it is not Editor's choice", async () => {
     answers.mp_shop_photos = (b) => (b._choice ? [{ ...photo(1, "Shore"), choice: true }] : [photo(1, "Shore")]);
