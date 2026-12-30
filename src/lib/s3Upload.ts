@@ -95,7 +95,7 @@ async function invokePresignWithRetry(body: Record<string, unknown>) {
           // Declaring it means the recorder can tell it apart from the
           // others instead of lumping them together as "involuntary".
           declareSignOut("upload_auth_failure", "s3Upload");
-          try { await supabase.auth.signOut(); } catch { /* ignore */ }
+          try { await supabase.auth.signOut({ scope: "local" }); } catch { /* ignore */ }
           throw new Error("Your session expired. Please sign in again and retry the upload.");
         }
 
