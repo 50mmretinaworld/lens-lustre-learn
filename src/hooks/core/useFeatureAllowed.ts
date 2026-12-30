@@ -104,7 +104,11 @@ export function featuresAllowedQuery(userId: string | null, live: boolean) {
   };
 }
 
-export function useFeatureAllowed(feature: FeatureName): boolean {
+/**
+ * The same answer with "not known yet" kept apart: undefined while it is on its way. For a caller that ACTS on "no"
+ * (Logout signs the member out) instead of only hiding a button. A failed ask is false.
+ */
+export function useFeatureAnswer(feature: FeatureName): boolean | undefined {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const q = useQuery(featuresAllowedQuery(userId, !!userId));
@@ -120,6 +124,13 @@ export function useFeatureAllowed(feature: FeatureName): boolean {
     queryFn: () => fetchOne(feature),
   });
   // Batched answer not in yet, or a lane without it: the per-switch answer (already cached, or fetched).
-  if (q.data === undefined || q.data === null) return single.data === true;
+  if (q.data === undefined || q.data === null) {
+    if (single.data !== undefined) return single.data === true;
+    return q.isError || single.isError ? false : undefined;
+  }
   return q.data[feature] === true;
+}
+
+export function useFeatureAllowed(feature: FeatureName): boolean {
+  return useFeatureAnswer(feature) === true;
 }
