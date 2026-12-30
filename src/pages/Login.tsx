@@ -12,6 +12,8 @@ import { takeReturnPath } from "@/lib/marketplace/returnTo";
 import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { LoginViaAppButton } from "@/components/auth/LoginViaAppButton";
+import { SavedAccounts } from "@/components/auth/SavedAccounts";
+import { continueSavedLogin, listSavedLogins, removeSavedLogin } from "@/lib/savedLogins";
 import { z } from "zod";
 import SimpleCaptcha from "@/components/SimpleCaptcha";
 import { useTrustedDevice } from "@/hooks/core/useTrustedDevice";
@@ -78,6 +80,12 @@ const Login = () => {
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const [showTrustPrompt, setShowTrustPrompt] = useState(false);
   const [lockoutSeconds, setLockoutSeconds] = useState(() => getLockedOutSeconds());
+  const [saved, setSaved] = useState(listSavedLogins);
+  const [useAnother, setUseAnother] = useState(false);
+  const [savedBusy, setSavedBusy] = useState<string | null>(null);
+  /** One tap means one tap: this device was already chosen, so "Trust this device?" is not asked after it. */
+  const tapped = useRef(false);
+  const showSaved = saved.length > 0 && !useAnother;
   const { user } = useAuth();
   const navigate = useNavigate();
   // A buyer who came from a marketplace page goes back to it; everyone else lands on the feed. Read once and kept,
@@ -118,7 +126,7 @@ const Login = () => {
 
   useEffect(() => {
     if (user && !showTrustPrompt) {
-      if (isDeviceTrusted(user.id)) {
+      if (tapped.current || isDeviceTrusted(user.id)) {
         land();
       } else {
         setShowTrustPrompt(true);
@@ -132,6 +140,18 @@ const Login = () => {
     }
     setShowTrustPrompt(false);
     land();
+  };
+
+  const handleSaved = async (userId: string) => {
+    setError(null);
+    setSavedBusy(userId);
+    tapped.current = true;
+    const result = await continueSavedLogin(userId);
+    if (result === "ok") return; // the effect above opens the feed
+    tapped.current = false;
+    setSavedBusy(null);
+    setSaved(listSavedLogins());
+    setError(result === "offline" ? friendlyError("Failed to fetch") : t("auth.savedOver"));
   };
 
   const handleOAuth = async (provider: "google") => {
@@ -336,6 +356,17 @@ const Login = () => {
           </div>
         )}
 
+        {showSaved ? (
+          <div className="max-w-sm w-full">
+            <SavedAccounts
+              accounts={saved}
+              busyId={savedBusy}
+              onContinue={(a) => void handleSaved(a.userId)}
+              onRemove={(a) => setSaved(removeSavedLogin(a.userId))}
+              onUseAnother={() => { setError(null); setUseAnother(true); }}
+            />
+          </div>
+        ) : (
         <div className="space-y-4 max-w-sm w-full">
           {/* OAuth buttons. Not shown in the iOS app: Apple guideline 4.8 requires
               an equivalent privacy-preserving login (Sign in with Apple) next to any
@@ -442,6 +473,7 @@ const Login = () => {
             )}
           </form>
         </div>
+        )}
 
         <p className="text-[10px] text-muted-foreground mt-4 text-center">
           {t("auth.noAccount")}{" "}
