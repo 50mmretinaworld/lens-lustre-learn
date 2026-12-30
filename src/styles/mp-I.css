@@ -108,22 +108,79 @@
   color: #0b1220;
 }
 
-/* Categories: the name keeps its room; Delete goes to the next line when the row is full */
-.mpa .mpi-cats li,
-.mpa .mpi-colls li {
-  flex-wrap: wrap;
+/* Collections: arrows, cover, name, Open, Edit and the switch on ONE line at every width */
+.mpa .rows.mpi-colls li {
+  flex-wrap: nowrap;
+  gap: 6px;
 }
-.mpa .mpi-cats .gr,
-.mpa .mpi-colls .gr {
-  flex: 1 1 170px;
+.mpa .mpi-colls .ud .ib {
+  width: 24px;
+}
+.mpa .rows.mpi-colls li > .gr {
+  flex: 1 1 0;
   min-width: 0;
 }
-.mpa .mpi-cats li > .b.bad {
-  margin-inline-start: auto;
+.mpa .mpi-colls li > .cov {
+  width: 50px;
+}
+/* Categories: handle, cover, name, Hide and the bin on ONE line at every width; all as tall as the name box */
+.mpa .rows.mpi-cats li {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mpa .rows.mpi-cats li > .gr {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.mpa .mpi-cats li > .ib,
+.mpa .mpi-cats li > .cov,
+.mpa .mpi-cats li > .b {
+  height: 44px;
+  min-height: 44px;
+}
+.mpa .mpi-cats li > .b {
+  flex: none;
+  width: 70px;
+  padding: 0;
+}
+.mpa .mpi-colls li > .ib,
+.mpa .mpi-colls li > span.mpi-nobin,
+.mpa .mpi-cats li > .ib,
+.mpa .mpi-cats li > span.mpi-nobin {
+  display: grid;
+  flex: none;
+  width: 36px;
+}
+.mpa .mpi-cats li > .ib:not(.hdl) {
   color: #b91c1c;
 }
-.dark .mpa .mpi-cats li > .b.bad {
+.dark .mpa .mpi-cats li > .ib:not(.hdl) {
   color: #ffa3a3;
+}
+@media (max-width: 480px) {
+  .mpa .rows.mpi-cats li {
+    gap: 6px;
+  }
+  .mpa .mpi-colls li > .cov {
+    width: 44px;
+  }
+  .mpa .mpi-colls li > .ib,
+  .mpa .mpi-colls li > span.mpi-nobin {
+    width: 30px;
+  }
+  .mpa .mpi-cats li > .hdl {
+    width: 24px;
+  }
+  .mpa .mpi-cats li > .cov {
+    width: 44px;
+  }
+  .mpa .mpi-cats li > .b {
+    width: 60px;
+  }
+  .mpa .mpi-cats li > .gr > input {
+    padding-inline: 8px;
+  }
 }
 /* the shared red button is pale on white: a darker red in the light theme */
 .mpa .mpi-acts .b.bad {

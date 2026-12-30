@@ -4,6 +4,8 @@
  * the draft, so the draft is never saved with an empty name. Delete is offered only for a category without photos (the
  * true count of every state, SQL 20261229_8300) and asks again; the database refuses it too (MP-PAGE-020) and checks the
  * letters again (MP-PAGE-007).
+ * One row = one line at every width (Owner, 30 Dec 2026): Delete is the bin alone, and a row without it keeps its place,
+ * so Hide stands in one column.
  */
 import { useEffect, useId, useState } from "react";
 import { Trash2 } from "lucide-react";
@@ -14,7 +16,7 @@ import { categoryIcon } from "@/lib/categories";
 import { categoryCounts, categoryNameProblem as nameProblem } from "@/lib/marketplace/adminPage";
 import { iconName } from "@/lib/marketplace/page";
 import { useDraft } from "./draft";
-import { Adder, Box, Btn, DragHandle, Hint, moveIn, Picture, Toggle } from "./fields";
+import { Adder, Box, Btn, DragHandle, Hint, IconBtn, moveIn, Picture, Toggle } from "./fields";
 import { PicturePicker } from "./PicturePicker";
 import "@/styles/mp-I.css";
 
@@ -69,12 +71,12 @@ export function CategoriesPage() {
                 <button type="button" className="cov" aria-label={`Change the cover of ${c.name}`} onClick={() => setPick(i)}>{c.photo ? <Picture value={c.photo} /> : <Icon size={20} aria-hidden />}</button>
                 <div className="gr"><CatName name={c.name} onName={(v) => d.set(`cats.${i}.name`, v)} /><small>{words}</small></div>
                 <Btn aria-label={`${c.on ? "Hide" : "Show"} ${c.name}`} onClick={() => d.set(`cats.${i}.on`, !c.on)}>{c.on ? "Hide" : "Show"}</Btn>
-                {empty && (
-                  <Btn tone="bad" aria-label={`Delete ${c.name}`} onClick={() => confirm({
+                {empty ? (
+                  <IconBtn label={`Delete ${c.name}`} onClick={() => confirm({
                     title: `Delete ${c.name}?`, description: "It has no photos. It leaves the shop when you press Publish.", confirmLabel: "Delete",
                     onConfirm: () => d.edit((x) => { x.cats = x.cats.filter((y) => y.id !== c.id); }),
-                  })}><Trash2 size={18} aria-hidden />Delete</Btn>
-                )}
+                  })}><Trash2 size={18} aria-hidden /></IconBtn>
+                ) : <span className="mpi-nobin" aria-hidden />}
               </li>
             );
           })}

@@ -4,12 +4,13 @@
  * the box below it: name, short text and photos on sale (tick them, the first one ticked is the cover), Save and Delete.
  * The order and the switch work at once. A photo taken off sale leaves by itself.
  * Unit I (drawing "Admin: Collections", items 47 and 48): each row says photos, views and sold, with "Open in the shop";
+ * one row = one line at every width, so Open and Edit are icons (Owner, 30 Dec 2026, "all will be in one line");
  * in the box the chosen photos stand in their order: drag one to its new place (arrows on a phone), "Make cover".
  * Views = the page views of the collection's photos (SQL 8340 counts them per photo and day); sold = their licences.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ImageOff, Image as ImageIcon, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, ImageOff, Image as ImageIcon, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "@/hooks/core/use-toast";
@@ -185,8 +186,9 @@ export default function CollectionsTab() {
                   <small>{[count(on), stats[c.id]?.views != null ? views(stats[c.id].views!) : null, stats[c.id] ? `${stats[c.id].sold.toLocaleString("en-IN")} sold` : null].filter(Boolean).join(", ")}
                     {on < c.photos.length ? `, ${c.photos.length - on} not on sale now` : ""}</small>
                 </div>
-                {c.shown && <Link to={`/marketplace/collections/${encodeURIComponent(c.slug)}`} target="_blank" className="mpi-ln">Open in the shop</Link>}
-                <Btn aria-label={`${open === c.id ? "Close" : "Edit"} ${c.name}`} onClick={() => openBox(open === c.id ? null : c.id)}>{open === c.id ? "Close" : "Edit"}</Btn>
+                {c.shown && <Link to={`/marketplace/collections/${encodeURIComponent(c.slug)}`} target="_blank" className="ib" aria-label={`Open ${c.name} in the shop`} title="Open in the shop"><ExternalLink size={18} aria-hidden /></Link>}
+                {!c.shown && <span className="mpi-nobin" aria-hidden />}
+                <IconBtn label={`${open === c.id ? "Close" : "Edit"} ${c.name}`} onClick={() => openBox(open === c.id ? null : c.id)}>{open === c.id ? <X size={18} aria-hidden /> : <Pencil size={18} aria-hidden />}</IconBtn>
                 <SwitchInput aria-label={`Show ${c.name}`} checked={c.shown} onChange={(e) => void flip(c, e.target.checked)} />
               </li>
             );
