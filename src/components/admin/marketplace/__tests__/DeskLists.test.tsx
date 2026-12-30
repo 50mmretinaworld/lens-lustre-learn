@@ -129,7 +129,7 @@ describe("Copies and reports: decisions in the row", () => {
     fireEvent.click(row.getByRole("button", { name: "Take off sale" }));
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Take off sale" }));
     await waitFor(() => expect(calls("admin_mp_report_decide")).toEqual([{ _id: "r1", _status: "actioned", _note: "Owner proved it" }]));
-    expect(calls("admin_mp_photo_edit")).toEqual([{ _id: "p9", _patch: { hidden: true } }]);
+    expect(calls("admin_mp_photo_edit")).toEqual([{ _id: "p9", _patch: { state: "hidden", reason: "Somebody reported this photo. Our team is looking at it." } }]);
     expect(order()).toEqual(["admin_mp_photo_edit", "admin_mp_report_decide"]);
   });
 

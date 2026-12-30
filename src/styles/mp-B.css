@@ -521,6 +521,48 @@ html[data-mps="Dark"] .mp-theme .mpb-state,
   color: inherit;
   cursor: pointer;
 }
+/* On sale, Sold out, Hidden: three buttons on a computer, a drop-down on a phone (its cards are 158 px wide) */
+.mpb-sale {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid hsl(var(--border));
+}
+.mpb-sale button {
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: inherit;
+  font: 600 14px/1.2 Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mpb-sale button[aria-pressed="true"] {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.mpb-sale button:disabled,
+.mpb-salep:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.mpb-salep {
+  display: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
+  color: inherit;
+  font: 600 15px/1.2 Inter, system-ui, sans-serif;
+}
+.mpb-sale button:focus-visible,
+.mpb-salep:focus-visible,
 .mpb-card button:focus-visible {
   outline: 3px solid #0a72ff;
   outline-offset: 2px;
@@ -546,6 +588,12 @@ html[data-mps="Dark"] .mp-theme .mpb-state,
   .mpb-del {
     right: 6px;
     bottom: 6px;
+  }
+  .mpb-sale:not(.wide) {
+    display: none;
+  }
+  .mpb-salep {
+    display: block;
   }
   .mpb-act button {
     flex: 1 1 auto;

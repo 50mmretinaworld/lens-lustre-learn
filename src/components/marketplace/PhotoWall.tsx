@@ -28,21 +28,21 @@ export function PhotoCard({ p, score = null, showSeller = true, eager = false, c
   const { page: { card, who }, may } = useShop();
   const { user } = useAuth();
   const src = previewUrl(p.preview_key);
-  const price = fromPrices(p);
+  const price = fromPrices(p), gone = p.card?.sold_out === true;
   // a photo sold in dollars only: "about ₹425" for a buyer in India, with the same rate the price order uses (SQL 8320)
-  const about = aboutRupees(p, useShopRate(card.price && p.price_std == null && p.price_std_usd != null));
+  const about = aboutRupees(p, useShopRate(card.price && !gone && p.price_std == null && p.price_std_usd != null));
   return (
     <figure className={cn("ph", className)} style={{ ...style, ["--mpc-r" as string]: shapeRatio(card.shape) }} data-shop-tile="">
-      <Link to={photoShopPath(p.id)} className="open" aria-label={card.price ? `${p.title}, from ${price}${about ? `, ${about}` : ""}` : p.title} {...noSave}>
+      <Link to={photoShopPath(p.id)} className="open" aria-label={gone ? `${p.title}, sold out` : card.price ? `${p.title}, from ${price}${about ? `, ${about}` : ""}` : p.title} {...noSave}>
         {src ? <CardPicture fit src={src} dims={dimsOf(p)} card={p.card} shape={card.shape} alt={p.title} eager={eager} />
           : <span className="flex h-full items-center justify-center"><ImageOff aria-hidden /></span>}
       </Link>
       {p.choice && <span className="pick"><Star size={14} aria-hidden />Editor's choice</span>}
       {card.hearts && (user ? may.hearts : who.hearts !== "off") && <span className="heart"><LoveButton id={p.id} loved={p.loved} score={score} /></span>}
-      {(card.name || card.price) && (
+      {(card.name || card.price || gone) && (
         <figcaption aria-hidden>
           {card.name && <><b>{p.title}</b>{showSeller && <span><MemberName userId={p.seller_id} name={p.seller_name} /></span>}</>}
-          {card.price && <em>{price}{about && <small className="about">{about}</small>}</em>}
+          {gone ? <em>Sold out</em> : card.price && <em>{price}{about && <small className="about">{about}</small>}</em>}
         </figcaption>
       )}
     </figure>

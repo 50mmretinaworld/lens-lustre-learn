@@ -87,7 +87,7 @@ describe("My photos: search, state, order (item 42)", () => {
   ];
   const st = new Map([["a", stats({ sold: 6, views: 412 })], ["b", stats({ sold: 2, views: 900 })]]);
   it("counts each state", () => {
-    expect(tabCounts(list)).toEqual({ all: 5, live: 2, review: 2, rejected: 1 });
+    expect(tabCounts(list)).toEqual({ all: 5, live: 2, sold_out: 0, hidden: 0, review: 2, rejected: 1 });
   });
   it("filters by state and words (title or tag), and orders", () => {
     expect(pickPhotos(list, { q: "", tab: "live", sort: "best", stats: st }).map((p) => p.id)).toEqual(["a", "b"]);

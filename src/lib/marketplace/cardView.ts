@@ -49,8 +49,8 @@ export const Z_MIN = 1, Z_MAX = 4, R_MAX = 15, NEAR_Z = 1.7;
 export type AutoPoint = [number, number, number, number];
 /** Measured once per photo: Auto of every shape (`s`) and the colour of the photo (`t`, "#rrggbb"). */
 export interface CardAuto { s: Partial<Record<CardShape, AutoPoint>>; t?: string }
-/** What the database keeps per photo (mp_photos.card_view / card_auto, SQL 20261229_8230). */
-export interface CardData { view?: CardView | null; auto?: CardAuto | null }
+/** What the database keeps per photo (mp_photos.card_view / card_auto, SQL 20261229_8230). `sold_out`: the shop shows "Sold out" in place of the price (SQL 20261230_8380). */
+export interface CardData { view?: CardView | null; auto?: CardAuto | null; sold_out?: boolean }
 
 export interface Dims { w: number; h: number }
 
@@ -83,7 +83,7 @@ export function asAuto(v: unknown): CardAuto | null {
 }
 
 export function asCardData(v: unknown): CardData {
-  return isObj(v) ? { view: asView(v.view), auto: asAuto(v.auto) } : {};
+  return isObj(v) ? { view: asView(v.view), auto: asAuto(v.auto), ...(v.sold_out === true ? { sold_out: true } : {}) } : {};
 }
 
 /* ── the geometry ─────────────────────────────────────────────────────────────────────────────────────────────────── */

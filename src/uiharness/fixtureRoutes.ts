@@ -37,7 +37,7 @@ import { adminJobsSampleOn, sampleJobsOverview, sampleJobsList } from "./adminJo
 import {
   marketplaceSampleOn, sampleAdminCollections, sampleCollectionPick, sampleShopCollections, sampleShopSimilar, sampleAdminPhotos, sampleShopPhoto, sampleShopPhotos, sampleShopSeller, sampleShopTags, sampleAdminSellers, sampleMarketHistory, sampleMarketSettings, sampleMarketplaceFeatureState,
   MARKET_PAGE_RPCS,
-  sampleMyPhotos, sampleMySellerRows, sampleMyPhotoStats, sampleMySales, sampleTeamNews,
+  sampleMyPhotos, sampleMySellerRows, sampleMyPhotoStats, samplePurchases, sampleMySales, sampleTeamNews,
 } from "./marketplaceSample";
 import { MARKET_MONEY_RPCS } from "./marketplaceMoneySample";
 import { answerJournal } from "./journalSample";
@@ -394,6 +394,9 @@ const RPCS: Record<string, (body: Record<string, unknown>, params: URLSearchPara
   admin_mp_photo_decide: (b) => ({ approve: "live", reject: "rejected", remove: "removed" } as Record<string, string>)[String(b._decision)] ?? "review",
   mp_photo_update: () => "review",
   mp_photo_remove: () => "removed",
+  mp_photo_sale: (b) => ({ state: b._state ?? "on_sale", by: null, note: null, limit: b._limit ?? null, sold: 6, status: b._state === "hidden" ? "hidden" : "live" }),
+  mp_my_leave_counts: () => (marketplaceSampleOn() ? { sold: 3, unsold: 11 } : { sold: 0, unsold: 0 }),
+  mp_my_purchases: () => (marketplaceSampleOn() ? samplePurchases() : []),
   // Card Design (20261229_8230): the card view is saved as the SQL answers it
   mp_photo_card: (b) => ({ view: b._view ?? null, auto: b._auto ?? null }),
   mp_photo_card_all: () => 3,
