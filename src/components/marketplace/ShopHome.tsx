@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Camera, Check, ChevronDown, ChevronRight, ImageOff, ShoppingBag } from "lucide-react";
 import OptimizedImage from "@/components/OptimizedImage";
 import MemberName from "@/components/MemberName";
+import PresenceAvatar from "@/components/PresenceAvatar";
 import { CollectionCard } from "@/components/marketplace/CollectionCard";
 import { PhotoCard, PhotoWall } from "@/components/marketplace/PhotoWall";
 import { ShopEmpty } from "@/components/marketplace/ShopParts";
@@ -101,13 +102,17 @@ export function LicenceBoxes({ lic }: { lic: { std: LicenceWords; ext: LicenceWo
 
 /**
  * One photographer of "Meet the photographers" (work 79): the picture an admin chose, else the photographer's best photo on
- * sale; the about text is the one the shop shows (an admin can change or hide it, SQL 8320).
+ * sale, and on its corner the photographer's own profile picture of today (Owner, 30 Dec 2026). The about text is the one the
+ * shop shows (an admin can change or hide it, SQL 8320).
  */
 function PersonCard({ x }: { x: ShopPerson }) {
   const src = pictureUrl(x.cover) ?? pictureUrl(x.best);
   return (
     <Link to={sellerShopPath({ seller_handle: x.handle, seller_id: x.seller_id })}>
-      {src && <OptimizedImage src={src} alt="" className="cover" />}
+      <span className="pic" aria-hidden>
+        {src && <OptimizedImage src={src} alt="" className="cover" />}
+        <span className="face"><PresenceAvatar src={x.avatar} name={x.name} userId={x.seller_id} size={58} showDot={false} showRing={false} /></span>
+      </span>
       <b><MemberName userId={x.seller_id} name={x.name} /></b>{x.bio && <small className="line-clamp-2">{x.bio}</small>}<small>{photosWord(x.photos)}</small>
     </Link>
   );
