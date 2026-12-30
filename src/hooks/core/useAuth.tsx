@@ -16,7 +16,13 @@ import {
   resetForNewSession,
 } from "@/lib/sessionLossRecorder";
 import { wipeMemberDataOnSignOut } from "@/lib/offline/signOutWipe";
-import { dropSavedLoginOnSignIn, keepLoginOnDevice } from "@/lib/savedLogins";
+import { SAVED_LOGINS_KEY } from "@/lib/savedLoginsKey";
+
+/** A saved login of the member who has just signed in has no use any more. Its code loads only when one is kept here. */
+function dropSavedLogin(userId: string, accessToken: string): void {
+  try { if (!localStorage.getItem(SAVED_LOGINS_KEY)) return; } catch { return; }
+  void import("@/lib/savedLogins").then((m) => m.dropSavedLoginOnSignIn(userId, accessToken)).catch(() => { /* next sign-in */ });
+}
 
 interface AuthContextType {
   session: Session | null;
@@ -395,7 +401,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           // member signed out twice reports once — and "it keeps happening to
           // the same person" is the pattern most worth seeing.
           resetForNewSession();
-          dropSavedLoginOnSignIn(session.user.id, session.access_token);
+          dropSavedLogin(session.user.id, session.access_token);
           // Reset restriction flag on fresh sign-in
           signOutTriggeredRef.current = false;
           setAccountRestricted(false);
@@ -569,7 +575,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch { /* best-effort */ }
     let kept = false;
     if (opts?.saveAs) {
-      try { kept = await keepLoginOnDevice(opts.saveAs); } catch { /* not kept: log out the normal way */ }
+      try { kept = await (await import("@/lib/savedLogins")).keepLoginOnDevice(opts.saveAs); } catch { /* not kept: log out the normal way */ }
     }
     // "local" = this device. The library's default is every device; that is "Sign out everywhere" in Settings.
     await supabase.auth.signOut({ scope: "local" });

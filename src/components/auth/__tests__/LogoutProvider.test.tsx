@@ -29,6 +29,7 @@ async function pressLogout() {
     </QueryClientProvider>,
   );
   fireEvent.click(screen.getByText("Logout"));
+  await act(async () => { await vi.dynamicImportSettled(); }); // the question is its own file
   await act(async () => { await vi.advanceTimersByTimeAsync(500); });
 }
 const settle = (ms = 50) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
@@ -80,6 +81,26 @@ describe("Logout waits for the switch", () => {
     await settle();
     expect(asked()).toBe(false);
     expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("the file with the question cannot be loaded: signs out without asking, and no reload swallows the press", async () => {
+    vi.doMock("@/components/auth/LogoutFlow", () => { throw new Error("Failed to fetch dynamically imported module"); });
+    try {
+      await pressLogout();
+      expect(asked()).toBe(false);
+      expect(signOut).toHaveBeenCalledTimes(1);
+    } finally { vi.doUnmock("@/components/auth/LogoutFlow"); }
+  });
+
+  it("the file never arrives: signs out without asking after 3 seconds, once", async () => {
+    vi.doMock("@/lib/staleChunkReload", () => ({ withoutStaleReload: () => new Promise(() => {}) }));
+    try {
+      await pressLogout();
+      expect(signOut).not.toHaveBeenCalled();
+      await settle(3_000);
+      expect(asked()).toBe(false);
+      expect(signOut).toHaveBeenCalledTimes(1);
+    } finally { vi.doUnmock("@/lib/staleChunkReload"); }
   });
 
   it("staff are signed out at once, without waiting for the switch", async () => {

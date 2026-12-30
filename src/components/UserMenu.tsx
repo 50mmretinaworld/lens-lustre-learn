@@ -42,12 +42,12 @@ interface MenuSection {
 
 const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
   const { user } = useAuth();
-  const logout = useLogout();
   const { isAdmin } = useIsAdmin();
   const { roles, hasRole } = useUserRoles();
   const navigate = useNavigate();
   const { balance: walletBalance } = useWalletSummary(!isAdmin ? user?.id : undefined);
   const [open, setOpen] = useState(false);
+  const logout = useLogout(open);
   const { data: profileCore } = useProfileCore(user?.id);
   const ownPath = memberPath(profileCore?.custom_url);
   const wallPath = ownPath ? `${ownPath}?section=wall` : CLAIM_URL_PATH;

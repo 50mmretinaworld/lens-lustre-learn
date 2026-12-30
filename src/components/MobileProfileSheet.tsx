@@ -61,7 +61,7 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
   const t = useT();
   const tl = (label: string) => { const k = MSHEET_LABEL_KEYS[label]; return k ? t(k) : label; };
   const { user } = useAuth();
-  const logout = useLogout();
+  const logout = useLogout(open);
   const { isAdmin } = useIsAdmin();
   const { roles, hasRole } = useUserRoles();
   const navigate = useNavigate();
