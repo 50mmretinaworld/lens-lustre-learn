@@ -284,7 +284,7 @@ BEGIN
       ('public.admin_mp_photo_edit(', $a$CASE k WHEN 'hidden' THEN to_jsonb(_p.status = 'hidden')$a$,
        $b$CASE k WHEN 'hidden' THEN to_jsonb(_p.status = 'hidden') WHEN 'state' THEN public.mp_sale_state(_p) -> 'state' WHEN 'reason' THEN to_jsonb(_p.hidden_note)$b$),
       -- Undo of a bulk Hide gives back Sold out too
-      ('public.admin_mp_photos_bulk(', $a$'status', p.status)$a$, $b$'status', p.status, 'state', public.mp_sale_state(p) -> 'state')$b$),
+      ('public.admin_mp_photos_bulk(', $a$'status', p.status)$a$, $b$'status', p.status, 'state', public.mp_sale_state(p) -> 'state', 'reason', p.hidden_note)$b$),
       -- the buyer keeps the download: also after a take-down, and when the photographer is gone (the key names the photographer)
       ('public.mp_download_claim(', $a$  IF _ph.status = 'removed' AND _ph.removed_by_admin THEN           -- an admin takedown (8080); a seller's own withdrawal is not
     RAISE EXCEPTION 'MP-DL-010: this photo was taken down — contact support' USING ERRCODE = 'insufficient_privilege';
