@@ -1,5 +1,6 @@
 import { Loader2, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import MemberName from "@/components/MemberName";
 import { useT } from "@/i18n/I18nContext";
 import type { SavedLogin } from "@/lib/savedLogins";
 
@@ -27,7 +28,7 @@ export function SavedAccounts({ accounts, busyId = null, onContinue, onRemove, o
               <AvatarImage src={one.avatarUrl ?? undefined} alt="" className="object-cover" />
               <AvatarFallback className="bg-primary/10 text-2xl font-semibold text-primary">{initialsOf(one.name)}</AvatarFallback>
             </Avatar>
-            <span className="max-w-full break-words text-lg font-semibold text-foreground">{one.name}</span>
+            <span className="max-w-full break-words text-lg font-semibold text-foreground"><MemberName userId={one.userId} name={one.name} /></span>
           </div>
           <button
             type="button"
@@ -52,7 +53,7 @@ export function SavedAccounts({ accounts, busyId = null, onContinue, onRemove, o
                   <AvatarImage src={a.avatarUrl ?? undefined} alt="" className="object-cover" />
                   <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">{initialsOf(a.name)}</AvatarFallback>
                 </Avatar>
-                <span className="line-clamp-2 min-w-0 flex-1 break-words text-sm font-semibold text-foreground">{a.name}</span>
+                <span className="line-clamp-2 min-w-0 flex-1 break-words text-sm font-semibold text-foreground"><MemberName userId={a.userId} name={a.name} /></span>
                 {busyId === a.userId && <Loader2 className="h-4 w-4 animate-spin" />}
               </button>
               <button

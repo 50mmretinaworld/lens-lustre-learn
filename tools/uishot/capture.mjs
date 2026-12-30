@@ -844,7 +844,9 @@ for (const scene of scenes) {
       const controls = [];
       const unreachable = [];
       {
-        const DIALOG_SEL = '[role="dialog"],[aria-modal="true"],[data-vaul-drawer]';
+        // role="alertdialog" too: a question box (Radix AlertDialog) blocks the page exactly as a dialog does, and
+        // carries no aria-modal, so without it every control behind an open question was reported.
+        const DIALOG_SEL = '[role="dialog"],[role="alertdialog"],[aria-modal="true"],[data-vaul-drawer]';
         const dialogOf = (node) => (node && node.closest ? node.closest(DIALOG_SEL) : null);
         const openDialogs = [...document.querySelectorAll(DIALOG_SEL)].filter((d) => visible(d));
         const pageScrolls = document.documentElement.scrollHeight > window.innerHeight + 1;
