@@ -120,9 +120,6 @@ describe("App Store review compliance — final iOS round", () => {
     }
     expect(read("src/components/UserMenu.tsx")).toMatch(/label: "Referrals"[^\n]*show: !isNativeIOSApp\(\)/);
     expect(read("src/components/MobileProfileSheet.tsx")).toMatch(/label: "Referrals"[^\n]*show: !isNativeIOSApp\(\)/);
-    // Photo Marketplace: the seller's menu entry never shows in the iPhone app (its route redirects there).
-    expect(read("src/components/UserMenu.tsx")).toMatch(/to: "\/marketplace\/sell"[^\n]*show: marketplaceAllowed && !isNativeIOSApp\(\)/);
-    expect(read("src/components/MobileProfileSheet.tsx")).toMatch(/to: "\/marketplace\/sell"[^\n]*show: marketplaceAllowed && !isNativeIOSApp\(\)/);
     expect(read("src/App.tsx")).toMatch(/path="\/referrals" element=\{isNativeIOSApp\(\) \? <Navigate to="\/dashboard" replace \/>/);
     expect(read("src/components/Layout.tsx")).toMatch(/!showOnboarding && !isNativeIOSApp\(\) && <GiftCelebrationModal \/>/);
     const bell = read("src/components/NotificationBell.tsx");
@@ -173,12 +170,47 @@ describe("App Store review compliance — final iOS round", () => {
     }
   });
 
+  /**
+   * iOS 2.0 (Owner 31 Dec 2026): the Photo Marketplace is not in the iPhone app at all, and neither is the AI chat's code.
+   * We told Apple the app sells nothing. A use that does not stand behind isNativeIOSApp() puts the whole shop back.
+   */
+  it("8 — no Marketplace and no AI chat file in the iOS app: every use is behind isNativeIOSApp(), and the build check names them", async () => {
+    const app = read("src/App.tsx");
+    const shop = [...app.matchAll(/^const (\w+) = (\/\* @__PURE__ \*\/ )?lazyRetry\(\(\) => import\("\.\/(?:pages\/(?:Marketplace\w*|LicenceCheck)|components\/marketplace\/\w+)"\)/gm)];
+    expect(shop.length).toBeGreaterThanOrEqual(11);
+    for (const m of shop) expect(m[2], `${m[1]} needs @__PURE__, or the iPhone build keeps its file`).toBeTruthy();
+    // what is left of App.tsx once everything behind the check is cut away names no shop page
+    const rest = app.replace(/^const .*$/gm, "").replace(/\{!isNativeIOSApp\(\) && <Route element=\{<MarketplaceFrame \/>\}>[\s\S]*?<\/Route>\}/, "").replace(/\{!isNativeIOSApp\(\) && <(?:Route|Suspense)[^\n]*\}$/gm, "");
+    for (const m of shop) expect(rest, m[1]).not.toContain(`<${m[1]} `);
+    expect(read("src/components/MobileProfileSheet.tsx")).toMatch(/const shopActions: QuickAction\[\] = isNativeIOSApp\(\) \? \[\] : \[/);
+    expect(read("src/components/UserMenu.tsx")).toMatch(/\.\.\.\(!isNativeIOSApp\(\) && marketplaceAllowed \? \[\{/);
+    expect(read("src/components/SiteFooter.tsx")).toMatch(/\{!isNativeIOSApp\(\) && marketplaceAllowed && \(/);
+    expect(read("src/components/Navbar.tsx")).toMatch(/isNativeIOSApp\(\) \? \[\] : \[\{ to: "\/marketplace"/);
+    expect(read("src/hooks/core/useNavigationMenu.ts")).toMatch(/select: forThisApp,/);
+    expect(read("src/components/Layout.tsx")).toMatch(/const AskAnything = \/\* @__PURE__ \*\/ quiet\(/);
+    const mod = await import("../../scripts/ios-no-payments.mjs");
+    expect(read("scripts/ios-no-payments-check.mjs")).toMatch(/NOT_IN_APP_WORDS\.source/);
+    for (const s of ['to:"/marketplace/purchases"', 'label:"Marketplace"', "Buy a photo licence", "Sell your photos", "My purchases", "functions/v1/ask-anything", "Ask Anything", "Plugins.NativePurchases"])
+      expect(s).toMatch(mod.NOT_IN_APP_WORDS);
+    for (const s of ['"entry","certificate","marketplace"]', "license-request", "Ask a question"]) expect(s).not.toMatch(mod.NOT_IN_APP_WORDS);
+    // the shop's loose files in public/ are taken out too (and still exist under these names)
+    for (const s of ["market-upload-sw.js", "fonts/mp-archivo-var.woff2"]) { read(`public/${s}`); expect(mod.isShopFile(s), s).toBe(true); }
+    for (const s of ["sw-image-cache.js", "index.html", "images/logo.png"]) expect(mod.isShopFile(s), s).toBe(false);
+    expect(mod.isMoneyLine('  "notif.giftCredits": "Gift Credits & Badges",')).toBe(true);
+    expect(mod.isMoneyLine('  "adm.nav.vote_rewards": "Vote Rewards",')).toBe(true);
+  });
+
+  it("9 — ratings typed by Admin are not shown in the iOS app", () => {
+    expect(read("src/components/shared/TrustRatingRow.tsx")).toMatch(/if \(isNativeIOSApp\(\)\) return null;/);
+    expect(read("src/pages/Courses.tsx")).toMatch(/\{!isNativeIOSApp\(\) && <div className="flex items-center gap-3">\s*\{\(course\.admin_rating/);
+  });
+
   it("push — send-push skips iOS devices for money notification types", () => {
     const fn = read("supabase/functions/send-push/index.ts");
     expect(fn).toMatch(/select\("token, platform, caps"\)/);
     expect(fn).toMatch(/!\(walletType && t\.platform === "ios"\)/);
     // The server's list and the app's list are the same rule.
-    const re = /\/\^\(deposit_\|withdrawal_\|gift_\|referral_\|wallet_\)\|\^vote_reward\$\//;
+    const re = /\/\^\(deposit_\|withdrawal_\|gift_\|referral_\|wallet_\|shop_\)\|\^vote_reward\$\//;
     expect(fn).toMatch(re);
     expect(read("src/lib/native/iosReview.ts")).toMatch(re);
   });

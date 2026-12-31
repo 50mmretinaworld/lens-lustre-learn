@@ -11,7 +11,7 @@ import { chipCls } from "@/components/ui/page-kit";
 import { toast } from "@/hooks/core/use-toast";
 import { useT } from "@/i18n/I18nContext";
 import { cn } from "@/lib/utils";
-import { deskCall } from "@/lib/admin/workDesk";
+import { deskCall } from "@/lib/admin/deskCall";
 
 type Reason = "fake_account" | "stolen_photos" | "abuse" | "spam" | "other";
 

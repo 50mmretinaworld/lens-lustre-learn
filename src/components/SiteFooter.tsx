@@ -44,7 +44,7 @@ const SiteFooter = () => {
         <span className="text-border hidden sm:inline">|</span>
 
         {/* Photo Marketplace (Owner 25 Dec): one link to the shop from every page, for everyone the switch allows. */}
-        {marketplaceAllowed && (
+        {!isNativeIOSApp() && marketplaceAllowed && (
           <Link to="/marketplace" className="hover:text-primary transition-colors">
             Marketplace
           </Link>

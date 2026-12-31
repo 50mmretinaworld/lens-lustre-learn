@@ -31,13 +31,6 @@ const HEADLINES: Record<string, string> = {
   needs_review: "Your entry needs a look",
   new_competition: "New competition",
   badge_awarded: "New badge",
-  shop_price_ask: "A question about your photo's price",
-  shop_photo_ready: "Your photo is ready",
-  shop_photo_live: "Your photo is on sale",
-  shop_photo_rejected: "Your photo was not accepted",
-  shop_photo_failed: "Your photo could not be used",
-  shop_photo_sold: "Your photo is sold",
-  shop_photo_paid: "Money is in your Wallet",
   certificate_issued: "Your certificate is ready",
   potd_featured: "Your photo is Photo of the Day",
   featured_artist: "You're a featured artist",
@@ -54,7 +47,17 @@ const HEADLINES: Record<string, string> = {
   role_rejected: "Role application update",
   // App Store 2.5.19: the iPhone app has no wallet, so its app file carries no deposit wording
   // (the iOS build folds isNativeIOSApp() to true and drops this branch — scripts/ios-no-payments.mjs).
-  ...(isNativeIOSApp() ? {} : { deposit_approved: "Deposit approved", deposit_rejected: "Deposit not approved" }),
+  // The Photo Marketplace's own news is left out with it: the iPhone app has no shop either.
+  ...(isNativeIOSApp() ? {} : {
+    deposit_approved: "Deposit approved", deposit_rejected: "Deposit not approved",
+    shop_price_ask: "A question about your photo's price",
+    shop_photo_ready: "Your photo is ready",
+    shop_photo_live: "Your photo is on sale",
+    shop_photo_rejected: "Your photo was not accepted",
+    shop_photo_failed: "Your photo could not be used",
+    shop_photo_sold: "Your photo is sold",
+    shop_photo_paid: "Money is in your Wallet",
+  }),
   admin_verification_pending: "Verification pending",
   admin_verification_submitted: "Verification submitted",
   admin_announcement: "Announcement",   // 20261104_0220; the detail is the admin's title + message

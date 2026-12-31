@@ -28,6 +28,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { profilesPublic } from "@/lib/profilesPublic";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
+import { isWalletNotificationType } from "@/lib/native/iosReview";
 import { getAdminIds, resolveName } from "@/lib/adminBrand";
 import { queryKeys } from "@/lib/queryKeys";
 import { startPart } from "@/lib/appStart";
@@ -210,7 +212,8 @@ async function fetchNotifications(
   if (groupsRes.error) throw groupsRes.error;
 
   let adminNotifications: AdminNotification[] = [];
-  if (isAdmin) {
+  // The iPhone app has no admin panel (admins use the website), so its bell has no admin alerts either.
+  if (isAdmin && !isNativeIOSApp()) {
     const { data: adminData } = await supabase
       .from("admin_notifications")
       .select("*")
@@ -232,7 +235,10 @@ async function fetchNotifications(
 
   // No actor lookup here any more. The RPC returns actor names, handles and
   // avatars with the group, so the second round trip this used to make is gone.
-  const groups = (groupsRes.data ?? []) as UserNotificationGroup[];
+  const all = (groupsRes.data ?? []) as UserNotificationGroup[];
+  // iPhone: money and shop notices are not shown there, so the bell must not count them (a number with nothing behind it).
+  const groups = isNativeIOSApp() ? all.filter((g) => !isWalletNotificationType(g.type)) : all;
+  const hidden = all.filter((g) => !groups.includes(g)).reduce((n, g) => n + (g.event_count ?? 1), 0);
 
   return {
     friendRequests: (friendsRes.data || []).map((f) => ({
@@ -245,10 +251,10 @@ async function fetchNotifications(
       requester_avatar: profileMap.get(f.requester_id)?.avatar_url || null,
       requester_handle: profileMap.get(f.requester_id)?.custom_url ?? null,
     })),
-    giftNotifications: giftsRes.data || [],
+    giftNotifications: isNativeIOSApp() ? [] : giftsRes.data || [],
     adminNotifications,
     userNotifications: groups,
-    unreadTotal: unreadTotalOf(groups),
+    unreadTotal: Math.max(0, unreadTotalOf(all) - hidden),
   };
 }
 
@@ -451,7 +457,9 @@ export function useNotificationsQuery(
   // Realtime handlers — write directly to React Query cache
   const realtimeHandlers = useMemo(
     () => ({
-      onUserNotification: (_notif: any) => {
+      onUserNotification: (notif: any) => {
+        // iPhone: a money or shop notice is never shown there, so it must not ring or count either.
+        if (isNativeIOSApp() && isWalletNotificationType(notif?.type)) return;
         // Badge first (instant, and it is what the arrival sound watches),
         // regrouped list a beat later.
         cache.bumpUnread(1);
@@ -481,6 +489,7 @@ export function useNotificationsQuery(
         cache.removeFriendRequest(friendship.id);
       },
       onGift: (gift: any) => {
+        if (isNativeIOSApp()) return;
         cache.insertGift({
           id: gift.id,
           amount: gift.amount,
@@ -489,7 +498,7 @@ export function useNotificationsQuery(
           expires_at: gift.expires_at,
         });
       },
-      onAdminNotification: isAdmin
+      onAdminNotification: isAdmin && !isNativeIOSApp()
         ? (notif: any) => {
             cache.insertAdminNotification(notif);
           }
