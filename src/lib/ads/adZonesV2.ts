@@ -22,6 +22,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { getSiteSetting, getSiteSettings } from "@/lib/siteSettingsCache";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 
 /**
  * Ad settings are the one group an admin edits live and expects members to see
@@ -61,7 +62,7 @@ export const ZONE_META: Record<AdZoneId, { label: string; family: "inline" | "fu
   "story-card": { label: "Story Card (Feed)", family: "inline", hint: "Post-shaped sponsored card, every N posts" },
   lightbox: { label: "Lightbox", family: "inline", hint: "Inside the photo viewer · premium" },
   interstitial: { label: "Interstitial", family: "fullscreen", hint: "Full-screen on screen transitions" },
-  rewarded: { label: "Rewarded", family: "fullscreen", hint: "Opt-in · attention → wallet credit" },
+  rewarded: { label: "Rewarded", family: "fullscreen", hint: isNativeIOSApp() ? "Opt-in" : "Opt-in · attention → wallet credit" },
   "app-open": { label: "App Open / Splash", family: "fullscreen", hint: "One ad at app cold-start" },
 };
 

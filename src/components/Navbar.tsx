@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { siteLogoIcon, useSiteLogo } from "@/hooks/core/useSiteLogo";
 import { originalOnError } from "@/lib/cdnImage";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -112,7 +113,7 @@ const Navbar = ({ transparent = false }: NavbarProps) => {
     { to: "/journal", label: "Journal" },
     { to: "/courses", label: "Courses" },
     { to: "/premium-members", label: "Premium Members" },
-    { to: "/marketplace", label: "Marketplace" },
+    ...(isNativeIOSApp() ? [] : [{ to: "/marketplace", label: "Marketplace" }]),
   ];
 
   const handleMegaEnter = (id: string) => {

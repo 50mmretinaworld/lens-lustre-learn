@@ -6,6 +6,7 @@ import { useCourseLabels } from "@/components/course/CourseLabels";
 import { Field, NumberBox, Pick, ShownNumbers, SwitchRow } from "@/components/course/studio/fields";
 import { CheckList } from "@/components/journal/studio/DetailsPanel";
 import MemberName from "@/components/MemberName";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { DateBox } from "@/components/ui/date-box";
 import { SITE_HOST } from "@/lib/env";
 import { CATEGORIES, googleText, indiaDay, LANGUAGES, LEVELS, type Check, type CourseDoc, type CourseInfo, type Lesson } from "@/lib/courses/course";
@@ -29,8 +30,9 @@ function Details({ c, change }: { c: CourseInfo; change: (p: Partial<CourseInfo>
       <Category value={c.category} onChange={(category) => change({ category })} />
       <Pick label="Level" value={c.difficulty} options={same(LEVELS, c.difficulty)} onChange={(difficulty) => change({ difficulty })} />
       <Pick label="Language" value={c.language} options={same(LANGUAGES, c.language)} onChange={(language) => change({ language })} />
-      <SwitchRow label="Free course" on={c.is_free} onChange={(is_free) => change({ is_free })} />
-      {!c.is_free && (
+      {/* No price in the iPhone app (App Store 3.1.1: nothing is sold there); a course keeps the price it has. */}
+      {!isNativeIOSApp() && <SwitchRow label="Free course" on={c.is_free} onChange={(is_free) => change({ is_free })} />}
+      {!isNativeIOSApp() && !c.is_free && (
         <>
           <Field label="Price in $" hint="Members pay from their Wallet.">{(id) => <NumberBox id={id} value={c.price || null} step={0.01} onChange={(n) => change({ price: n ?? 0 })} />}</Field>
           <SwitchRow label="Offer price" on={c.sale_price !== null} onChange={(on) => change(on ? { sale_price: Math.max(1, Math.round(c.price * 0.6)), sale_until: c.sale_until } : { sale_price: null, sale_until: "" })} />

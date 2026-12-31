@@ -58,7 +58,7 @@ const Signup = () => {
   // back to the marketplace page a new buyer came from, else the dashboard (read once: two places navigate)
   const landing = useRef<string | null>(null);
   const land = useCallback(() => {
-    landing.current ??= takeReturnPath() ?? "/dashboard";
+    landing.current ??= (isNativeIOSApp() ? null : takeReturnPath()) ?? "/dashboard";   // only the shop asks to come back
     navigate(landing.current);
   }, [navigate]);
   useCaptureReferral();

@@ -4,15 +4,20 @@
  * videos move to youtube-nocookie.com.
  */
 import { describe, it, expect } from "vitest";
-import { isWalletNotificationType, isPaidCourse, toYouTubeNoCookie, hasMoneyText } from "../iosReview";
+import { isWalletNotificationType, isPaidCourse, isShopPath, toYouTubeNoCookie, hasMoneyText } from "../iosReview";
 
 describe("isWalletNotificationType", () => {
-  it.each(["deposit_approved", "deposit_rejected", "withdrawal_approved", "gift_received", "referral_earning", "vote_reward", "wallet_credited"])(
+  it.each(["deposit_approved", "deposit_rejected", "withdrawal_approved", "gift_received", "referral_earning", "vote_reward", "wallet_credited", "shop_photo_sold", "shop_photo_paid", "shop_photo_live", "shop_price_ask"])(
     "%s is a money notification", (t) => expect(isWalletNotificationType(t)).toBe(true),
   );
   it.each(["post_reaction", "competition_vote", "new_follower", "vote_reward_x", "my_deposit_", "", null, undefined])(
     "%s is not", (t) => expect(isWalletNotificationType(t as string)).toBe(false),
   );
+});
+
+describe("isShopPath", () => {
+  it.each(["/marketplace", "/marketplace/purchases", "/licence/ABC"])("%s is the shop", (p) => expect(isShopPath(p)).toBe(true));
+  it.each(["/", "/magazine", "/marketplaces", "/page/marketplace", "/courses", "", null, undefined])("%s is not", (p) => expect(isShopPath(p as string)).toBe(false));
 });
 
 describe("isPaidCourse", () => {

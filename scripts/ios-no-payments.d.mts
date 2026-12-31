@@ -2,6 +2,10 @@
 export declare const isIosTarget: () => boolean;
 export declare const STUB_MODULES: Record<string, string>;
 export declare const PAYMENT_WORDS: RegExp;
+/** Shop and AI chat words: neither is in the iPhone app (iOS 2.0). */
+export declare const NOT_IN_APP_WORDS: RegExp;
+/** Shop files of public/ that the iPhone build deletes. */
+export declare function isShopFile(name: string): boolean;
 export declare const IOS_HELP_DROP_SLUGS: string[];
 export declare const IOS_HELP_EDITS: Array<[string, string]>;
 export declare function iosHelpText(code: string): string;
@@ -13,4 +17,5 @@ export declare function iosNoPaymentsPlugin(): {
   enforce: "pre";
   load: (id: string) => string | null;
   transform: (code: string, id: string) => { code: string; map: null } | null;
+  closeBundle: () => void;
 } | null;

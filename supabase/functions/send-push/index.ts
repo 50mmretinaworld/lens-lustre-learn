@@ -14,7 +14,7 @@ import { isDeadToken } from "../_shared/pushTokens.ts";
 // Optional secret: PUSH_INTERNAL_SECRET = shared secret for server-to-server calls.
 
 /** Money notification types — keep in step with src/lib/native/iosReview.ts. */
-const WALLET_TYPE_RE = /^(deposit_|withdrawal_|gift_|referral_|wallet_)|^vote_reward$/;
+const WALLET_TYPE_RE = /^(deposit_|withdrawal_|gift_|referral_|wallet_|shop_)|^vote_reward$/;
 const isWalletNotificationType = (type: unknown): boolean =>
   typeof type === "string" && WALLET_TYPE_RE.test(type);
 
@@ -110,9 +110,9 @@ Deno.serve(async (req) => {
 
     // Collect the user's device tokens
     const { data: allTokens } = await admin.from("push_tokens").select("token, platform").eq("user_id", user_id);
-    // App Store 3.1.1: the iOS app has no wallet, so an iPhone never gets a
-    // money notification (deposit, withdrawal, gift, referral, vote reward,
-    // wallet_*). Android and web still do. Same rule as
+    // App Store 3.1.1: the iOS app has no wallet and no shop, so an iPhone never
+    // gets a money notification (deposit, withdrawal, gift, referral, vote reward,
+    // wallet_*, shop_*). Android and web still do. Same rule as
     // src/lib/native/iosReview.ts isWalletNotificationType.
     const walletType = isWalletNotificationType(data?.type);
     const tokens = (allTokens ?? []).filter((t: { platform?: string }) => !(walletType && t.platform === "ios"));
