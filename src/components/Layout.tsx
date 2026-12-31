@@ -29,7 +29,8 @@ function quiet<C extends ComponentType<any>>(load: () => Promise<{ default: C }>
   };
 }
 const GlobalComposer = quiet(() => import("@/components/GlobalComposer"));
-const AskAnything = quiet(() => import("@/components/AskAnything"));
+// Not in the iPhone app: used only behind !isNativeIOSApp(), and "@__PURE__" lets that build leave its file out (App Store 2.5.19).
+const AskAnything = /* @__PURE__ */ quiet(() => import("@/components/AskAnything"));
 const OnboardingModal = quiet(() => import("@/components/OnboardingModal"));
 const FirstPostPrompt = quiet(() => import("@/components/FirstPostPrompt"));
 const CommentsOverlayLazy = quiet(() => import("@/components/comments/CommentsOverlay"));

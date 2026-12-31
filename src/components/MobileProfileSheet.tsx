@@ -105,9 +105,10 @@ const MobileProfileSheet = ({ open, onOpenChange }: Props) => {
 
   // Build quick-action grid
   // Photo Marketplace (Owner 25 Dec): the shop icon first, Sell photos + My purchases beside it, for everyone the switch allows.
-  const shopActions: QuickAction[] = [
+  // Not in the iPhone app (App Store 3.1.1: nothing is sold there).
+  const shopActions: QuickAction[] = isNativeIOSApp() ? [] : [
     { icon: Store, label: "Marketplace", to: "/marketplace", show: marketplaceAllowed },
-    { icon: Camera, label: "Sell photos", to: "/marketplace/sell", show: marketplaceAllowed && !isNativeIOSApp() },
+    { icon: Camera, label: "Sell photos", to: "/marketplace/sell", show: marketplaceAllowed },
     { icon: ShoppingBag, label: "My purchases", to: "/marketplace/purchases", show: marketplaceAllowed },
   ];
   const quickActions: QuickAction[] = isAdmin

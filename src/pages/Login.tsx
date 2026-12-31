@@ -92,7 +92,7 @@ const Login = () => {
   // because both the effect and the trust prompt below may navigate.
   const landing = useRef<string | null>(null);
   const land = useCallback(() => {
-    landing.current ??= takeReturnPath() ?? "/feed";
+    landing.current ??= (isNativeIOSApp() ? null : takeReturnPath()) ?? "/feed";   // only the shop asks to come back
     navigate(landing.current);
   }, [navigate]);
   const { isDeviceTrusted, trustDevice } = useTrustedDevice();

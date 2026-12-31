@@ -1,4 +1,6 @@
 import { useState, useCallback } from "react";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
+import { isShopPath } from "@/lib/native/iosReview";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { queryKeys } from "@/lib/queryKeys";
@@ -38,7 +40,8 @@ export const SYSTEM_PAGES: Omit<MenuItem, "id" | "sort_order">[] = [
   { label: "Winners", path: "/winners", icon: "Award", description: "Competition winners showcase", type: "system", parent_id: null, visibility: "all", meta_title: "", meta_description: "", og_image: "", noindex: false, show_in_nav: false, open_new_tab: false },
   { label: "Premium Members", path: "/premium-members", icon: "Star", description: "Honoured members", type: "system", parent_id: null, visibility: "all", meta_title: "", meta_description: "", og_image: "", noindex: false, show_in_nav: true, open_new_tab: false },
   // Owner 28 Dec 2026: after Premium Members, for everyone (visitors too).
-  { label: "Marketplace", path: "/marketplace", icon: "Store", description: "Licences for photos", type: "system", parent_id: null, visibility: "all", meta_title: "", meta_description: "", og_image: "", noindex: false, show_in_nav: true, open_new_tab: false },
+  // Not in the iPhone app (App Store 3.1.1), neither from here nor from the saved menu (forThisApp below).
+  ...(isNativeIOSApp() ? [] : [{ label: "Marketplace", path: "/marketplace", icon: "Store", description: "Licences for photos", type: "system" as const, parent_id: null, visibility: "all" as const, meta_title: "", meta_description: "", og_image: "", noindex: false, show_in_nav: true, open_new_tab: false }]),
   { label: "Certificates", path: "/certificates", icon: "FileCheck", description: "Verify & view certificates", type: "system", parent_id: null, visibility: "all", meta_title: "", meta_description: "", og_image: "", noindex: false, show_in_nav: false, open_new_tab: false },
   { label: "Discover", path: "/discover", icon: "Compass", description: "Discover photographers & portfolios", type: "system", parent_id: null, visibility: "all", meta_title: "", meta_description: "", og_image: "", noindex: false, show_in_nav: false, open_new_tab: false },
   { label: "Feed", path: "/feed", icon: "Rss", description: "Community news feed", type: "system", parent_id: null, visibility: "authenticated", meta_title: "", meta_description: "", og_image: "", noindex: false, show_in_nav: false, open_new_tab: false },
@@ -93,6 +96,12 @@ export function withNewSystemPages(saved: MenuItem[]): MenuItem[] {
   return added.length ? [...saved, ...added] : saved;
 }
 
+/** The menu as THIS app may show it: the iPhone app has no shop, whatever the admin's saved menu holds. */
+export function forThisApp(items: MenuItem[]): MenuItem[] {
+  const menu = withNewSystemPages(items);
+  return isNativeIOSApp() && Array.isArray(menu) ? menu.filter((i) => !isShopPath(i.path)) : menu;
+}
+
 async function fetchMenuItems(): Promise<MenuItem[]> {
   // N3 · the ONE settings reader (edge copy first, batched): no separate round trip to the database.
   const value = await getSiteSetting("navigation_menu");
@@ -123,7 +132,7 @@ export function useNavigationMenu() {
       return fetchMenuItems();
     },
     // however the menu arrived (this read, dashboard-init's seed, the admin live sync)
-    select: withNewSystemPages,
+    select: forThisApp,
     staleTime: 5 * 60_000,
   });
 

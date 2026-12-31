@@ -17,11 +17,13 @@ A rejection costs days. Treat this list as law.
 | 4 | No wallet, no money: no deposits, withdrawals, gifts, referral earnings, vote rewards, rewarded ads, prize money text, refund policy. | 3.1.1 | `iosReview.ts` (`isWalletNotificationType`, `hasMoneyText`) |
 | 5 | Paid courses are hidden from lists and their page redirects, unless the member is already enrolled. Never "Enroll for $". | 3.1.1 | `iosReview.ts` `isPaidCourse` |
 | 6 | No tracking: no cookie banner, no third-party analytics, no ad scripts, no questions asked. A cookie box is read as tracking however worded. | 5.1.2(i) | `iosReview.ts` `noThirdPartyTracking()` |
-| 7 | No "Ask Anything" box, no Google Play badge, no "Get App" action. | 2.3 / 5.2 | `Layout.tsx`, `Index.tsx` |
+| 7 | No "Ask Anything" box (its code is left out of the app file too), no Google Play badge, no "Get App" action. | 2.3 / 5.2 | `Layout.tsx`, `Index.tsx` |
 | 8 | Lesson videos use youtube-nocookie.com (and the CSP allows it). | 5.1.2(i) | `toYouTubeNoCookie`, `public/_headers` |
 | 9 | Test pages render only in development builds. | 2.1 | `App.tsx` |
 | 10 | Push: money notification types are never sent to iOS tokens. | 3.1.1 | `supabase/functions/send-push`, kept in step with `iosReview.ts` |
 | 11 | Binary: 1024x1024 icon with NO alpha channel; `ITSAppUsesNonExemptEncryption=false`; privacy purpose strings in Info.plist; real logo, never the Capacitor placeholder. | 2.1 / 5.1.1 / 90683 | `.github/workflows/ios-build.yml` (icon step has guards) |
+| 12 | No Photo Marketplace at all: no page, menu link, notice or push (`shop_*`), no code in the app file. The reply to Apple of 9 Dec 2026 says the app sells nothing. Selling there would need Apple's In-App Purchase, the Paid Apps Agreement and the Owner's word. | 3.1.1 / 2.5.19 | `App.tsx` (`!isNativeIOSApp()` + `@__PURE__`), `useNavigationMenu.ts`, `iosReview.ts`, `NOT_IN_APP_WORDS` in `scripts/ios-no-payments.mjs` |
+| 13 | No ratings, student or reader numbers typed by Admin (Courses, Magazine). | 2.3.1 | `TrustRatingRow.tsx`, `Courses.tsx` |
 
 ## Build tool: Xcode 27 only (Owner order, 2026-11-27) — no exceptions
 

@@ -129,8 +129,10 @@ const Index = lazyRetry(() => import("./pages/Index"), "Index");
 // VID-1: carries the member's video uploads to the end. Lazy: not in the entry bundle (P13).
 const VideoUploadBridge = lazyRetry(() => import("./components/video/VideoUploadBridge"), "VideoUploadBridge");
 const PhotoUploadBridge = lazyRetry(() => import("./components/upload/PhotoUploadBridge"), "PhotoUploadBridge");
-const MarketUploadBridge = lazyRetry(() => import("./components/marketplace/MarketUploadBridge"), "MarketUploadBridge");
-const CropTest = lazyRetry(() => import("./pages/CropTest"), "CropTest");
+// The Marketplace is NOT in the iPhone app (iOS 2.0, App Store 3.1.1 / 2.5.19). Every use below stands behind !isNativeIOSApp();
+// "@__PURE__" lets the iPhone build drop the unused page with all its code (scripts/ios-no-payments-check.mjs proves it).
+const MarketUploadBridge = /* @__PURE__ */ lazyRetry(() => import("./components/marketplace/MarketUploadBridge"), "MarketUploadBridge");
+const CropTest = /* @__PURE__ */ lazyRetry(() => import("./pages/CropTest"), "CropTest");
 // App links: in-app only, loaded lazily so the web entry bundle does not grow.
 const AppLinkGate = lazy(() => import("@/components/AppLinkGate"));
 // "Share my honour" once after being honoured: in-app only, lazy (Owner bug list item 6).
@@ -166,18 +168,18 @@ const Magazine = lazyRetry(() => import("./pages/Magazine"), "Magazine");
 const MagazineIssue = lazyRetry(() => import("./pages/MagazineIssue"), "MagazineIssue");
 const MagazineReader = lazyRetry(() => import("./pages/MagazineReader"), "MagazineReader");
 // Photo Marketplace step 1 (20261224_8000): "Sell your photos" application, behind the `marketplace` switch.
-const MarketplaceSell = lazyRetry(() => import("./pages/MarketplaceSell"), "MarketplaceSell");
+const MarketplaceSell = /* @__PURE__ */ lazyRetry(() => import("./pages/MarketplaceSell"), "MarketplaceSell");
 // Photo Marketplace step 3 (20261224_8020): the shop, a photo, a photographer's shop. The database decides who sees it.
-const MarketplaceFrame = lazyRetry(() => import("./components/marketplace/ShopFrame"), "MarketplaceFrame");
-const MarketplaceShop = lazyRetry(() => import("./pages/MarketplaceShop"), "MarketplaceShop");
-const MarketplacePhoto = lazyRetry(() => import("./pages/MarketplacePhoto"), "MarketplacePhoto");
-const MarketplaceCollections = lazyRetry(() => import("./pages/MarketplaceCollections"), "MarketplaceCollections");
-const MarketplaceSeller = lazyRetry(() => import("./pages/MarketplaceSeller"), "MarketplaceSeller");
+const MarketplaceFrame = /* @__PURE__ */ lazyRetry(() => import("./components/marketplace/ShopFrame"), "MarketplaceFrame");
+const MarketplaceShop = /* @__PURE__ */ lazyRetry(() => import("./pages/MarketplaceShop"), "MarketplaceShop");
+const MarketplacePhoto = /* @__PURE__ */ lazyRetry(() => import("./pages/MarketplacePhoto"), "MarketplacePhoto");
+const MarketplaceCollections = /* @__PURE__ */ lazyRetry(() => import("./pages/MarketplaceCollections"), "MarketplaceCollections");
+const MarketplaceSeller = /* @__PURE__ */ lazyRetry(() => import("./pages/MarketplaceSeller"), "MarketplaceSeller");
 // Photo Marketplace step 4 (20261224_8040): a buyer's licences and downloads (guards its own sign-in, like /wallet).
-const MarketplacePurchases = lazyRetry(() => import("./pages/MarketplacePurchases"), "MarketplacePurchases");
-const MarketplaceCartEmails = lazyRetry(() => import("./pages/MarketplaceCartEmails"), "MarketplaceCartEmails");
-const LicenceCheck = lazyRetry(() => import("./pages/LicenceCheck"), "LicenceCheck");
-const MarketplaceReport = lazyRetry(() => import("./pages/MarketplaceReport"), "MarketplaceReport");
+const MarketplacePurchases = /* @__PURE__ */ lazyRetry(() => import("./pages/MarketplacePurchases"), "MarketplacePurchases");
+const MarketplaceCartEmails = /* @__PURE__ */ lazyRetry(() => import("./pages/MarketplaceCartEmails"), "MarketplaceCartEmails");
+const LicenceCheck = /* @__PURE__ */ lazyRetry(() => import("./pages/LicenceCheck"), "LicenceCheck");
+const MarketplaceReport = /* @__PURE__ */ lazyRetry(() => import("./pages/MarketplaceReport"), "MarketplaceReport");
 const JudgePanel = lazyRetry(() => import(/* webpackChunkName: "judge-panel", vite: { chunkName: "judge-panel" } */ "./pages/JudgePanel"), "JudgePanel");
 const Wallet = lazyRetry(() => import("./pages/Wallet"), "Wallet");
 const PublicProfile = lazyRetry(() => import("./pages/PublicProfile"), "PublicProfile");
@@ -185,7 +187,7 @@ const Friends = lazyRetry(() => import("./pages/Friends"), "Friends");
 const Feed = lazyRetry(() => import("./pages/Feed"), "Feed");
 const Discover = lazyRetry(() => import("./pages/Discover"), "Discover");
 const NotFound = lazyRetry(() => import("./pages/NotFound"), "NotFound");
-const Phase7BadgesQA = lazyRetry(() => import("./pages/dev/Phase7BadgesQA"), "Phase7BadgesQA");
+const Phase7BadgesQA = /* @__PURE__ */ lazyRetry(() => import("./pages/dev/Phase7BadgesQA"), "Phase7BadgesQA");
 const FeaturedArtistPage = lazyRetry(() => import("./pages/FeaturedArtistPage"), "FeaturedArtistPage");
 const Referrals = lazyRetry(() => import("./pages/Referrals"), "Referrals");
 const HelpSupport = lazyRetry(() => import("./pages/HelpSupport"), "HelpSupport");
@@ -206,7 +208,7 @@ const NotificationSettings = lazyRetry(() => import("./pages/NotificationSetting
 const OfflineSettings = lazyRetry(() => import("./pages/OfflineSettings"), "OfflineSettings");
 const Notifications = lazyRetry(() => import("./pages/Notifications"), "Notifications");
 const MessagesRoutes = lazyRetry(() => import("./pages/MessagesRoutes"), "MessagesRoutes");
-const WatermarkQAMatrix = lazyRetry(() => import("./pages/qa/WatermarkQAMatrix"), "WatermarkQAMatrix");
+const WatermarkQAMatrix = /* @__PURE__ */ lazyRetry(() => import("./pages/qa/WatermarkQAMatrix"), "WatermarkQAMatrix");
 const ScheduledPostsPage = lazyRetry(() => import("./pages/ScheduledPosts"), "ScheduledPosts");
 const IDVerification = lazyRetry(() => import("./pages/IDVerification"), "IDVerification");
 
@@ -427,7 +429,7 @@ const App = () => {
           <Suspense fallback={null}><VideoUploadBridge /></Suspense>
           <Suspense fallback={null}><PhotoUploadBridge /></Suspense>
           {/* Photos for sale go on uploading on every page of the site (Owner, 29 Dec 2026). */}
-          <Suspense fallback={null}><MarketUploadBridge /></Suspense>
+          {!isNativeIOSApp() && <Suspense fallback={null}><MarketUploadBridge /></Suspense>}
           <PushNotificationsGate />
           {isNativeCapacitorApp() && <Suspense fallback={null}><AppLinkGate /></Suspense>}
           {/* Website AND apps (item 20, 29 Nov): it was apps-only, so the website could never show it. */}
@@ -494,8 +496,8 @@ const App = () => {
                 <Route path="/magazine" element={<Magazine />} />
                 <Route path="/magazine/:slug" element={<MagazineIssue />} />
                 <Route path="/magazine/:slug/read" element={<MagazineReader />} />
-                <Route element={<MarketplaceFrame />}>
-                <Route path="/marketplace/sell" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <MarketplaceSell />} />
+                {!isNativeIOSApp() && <Route element={<MarketplaceFrame />}>
+                <Route path="/marketplace/sell" element={<MarketplaceSell />} />
                 <Route path="/marketplace" element={<MarketplaceShop />} />
                 <Route path="/marketplace/photo/:id" element={<MarketplacePhoto />} />
                 <Route path="/marketplace/by/:handle" element={<MarketplaceSeller />} />
@@ -503,7 +505,7 @@ const App = () => {
                 <Route path="/marketplace/collections/:slug" element={<MarketplaceCollections />} />
                 <Route path="/marketplace/purchases" element={<MarketplacePurchases />} />
                 <Route path="/marketplace/report" element={<MarketplaceReport />} />
-                </Route>
+                </Route>}
                 <Route path="/wallet" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Wallet />} />
                 <Route path="/featured-artist/:slug" element={<FeaturedArtistPage />} />
                 <Route path="/referrals" element={isNativeIOSApp() ? <Navigate to="/dashboard" replace /> : <Referrals />} />
@@ -522,9 +524,9 @@ const App = () => {
                     can be shared and so a reply notification has somewhere to open. */}
                 <Route path="/ad/:creativeId" element={<AdDetail />} />
                 {/* The link printed on a photo licence (SQL 20261229_8330): anyone with the paper can check it. */}
-                <Route path="/licence/:code" element={<LicenceCheck />} />
+                {!isNativeIOSApp() && <Route path="/licence/:code" element={<LicenceCheck />} />}
                 <Route path="/unsubscribe" element={<Unsubscribe />} />
-                <Route path="/marketplace/cart-emails" element={<MarketplaceCartEmails />} />
+                {!isNativeIOSApp() && <Route path="/marketplace/cart-emails" element={<MarketplaceCartEmails />} />}
                 <Route path="/cookie-policy" element={<CookiePolicy />} />
                 <Route path="/community-guidelines" element={<CommunityGuidelines />} />
                 <Route path="/terms-of-use" element={<CommunityGuidelines />} />

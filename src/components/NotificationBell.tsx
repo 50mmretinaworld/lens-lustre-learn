@@ -32,9 +32,9 @@ import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { isWalletNotificationType } from "@/lib/native/iosReview";
 
 // Only an admin draws these three; everybody else never loads them.
-const AdminAlertList = lazy(() => import("@/components/notifications/AdminAlertList"));
-const DeskCount = lazy(() => import("@/components/admin/DeskBell").then((m) => ({ default: m.DeskCount })));
-const DeskLine = lazy(() => import("@/components/admin/DeskBell").then((m) => ({ default: m.DeskLine })));
+const AdminAlertList = /* @__PURE__ */ lazy(() => import("@/components/notifications/AdminAlertList"));
+const DeskCount = /* @__PURE__ */ lazy(() => import("@/components/admin/DeskBell").then((m) => ({ default: m.DeskCount })));
+const DeskLine = /* @__PURE__ */ lazy(() => import("@/components/admin/DeskBell").then((m) => ({ default: m.DeskLine })));
 
 const headingFont = { fontFamily: "var(--font-heading)" };
 const bodyFont = { fontFamily: "var(--font-body)" };
@@ -460,7 +460,7 @@ const NotificationBell = () => {
         aria-haspopup="dialog"
       >
         <Bell className="h-6 w-6" />
-        {inAdmin ? <Suspense fallback={null}><DeskCount /></Suspense> : totalCount > 0 && (
+        {!isNativeIOSApp() && inAdmin ? <Suspense fallback={null}><DeskCount /></Suspense> : totalCount > 0 && (
           <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[11px] font-bold leading-none">
             {totalCount > 99 ? "99+" : totalCount}
           </span>
@@ -533,12 +533,12 @@ const NotificationBell = () => {
 
               {/* Content */}
               <div className="overflow-y-auto flex-1">
-                {inAdmin && <Suspense fallback={null}><DeskLine onOpen={() => { setOpen(false); navigate("/admin"); }} /></Suspense>}
+                {!isNativeIOSApp() && inAdmin && <Suspense fallback={null}><DeskLine onOpen={() => { setOpen(false); navigate("/admin"); }} /></Suspense>}
                 {/* With the centre on, the list shows read rows too (the top of
                     "See all"), so "no UNREAD notifications" is not "nothing to
                     show" — BellCentreList says its own loading/empty. */}
                 {/* the admin's alerts first — with the centre on they were counted but never listed (27 Dec 2026) */}
-                {adminNotifications.length > 0 && <Suspense fallback={null}><AdminAlertList alerts={adminNotifications} onRead={cache.removeAdminNotification} onOpen={() => setOpen(false)} /></Suspense>}
+                {!isNativeIOSApp() && adminNotifications.length > 0 && <Suspense fallback={null}><AdminAlertList alerts={adminNotifications} onRead={cache.removeAdminNotification} onOpen={() => setOpen(false)} /></Suspense>}
                 {!centreRows && loading && totalCount === 0 ? (
                   <div className="py-8 text-center">
                     <span className="text-[10px] text-muted-foreground animate-pulse" style={headingFont}>

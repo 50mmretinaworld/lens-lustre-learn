@@ -19,14 +19,20 @@ export function noThirdPartyTracking(): boolean {
 
 /**
  * Notification types about money: deposits, withdrawals, gift credits,
- * referral earnings, vote rewards and any wallet_* event. The iOS app never
- * shows these (no wallet there). Keep in step with WALLET_TYPE_RE in
+ * referral earnings, vote rewards, any wallet_* event and any shop_* event of
+ * the Photo Marketplace ("Your photo is sold"). The iOS app never shows these
+ * (no wallet and no shop there). Keep in step with WALLET_TYPE_RE in
  * supabase/functions/send-push/index.ts.
  */
-const WALLET_NOTIFICATION_RE = /^(deposit_|withdrawal_|gift_|referral_|wallet_)|^vote_reward$/;
+const WALLET_NOTIFICATION_RE = /^(deposit_|withdrawal_|gift_|referral_|wallet_|shop_)|^vote_reward$/;
 
 export function isWalletNotificationType(type: string | null | undefined): boolean {
   return WALLET_NOTIFICATION_RE.test(type ?? "");
+}
+
+/** A page of the Photo Marketplace. The iPhone app has none of them, so its menu drops these addresses. */
+export function isShopPath(path: string | null | undefined): boolean {
+  return /^\/(marketplace|licence)(\/|$)/.test(path ?? "");
 }
 
 /**

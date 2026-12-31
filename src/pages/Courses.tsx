@@ -125,8 +125,8 @@ const Courses = () => {
                       <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{course.description.split(/\n\s*\n/)[0]}</p>
                     )}
 
-                    {/* Rating row */}
-                    <div className="flex items-center gap-3">
+                    {/* Rating row. Not in the iPhone app: the numbers are typed by Admin (see TrustRatingRow). */}
+                    {!isNativeIOSApp() && <div className="flex items-center gap-3">
                       {(course.admin_rating ?? 0) > 0 && (
                         <div className="flex items-center gap-1">
                           <span className="text-sm font-medium text-yellow-500">{Number(course.admin_rating).toFixed(1)}</span>
@@ -145,7 +145,7 @@ const Courses = () => {
                           <Users className="h-3 w-3" /> {course.admin_students.toLocaleString()}
                         </span>
                       )}
-                    </div>
+                    </div>}
 
                     {/* Meta row */}
                     <div className="flex items-center gap-4 text-[10px] text-muted-foreground pt-1 border-t border-border">
