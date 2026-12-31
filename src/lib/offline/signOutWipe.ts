@@ -28,6 +28,7 @@
  * Never throws and never delays sign-out; each step is independent.
  */
 import { purgeImageCache } from "@/lib/imageCachePurge";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { clearDeviceStore } from "./deviceStore";
 import { setPersistenceUser } from "./queryPersistence";
 import { clearFeedCache } from "@/lib/feedCache";
@@ -76,7 +77,8 @@ export async function wipeMemberDataOnSignOut(): Promise<WipeResult> {
     clearSavedVideos().catch(() => false), // S7b-6
     // photos for sale still going up belong to the departing member. Loaded here, not with the site: the upload bridge
     // holds the file already for everybody who is signed in, and only the first download gets smaller.
-    import("@/lib/marketplace/uploadJobs").then((m) => m.clearMarketUploads()).catch(() => false),
+    // The iPhone app has no shop, so nothing for sale can be uploading there.
+    isNativeIOSApp() ? false : import("@/lib/marketplace/uploadJobs").then((m) => m.clearMarketUploads()).catch(() => false),
   ]);
   return { imageCaches, deviceStore, feedCache, outbox, videoUploads, savedVideos };
 }

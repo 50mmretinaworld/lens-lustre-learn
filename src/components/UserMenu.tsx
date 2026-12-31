@@ -156,10 +156,11 @@ const UserMenu = ({ onNavigate, variant = "desktop" }: UserMenuProps) => {
     },
     // Owner 25 Dec: its own "Marketplace" heading, like "My Content". The whole section
     // is left out while the switch keeps this member out, so no empty heading shows.
-    ...(marketplaceAllowed ? [{
+    // Not in the iPhone app (App Store 3.1.1: nothing is sold there).
+    ...(!isNativeIOSApp() && marketplaceAllowed ? [{
       title: "Marketplace",
       items: [
-        { icon: Store, label: "Sell your photos", to: "/marketplace/sell", show: marketplaceAllowed && !isNativeIOSApp(), tooltip: "Photo Marketplace: sell licences" },
+        { icon: Store, label: "Sell your photos", to: "/marketplace/sell", show: marketplaceAllowed, tooltip: "Photo Marketplace: sell licences" },
         { icon: ShoppingBag, label: "My purchases", to: "/marketplace/purchases", show: marketplaceAllowed, tooltip: "Photos you have bought" },
       ],
     }] : []),

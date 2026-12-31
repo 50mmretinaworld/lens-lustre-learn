@@ -25,6 +25,7 @@
  * byte-for-byte unchanged by this file.
  * ─────────────────────────────────────────────────────────────────────────────
  */
+import fs from "node:fs";
 import path from "node:path";
 
 export const isIosTarget = () => process.env.VITE_APP_TARGET === "ios";
@@ -49,12 +50,10 @@ export const __iosStub = ${JSON.stringify(name)};
 export const STUB_MODULES = {
   "src/pages/Wallet.tsx": notInAppScreen("Wallet"),
   "src/pages/Referrals.tsx": notInAppScreen("Referrals"),
-  // Photo Marketplace seller application (20261224_8000): commission, Razorpay fee and Wallet payout text.
-  // Seller tools stay on the website and Android; App.tsx also redirects the route on iPhone.
+  // The WHOLE Photo Marketplace is left out of the iPhone app (iOS 2.0, Owner 31 Dec 2026): we told Apple the app sells
+  // nothing. App.tsx names no shop page there, so the bundler drops all of it; NOT_IN_APP_WORDS below proves it.
+  // The two replacements that follow are a second lock on the seller page and on the website's way to pay.
   "src/pages/MarketplaceSell.tsx": notInAppScreen("MarketplaceSell"),
-  // Photo Marketplace buying IS in the iPhone app (step 7): Apple In-App Purchase only (storeBuy.ts). The website's
-  // way to pay lives in ONE file, webBuy.ts, and that whole file is replaced here — so the app file holds no other
-  // payment path even if a screen still names buyLicence (MarketplacePhoto also folds isNativeIOSApp() to true).
   "src/lib/marketplace/webBuy.ts": `
 export async function buyLicence() { throw new Error("MP-APP-010: buy in the app"); }
 export async function buyMany() { throw new Error("MP-APP-010: buy in the app"); }
@@ -84,8 +83,16 @@ export default function NoReviewCard() { return null; }
 export const PAYMENT_WORDS =
   /razorpay|stripe\.com|\bstripe\b|paypal|netbanking|net banking|\bUPI\b|bank transfer|\bdeposits?\b|withdraw(al|als|n)?\b|add funds|checkout|payment gateway|card number|\bcvv\b|cash prizes?|entry fees?\b|vote & earn|vote and earn|50mm wallet|paid courses?/i;
 
-/** Translation keys that only exist for the wallet, gift credits or referral money. */
-const MONEY_KEY = /^(wal|wallet|aw|gc|ref|referral|referrals|withdraw|deposit|pay|payment|payout)\./;
+/**
+ * Things the website and Android have and the iPhone app must not carry at all, not even switched off (App Store 2.5.19
+ * "hidden features"): the Photo Marketplace and the "Ask Anything" AI chat. Shared with the dist check. Exact spelling on
+ * purpose: the bare word "marketplace" stays in the list of reserved profile addresses.
+ */
+export const NOT_IN_APP_WORDS =
+  /\/marketplace\/|\bMarketplace\b|[Pp]hoto licen[cs]e|[Ss]ell your photos|[Mm]y purchases|NativePurchases|mp_order|mp-store-verify|ask-anything|Ask Anything|Ask anything/;
+
+/** Translation keys that only exist for the wallet, gift credits, vote rewards, referral money or an admin's price box. */
+const MONEY_KEY = /^(wal|wallet|aw|at|gc|ref|referral|referrals|withdraw|deposit|pay|payment|payout)\.|giftCredit|vote_reward|nav\.gifts$|^cm\.(phPrize|feeRange)$/;
 
 /**
  * Wider money wording, used ONLY to leave translation lines out (never by the dist check, where
@@ -156,13 +163,25 @@ export function stripMoneyLines(code) {
     .join("\n");
 }
 
+/** Loose files of public/ that only the Photo Marketplace uses: its background-upload helper and its fonts. */
+export const isShopFile = (name) => /^(market-upload-sw\.js|fonts\/mp-[^/]+)$/.test(name.replace(/\\/g, "/"));
+
 export function iosNoPaymentsPlugin() {
   if (!isIosTarget()) return null;
   const root = process.cwd();
+  let outDir = path.join(root, "dist");
   const rel = (id) => path.relative(root, id.split("?")[0]).split(path.sep).join("/");
   return {
     name: "ios-no-payments",
     enforce: "pre",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    // public/ is copied as it is, so the shop's loose files are taken out of the finished folder.
+    closeBundle() {
+      if (!fs.existsSync(outDir)) return;
+      for (const name of fs.readdirSync(outDir, { recursive: true })) if (isShopFile(String(name))) fs.rmSync(path.join(outDir, String(name)));
+    },
     load(id) {
       return STUB_MODULES[rel(id)] ?? null;
     },

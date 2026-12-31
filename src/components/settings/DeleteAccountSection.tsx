@@ -125,7 +125,13 @@ const DeleteAccountSection = () => {
             </DialogDescription>
           </DialogHeader>
 
-          {market && market.sold + market.unsold > 0 && (
+          {/* The iPhone app has no shop: only the one fact that matters there, what is kept after deletion. */}
+          {isNativeIOSApp() && market && market.sold > 0 && (
+            <p className="rounded-lg border border-border p-3 text-sm leading-relaxed" data-market-photos="">
+              {photosWord(market.sold)} you sold on our website {market.sold === 1 ? "is" : "are"} kept, only for the people who bought {market.sold === 1 ? "it" : "them"}.
+            </p>
+          )}
+          {!isNativeIOSApp() && market && market.sold + market.unsold > 0 && (
             <div className="rounded-lg border border-border p-3 text-sm leading-relaxed" data-market-photos="">
               <p className="font-semibold">You have {photosWord(market.sold + market.unsold)} in the Marketplace.</p>
               {market.unsold > 0 && <p>{market.unsold} {market.unsold === 1 ? "was never sold. It" : "were never sold. They"} will be deleted.</p>}

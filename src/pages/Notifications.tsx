@@ -14,6 +14,7 @@
  * tap.
  */
 import { useMemo } from "react";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 import { useScreenReady } from "@/lib/screenTiming";
 import ActorPhrase from "@/components/notifications/ActorPhrase";
 import CentreNotificationList from "@/components/notifications/CentreNotificationList";
@@ -320,7 +321,8 @@ const Notifications = () => {
       <PushPermissionCard className="mb-4" />
 
       {/* an admin's alerts: on a phone the bell opens this page, so they belong here too */}
-      {isAdmin && <AdminAlerts userId={user?.id} />}
+      {/* not in the iPhone app: it has no admin panel (admins use the website) */}
+      {!isNativeIOSApp() && isAdmin && <AdminAlerts userId={user?.id} />}
 
       {screen === "loading" && (
         <p className="py-10 text-center text-xs text-muted-foreground animate-pulse" style={bodyFont}>

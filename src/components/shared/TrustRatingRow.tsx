@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Star, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { isNativeIOSApp } from "@/lib/native/authDeepLink";
 
 /**
  * THE ONE RATING ROW — "4.8 ★★★★☆ (2,678)  👥 63,450" (Owner, final: Admin-set like Courses).
@@ -24,6 +25,8 @@ export interface TrustRatingRowProps {
 }
 
 export default function TrustRatingRow({ rating, ratingCount, readers, readersLabel, onDark, className, readersStyle }: TrustRatingRowProps) {
+  // Not in the iPhone app (App Store 2.3.1): these numbers are typed by Admin, and Apple asks where a rating comes from.
+  if (isNativeIOSApp()) return null;
   const ratingWhole = Math.floor(rating);
   const ratingDisplay = rating > 0 ? rating.toFixed(1) : "0.0";
   const quiet = onDark ? "text-white/50" : "text-muted-foreground";
