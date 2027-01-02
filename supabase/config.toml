@@ -117,3 +117,6 @@ project_id = "jtdtehuqtinjxropkkcn"
     verify_jwt = false
   [functions.music-check]
     verify_jwt = true
+  # Article editor, Checks: signed-in editors only (the function also checks the role itself).
+  [functions.check-links]
+    verify_jwt = true
