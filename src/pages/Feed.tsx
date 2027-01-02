@@ -3,7 +3,8 @@ import { useScreenReady } from "@/lib/screenTiming";
 import { feedPreviewUrl, preloadImage } from "@/components/post/PostMedia";
 import { usePhotoTier } from "@/lib/net/photoTier";
 import PendingPhotoPosts from "@/components/upload/PendingPhotoPosts";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { refreshPeopleSuggestions } from "@/lib/social/suggestionRotation";
 
 import { useFeedRealtime } from "@/hooks/feed/useRealtimeFeed";
 import { useNewPostsBanner } from "@/hooks/feed/useNewPostsBanner";
@@ -143,7 +144,11 @@ const Feed = () => {
    * instagramChrome.test.ts and feedFreshness.test.ts pin.
    */
   const [refreshFailed, setRefreshFailed] = useState(false);
+  const queryClient = useQueryClient();
   const refetch = useCallback(async () => {
+    // Owner 11 Dec 2026: People You May Know deals new names on every refresh
+    // too — one small call, beside the feed's own, never blocking it.
+    void refreshPeopleSuggestions(queryClient, user?.id);
     await tracker.flushNow();
     const dealt = await refreshFeed();
     setRefreshFailed(!dealt);
@@ -151,7 +156,7 @@ const Feed = () => {
       flushBuffer();
       tracker.newSession();
     }
-  }, [tracker, flushBuffer, refreshFeed]);
+  }, [tracker, flushBuffer, refreshFeed, queryClient, user?.id]);
 
   // Blocked members' posts leave the feed the instant the block exists (App
   // Store guideline 1.2) — filtered here, over the cached pages, so there is no

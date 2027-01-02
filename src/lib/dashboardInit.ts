@@ -4,6 +4,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import type { ProfileMap, ProfileMapEntry } from "@/lib/profileMapCache";
 import { seedAdCachesFromSettings } from "@/lib/adSlots";
 import { seedAdminIds } from "@/lib/adminBrand";
+import { peopleSuggestionsKey, suggestionAsk, type SuggestedPerson } from "@/lib/social/suggestionRotation";
 
 export interface DashboardInitResponse {
   settings?: Record<string, unknown>;
@@ -24,6 +25,8 @@ export interface DashboardInitResponse {
     suggestions?: unknown[];
   };
   user_id?: string | null;
+  /** Set by fetchDashboardInit: the seed People You May Know was dealt with. */
+  suggestion_seed?: string;
 }
 
 /**
@@ -154,6 +157,15 @@ export function preSeedCaches(data: DashboardInitResponse, qc: QueryClient, user
     qc.setQueryData(["user-roles", userId], userRoles);
   }
 
+  // People You May Know: the list this load dealt becomes the shared list the
+  // sidebar and the app row read (pull-to-refresh replaces it later).
+  if (userId) {
+    qc.setQueryData(peopleSuggestionsKey(userId), {
+      seed: data.suggestion_seed ?? "",
+      people: (data.sidebar?.suggestions ?? []) as SuggestedPerson[],
+    });
+  }
+
   // Pre-seed isBanned
   if (userId) {
     const userMeta = data.user_meta as Record<string, unknown> | undefined;
@@ -186,8 +198,11 @@ export function preSeedCaches(data: DashboardInitResponse, qc: QueryClient, user
 export async function fetchDashboardInit(_userId?: string): Promise<DashboardInitResponse> {
   // SECURITY (D-1): identity is derived from the JWT auto-attached by the
   // Supabase client. Do NOT send a body user_id — the edge function ignores it.
-  const { data, error } = await supabase.functions.invoke("dashboard-init", { body: {} });
+  // The body carries only the People You May Know refresh ask (a new seed +
+  // the people just shown), so every load deals new names (suggestionRotation.ts).
+  const ask = suggestionAsk(_userId);
+  const { data, error } = await supabase.functions.invoke("dashboard-init", { body: ask ?? {} });
 
   if (error) throw error;
-  return (data ?? {}) as DashboardInitResponse;
+  return { ...((data ?? {}) as DashboardInitResponse), suggestion_seed: ask?.suggestion_seed ?? "" };
 }

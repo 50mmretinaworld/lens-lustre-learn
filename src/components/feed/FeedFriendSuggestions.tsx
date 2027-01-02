@@ -9,6 +9,7 @@ import { useSendFriendRequest } from "@/hooks/social/useFriendshipMutations";
 import { getAdminIds } from "@/lib/adminBrand";
 import { isNativeCapacitorApp } from "@/lib/native/authDeepLink";
 import { rememberDismissedSuggestion } from "@/lib/social/dismissSuggestion";
+import { usePeopleSuggestions, useRememberShownSuggestions } from "@/hooks/social/usePeopleSuggestions";
 import { useT } from "@/i18n/I18nContext";
 
 /**
@@ -72,7 +73,9 @@ const FeedFriendSuggestions = () => {
    * message. This filter is the third layer, not the only one.
    */
   const [adminIds, setAdminIds] = useState<Set<string>>(new Set());
-  const rawSuggestions = (sidebarData?.suggestions ?? []) as any[];
+  // Owner 11 Dec 2026: new names on every refresh — the shared list
+  // (usePeopleSuggestions), replaced by the feed's pull-to-refresh.
+  const { seed: suggestionSeed, people: rawSuggestions } = usePeopleSuggestions(sidebarData);
   /*
    * F-98b — dashboard-init does NOT return custom_url.
    *
@@ -144,6 +147,10 @@ const FeedFriendSuggestions = () => {
       .filter((s) => !dismissed.has(s.id))
       .slice(0, MAX_CARDS);
   }, [rawSuggestions, adminIds, dismissed]);
+
+  // Remember who was on screen, so the next refresh deals other people. Only in
+  // the app: on web this row renders nothing, and unseen names must not be skipped.
+  useRememberShownSuggestions(suggestionSeed, isNativeCapacitorApp() ? people.map((s) => s.id) : []);
 
   /**
    * ARROWS — "a small arrow will make the user understand that there is more."

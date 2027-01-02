@@ -1,5 +1,6 @@
 import { useState, useRef, useMemo, useEffect } from "react";
 import { getAdminIds } from "@/lib/adminBrand";
+import { usePeopleSuggestions, useRememberShownSuggestions } from "@/hooks/social/usePeopleSuggestions";
 import AdZone from "@/components/ads/AdZone";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -57,7 +58,8 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
     return { ...defaultSections, ...(sidebarData.sections as any) };
   }, [sidebarData?.sections]);
 
-  const rawSuggestions = sidebarData?.suggestions ?? [];
+  // Owner 11 Dec 2026: new names on every refresh — the shared list (usePeopleSuggestions).
+  const { seed: suggestionSeed, people: rawSuggestions } = usePeopleSuggestions(sidebarData);
   /*
    * F-98b — dashboard-init does NOT return custom_url.
    *
@@ -110,6 +112,8 @@ const FeedRightSidebar = ({ sidebarData, isLoading: dashboardLoading }: FeedRigh
 
   // The payload carries up to 12 (the app's feed row); the sidebar keeps its 5.
   const suggestions = rawSuggestions.filter((s: any) => !adminIds.has(s.id)).slice(0, 5);
+  // Remember the 5 on screen, so the next reload deals other people.
+  useRememberShownSuggestions(suggestionSeed, suggestions.map((s) => s.id));
 
   /*
    * ITEM 5 — THE NAME AND THE AVATAR WERE NOT LINKS AT ALL.
